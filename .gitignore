@@ -37,6 +37,8 @@ target/
 # Cargo.lock IS committed: TECH_STACK.md 7 requires lockfiles in-tree so resolved
 # digests can feed config_hash.
 **/*.rs.bk
+# MSVC debug symbols emitted beside the extension module by `maturin develop`.
+*.pdb
 
 # --- Docs ---------------------------------------------------------------------
 site/
