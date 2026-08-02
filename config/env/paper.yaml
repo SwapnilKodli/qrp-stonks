@@ -21,3 +21,9 @@ datastores:
   valkey_url: redis://valkey.paper.internal:6379/0
   object_store_endpoint: https://minio.paper.internal
   object_store_credentials: vault://qrp/paper/minio#credentials
+
+historical_store:
+  endpoint: https://minio.paper.internal
+  bucket: qrp-historical-paper
+  namespace: paper
+  credentials: vault://qrp/paper/minio#credentials

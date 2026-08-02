@@ -15,7 +15,9 @@ spread, liquidity, market impact, latency, sizing, risk and behavioral error.
 > kernel — holds the value objects, the order lifecycle FSM, and every port as an
 > implementation-free Protocol (P1.1). `qrp/config` — the composition layer — adds
 > layered settings, `config_hash`, the DI container, and structured logging with
-> secret redaction (P1.2). Every other package is still an empty namespace.
+> secret redaction (P1.2). `qrp/data/historical` adds the bitemporal
+> point-in-time store over ArcticDB — the first concrete adapter behind a port
+> (P2.1). Every other package is still an empty namespace.
 >
 > `qrp/core` is **dependency-free**: standard library only, no I/O, no wall-clock
 > read, no randomness — enforced by an AST purity scan. See
@@ -126,6 +128,7 @@ sign-off from all three of the Architecture, Research and Engineering Authoritie
 | [`docs/domain.md`](docs/domain.md) | Ubiquitous-language glossary: every kernel type, its invariants, and the section that governs it | using any domain term |
 | [`docs/configuration.md`](docs/configuration.md) | Layering order, the `config_hash` contract, secret references | adding or reading configuration |
 | [`docs/logging.md`](docs/logging.md) | Mandatory lineage fields, correlation propagation, the redaction guarantee | emitting a log line |
+| [`docs/historical_store.md`](docs/historical_store.md) | The bitemporal model, the two temporal axes, survivorship-free universes, corporate actions | reading history |
 | [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records, Nygard format | changing a boundary |
 
 **Contributing:** read [`contributing.md`](contributing.md) in full before your

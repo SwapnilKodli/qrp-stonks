@@ -22,8 +22,9 @@ retired knowledge are preserved rather than discarded.
 | [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | **Proposed** | Ratify as the standing pattern for all ports |
 | [0009](0009-value-object-idiom.md) | Value-object idiom | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
 | [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **Proposed** | Choose a resolution for the risk-veto and partial-fill gaps |
+| [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | **Proposed** | Select a driver, SQL toolkit and migration tool for `TECH_STACK.md` §3.5 |
 
-All eight open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4). None
+All nine open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4). None
 was ratified by its author.
 
 ### Number allocation

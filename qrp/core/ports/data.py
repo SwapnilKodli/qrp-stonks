@@ -67,12 +67,18 @@ class HistoricalDataPort(Protocol):
     (ARCHITECTURE.md 4.2, 6.3).
     """
 
-    def read(self, instrument: Instrument, asof: Timestamp) -> Frame:
+    def read(self, instrument: Instrument, asof: Timestamp, *, adjusted: bool) -> Frame:
         """Read one instrument's history as known at ``asof``.
 
         Args:
             instrument: The instrument to read.
             asof: Decision instant. Mandatory and without a default.
+            adjusted: Whether to apply the corporate-action factors knowable at
+                ``asof``. Keyword-only and **required, not defaulted**: either
+                default silently decides for the caller, and returning adjusted
+                prices where unadjusted were meant surfaces months later as an
+                unexplained performance discrepancy rather than as an error.
+                Added at ROADMAP.md P2.1; see the milestone record.
 
         Returns:
             The version of the data that was current at ``asof``.

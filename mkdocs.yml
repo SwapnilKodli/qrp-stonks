@@ -55,6 +55,8 @@ nav:
       - ADR-0008 Ports and adapters split: adr/0008-port-protocol-adapter-split.md
       - ADR-0009 Value-object idiom: adr/0009-value-object-idiom.md
       - ADR-0010 Order FSM missing edges: adr/0010-order-fsm-missing-edges.md
+      - ADR-0012 Postgres driver and migrations: adr/0012-postgres-driver-and-migrations.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
+  - Historical store: historical_store.md

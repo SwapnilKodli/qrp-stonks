@@ -28,3 +28,9 @@ datastores:
   valkey_url: rediss://valkey.live.internal:6379/0
   object_store_endpoint: https://minio.live.internal
   object_store_credentials: vault://qrp/live/minio#credentials
+
+historical_store:
+  endpoint: https://minio.live.internal
+  bucket: qrp-historical-live
+  namespace: live
+  credentials: vault://qrp/live/minio#credentials

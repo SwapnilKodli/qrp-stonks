@@ -52,3 +52,9 @@ max-complexity = 10
 # here as configuration rather than an inline `# noqa`, which CONTRIBUTING.md 13
 # forbids. See docs/adr/0005-contract-mutation-gate.md.
 "tests/architecture/_mutation.py" = ["S603"]
+# The cross-process golden-master check must launch a fresh interpreter: in-process
+# repetition cannot detect state that survives only within one interpreter, which
+# is exactly what the test exists to rule out. argv is `sys.executable` plus a
+# literal script, with no user input and no shell. Same mechanism and rationale as
+# the mutation harness above.
+"tests/data/historical/test_golden_master.py" = ["S603"]

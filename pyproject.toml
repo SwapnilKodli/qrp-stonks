@@ -24,6 +24,12 @@ dependencies = [
     "hydra-core>=1.3",
     "opentelemetry-api>=1.28",
     "opentelemetry-sdk>=1.28",
+    # ROADMAP.md P2 M2.1 — the versioned bitemporal store and its frame types.
+    # arcticdb pulls pandas transitively; pandas is a research-boundary interop
+    # type only (TECH_STACK.md 3.8) and never appears on a port surface.
+    "arcticdb>=5.0",
+    "polars>=1.0",
+    "pyarrow>=17.0",
 ]
 
 [dependency-groups]

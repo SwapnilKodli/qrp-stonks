@@ -122,6 +122,28 @@ class DataStoreSettings(_StrictModel):
     object_store_credentials: SecretRef
 
 
+class HistoricalStoreSettings(_StrictModel):
+    """Where the bitemporal point-in-time store lives (ROADMAP.md P2.1).
+
+    The URI is assembled by the composition root from these parts rather than
+    written as one string, so a credential can never be embedded in it: the
+    endpoint and bucket are plain values, and the credentials stay a Vault
+    reference resolved at runtime.
+
+    Attributes:
+        endpoint: S3-compatible endpoint of the object store.
+        bucket: Bucket holding the ArcticDB libraries.
+        namespace: Library-name prefix, so environments sharing a bucket cannot
+            read each other's data.
+        credentials: Reference to the object-store credentials.
+    """
+
+    endpoint: str
+    bucket: str
+    namespace: str
+    credentials: SecretRef
+
+
 class StrategySettings(_StrictModel):
     """The strategy-configuration layer.
 
@@ -160,6 +182,7 @@ class QRPSettings(BaseSettings):
         plane: The plane this process belongs to.
         logging: Structured-logging configuration.
         datastores: Store connection settings.
+        historical_store: Point-in-time store location (ROADMAP.md P2.1).
         strategy: Strategy-configuration layer.
         risk_profile: Risk-profile layer.
     """
@@ -175,5 +198,6 @@ class QRPSettings(BaseSettings):
     plane: Plane
     logging: LoggingSettings
     datastores: DataStoreSettings
+    historical_store: HistoricalStoreSettings
     strategy: StrategySettings
     risk_profile: RiskProfileSettings

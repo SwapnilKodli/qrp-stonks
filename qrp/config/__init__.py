@@ -45,6 +45,7 @@ from qrp.config.secrets import (
 from qrp.config.settings import (
     DataStoreSettings,
     Environment,
+    HistoricalStoreSettings,
     LoggingSettings,
     LogSink,
     Plane,
@@ -65,6 +66,7 @@ __all__ = [
     "DataStoreSettings",
     "Environment",
     "EnvironmentSecretResolver",
+    "HistoricalStoreSettings",
     "LogSink",
     "LoggingSettings",
     "Plane",

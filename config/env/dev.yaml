@@ -20,3 +20,9 @@ datastores:
   valkey_url: redis://localhost:6379/0
   object_store_endpoint: http://localhost:9010
   object_store_credentials: vault://qrp/dev/minio#credentials
+
+historical_store:
+  endpoint: http://localhost:9010
+  bucket: qrp-historical-dev
+  namespace: dev
+  credentials: vault://qrp/dev/minio#credentials
