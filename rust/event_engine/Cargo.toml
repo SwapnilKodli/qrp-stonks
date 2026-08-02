@@ -1,0 +1,17 @@
+[package]
+name = "event_engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "_event_engine"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true

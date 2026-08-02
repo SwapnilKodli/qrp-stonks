@@ -1,0 +1,54 @@
+# Ruff configuration — CONTRIBUTING.md 7.1 / 7.2.
+# Rule selection is EXPLICIT. `select = ["ALL"]` is forbidden: it silently enables
+# new rules on upgrade, which turns a dependency bump into an unreviewed style change.
+
+target-version = "py312"
+line-length = 88
+src = ["."]
+
+# Ruff formats Python code blocks embedded in Markdown. The governing documents at
+# the repository root (skill.md, architecture.md, roadmap.md, contributing.md,
+# tech_stack.md) are IMMUTABLE constitutions containing illustrative Protocol
+# snippets; reformatting them is forbidden (CONTRIBUTING.md 2.4). Markdown is prose
+# here, not source, so it is excluded from Ruff entirely. Python linting and
+# formatting of qrp/ and tests/ is unaffected.
+extend-exclude = ["*.md"]
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "D",    # pydocstyle
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "S",    # flake8-bandit
+    "PT",   # flake8-pytest-style
+    "T20",  # flake8-print — no `print` in library code (CONTRIBUTING.md 7.1)
+    "RUF",  # Ruff-specific
+]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.mccabe]
+# CONTRIBUTING.md 7.2: cyclomatic complexity 10 warns, 15 blocks. Ruff reports at 10;
+# the hard block at 15 is a review gate, not a lint setting.
+max-complexity = 10
+
+[lint.per-file-ignores]
+# Assertions are the point of a test.
+"tests/*" = ["S101"]
+# Package re-exports are intentional.
+"__init__.py" = ["F401"]
+# The contract-mutation harness MUST invoke lint-imports in a subprocess: running
+# it in-process would resolve `qrp` from the already-imported real package in
+# sys.modules and silently check the wrong tree. The argv is a resolved absolute
+# executable path plus a literal flag, with no user input and no shell. Scoped
+# here as configuration rather than an inline `# noqa`, which CONTRIBUTING.md 13
+# forbids. See docs/adr/0005-contract-mutation-gate.md.
+"tests/architecture/_mutation.py" = ["S603"]

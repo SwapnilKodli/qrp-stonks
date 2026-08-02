@@ -1,0 +1,36 @@
+# Primary Hydra config. The `defaults` list below IS the layer order fixed by
+# ARCHITECTURE.md 13:
+#
+#   defaults -> env profile -> strategy config -> risk profile -> runtime overrides
+#
+# Later entries override earlier ones. `_self_` comes last so values written in
+# this file act as the base layer that every group overrides, and runtime `-o`
+# overrides win over everything.
+#
+# Changing this order changes which value wins without changing any file a
+# reviewer would think to look at, so the order is asserted by test
+# (tests/config/test_settings.py).
+#
+# This directory holds configuration DATA. It is deliberately not a Python
+# package: there is no __init__.py, and nothing here is importable. The code that
+# reads it lives in qrp/config/.
+
+# `_self_` FIRST: this file's own values are the base `defaults` layer, and every
+# group below overrides them. Putting `_self_` last would invert the order — the
+# base layer would win over the env profile, and selecting `env=live` would
+# silently resolve to the dev values.
+defaults:
+  - _self_
+  - env: dev
+  - strategy: none
+  - risk: baseline
+
+# Base layer. Every value here is expected to be overridden by a group above;
+# nothing credential-bearing may appear as an inline value.
+environment: dev
+plane: research
+
+logging:
+  service_name: qrp
+  level: INFO
+  sink: stdout

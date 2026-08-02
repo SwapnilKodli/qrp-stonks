@@ -1,0 +1,22 @@
+# @package _global_
+# Local development profile.
+#
+# Every credential is a Vault REFERENCE, never an inline value. References are
+# safe to commit, safe to hash, and safe to log; values are none of those
+# (ARCHITECTURE.md 14.2). In development the reference resolves from an
+# environment variable via qrp.config.secrets.EnvironmentSecretResolver.
+
+environment: dev
+plane: research
+
+logging:
+  service_name: qrp-dev
+  level: DEBUG
+  sink: stdout
+
+datastores:
+  postgres_dsn: vault://qrp/dev/postgres#dsn
+  clickhouse_url: http://localhost:8123
+  valkey_url: redis://localhost:6379/0
+  object_store_endpoint: http://localhost:9010
+  object_store_credentials: vault://qrp/dev/minio#credentials

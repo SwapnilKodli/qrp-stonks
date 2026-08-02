@@ -1,0 +1,10 @@
+# @package _global_
+# The strategy-configuration layer, third in the ARCHITECTURE.md 13 order.
+#
+# `none` is the empty selection: it establishes the layer's position so that
+# ROADMAP.md P5.1 can add real strategy groups without re-ordering composition.
+# A strategy group added later must also carry its `edge_rationale` — a strategy
+# that cannot say why an inefficiency exists is curve-fitting (skill.md 1).
+
+strategy:
+  name: none

@@ -1,0 +1,51 @@
+# MkDocs Material scaffold (TECH_STACK.md 3.21).
+#
+# Build:  uv run mkdocs build --strict
+# Serve:  uv run mkdocs serve
+
+site_name: QRP — Quantitative Research Platform
+site_description: A quantitative research operating system, not a trading bot.
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        # Diagrams are Mermaid in-repo so they version with the code
+        # (CONTRIBUTING.md 18).
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Architecture Decision Records:
+      - Index: adr/README.md
+      - ADR-0001 Architecture baseline: adr/0001-architecture-baseline.md
+      - ADR-0005 Contract mutation gate: adr/0005-contract-mutation-gate.md

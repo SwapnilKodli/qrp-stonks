@@ -1,0 +1,38 @@
+# Cargo workspace for the QRP hot paths (ARCHITECTURE.md 2.1).
+#
+# Rust is reserved for profiled bottlenecks (CONTRIBUTING.md 7.3, 19). Every crate
+# here is a PLACEHOLDER in ROADMAP.md P0 M0.1: each compiles and exports a trivial
+# function so that the mixed Python/Rust toolchain is proven from commit #1. The
+# real implementations arrive with their owning milestones:
+#   event_engine   -> ROADMAP.md P8.1 (single-monotonic-clock event engine)
+#   order_book     -> ROADMAP.md P8.1 (queue position, partial fills)
+#   decoders       -> ROADMAP.md P2.3 (zero-copy market-data decoding)
+#   intel_decoders -> ROADMAP.md P3.1 (filing and news decoding)
+
+[workspace]
+resolver = "2"
+members = ["event_engine", "order_book", "decoders", "intel_decoders"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# TECH_STACK.md 3.1 and 9: PyO3 0.29+ requires Rust >= 1.83, and the documented
+# compatibility chain is Python 3.12 <-> PyO3 0.29+/maturin (abi3) <-> Rust >= 1.83.
+# See docs/adr/README.md for the open conflict with ROADMAP.md M0.1's ">= 1.64".
+rust-version = "1.83"
+license = "Proprietary"
+publish = false
+
+[workspace.dependencies]
+pyo3 = { version = "0.29", features = ["abi3-py312"] }
+
+# CONTRIBUTING.md 7.3: a panic across the FFI boundary is a process risk, so the
+# panicking shortcuts are denied workspace-wide rather than left to review.
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

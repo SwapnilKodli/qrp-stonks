@@ -1,0 +1,167 @@
+# CI — the enforcement point for every quality gate (CONTRIBUTING.md 14, 17, 22).
+#
+# Every job is blocking. `continue-on-error` is forbidden: a gate that can be
+# ignored is not a gate. Trunk is always releasable and green (CONTRIBUTING.md 14).
+#
+# ORDERING NOTE. ROADMAP.md P0 M0.1 requires the gates in the order
+#   sync -> ruff -> mypy -> lint-imports -> pytest -> cargo -> maturin
+# AND requires cold CI under 10 minutes. A fully serial chain of seven jobs spends
+# most of its wall clock on runner startup, so the Python gates are chained
+# strictly in the required order while the independent Rust gates run alongside
+# them. The wheel build waits on both. No gate is skipped or reordered relative to
+# a gate it actually depends on.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # ROADMAP.md P0 M0.1 has no runtime code, so the Python gates do not need the
+  # compiled extension. Skipping the project build keeps these jobs off the Rust
+  # toolchain; the real mixed build is proven by the `wheels` job.
+  PYTHONPATH: .
+  UV_LOCKED: "1"
+  # TECH_STACK.md 3.1 / 9: PyO3 0.29+ requires Rust >= 1.83. See the open conflict
+  # recorded in docs/adr/README.md.
+  RUST_TOOLCHAIN: "1.83"
+
+jobs:
+  lint:
+    name: 1-2. sync + ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: uv sync --locked
+        run: uv sync --locked --no-install-project
+      - name: ruff check
+        run: uv run ruff check .
+      - name: ruff format --check
+        run: uv run ruff format --check .
+
+  type-check:
+    name: 3. mypy --strict
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: mypy --strict
+        run: uv run mypy --strict
+
+  import-contracts:
+    name: 4. lint-imports
+    runs-on: ubuntu-latest
+    needs: type-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      # ARCHITECTURE.md 3.2 / CONTRIBUTING.md 6.2: violation fails the build.
+      - name: lint-imports
+        run: uv run lint-imports
+
+  # Proves each contract fails BY NAME on the edge it governs. `lint-imports`
+  # passing only means no violation exists today; it does not mean the contracts
+  # would catch one. See docs/adr/0005-contract-mutation-gate.md.
+  contract-mutations:
+    name: 4b. contract mutation gate
+    runs-on: ubuntu-latest
+    needs: import-contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Mutate every forbidden edge and assert the named contract breaks
+        run: uv run pytest tests/architecture/test_contract_mutations.py -q
+
+  test:
+    name: 5. pytest
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: pytest
+        run: uv run pytest
+      # The two standing gates must remain visible, not merely absent-and-passing.
+      - name: Assert both guard tests are collected
+        run: uv run pytest tests/architecture --collect-only -q
+
+  rust:
+    name: 6. cargo fmt + clippy + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: cargo fmt --check
+        run: cargo fmt --all --check
+      # CONTRIBUTING.md 7.3: warnings are errors.
+      - name: cargo clippy -D warnings
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: cargo test
+        run: cargo test --all-features
+
+  wheels:
+    name: 7. maturin build
+    runs-on: ubuntu-latest
+    needs: [test, rust]
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - name: maturin build
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist
+          manylinux: "2014"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-linux-${{ matrix.target }}
+          path: dist

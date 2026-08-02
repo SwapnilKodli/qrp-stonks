@@ -1,0 +1,15 @@
+# @package _global_
+# The risk-profile layer, fourth in the ARCHITECTURE.md 13 order and the last
+# file-based layer before runtime overrides.
+#
+# Deliberately a name only. Position limits, the CVaR/ES budget, drawdown
+# controls and the kill-switch thresholds are ROADMAP.md P7.1: putting them here
+# would place the Risk Engine's policy inside the configuration system, where it
+# could be widened by editing a YAML file rather than by passing the Risk
+# Authority's review.
+#
+# ARCHITECTURE.md 9.3 and skill.md 14: limits are never widened intraday, and
+# retirement criteria are fixed pre-deployment.
+
+risk_profile:
+  name: baseline

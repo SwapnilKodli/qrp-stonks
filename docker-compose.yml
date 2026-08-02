@@ -1,0 +1,107 @@
+# Local development infrastructure (ARCHITECTURE.md 2, TECH_STACK.md 3.19).
+#
+# Provisioning ONLY. ROADMAP.md P0 M0.1 creates no schema, no DDL and no init SQL —
+# schemas arrive with their owning milestones in P2+.
+#
+# Every credential is read from .env. The `:?` form makes a missing variable fail
+# loudly at `docker compose up` rather than silently defaulting to a well-known
+# password (CONTRIBUTING.md 20). Copy .env.example to .env to get started; .env is
+# git-ignored and must never be committed.
+#
+# Image tags are pinned by version. Redis is deliberately absent: TECH_STACK.md
+# 3.14 lists Redis 8.x as Prohibited on licensing grounds and Valkey is Primary.
+
+name: qrp
+
+services:
+  # System of record — entities, orders, experiments, audit (ARCHITECTURE.md 6.1).
+  postgres:
+    image: postgres:17.2-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required; copy .env.example to .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required; copy .env.example to .env}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required; copy .env.example to .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Analytical tier — bars, features, prediction history (ARCHITECTURE.md 6.4).
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:?CLICKHOUSE_USER is required; copy .env.example to .env}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is required; copy .env.example to .env}
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:?CLICKHOUSE_DB is required; copy .env.example to .env}
+    ports:
+      - "${CLICKHOUSE_HTTP_PORT:-8123}:8123"
+      - "${CLICKHOUSE_NATIVE_PORT:-9000}:9000"
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+
+  # Online feature cache and hot state. Valkey, not Redis (TECH_STACK.md 3.14).
+  valkey:
+    image: valkey/valkey:8.0-alpine
+    command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:?VALKEY_PASSWORD is required; copy .env.example to .env}"]
+    ports:
+      - "${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkey-data:/data
+
+  # Durable, replayable event log over the Kafka API (ARCHITECTURE.md 2.7).
+  redpanda:
+    image: redpandadata/redpanda:v24.2.12
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://127.0.0.1:9092
+    ports:
+      - "${REDPANDA_KAFKA_PORT:-9092}:9092"
+      - "${REDPANDA_ADMIN_PORT:-9644}:9644"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+
+  # Low-latency control-plane signals: kill switch, health (ARCHITECTURE.md 2.7).
+  nats:
+    image: nats:2.10-alpine
+    command: ["--jetstream", "--store_dir=/data"]
+    ports:
+      - "${NATS_CLIENT_PORT:-4222}:4222"
+      - "${NATS_MONITOR_PORT:-8222}:8222"
+    volumes:
+      - nats-data:/data
+
+  # S3-compatible object store for the Parquet lake and ArcticDB (ARCHITECTURE.md 2.8).
+  minio:
+    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required; copy .env.example to .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required; copy .env.example to .env}
+    ports:
+      - "${MINIO_API_PORT:-9010}:9000"
+      - "${MINIO_CONSOLE_PORT:-9011}:9001"
+    volumes:
+      - minio-data:/data
+
+volumes:
+  postgres-data:
+  clickhouse-data:
+  valkey-data:
+  redpanda-data:
+  nats-data:
+  minio-data:

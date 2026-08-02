@@ -1,0 +1,23 @@
+# @package _global_
+# Paper-trading profile: live data, simulated fills, same code path as live
+# (ARCHITECTURE.md 4.20). The mandatory stage before any capital is at risk.
+#
+# The plane is `inference`: paper runs the Inference plane's code path, and per
+# ARCHITECTURE.md 18.1 that plane may not read research stores. Each plane has its
+# own service account and secrets scope, so the references below are scoped to
+# paper and must not resolve to live credentials.
+
+environment: paper
+plane: inference
+
+logging:
+  service_name: qrp-paper
+  level: INFO
+  sink: stdout
+
+datastores:
+  postgres_dsn: vault://qrp/paper/postgres#dsn
+  clickhouse_url: http://clickhouse.paper.internal:8123
+  valkey_url: redis://valkey.paper.internal:6379/0
+  object_store_endpoint: https://minio.paper.internal
+  object_store_credentials: vault://qrp/paper/minio#credentials

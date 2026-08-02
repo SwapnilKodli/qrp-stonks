@@ -1,0 +1,30 @@
+# @package _global_
+# Live profile — real capital.
+#
+# `level: INFO`, never DEBUG. Debug logging in the live plane raises the odds of
+# a payload reaching a sink that the redactor has to catch, and the redactor is a
+# defence, not a licence.
+#
+# Every credential is a Vault reference scoped to the live plane's service
+# account. Per ARCHITECTURE.md 18.2 the Inference plane's credentials cannot read
+# research stores and research credentials cannot reach a broker; these references
+# must resolve only within that scope.
+#
+# Promotion to this profile requires four-eyes approval and an immutable
+# validation_history row (ARCHITECTURE.md 18.2, ROADMAP.md P11.1). Editing this
+# file is not a substitute for that gate.
+
+environment: live
+plane: inference
+
+logging:
+  service_name: qrp-live
+  level: INFO
+  sink: stdout
+
+datastores:
+  postgres_dsn: vault://qrp/live/postgres#dsn
+  clickhouse_url: https://clickhouse.live.internal:8443
+  valkey_url: rediss://valkey.live.internal:6379/0
+  object_store_endpoint: https://minio.live.internal
+  object_store_credentials: vault://qrp/live/minio#credentials

@@ -1,0 +1,179 @@
+"""Typed configuration models.
+
+Every model sets ``extra="forbid"``. A typo'd key is an error, never a silent
+no-op: a mistyped ``max_grosss_exposure`` that is quietly ignored leaves the
+platform running on a default nobody chose, and the failure surfaces as unexpected
+behaviour rather than as a load error (CONTRIBUTING.md 7.1).
+
+Models are frozen. A configuration that can be mutated after resolution no longer
+matches the ``config_hash`` bound to the run's lineage records, which would break
+reproducibility silently (ARCHITECTURE.md 13).
+
+**Secrets are never inline values.** Credential-bearing fields hold a Vault
+*reference* (``vault://path#field``); the value is resolved at runtime and never
+persisted, logged, or hashed (ARCHITECTURE.md 14.2).
+"""
+
+from __future__ import annotations
+
+import re
+from enum import StrEnum
+from typing import Annotated, Final
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from qrp.core.logging import LogLevel
+
+#: A Vault secret reference: scheme, path, then the field within the secret.
+#: Anchored so that an inline credential cannot pass validation by prefixing it.
+VAULT_REFERENCE_PATTERN: Final = r"^vault://[A-Za-z0-9_\-./]+#[A-Za-z0-9_\-.]+$"
+
+_SECRET_REFERENCE_RE: Final = re.compile(VAULT_REFERENCE_PATTERN)
+
+#: A credential-bearing setting. Holds a reference, never a value.
+SecretRef = Annotated[str, StringConstraints(pattern=VAULT_REFERENCE_PATTERN)]
+
+
+def is_secret_reference(value: str) -> bool:
+    """Report whether a string is a well-formed secret reference.
+
+    Args:
+        value: The string to test.
+
+    Returns:
+        ``True`` if the value matches :data:`VAULT_REFERENCE_PATTERN`.
+    """
+    return bool(_SECRET_REFERENCE_RE.match(value))
+
+
+class Environment(StrEnum):
+    """Deployment environment, which selects the Hydra ``env`` config group."""
+
+    DEV = "dev"
+    PAPER = "paper"
+    LIVE = "live"
+
+
+class Plane(StrEnum):
+    """One of the Five Independent Planes (ARCHITECTURE.md 18).
+
+    Each plane runs as its own process group with its own service account and
+    secrets scope, so the plane a process declares determines what it may read.
+    """
+
+    INFERENCE = "inference"
+    LEARNING = "learning"
+    RESEARCH = "research"
+    VALIDATION = "validation"
+    DEPLOYMENT = "deployment"
+
+
+class LogSink(StrEnum):
+    """Where structured records are written.
+
+    Exporter-backed sinks arrive at ROADMAP.md P13.1; this milestone writes JSON
+    lines to a stream and performs no network egress.
+    """
+
+    STDOUT = "stdout"
+    STDERR = "stderr"
+
+
+class _StrictModel(BaseModel):
+    """Base for configuration groups: frozen, and hostile to unknown keys."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, use_enum_values=False)
+
+
+class LoggingSettings(_StrictModel):
+    """Structured-logging configuration.
+
+    Attributes:
+        service_name: Emitting service name, recorded on every log line. Required:
+            an unnamed service cannot be attributed in a shared log store.
+        level: Minimum severity emitted.
+        sink: Destination stream.
+    """
+
+    service_name: str
+    level: LogLevel = LogLevel.INFO
+    sink: LogSink = LogSink.STDOUT
+
+
+class DataStoreSettings(_StrictModel):
+    """Connection settings for the platform's stores.
+
+    Credential-bearing fields hold Vault references. Non-secret endpoints are
+    plain values so they remain visible in the hashed configuration.
+
+    Attributes:
+        postgres_dsn: Reference to the PostgreSQL DSN.
+        clickhouse_url: ClickHouse HTTP endpoint.
+        valkey_url: Valkey endpoint.
+        object_store_endpoint: S3-compatible object-store endpoint.
+        object_store_credentials: Reference to the object-store credentials.
+    """
+
+    postgres_dsn: SecretRef
+    clickhouse_url: str
+    valkey_url: str
+    object_store_endpoint: str
+    object_store_credentials: SecretRef
+
+
+class StrategySettings(_StrictModel):
+    """The strategy-configuration layer.
+
+    A placeholder group at ROADMAP.md P1.2: it establishes the layer's position in
+    the composition order so P5.1 can populate it without re-ordering anything.
+
+    Attributes:
+        name: Identifier of the strategy configuration in force.
+    """
+
+    name: str
+
+
+class RiskProfileSettings(_StrictModel):
+    """The risk-profile layer.
+
+    A placeholder group. Actual limits, the CVaR budget and the kill-switch
+    thresholds are ROADMAP.md P7.1; declaring them here would be implementing the
+    Risk Engine's policy inside the configuration system.
+
+    Attributes:
+        name: Identifier of the risk profile in force.
+    """
+
+    name: str
+
+
+class QRPSettings(BaseSettings):
+    """The fully resolved platform configuration.
+
+    Environment variables use the ``QRP_`` prefix and ``__`` to descend into
+    nested groups, e.g. ``QRP_LOGGING__LEVEL=DEBUG``.
+
+    Attributes:
+        environment: Deployment environment.
+        plane: The plane this process belongs to.
+        logging: Structured-logging configuration.
+        datastores: Store connection settings.
+        strategy: Strategy-configuration layer.
+        risk_profile: Risk-profile layer.
+    """
+
+    model_config = SettingsConfigDict(
+        extra="forbid",
+        frozen=True,
+        env_prefix="QRP_",
+        env_nested_delimiter="__",
+    )
+
+    environment: Environment
+    plane: Plane
+    logging: LoggingSettings
+    datastores: DataStoreSettings
+    strategy: StrategySettings
+    risk_profile: RiskProfileSettings
