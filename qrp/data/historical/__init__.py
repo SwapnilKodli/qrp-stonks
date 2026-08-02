@@ -15,6 +15,7 @@ from __future__ import annotations
 from qrp.data.historical.arctic_store import (
     ACTIONS_LIBRARY,
     ADJUSTABLE_COLUMNS,
+    ANNOTATIONS_LIBRARY,
     PRICES_LIBRARY,
     UNIVERSE_LIBRARY,
     ArcticHistoricalStore,
@@ -54,6 +55,7 @@ from qrp.data.historical.universe import (
 __all__ = [
     "ACTIONS_LIBRARY",
     "ADJUSTABLE_COLUMNS",
+    "ANNOTATIONS_LIBRARY",
     "AVAILABLE_TS",
     "BITEMPORAL_COLUMNS",
     "EVENT_TS",

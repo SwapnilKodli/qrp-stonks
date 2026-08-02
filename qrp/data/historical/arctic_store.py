@@ -45,6 +45,7 @@ from qrp.core.event import Timestamp, require_utc
 from qrp.core.exceptions import InvariantViolationError
 from qrp.core.instrument import Instrument, InstrumentId
 from qrp.core.logging import LoggerPort
+from qrp.data.cleaning.annotations import apply_annotations
 from qrp.data.historical.audit import (
     Lineage,
     ReadAuditRecord,
@@ -76,6 +77,10 @@ from qrp.data.historical.universe import (
 PRICES_LIBRARY: Final = "prices"
 UNIVERSE_LIBRARY: Final = "universe"
 ACTIONS_LIBRARY: Final = "actions"
+
+#: Cleaning annotations (ROADMAP.md P2.2). Separate from prices by design: an
+#: annotation is a fact *about* a row, never an edit *to* it.
+ANNOTATIONS_LIBRARY: Final = "annotations"
 
 #: The single symbol under which membership history is stored. Membership is one
 #: append-only log for the whole universe, not per-instrument.
@@ -379,6 +384,87 @@ class ArcticHistoricalStore:
             ),
             asof,
         )
+
+    # --- cleaning annotations ----------------------------------------------
+
+    def write_annotations(self, instrument: Instrument, frame: pl.DataFrame) -> int:
+        """Store a new immutable version of an instrument's cleaning annotations.
+
+        Annotations are facts about rows, not edits to them: the price library is
+        never touched by this call. Corrections are new versions, so an annotation
+        set can be revised without losing what an earlier run concluded.
+
+        The frame is validated with :func:`validate_schema` rather than
+        :func:`validate_observation`, because an annotation is an observation
+        *about* data whose knowability is its own — a rule can only fire once the
+        row it judges is knowable, so ``available_ts`` is never before the target's
+        ``event_ts`` by construction, but the two are not otherwise ordered.
+
+        Args:
+            instrument: The instrument the annotations concern.
+            frame: An annotation frame carrying the bitemporal triple.
+
+        Returns:
+            The version number assigned.
+        """
+        validate_schema(frame)
+        version = self._append_version(ANNOTATIONS_LIBRARY, instrument.figi, frame)
+        earliest, latest = _event_ts_bounds(frame)
+        emit_write_audit(
+            self.logger,
+            WriteAuditRecord(
+                symbol=instrument.figi,
+                library=self.location.library_for(ANNOTATIONS_LIBRARY),
+                version=version,
+                row_count=frame.height,
+                earliest_event_ts=earliest,
+                latest_event_ts=latest,
+                written_at=self.clock.now(),
+                lineage=self.lineage,
+            ),
+        )
+        return version
+
+    def annotations_asof(self, instrument: Instrument, asof: Timestamp) -> pl.DataFrame:
+        """Return the annotations knowable at a decision instant.
+
+        An annotation created after ``asof`` is invisible here, exactly as a
+        corporate action announced after ``asof`` is: a cleaning conclusion reached
+        last week cannot retroactively have been available to a decision made last
+        year.
+
+        Args:
+            instrument: The instrument to read.
+            asof: The decision instant. Mandatory; no default.
+
+        Returns:
+            The knowable annotations, or an empty frame.
+        """
+        require_utc(asof, "asof")
+        return filter_knowable(
+            self._read_version(ANNOTATIONS_LIBRARY, instrument.figi, tx_asof=None), asof
+        )
+
+    def read_annotated(
+        self, instrument: Instrument, asof: Timestamp, *, adjusted: bool
+    ) -> pl.DataFrame:
+        """Read prices with the cleaning flags knowable at ``asof`` attached.
+
+        Raw values are returned untouched; the flags are computed on the way out.
+        Both the bars and the annotations are filtered on knowability first, so
+        neither a late bar nor a late annotation can reach the caller.
+
+        Args:
+            instrument: The instrument to read.
+            asof: The decision instant. Mandatory and without a default.
+            adjusted: Whether to apply corporate-action factors knowable at
+                ``asof``. Required, not defaulted.
+
+        Returns:
+            The knowable bars with a flag column attached.
+        """
+        bars = self.read(instrument, asof, adjusted=adjusted)
+        return apply_annotations(bars, self.annotations_asof(instrument, asof))
 
     # --- corporate actions -------------------------------------------------
 

@@ -58,3 +58,8 @@ max-complexity = 10
 # literal script, with no user input and no shell. Same mechanism and rationale as
 # the mutation harness above.
 "tests/data/historical/test_golden_master.py" = ["S603"]
+# Same mechanism and rationale for the cleaning pipeline: determinism that holds
+# only inside one interpreter is not determinism, and only a fresh process can
+# rule out a cached frame, an import-order dependency or a hash seed. argv is
+# `sys.executable` plus a literal script, with no user input and no shell.
+"tests/data/cleaning/test_properties.py" = ["S603"]

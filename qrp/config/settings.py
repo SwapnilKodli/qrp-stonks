@@ -17,6 +17,7 @@ persisted, logged, or hashed (ARCHITECTURE.md 14.2).
 from __future__ import annotations
 
 import re
+from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Final
 
@@ -144,6 +145,29 @@ class HistoricalStoreSettings(_StrictModel):
     credentials: SecretRef
 
 
+class DataQualitySettings(_StrictModel):
+    """Cleaning and validation thresholds (ROADMAP.md P2.2).
+
+    Every value here is configuration rather than a constant in code. A daily-bar
+    pipeline and a minute-bar pipeline disagree about what "stale" means, and a
+    threshold hardcoded for one is silently wrong for the other.
+
+    Attributes:
+        max_staleness_seconds: How old the newest knowable row may be, measured
+            against ``asof`` rather than the wall clock, so the check means the
+            same thing in a backtest as in production.
+        trailing_window_bars: Bars in the trailing band the outlier rule compares
+            against. Strictly preceding the row under test.
+        trailing_deviation_threshold: Relative deviation from the trailing median
+            above which a row is **flagged for review** — never corrected or
+            deleted, because a large move is usually a real event (`skill.md` §3).
+    """
+
+    max_staleness_seconds: int
+    trailing_window_bars: int
+    trailing_deviation_threshold: Decimal
+
+
 class StrategySettings(_StrictModel):
     """The strategy-configuration layer.
 
@@ -183,6 +207,7 @@ class QRPSettings(BaseSettings):
         logging: Structured-logging configuration.
         datastores: Store connection settings.
         historical_store: Point-in-time store location (ROADMAP.md P2.1).
+        data_quality: Cleaning and validation thresholds (ROADMAP.md P2.2).
         strategy: Strategy-configuration layer.
         risk_profile: Risk-profile layer.
     """
@@ -199,5 +224,6 @@ class QRPSettings(BaseSettings):
     logging: LoggingSettings
     datastores: DataStoreSettings
     historical_store: HistoricalStoreSettings
+    data_quality: DataQualitySettings
     strategy: StrategySettings
     risk_profile: RiskProfileSettings

@@ -34,3 +34,8 @@ historical_store:
   bucket: qrp-historical-live
   namespace: live
   credentials: vault://qrp/live/minio#credentials
+
+data_quality:
+  max_staleness_seconds: 86400
+  trailing_window_bars: 20
+  trailing_deviation_threshold: '0.25'

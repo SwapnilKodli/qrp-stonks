@@ -23,8 +23,9 @@ retired knowledge are preserved rather than discarded.
 | [0009](0009-value-object-idiom.md) | Value-object idiom | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
 | [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **Proposed** | Choose a resolution for the risk-veto and partial-fill gaps |
 | [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | **Proposed** | Select a driver, SQL toolkit and migration tool for `TECH_STACK.md` §3.5 |
+| [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | **Proposed** | Ratify the placement, and accept that the learning plane is outside its reach |
 
-All nine open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4). None
+All ten open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4). None
 was ratified by its author.
 
 ### Number allocation
@@ -32,7 +33,7 @@ was ratified by its author.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004.
+the repository layout, which is 0004. The next free number is **0015**.
 
 ## Open / proposed, not yet authored
 

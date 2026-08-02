@@ -26,3 +26,8 @@ historical_store:
   bucket: qrp-historical-dev
   namespace: dev
   credentials: vault://qrp/dev/minio#credentials
+
+data_quality:
+  max_staleness_seconds: 86400
+  trailing_window_bars: 20
+  trailing_deviation_threshold: '0.25'

@@ -56,7 +56,9 @@ nav:
       - ADR-0009 Value-object idiom: adr/0009-value-object-idiom.md
       - ADR-0010 Order FSM missing edges: adr/0010-order-fsm-missing-edges.md
       - ADR-0012 Postgres driver and migrations: adr/0012-postgres-driver-and-migrations.md
+      - ADR-0013 Leakage guard placement: adr/0013-leakage-guard-placement.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
   - Historical store: historical_store.md
+  - Data cleaning and the leakage guard: data_cleaning.md

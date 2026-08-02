@@ -6,8 +6,23 @@ deploys, monitors and retires strategies while making look-ahead bias, data
 leakage, overfitting and cost-blind backtesting structurally impossible.
 
 !!! note "Current state"
-    `ROADMAP.md` P0 M0.1 — an empty-but-working monorepo that already enforces
-    every architectural boundary. There is deliberately zero business logic.
+    `ROADMAP.md` P2 M2.2 — the data plane's ingestion boundary. The bitemporal
+    point-in-time store (P2.1) is joined by non-destructive cleaning and the
+    platform-wide leakage guard (P2.2). Every architectural boundary has been
+    enforced since commit #1.
+
+## Guides
+
+- **[Domain glossary](domain.md)** — the ubiquitous language and every kernel
+  invariant.
+- **[Configuration](configuration.md)** — layering order, `config_hash`, secret
+  references.
+- **[Logging](logging.md)** — mandatory lineage fields and the redaction
+  guarantee.
+- **[Historical store](historical_store.md)** — the bitemporal model and the two
+  temporal axes.
+- **[Data cleaning and the leakage guard](data_cleaning.md)** — why cleaning
+  annotates rather than mutates, and the guard every later producer reuses.
 
 ## Start here
 

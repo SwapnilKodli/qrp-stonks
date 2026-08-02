@@ -43,6 +43,7 @@ from qrp.config.secrets import (
     SecretResolverPort,
 )
 from qrp.config.settings import (
+    DataQualitySettings,
     DataStoreSettings,
     Environment,
     HistoricalStoreSettings,
@@ -63,6 +64,7 @@ __all__ = [
     "UNCORRELATED",
     "ConfigHashResult",
     "Container",
+    "DataQualitySettings",
     "DataStoreSettings",
     "Environment",
     "EnvironmentSecretResolver",
