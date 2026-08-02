@@ -48,4 +48,13 @@ nav:
   - Architecture Decision Records:
       - Index: adr/README.md
       - ADR-0001 Architecture baseline: adr/0001-architecture-baseline.md
+      - ADR-0002 Rust toolchain floor: adr/0002-rust-toolchain-floor.md
+      - ADR-0004 Repository layout: adr/0004-repository-layout.md
       - ADR-0005 Contract mutation gate: adr/0005-contract-mutation-gate.md
+      - ADR-0006 Configuration code/data split: adr/0006-configuration-code-data-split.md
+      - ADR-0008 Ports and adapters split: adr/0008-port-protocol-adapter-split.md
+      - ADR-0009 Value-object idiom: adr/0009-value-object-idiom.md
+      - ADR-0010 Order FSM missing edges: adr/0010-order-fsm-missing-edges.md
+  - Configuration: configuration.md
+  - Logging: logging.md
+  - Domain glossary: domain.md

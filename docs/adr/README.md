@@ -12,10 +12,26 @@ retired knowledge are preserved rather than discarded.
 
 ## Index
 
-| ADR | Title | Status |
-|---|---|---|
-| [0001](0001-architecture-baseline.md) | Architecture baseline | Accepted |
-| [0005](0005-contract-mutation-gate.md) | Import-contract mutation gate | **Proposed** — awaiting tri-Authority ratification |
+| ADR | Title | Status | Decision requested |
+|---|---|---|---|
+| [0001](0001-architecture-baseline.md) | Architecture baseline | Accepted | — |
+| [0002](0002-rust-toolchain-floor.md) | Rust toolchain floor | **Proposed** | Amend `ROADMAP.md` M0.1 from "≥1.64" to "≥1.83" |
+| [0004](0004-repository-layout.md) | Repository layout (D2) | **Proposed** | Ratify the flat layout, or direct a move to `src/qrp/` now |
+| [0005](0005-contract-mutation-gate.md) | Import-contract mutation gate | **Proposed** | Ratify a sixth CI gate; decide `dashboard → reporting` |
+| [0006](0006-configuration-code-data-split.md) | Configuration code/data split | **Proposed** | Ratify `qrp/config/` code vs root `config/` data |
+| [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | **Proposed** | Ratify as the standing pattern for all ports |
+| [0009](0009-value-object-idiom.md) | Value-object idiom | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
+| [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **Proposed** | Choose a resolution for the risk-veto and partial-fill gaps |
+
+All eight open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4). None
+was ratified by its author.
+
+### Number allocation
+
+Numbers are allocated from this index, skipping those reserved below for
+`TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
+reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
+the repository layout, which is 0004.
 
 ## Open / proposed, not yet authored
 
@@ -23,32 +39,9 @@ These are recorded here so they are not lost between sessions. Authoring them
 requires the relevant Authority; they are **not** in scope for the milestone that
 surfaced them.
 
-### ADR-0002 — Rust toolchain floor (**blocking conflict, raised at P0 M0.1**)
+All records surfaced through Phase 1 have now been authored; see the index above.
 
-Two governing documents disagree on the minimum Rust toolchain:
-
-| Document | Statement |
-|---|---|
-| `ROADMAP.md` P0 M0.1 → *Failure Modes* | "maturin/PyO3 toolchain mismatch (**pin Rust ≥1.64**/manylinux2014)" |
-| `TECH_STACK.md` §3.1 (Primary) | "Rust hot paths via PyO3/maturin (**PyO3 0.29+ requires Rust ≥1.83**; supports abi3 and free-threaded abi3t)" |
-
-`TECH_STACK.md` §9 restates the constraint as a load-bearing compatibility chain:
-"Python 3.12 ↔ PyO3 0.29+/maturin (abi3) ↔ Rust ≥1.83".
-
-**Interim resolution applied:** `rust/Cargo.toml` pins `rust-version = "1.83"` —
-the stricter of the two constraints, and the only value that cannot violate
-either document, since a toolchain satisfying ≥1.83 also satisfies ≥1.64.
-
-**Proposed decision:** amend `ROADMAP.md` P0 M0.1 *Failure Modes* to read
-"pin Rust ≥1.83/manylinux2014", matching the PyO3 version selected in
-`TECH_STACK.md` §3.1. The "≥1.64" figure appears to predate the PyO3 0.29
-selection and is not achievable alongside it.
-
-**Why this is not resolved here:** `ROADMAP.md` is a constitution. Amending one
-requires sign-off from all three of the Architecture, Research and Engineering
-Authorities (`CONTRIBUTING.md` §2.4), which is outside the scope of P0 M0.1.
-
-### Flagged by `TECH_STACK.md` *Recommendations*, Stage 1
+### Reserved by `TECH_STACK.md` *Recommendations*, Stage 1
 
 | ADR | Subject | Trigger |
 |---|---|---|

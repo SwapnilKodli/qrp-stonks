@@ -132,6 +132,37 @@ degrade to checking nothing — the failure mode this ADR exists to prevent.
   prefers the permissive reading, both `.importlinter` and these cases change
   together — which is precisely the reviewable coupling this gate creates.
 
+## Addendum (Phase 1 closeout) — one sibling pair needs an explicit answer
+
+The stricter reading above was adopted as a default. One case under it is likely
+to be contested, and should be decided deliberately rather than inherited from a
+delimiter character:
+
+**May `dashboard` import `reporting`?**
+
+`ARCHITECTURE.md` §3.2 places `dashboard`, `reporting` and `monitoring` in a
+single layer (`K[dashboard/reporting/monitoring] --> J`) and says nothing about
+whether they may import one another. Contract 5 currently uses `|`, which forbids
+it, and `test_forbidden_edge_breaks_its_named_contract[dashboard-imports-reporting]`
+asserts that.
+
+That is defensible on SRP grounds, but a `ROADMAP.md` P13.1 dashboard rendering a
+tearsheet almost certainly wants what `reporting` already produces (`ARCHITECTURE.md`
+§4.25: tearsheets, DSR/PBO reports). Under the current contract it would have to
+duplicate that logic or route it through `live`/`paper`, and duplicated knowledge
+is the anti-pattern `CONTRIBUTING.md` §23 names first.
+
+**Decision requested:** either
+
+- **confirm the strict reading** — the outer-shell packages stay mutually
+  independent, and P13 composes them at a runtime root rather than by import; or
+- **relax that one layer to `:`** — permitting sibling imports among
+  `dashboard`, `reporting`, `monitoring` and `analytics`, and updating the
+  corresponding mutation case in the same commit.
+
+Deciding now is cheap; deciding at P13, with a dashboard already written against
+whichever assumption its author made, is not.
+
 ## References
 
 - `skill.md` — Core Axiom 6, §18
