@@ -25,7 +25,11 @@ AGE-specific evidence ADR-0012 could not, because AGE was out of scope when it
 was filed. It carries measured driver spikes against a real AGE database and a
 finding the roadmap has not costed: **no published image provides PostgreSQL 17
 with both AGE and pgvector**, so M3.3 has an unmet infrastructure prerequisite
-whichever way ADR-0012 lands.
+whichever way ADR-0012 lands. **[ADR-0017](0017-postgres-age-pgvector-image.md)**
+files that collision as a decision: both extensions turn out to be PGDG *packages*
+installable onto the approved PG17 base, and a measured 2-hop traversal shows
+plain SQL meeting the §20 latency budget with ~100× headroom where AGE consumes
+39% of it at 1% of the scale.
 
 ## Index
 
@@ -42,8 +46,9 @@ whichever way ADR-0012 lands.
 | [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | **Proposed** | Select a driver, SQL toolkit and migration tool for `TECH_STACK.md` §3.5 |
 | [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | **Proposed** | Ratify the placement, and accept that the learning plane is outside its reach |
 | [0015](0015-kafka-client-selection.md) | Python client for the Redpanda / Kafka-API log | **Proposed** | Select the client (`aiokafka` recommended), or defer to P13's measured volumes |
+| [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | **Proposed** | Choose the image, and whether AGE is load-bearing; also blocks M3.3 |
 
-All eleven open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
+All twelve open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
 None was ratified by its author.
 
 **ADR-0013 needs ratification before P12.** It records a real tension rather than
@@ -56,7 +61,7 @@ purity contract. Nothing before P12 is blocked by it; P12 is.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0017**.
+the repository layout, which is 0004. The next free number is **0018**.
 
 ## Open / proposed, not yet authored
 

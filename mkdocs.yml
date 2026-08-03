@@ -60,6 +60,7 @@ nav:
       - ADR-0012 Postgres driver and migrations: adr/0012-postgres-driver-and-migrations.md
       - ADR-0013 Leakage guard placement: adr/0013-leakage-guard-placement.md
       - ADR-0015 Kafka client selection: adr/0015-kafka-client-selection.md
+      - ADR-0017 PostgreSQL/AGE/pgvector image: adr/0017-postgres-age-pgvector-image.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md

@@ -1,0 +1,363 @@
+# ADR-0017: Obtaining PostgreSQL 17 with both Apache AGE and pgvector
+
+**Status: Proposed** — awaiting tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
+Not ratified by its author.
+
+**Date:** 2026-08-04 · **Raised at:** the [ADR-0012 Decision
+Brief](0012-DECISION-BRIEF.md) §2 · **Blocks:** `ROADMAP.md` P3 M3.3
+
+- **Decision requested:** *How does the platform obtain a single PostgreSQL
+  instance carrying both Apache AGE and pgvector — and, given the evidence
+  below, does it still need AGE at all?*
+
+## Context
+
+`ARCHITECTURE.md` §6.4 places `knowledge_graph_nodes`,
+`knowledge_graph_edges`, `edgelog.kg_edge_events` **and** `research_memory`
+(pgvector + HNSW) in one PostgreSQL system of record. §20 requires AGE.
+`TECH_STACK.md` §3.5 approves PostgreSQL 17.
+
+The ADR-0012 brief found that **no published image satisfies all three** and
+recommended a separate ADR. This is that ADR. It re-verified the finding, and
+then probed one thing the brief did not: **package** availability, as distinct
+from **image** availability.
+
+That probe changes the answer.
+
+---
+
+## 1. The image matrix, re-verified
+
+Re-measured on 2026-08-04 by starting each image and querying
+`pg_available_extensions`. **No drift** from the ADR-0012 brief.
+
+| Image | PostgreSQL | `age` | `vector` |
+|---|---|---|---|
+| `postgres:17.2-bookworm` — what compose runs | 17.2 | absent | absent |
+| `apache/age:latest` | 18.1 | 1.7.0 | absent |
+| `pgvector/pgvector:pg17` | 17.10 | absent | 0.8.x |
+
+**The finding stands at the image level and dissolves at the package level.**
+Both extensions are published by PGDG for PostgreSQL 17 and are installable into
+the stock image with `apt-get`:
+
+```
+postgresql-17-age       Candidate: 1.7.0~rc0-1.pgdg12+1
+postgresql-17-pgvector  Candidate: 0.8.6-1.pgdg12+1
+```
+
+Installed into a throwaway `postgres:17.2-bookworm` container, both create and
+load cleanly:
+
+```
+age    1.7.0
+vector 0.8.6
+```
+
+So **Option 1 (custom image) is a two-line Dockerfile, not a source build.** That
+is a materially different cost from the one the 0012 brief assumed, and it is the
+first thing an Authority should know.
+
+**One caveat, stated plainly:** the PGDG package for AGE on PG17 is versioned
+`1.7.0~rc0` — a **release candidate**. `pg_extension` reports `1.7.0`, but the
+Debian packaging says release candidate, and this would be the system of record.
+
+---
+
+## 2. Method
+
+| | |
+|---|---|
+| CPU | Intel Core i7-10510U @ 1.80 GHz, 4 cores / 8 threads |
+| RAM | 15.8 GB |
+| OS | Windows 10 Enterprise 19045 · Docker 29.4.1 |
+| Database | throwaway `postgres:17.2-bookworm` container, port 5441 |
+| Client | psycopg 3.3.4 in a throwaway `uv run --no-project` environment |
+
+**A single laptop, one run per configuration.** Ratios are what the decision
+turns on; absolute figures are indicative, not production capacity. Run-to-run
+variance was visible (the recursive-CTE median at the 250k scale moved between
+1.09 ms and 3.53 ms across two runs) and is reported rather than smoothed.
+
+All spikes lived under `spikes/adr-0017/` and **have been deleted**;
+`pyproject.toml` and `uv.lock` are byte-identical to their pre-task state.
+
+---
+
+## 3. The measurement that reframes the decision
+
+`ARCHITECTURE.md` §20 makes the **edge log the source of truth and the AGE graph
+a projection of it**, and budgets a 2-hop as-of traversal at **sub-100 ms**. So
+the question "do we need AGE" is empirical, and the 0012 brief left it open.
+
+### 3.1 Plain PostgreSQL 17, recursive CTE over the edge log
+
+Synthetic `kg_edge_events` shaped per §6.4 — `event_ts`/`available_ts`/`tx_ts`,
+BRIN index, plus 5% retractions so the as-of projection does real work. Two query
+shapes, 12 random start nodes each.
+
+| Scale | Naive median / p95 | **Targeted median / p95** | Meets 100 ms |
+|---|---|---|---|
+| 10k nodes / 50k edges | 42.8 / 52.4 ms | **1.25 / 1.69 ms** | yes |
+| 50k nodes / 250k edges | 206.7 / 266.2 ms | **3.53 / 7.06 ms** | yes |
+| **100k nodes / 1M edges** | 1511.7 / 1817.5 ms | **0.95 / 1.45 ms** | **yes** |
+
+The *naive* shape materialises the whole as-of projection before traversing and
+degrades badly — which is instructive, not a defect of PostgreSQL. The
+**targeted** shape pushes the as-of filter into a `LATERAL` per hop against a
+covering index and stays near a millisecond at a million edges.
+
+**Plain PostgreSQL answers §20's traversal ~100× inside budget at 1M edges.**
+
+### 3.2 Apache AGE 1.7.0 on PostgreSQL 17, same question
+
+Reduced to **2k nodes / 10k edges** — one-hundredth the largest CTE scale —
+because a first attempt at 10k/50k did not complete in ten minutes.
+
+| Measurement | Result |
+|---|---|
+| AGE functions on PG17 (`create_graph`, `CREATE`, `MATCH`) | **yes** |
+| Node load, 2 000 nodes | 0.02 s |
+| **Edge load, 10 000 edges** | **56.06 s — 178 edges/second** |
+| 2-hop traversal, median / p95 | **39.27 / 69.27 ms** |
+| Meets sub-100 ms at this scale | yes |
+
+### 3.3 What the comparison says
+
+At **one-hundredth the scale**, AGE's traversal is **~40× slower** than the
+plain-SQL equivalent (39 ms vs 0.95 ms), and it consumes 39% of the §20 latency
+budget where plain SQL consumes 1%.
+
+The ingest gap is starker. AGE edge creation via `MATCH … CREATE` ran at **178
+edges/second**. The append-only edge log, loaded by `COPY` through psycopg,
+measured **118 473 rows/second** in the ADR-0012 brief — **three orders of
+magnitude** apart.
+
+*Two honest qualifications.* The scales differ, and the AGE figure is at the
+**easier** scale, so the gap is a lower bound rather than an exaggeration. And
+AGE's ingest cost is specific to Cypher `MATCH … CREATE`; a bulk loader writing
+AGE's underlying tables directly might do far better. **That alternative was not
+tested — UNVERIFIED** (§7).
+
+### 3.4 The guarantee that motivates one database — confirmed
+
+`TECH_STACK.md` §3.13 chose pgvector over a dedicated vector store for
+single-transaction consistency with `research_memory`. Measured on the combined
+PG17 image: a Cypher `CREATE` and a pgvector `INSERT` issued in **one
+transaction**, then rolled back, left **neither** behind — graph rows after
+rollback: 0; vector rows: unchanged at 2.
+
+So the combined image genuinely delivers what §6.4 assumes. **That is an
+argument for the custom image and against splitting the databases**, and it holds
+whether or not AGE is retained.
+
+---
+
+## 4. Options
+
+### Option 1 — Custom image: PG17 + AGE + pgvector
+
+A Dockerfile over `postgres:17.2-bookworm` installing both PGDG packages.
+
+- **For:** satisfies `TECH_STACK.md` §3.5, §20 and §6.4 simultaneously and with
+  no constitutional amendment. Measured to work, including cross-extension
+  transactional consistency (§3.4). Two lines.
+- **Against:** the project now owns an image — a supply-chain surface, a CI build
+  step, and responsibility for rebuilding on PG17 patch releases. The AGE package
+  is an **RC** (§1). `ARCHITECTURE.md` §3.1 does not list a `docker/` directory,
+  so placement needs a decision.
+
+### Option 2 — Adopt PostgreSQL 18 with `apache/age:latest`
+
+- **For:** no build; AGE is first-party there.
+- **Against:** **requires amending `TECH_STACK.md` §3.5** — a constitutional
+  change in its own right. And it **does not solve the problem**: that image has
+  no pgvector, so §6.4 still fails and a build step returns anyway. It trades a
+  Dockerfile for a constitutional amendment *and still needs the Dockerfile*.
+- *This option is dominated by Option 1 and is recorded only so the Authority can
+  see it was considered.*
+
+### Option 3 — Split the databases
+
+AGE in one instance, pgvector in another.
+
+- **For:** each runs a stock image.
+- **Against:** **destroys the guarantee §3.4 just confirmed.** A
+  `research_memory` row and the graph edges that justify it could no longer be
+  written in one transaction, so a crash between them leaves a claim citing
+  evidence that does not exist — precisely the inconsistency
+  `TECH_STACK.md` §3.13 chose pgvector to avoid. It also forfeits any join
+  between the graph and research memory, and doubles the operational surface.
+
+### Option 4 — Defer pgvector
+
+AGE now; pgvector at P12.
+
+- **For:** M3.3 unblocked with `apache/age:latest` and no build.
+- **Against:** the collision returns at P12 **unchanged**, against a larger
+  codebase, plus a PG18-vs-PG17 amendment in the meantime. Deferral here makes
+  the decision later, not cheaper.
+
+### Option 5 — Do not adopt AGE; project the edge log with SQL
+
+`TECH_STACK.md` §3.12 names Postgres recursive CTEs over the edge log as an
+Approved Alternative and Neo4j as the sanctioned escape hatch. §20 makes the edge
+log the source of truth and AGE a **projection**, so this is a bounded swap by
+design.
+
+- **For:** stock `postgres:17.2-bookworm` plus the pgvector package — **no AGE
+  package, no RC dependency, no Cypher, no `agtype`**. Measured ~1 ms p95 at 1M
+  edges (§3.1), ~100× inside the §20 budget. It also **retires several problems
+  the ADR-0012 brief documented**: `agtype` returning as `str`, SQLAlchemy Core
+  being unable to express `cypher()`, the per-session `LOAD 'age'` under pooling,
+  and the Cypher-injection surface. All of those exist only because AGE does.
+- **Against:** loses Cypher for exploratory traversal, which §20 explicitly
+  values. Deep or variable-length traversals beyond 2 hops are unmeasured, and a
+  recursive CTE is more code to write and review than a Cypher string. If the
+  graph grows far beyond the measured scale, or the query shapes become genuinely
+  graph-ish, this reverses — and the escape hatch is then Neo4j, not AGE.
+
+---
+
+## 5. Constitutional impact
+
+| Option | Amendments required | ADRs implicated |
+|---|---|---|
+| **1 — custom image** | **None.** §3.5 keeps PG17; §20 keeps AGE; §6.4 satisfied. Placement of `docker/` touches `ARCHITECTURE.md` §3.1's tree, as ADR-0004 and ADR-0006 each did for a directory | 0004 (layout — where the Dockerfile lives) |
+| **2 — PG18** | **`TECH_STACK.md` §3.5** (PostgreSQL 17 → 18). Does not remove the §3.1 placement question, since pgvector still needs installing | 0004; a §3.5 amendment is tri-Authority in itself |
+| **3 — split** | **`ARCHITECTURE.md` §6.4** (single system of record) and the **§3.13 rationale** for pgvector over a dedicated store | 0012 (two connection configurations, two migration targets) |
+| **4 — defer** | §3.5 if PG18 is used in the interim; the rest deferred to P12 | 0012 |
+| **5 — no AGE** | **`ARCHITECTURE.md` §20** (AGE as the projection engine) and **`TECH_STACK.md` §3.12** (AGE as Primary → Approved Alternative promoted). §6.4's *schemas* are unaffected — they are tables either way | 0012 — **simplifies it**: no `agtype`, so §5's "no toolkit" recommendation strengthens and the driver's AGE-specific criteria fall away |
+
+**ADR-0013** is untouched by every option: the leakage guard is a Polars
+operation in `qrp/data/validation`, and contract 9 still bars the learning plane
+from `qrp.data` regardless of what backs the graph.
+
+---
+
+## 6. Recommendation
+
+***A recommendation, not a decision.***
+
+**Take Option 1 — the custom PG17 + AGE + pgvector image — and build M3.3's
+projection in SQL over the edge log, treating AGE as available but not
+load-bearing.**
+
+This is deliberately a combination rather than a single option, because the two
+questions the collision bundled together have different answers:
+
+- **The image question has a cheap, amendment-free answer.** Both packages are in
+  PGDG, both install onto the approved PG17 base, and together they deliver the
+  cross-extension transactional consistency §6.4 assumes and §3.4 measured. Two
+  lines of Dockerfile, no constitution touched.
+- **The engine question has an empirical answer that favours SQL.** Plain
+  PostgreSQL meets §20's budget with ~100× headroom at 1M edges, where AGE
+  consumes 39% of it at 1% of the scale, and ingests three orders of magnitude
+  slower. §20 already anticipates "native SQL over `agtype` with explicit indexes"
+  for hot paths; this evidence says the hot path is *every* path at our scale.
+
+Keeping AGE installed but off the critical path costs one `apt` line and buys the
+Cypher exploration §20 values, without betting the platform's most latency-
+sensitive read on an RC-packaged extension. **If AGE is never needed, Option 5
+follows later at near-zero cost — the edge log is unchanged either way, which is
+exactly why §20 made it the source of truth.**
+
+*Recorded dissent with the author's own recommendation:* an Authority who weighs
+supply-chain ownership heavily may prefer **Option 5 outright**, taking
+`pgvector/pgvector:pg17` unmodified and writing no Dockerfile at all. That is a
+coherent position, it removes the RC dependency entirely, and the measurements
+support it. It costs a §20 and §3.12 amendment.
+
+---
+
+## 7. Reversal cost
+
+Measured in the style the [Ratification Brief](RATIFICATION_BRIEF.md) established
+for ADR-0004, whose claimed cost turned out to be 8 lines rather than 298 imports.
+
+**Today, all options cost nothing to reverse.** `qrp/knowledge/` contains only
+`__init__.py` files; no migration, schema, or adapter exists; nothing imports a
+Postgres driver. Verified: `git status` clean, manifests byte-identical.
+
+| Reversal | Concrete cost |
+|---|---|
+| Custom image → stock image (drop AGE) | Delete the Dockerfile (**~6 lines**) and one `image:` line in `docker-compose.yml`. No application change **if** the projection is SQL, per the recommendation |
+| Stock → custom image (add AGE later) | The same ~6 lines, plus a CI build step |
+| SQL projection → AGE Cypher | One adapter behind `KnowledgeGraphPort`. The **port does not change** (`ARCHITECTURE.md` §3.2), and the edge log does not change (§20) — so the blast radius is one package, the same bound P2.3's transport swap demonstrated |
+| AGE Cypher → SQL projection | Symmetric, plus removing `agtype` handling and the per-session `LOAD` from connection setup |
+| PG17 → PG18 | The `image:` line, a `TECH_STACK.md` §3.5 amendment, and a data migration once there is data. **The one that gets materially more expensive with time** |
+| Single database → split | Two connection configurations, two migration ledgers, and the loss of the §3.4 guarantee — **not recoverable by editing code**, since it is a consistency property |
+
+---
+
+## 8. Consequences
+
+### Positive
+
+- M3.3 is unblocked with no constitutional amendment.
+- §6.4's single system of record holds, with cross-extension transactional
+  consistency measured rather than assumed.
+- The §20 latency budget is met with two orders of magnitude of headroom, so the
+  target stops being a risk item.
+- Option 5 stays open at near-zero cost, because the edge log is the source of
+  truth either way.
+
+### Negative — accepted
+
+- The project owns a container image: a build step, a supply-chain surface, and
+  rebuild responsibility on PG17 patch releases.
+- The AGE package for PG17 is a **release candidate**. Acceptable only because
+  the recommendation keeps AGE off the critical path; it would not be acceptable
+  for a load-bearing dependency.
+- `ARCHITECTURE.md` §3.1's tree does not name a home for a Dockerfile. A
+  placement must be chosen — `docker/` at the repository root is the obvious
+  candidate, consistent with ADR-0006's root-`config/` precedent.
+
+### Neutral
+
+- Nothing needs unwinding whichever way this lands: no image, migration or
+  adapter exists yet.
+- ADR-0012 is unaffected as a decision, and **simplified** if AGE ends up off the
+  critical path: its `agtype` and Cypher-parameterisation findings become
+  informational rather than load-bearing.
+
+---
+
+## 9. What remains unverified
+
+| Row | Why | What would close it |
+|---|---|---|
+| **AGE bulk ingest via its underlying tables** | Only Cypher `MATCH … CREATE` was measured (178 edges/s) | A loader spike writing AGE's label tables directly |
+| **AGE at 100k/1M scale** | The 10k/50k load did not finish in ten minutes | Close the ingest row first, then re-measure |
+| **Traversals deeper than 2 hops** | §20 budgets 2 hops; only 2 hops were measured | A spike at 3–5 hops on both engines |
+| **The custom image built and running in CI** | No Dockerfile was written — this ADR proposes, it does not implement | Build it under M3.3, or a follow-up infrastructure task |
+| **AGE 1.7.0 stability on PG17 beyond smoke tests** | Package is `~rc0`; only create/match/traverse were exercised | Upstream stable release, or a longer soak |
+| **`TECH_STACK.md`'s PostgreSQL-18 tripwire** | Not evaluated; Option 2 is dominated regardless | Only relevant if Option 2 is revived |
+
+None of these blocks the decision. The first two block a *confident* Option 5
+outright, which is why the recommendation keeps AGE installed.
+
+---
+
+## 10. Decision requested
+
+Choose one:
+
+1. **Custom PG17 + AGE + pgvector image, SQL projection, AGE available but not
+   load-bearing** — *recommended*; no amendment.
+2. Custom image, AGE as the projection engine per §20 as written — no amendment,
+   but accepts an RC on the critical path against the measurements in §3.
+3. **Option 5 outright** — stock `pgvector/pgvector:pg17`, no AGE, no Dockerfile;
+   costs a §20 and `TECH_STACK.md` §3.12 amendment.
+
+And, for whichever is chosen: **where the Dockerfile lives**, if there is one.
+
+## References
+
+- [ADR-0012 Decision Brief](0012-DECISION-BRIEF.md) — raised this collision
+- [ADR-0012](0012-postgres-driver-and-migrations.md) — driver, toolkit, migrations
+- [Ratification Brief](RATIFICATION_BRIEF.md) — blocking order, reversal-cost method
+- `ARCHITECTURE.md` §3.1, §3.2, §6.4, §20
+- `TECH_STACK.md` §3.5, §3.12, §3.13, §10
+- `CONTRIBUTING.md` §2.3, §2.4
+- `ROADMAP.md` P3 M3.3
