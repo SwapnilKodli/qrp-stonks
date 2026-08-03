@@ -48,6 +48,7 @@ nav:
   - Architecture Decision Records:
       - Index: adr/README.md
       - Ratification brief: adr/RATIFICATION_BRIEF.md
+      - ADR-0012 decision brief (Apache AGE): adr/0012-DECISION-BRIEF.md
       - ADR-0001 Architecture baseline: adr/0001-architecture-baseline.md
       - ADR-0002 Rust toolchain floor: adr/0002-rust-toolchain-floor.md
       - ADR-0004 Repository layout: adr/0004-repository-layout.md

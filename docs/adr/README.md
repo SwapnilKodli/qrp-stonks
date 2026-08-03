@@ -20,6 +20,13 @@ of each so an Authority need not open the source ADRs to vote.
 Read it before the index below. Three of the ten block scheduled work — **0012**
 (gates M3.3), **0010** (gates P7.1) and **0013** (gates P12).
 
+**[0012-DECISION-BRIEF.md](0012-DECISION-BRIEF.md)** supplies the Apache
+AGE-specific evidence ADR-0012 could not, because AGE was out of scope when it
+was filed. It carries measured driver spikes against a real AGE database and a
+finding the roadmap has not costed: **no published image provides PostgreSQL 17
+with both AGE and pgvector**, so M3.3 has an unmet infrastructure prerequisite
+whichever way ADR-0012 lands.
+
 ## Index
 
 | ADR | Title | Status | Decision requested |
