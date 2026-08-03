@@ -66,3 +66,4 @@ nav:
   - Data cleaning and the leakage guard: data_cleaning.md
   - Real-time ingestion: realtime_ingestion.md
   - The execution contract: execution_contract.md
+  - EDGAR point-in-time ingestion: edgar_ingestion.md

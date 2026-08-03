@@ -36,6 +36,17 @@ data_quality:
 # event and lets a stalled consumer stall the pipeline loudly; `drop_newest`
 # trades completeness for liveness and alerts on every discard. There is no
 # unbounded option.
+# SEC EDGAR access (ROADMAP.md P3.1). `user_agent` and `requests_per_second` are
+# ACCESS CONDITIONS, not tuning knobs (ARCHITECTURE.md 19): EDGAR returns 403
+# without a descriptive operator identification, and exceeding 10 req/s triggers
+# an IP block. Replace the address below with a real contact before any live run.
+intelligence:
+  edgar:
+    base_url: https://data.sec.gov
+    user_agent: QRP Research (dev) research@example.com
+    requests_per_second: 10
+    cache_dir: .cache/edgar
+
 realtime:
   brokers: localhost:9092
   topic_prefix: qrp.dev

@@ -6,9 +6,10 @@ deploys, monitors and retires strategies while making look-ahead bias, data
 leakage, overfitting and cost-blind backtesting structurally impossible.
 
 !!! note "Current state"
-    `ROADMAP.md` **Phase 2 complete**. The bitemporal point-in-time store (P2.1),
+    `ROADMAP.md` **P3 M3.1**. Phase 2 is complete — the bitemporal store (P2.1),
     non-destructive cleaning and the platform-wide leakage guard (P2.2), and
-    real-time ingestion plus the `ExecutionPort` conformance suite (P2.3). Every
+    real-time ingestion plus the `ExecutionPort` conformance suite (P2.3) — and
+    Phase 3 opens with SEC EDGAR point-in-time ingestion (P3.1). Every
     architectural boundary has been enforced since commit #1. The Redpanda
     transport is deferred by decision, not omission — see
     [ADR-0015](adr/0015-kafka-client-selection.md).
@@ -29,6 +30,8 @@ leakage, overfitting and cost-blind backtesting structurally impossible.
   backpressure, and why a detected gap is never repaired.
 - **[The execution contract](execution_contract.md)** — the conformance suite
   that makes backtest, paper and live provably interchangeable.
+- **[EDGAR point-in-time ingestion](edgar_ingestion.md)** — why a filing's
+  availability is derived rather than read, and how SEC fair access is enforced.
 
 ## Start here
 

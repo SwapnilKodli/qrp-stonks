@@ -226,6 +226,45 @@ class RealTimeSettings(_StrictModel):
     max_staleness_seconds: int
 
 
+class EdgarSettings(_StrictModel):
+    """SEC EDGAR access configuration (ROADMAP.md P3.1).
+
+    Every field here is an **access condition**, not a tuning knob
+    (`ARCHITECTURE.md` §19). Exceeding the rate ceiling or omitting the
+    ``User-Agent`` gets the operator's IP blocked from a public data source the
+    platform depends on.
+
+    Attributes:
+        base_url: EDGAR origin. Configuration rather than a literal so a test or
+            a mirror can point elsewhere without editing code.
+        user_agent: Descriptive operator identification, expected to carry a name
+            and a contact address. **Mandatory** — EDGAR returns 403 without one.
+            A plain value, deliberately not a ``SecretRef``: it is sent in clear
+            text to a third party on every request, so it must never hold a
+            credential, and keeping it visible in the hashed configuration is the
+            point.
+        requests_per_second: Fair-access ceiling, enforced by a token bucket in
+            code. SEC publishes 10.
+        cache_dir: Where fetched responses are cached, or ``None`` to disable.
+            A cache is the cheapest way to stay under the ceiling.
+    """
+
+    base_url: str
+    user_agent: str
+    requests_per_second: float
+    cache_dir: str | None = None
+
+
+class IntelligenceSettings(_StrictModel):
+    """Market-intelligence sources (ROADMAP.md P3).
+
+    Attributes:
+        edgar: SEC EDGAR access configuration.
+    """
+
+    edgar: EdgarSettings
+
+
 class StrategySettings(_StrictModel):
     """The strategy-configuration layer.
 
@@ -267,6 +306,7 @@ class QRPSettings(BaseSettings):
         historical_store: Point-in-time store location (ROADMAP.md P2.1).
         data_quality: Cleaning and validation thresholds (ROADMAP.md P2.2).
         realtime: Streaming ingestion configuration (ROADMAP.md P2.3).
+        intelligence: Market-intelligence sources (ROADMAP.md P3.1).
         strategy: Strategy-configuration layer.
         risk_profile: Risk-profile layer.
     """
@@ -285,5 +325,6 @@ class QRPSettings(BaseSettings):
     historical_store: HistoricalStoreSettings
     data_quality: DataQualitySettings
     realtime: RealTimeSettings
+    intelligence: IntelligenceSettings
     strategy: StrategySettings
     risk_profile: RiskProfileSettings

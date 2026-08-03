@@ -43,6 +43,16 @@ data_quality:
 # Streaming ingestion (ROADMAP.md P2.3). `block` here too, deliberately: losing a
 # print silently in live is worse than halting loudly, and a halt is visible to
 # the monitoring plane whereas a drop is only visible in a log nobody is reading.
+# SEC EDGAR access (ROADMAP.md P3.1). Access conditions, not tuning knobs. The
+# ceiling is not raised here: fair access is a condition of use, and live is the
+# environment where an IP block would cost the most.
+intelligence:
+  edgar:
+    base_url: https://data.sec.gov
+    user_agent: QRP Research (live) research@example.com
+    requests_per_second: 10
+    cache_dir: /var/cache/qrp/edgar
+
 realtime:
   brokers: redpanda.live.internal:9092
   topic_prefix: qrp.live

@@ -35,6 +35,14 @@ data_quality:
 
 # Streaming ingestion (ROADMAP.md P2.3). Paper mirrors live so that a policy
 # difference cannot be the reason paper and live disagree.
+# SEC EDGAR access (ROADMAP.md P3.1). Access conditions, not tuning knobs.
+intelligence:
+  edgar:
+    base_url: https://data.sec.gov
+    user_agent: QRP Research (paper) research@example.com
+    requests_per_second: 10
+    cache_dir: /var/cache/qrp/edgar
+
 realtime:
   brokers: redpanda.paper.internal:9092
   topic_prefix: qrp.paper

@@ -466,6 +466,79 @@ class ArcticHistoricalStore:
         bars = self.read(instrument, asof, adjusted=adjusted)
         return apply_annotations(bars, self.annotations_asof(instrument, asof))
 
+    # --- generic bitemporal artifacts --------------------------------------
+
+    def write_artifacts(self, kind: str, key: str, frame: pl.DataFrame) -> int:
+        """Store a new immutable version of a non-price bitemporal artifact.
+
+        The generic path, added at ROADMAP.md P3.1 so that intelligence artifacts
+        — filings now, news and macro later — persist through the same
+        bitemporal machinery as prices without this package learning what any of
+        them mean. ``kind`` names a library; the store treats the frame as
+        opaque beyond its bitemporal triple.
+
+        Validated with :func:`validate_schema`, **not**
+        :func:`validate_observation`. Intelligence artifacts are frequently
+        announcements about the future — an 8-K naming a future effective date
+        has an ``event_ts`` after its ``available_ts`` — so the ordering guard
+        that holds for prices would reject exactly the data this path exists to
+        carry. The same distinction P2.1 drew for corporate actions announced
+        ahead of their ex-date.
+
+        Args:
+            kind: Library suffix, e.g. ``filings``. Namespaced per environment by
+                :meth:`StoreLocation.library_for`.
+            key: The store symbol, e.g. a zero-padded CIK.
+            frame: Rows carrying the bitemporal triple.
+
+        Returns:
+            The version number assigned.
+
+        Raises:
+            InvariantViolationError: If the bitemporal columns are missing or not
+                UTC.
+        """
+        validate_schema(frame)
+        version = self._append_version(kind, key, frame)
+        earliest, latest = _event_ts_bounds(frame)
+        emit_write_audit(
+            self.logger,
+            WriteAuditRecord(
+                symbol=key,
+                library=self.location.library_for(kind),
+                version=version,
+                row_count=frame.height,
+                earliest_event_ts=earliest,
+                latest_event_ts=latest,
+                written_at=self.clock.now(),
+                lineage=self.lineage,
+            ),
+        )
+        return version
+
+    def artifacts_asof(self, kind: str, key: str, asof: Timestamp) -> pl.DataFrame:
+        """Return the artifacts of a kind knowable at a decision instant.
+
+        The knowability leg is P2.2's guard, applied here exactly as on every
+        other read path. An artifact disseminated after ``asof`` is invisible,
+        which for filings is the whole point: a 10-K accepted after the close was
+        not readable that afternoon.
+
+        Args:
+            kind: Library suffix.
+            key: The store symbol.
+            asof: The decision instant. Mandatory; there is no default and no
+                "latest" variant.
+
+        Returns:
+            The knowable artifacts, or an empty frame.
+
+        Raises:
+            InvariantViolationError: If ``asof`` is naive or not UTC.
+        """
+        require_utc(asof, "asof")
+        return filter_knowable(self._read_version(kind, key, tx_asof=None), asof)
+
     # --- corporate actions -------------------------------------------------
 
     def write_corporate_actions(self, actions: list[CorporateAction]) -> int:

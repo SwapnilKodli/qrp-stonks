@@ -60,3 +60,8 @@ minversion = "8.0"
 addopts = "-ra --strict-markers --strict-config"
 testpaths = ["tests"]
 pythonpath = ["."]
+# `--strict-markers` above means every marker must be declared here, so a typo
+# in a marker name fails the run instead of silently selecting nothing.
+markers = [
+    "live: reaches a real external endpoint. Skipped unless its own environment flag is set, and exempt from the outbound-HTTP guard in tests/intelligence/filings (ARCHITECTURE.md 19).",
+]

@@ -1,0 +1,74 @@
+{
+  "cik": "320193",
+  "entityType": "operating",
+  "name": "FIXTURE INDUSTRIES INC",
+  "tickers": ["FIXT"],
+  "_fixture_note": "Synthetic. Shaped like an EDGAR submissions document but carrying no real filing. Dates chosen so Friday 2026-02-13 rolls to Tuesday 2026-02-17: Monday 2026-02-16 is Washington's Birthday, so the holiday branch is exercised by the ordinary fixture rather than only by a special case.",
+  "_fixture_rows": [
+    "1  10-K   17:29:59 ET  -> SAME_DAY, one second inside the cutoff",
+    "2  10-Q   17:30:01 ET  -> NEXT_BUSINESS_DAY, rolling over a holiday weekend",
+    "3  4      19:00:00 ET  -> SAME_DAY_OWNERSHIP, the documented exception",
+    "4  10-K/A 2026-02-20   -> an amendment, stored beside its original",
+    "5  8-K    no reportDate -> event_ts falls back to filingDate",
+    "6  8-K    reportDate 2026-06-30 -> forward-dated: event_ts AFTER available_ts",
+    "7  8-K    unparseable acceptance -> annotated, never silently dropped"
+  ],
+  "filings": {
+    "recent": {
+      "accessionNumber": [
+        "0000320193-26-000001",
+        "0000320193-26-000002",
+        "0000320193-26-000003",
+        "0000320193-26-000004",
+        "0000320193-26-000005",
+        "0000320193-26-000006",
+        "0000320193-26-000007"
+      ],
+      "filingDate": [
+        "2026-02-13",
+        "2026-02-13",
+        "2026-02-13",
+        "2026-02-20",
+        "2026-02-11",
+        "2026-02-12",
+        "2026-02-12"
+      ],
+      "reportDate": [
+        "2025-12-31",
+        "2025-12-31",
+        "2026-02-12",
+        "2025-12-31",
+        "",
+        "2026-06-30",
+        "2026-01-15"
+      ],
+      "acceptanceDateTime": [
+        "2026-02-13T17:29:59.000Z",
+        "2026-02-13T17:30:01.000Z",
+        "2026-02-13T19:00:00.000Z",
+        "2026-02-20T09:15:00.000Z",
+        "2026-02-11T10:00:00.000Z",
+        "2026-02-12T10:00:00.000Z",
+        "not-a-timestamp"
+      ],
+      "form": [
+        "10-K",
+        "10-Q",
+        "4",
+        "10-K/A",
+        "8-K",
+        "8-K",
+        "8-K"
+      ],
+      "primaryDocument": [
+        "fixt-20251231.htm",
+        "fixt-20251231q.htm",
+        "xslF345X05/ownership.xml",
+        "fixt-20251231a.htm",
+        "fixt-8k-announce.htm",
+        "fixt-8k-future.htm",
+        "fixt-8k-broken.htm"
+      ]
+    }
+  }
+}
