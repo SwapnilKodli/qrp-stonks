@@ -63,3 +63,26 @@ max-complexity = 10
 # rule out a cached frame, an import-order dependency or a hash seed. argv is
 # `sys.executable` plus a literal script, with no user input and no shell.
 "tests/data/cleaning/test_properties.py" = ["S603"]
+# The MinIO probe opens a fixed literal `http://localhost:<port>` URL built from
+# module constants, with no user input and no scheme that could be substituted.
+# S310 guards against an attacker-controlled scheme reaching urlopen; there is no
+# such input here. Scoped as configuration rather than an inline `# noqa`, which
+# CONTRIBUTING.md 13 forbids.
+"tests/data/historical/test_minio_integration.py" = ["S310"]
+# The conformance-suite gate must run an assertion and classify *whatever* it
+# raises: an AssertionError means the assertion caught the defect by design, and
+# anything else means it caught it by accident, which the gate reports as a
+# failure. Narrowing the catch would erase exactly the distinction the gate
+# exists to draw. Same mechanism as the mutation harness at M0.2.
+"tests/execution_contract/test_suite_rejects_non_conforming.py" = ["BLE001"]
+# Same rationale one level down: the conformance assertion must catch whatever an
+# adapter raises in order to report that it was not a core exception. Under a
+# narrow `pytest.raises(QRPError)` a vendor exception merely propagates, and the
+# reader gets a raw broker traceback instead of the explanation that is the whole
+# value of the assertion.
+"tests/execution_contract/conformance.py" = ["BLE001"]
+# Cross-process replay determinism must launch a fresh interpreter, for the same
+# reason as the golden-master checks above: state surviving only within one
+# interpreter is exactly what the test rules out. argv is `sys.executable` plus a
+# literal script, with no user input and no shell.
+"tests/data/realtime/test_replay.py" = ["S603"]

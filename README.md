@@ -10,7 +10,7 @@ The platform is a factory for statistically repeatable inefficiencies with
 positive expected value **net of all frictions**: brokerage, taxes, slippage,
 spread, liquidity, market impact, latency, sizing, risk and behavioral error.
 
-> **Status: ROADMAP.md P2 M2.2.** The architectural boundaries are enforced from
+> **Status: ROADMAP.md P2 complete (M2.3).** The architectural boundaries are enforced from
 > commit #1 (P0.1) and are themselves under test (P0.2). `qrp/core` — the domain
 > kernel — holds the value objects, the order lifecycle FSM, and every port as an
 > implementation-free Protocol (P1.1). `qrp/config` — the composition layer — adds
@@ -19,8 +19,12 @@ spread, liquidity, market impact, latency, sizing, risk and behavioral error.
 > point-in-time store over ArcticDB — the first concrete adapter behind a port
 > (P2.1). `qrp/data/cleaning` and `qrp/data/validation` add non-destructive
 > cleaning and the platform-wide leakage guard, written once so every later
-> producer of timestamped data reuses it (P2.2). Every other package is still an
-> empty namespace.
+> producer of timestamped data reuses it (P2.2). `qrp/data/realtime` adds
+> streaming ingestion with receipt-time stamping, bounded queues and
+> report-never-repair gap detection, and `tests/execution_contract/` adds the
+> reusable conformance suite that makes the one `ExecutionPort` provably
+> substitutable across backtest, paper and live (P2.3). Every other package is
+> still an empty namespace.
 >
 > `qrp/core` is **dependency-free**: standard library only, no I/O, no wall-clock
 > read, no randomness — enforced by an AST purity scan. See
@@ -133,6 +137,8 @@ sign-off from all three of the Architecture, Research and Engineering Authoritie
 | [`docs/logging.md`](docs/logging.md) | Mandatory lineage fields, correlation propagation, the redaction guarantee | emitting a log line |
 | [`docs/historical_store.md`](docs/historical_store.md) | The bitemporal model, the two temporal axes, survivorship-free universes, corporate actions | reading history |
 | [`docs/data_cleaning.md`](docs/data_cleaning.md) | Non-destructive cleaning, the causality argument per rule, the reusable leakage guard, validation severities | cleaning, validating, or producing any timestamped artifact |
+| [`docs/realtime_ingestion.md`](docs/realtime_ingestion.md) | Receipt vs venue time, the backpressure policy, gap detection and the no-repair rule, deterministic replay | ingesting any live stream |
+| [`docs/execution_contract.md`](docs/execution_contract.md) | What the `ExecutionPort` conformance suite guarantees, and how P8/P10/P11 consume it | implementing an `ExecutionPort` |
 | [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records, Nygard format | changing a boundary |
 
 **Contributing:** read [`contributing.md`](contributing.md) in full before your

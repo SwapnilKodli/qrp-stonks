@@ -57,8 +57,11 @@ nav:
       - ADR-0010 Order FSM missing edges: adr/0010-order-fsm-missing-edges.md
       - ADR-0012 Postgres driver and migrations: adr/0012-postgres-driver-and-migrations.md
       - ADR-0013 Leakage guard placement: adr/0013-leakage-guard-placement.md
+      - ADR-0015 Kafka client selection: adr/0015-kafka-client-selection.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
   - Historical store: historical_store.md
   - Data cleaning and the leakage guard: data_cleaning.md
+  - Real-time ingestion: realtime_ingestion.md
+  - The execution contract: execution_contract.md

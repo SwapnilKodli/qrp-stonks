@@ -51,9 +51,11 @@ from qrp.config.settings import (
     LogSink,
     Plane,
     QRPSettings,
+    RealTimeSettings,
     RiskProfileSettings,
     SecretRef,
     StrategySettings,
+    StreamOverflowPolicy,
     is_secret_reference,
 )
 
@@ -73,6 +75,7 @@ __all__ = [
     "LoggingSettings",
     "Plane",
     "QRPSettings",
+    "RealTimeSettings",
     "Redactor",
     "ResolvedConfiguration",
     "RiskProfileSettings",
@@ -81,6 +84,7 @@ __all__ = [
     "SecretResolutionError",
     "SecretResolverPort",
     "StrategySettings",
+    "StreamOverflowPolicy",
     "StructuredLogger",
     "UnhashableConfigurationError",
     "bootstrap_logging",

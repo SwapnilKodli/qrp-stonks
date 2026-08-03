@@ -6,10 +6,12 @@ deploys, monitors and retires strategies while making look-ahead bias, data
 leakage, overfitting and cost-blind backtesting structurally impossible.
 
 !!! note "Current state"
-    `ROADMAP.md` P2 M2.2 — the data plane's ingestion boundary. The bitemporal
-    point-in-time store (P2.1) is joined by non-destructive cleaning and the
-    platform-wide leakage guard (P2.2). Every architectural boundary has been
-    enforced since commit #1.
+    `ROADMAP.md` **Phase 2 complete**. The bitemporal point-in-time store (P2.1),
+    non-destructive cleaning and the platform-wide leakage guard (P2.2), and
+    real-time ingestion plus the `ExecutionPort` conformance suite (P2.3). Every
+    architectural boundary has been enforced since commit #1. The Redpanda
+    transport is deferred by decision, not omission — see
+    [ADR-0015](adr/0015-kafka-client-selection.md).
 
 ## Guides
 
@@ -23,6 +25,10 @@ leakage, overfitting and cost-blind backtesting structurally impossible.
   temporal axes.
 - **[Data cleaning and the leakage guard](data_cleaning.md)** — why cleaning
   annotates rather than mutates, and the guard every later producer reuses.
+- **[Real-time ingestion](realtime_ingestion.md)** — receipt versus venue time,
+  backpressure, and why a detected gap is never repaired.
+- **[The execution contract](execution_contract.md)** — the conformance suite
+  that makes backtest, paper and live provably interchangeable.
 
 ## Start here
 

@@ -31,3 +31,16 @@ data_quality:
   max_staleness_seconds: 86400
   trailing_window_bars: 20
   trailing_deviation_threshold: '0.25'
+
+# Streaming ingestion (ROADMAP.md P2.3). `overflow_policy: block` preserves every
+# event and lets a stalled consumer stall the pipeline loudly; `drop_newest`
+# trades completeness for liveness and alerts on every discard. There is no
+# unbounded option.
+realtime:
+  brokers: localhost:9092
+  topic_prefix: qrp.dev
+  queue_capacity: 1024
+  overflow_policy: block
+  reorder_window: 64
+  sequence_modulus: null
+  max_staleness_seconds: 300

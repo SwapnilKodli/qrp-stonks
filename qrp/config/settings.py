@@ -81,6 +81,31 @@ class LogSink(StrEnum):
     STDERR = "stderr"
 
 
+class StreamOverflowPolicy(StrEnum):
+    """What a bounded ingestion queue does when a burst exceeds its capacity.
+
+    Declared here rather than in ``qrp.data`` for the same reason as
+    :class:`LogSink`: it is configuration vocabulary, it must be typed inside a
+    settings model, and ``config`` sits below ``data`` in the dependency order so
+    the reverse import is not available.
+
+    There is deliberately no "grow the queue" option. An unbounded queue is an
+    out-of-memory failure waiting for a volatile day, and it fails at the worst
+    possible moment (`ARCHITECTURE.md` §4.3, burst overload).
+    """
+
+    #: Stop reading the transport until the consumer catches up. **The default.**
+    #: Every event is preserved; a consumer that stalls forever stalls the
+    #: pipeline, which is loud. The alternative loses data quietly, and quiet data
+    #: loss is the failure this platform is built to make impossible.
+    BLOCK = "block"
+
+    #: Discard the newest arrivals beyond capacity and raise an alert for each.
+    #: For an operator who would rather stay live on stale-tolerant data than
+    #: stall. A dropped event is still a *reported* gap, never a silent one.
+    DROP_NEWEST = "drop_newest"
+
+
 class _StrictModel(BaseModel):
     """Base for configuration groups: frozen, and hostile to unknown keys."""
 
@@ -168,6 +193,39 @@ class DataQualitySettings(_StrictModel):
     trailing_deviation_threshold: Decimal
 
 
+class RealTimeSettings(_StrictModel):
+    """Streaming ingestion configuration (ROADMAP.md P2.3).
+
+    Every value is configuration rather than a constant in code. A tick feed and a
+    daily-bar feed disagree about every threshold here, and one hardcoded for
+    either is silently wrong for the other.
+
+    Attributes:
+        brokers: Kafka-API bootstrap endpoint of the durable log. Plain value, not
+            a secret, so it stays visible in the hashed configuration.
+        topic_prefix: Prefix applied to every topic, so environments sharing a
+            cluster cannot consume each other's streams.
+        queue_capacity: Bound on the ingestion queue. Strictly positive; an
+            unbounded queue is forbidden (`ARCHITECTURE.md` §4.3).
+        overflow_policy: What happens when a burst exceeds the bound.
+        reorder_window: How far behind the highest sequence number an arrival may
+            be and still count as ordinary network reordering.
+        sequence_modulus: Size of the venue's sequence space when it wraps, or
+            ``None`` for an unbounded counter. Without it every wrap reads as a
+            spurious late arrival.
+        max_staleness_seconds: How long a feed may be silent before it is
+            reported. Measured against the injected ``Clock``, never a wall clock.
+    """
+
+    brokers: str
+    topic_prefix: str
+    queue_capacity: int
+    overflow_policy: StreamOverflowPolicy = StreamOverflowPolicy.BLOCK
+    reorder_window: int
+    sequence_modulus: int | None = None
+    max_staleness_seconds: int
+
+
 class StrategySettings(_StrictModel):
     """The strategy-configuration layer.
 
@@ -208,6 +266,7 @@ class QRPSettings(BaseSettings):
         datastores: Store connection settings.
         historical_store: Point-in-time store location (ROADMAP.md P2.1).
         data_quality: Cleaning and validation thresholds (ROADMAP.md P2.2).
+        realtime: Streaming ingestion configuration (ROADMAP.md P2.3).
         strategy: Strategy-configuration layer.
         risk_profile: Risk-profile layer.
     """
@@ -225,5 +284,6 @@ class QRPSettings(BaseSettings):
     datastores: DataStoreSettings
     historical_store: HistoricalStoreSettings
     data_quality: DataQualitySettings
+    realtime: RealTimeSettings
     strategy: StrategySettings
     risk_profile: RiskProfileSettings

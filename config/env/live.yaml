@@ -39,3 +39,15 @@ data_quality:
   max_staleness_seconds: 86400
   trailing_window_bars: 20
   trailing_deviation_threshold: '0.25'
+
+# Streaming ingestion (ROADMAP.md P2.3). `block` here too, deliberately: losing a
+# print silently in live is worse than halting loudly, and a halt is visible to
+# the monitoring plane whereas a drop is only visible in a log nobody is reading.
+realtime:
+  brokers: redpanda.live.internal:9092
+  topic_prefix: qrp.live
+  queue_capacity: 8192
+  overflow_policy: block
+  reorder_window: 256
+  sequence_modulus: null
+  max_staleness_seconds: 60

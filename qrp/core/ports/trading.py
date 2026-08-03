@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from qrp.core.exceptions import InvariantViolationError
 from qrp.core.order import Order
@@ -86,8 +86,47 @@ class RiskPort(Protocol):
         ...
 
 
+@runtime_checkable
 class OrderAck(Protocol):
-    """A venue's acknowledgement of a submitted order. Concrete: ROADMAP.md P9.1."""
+    """A venue's acknowledgement of a submitted order.
+
+    Two members, declared at ROADMAP.md P2.3 as an **additive** refinement of the
+    empty marker M1.1 shipped. Both are the minimum required to make
+    :class:`ExecutionPort`'s own stated guarantees *observable*, and an
+    unobservable guarantee cannot be conformance-tested:
+
+    - Without ``client_order_id`` a caller cannot correlate an acknowledgement
+      back to the order it acknowledges, so the ack carries no usable information.
+    - Without ``is_duplicate`` the idempotency contract in
+      :class:`ExecutionPort` — "re-submitting an order already accepted is a
+      no-op, not a duplicate" — has no observable consequence, and a backtest
+      broker that silently double-books would pass every test a live adapter
+      passes. That divergence is precisely the research-to-production skew the
+      shared abstraction exists to prevent (`skill.md` §16).
+
+    Nothing venue-specific is added: no venue order id, no timestamp, no status
+    enum. Those belong to the concrete acknowledgement at ROADMAP.md P9.1, which
+    may carry whatever a venue returns provided it still satisfies this Protocol.
+
+    ``runtime_checkable`` so the conformance suite in ``tests/execution_contract``
+    can assert that what crosses the port satisfies the declared shape rather than
+    an adapter's concrete class.
+    """
+
+    @property
+    def client_order_id(self) -> str:
+        """The deterministic id of the order being acknowledged."""
+        ...
+
+    @property
+    def is_duplicate(self) -> bool:
+        """Whether this acknowledged an order the venue had already accepted.
+
+        ``True`` means the submission was recognised as a repeat of an order
+        already working and was therefore a no-op. It is not an error: idempotent
+        re-submission is the designed recovery path (ARCHITECTURE.md 10.2).
+        """
+        ...
 
 
 class ExecutionPort(Protocol):
