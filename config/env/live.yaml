@@ -52,6 +52,17 @@ intelligence:
     user_agent: QRP Research (live) research@example.com
     requests_per_second: 10
     cache_dir: /var/cache/qrp/edgar
+  news:
+    base_url: https://api.gdeltproject.org
+    user_agent: QRP Research (live) research@example.com
+    requests_per_second: 5
+    cache_dir: /var/cache/qrp/gdelt
+  macro:
+    base_url: https://api.stlouisfed.org
+    user_agent: QRP Research (live) research@example.com
+    requests_per_second: 5
+    api_key: vault://qrp/live/fred#api_key
+    cache_dir: /var/cache/qrp/alfred
 
 realtime:
   brokers: redpanda.live.internal:9092

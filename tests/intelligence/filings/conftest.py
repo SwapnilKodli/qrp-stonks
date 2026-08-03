@@ -7,6 +7,11 @@ suite that eventually gets the operator's IP blocked. Every test here is served 
 ``test_architecture.py`` asserts that the real HTTP adapter is never constructed
 during a default run.
 
+The outbound-HTTP guard itself now lives in ``tests/intelligence/conftest.py``,
+hoisted at M3.2 so that a source added later inherits it by default rather than
+by remembering. Two guards over one chokepoint would be the duplication this
+milestone refuses everywhere else.
+
 Time is injected throughout. The rate limiter is driven by
 :class:`~tests.conftest.FakeClock`, so "20 requests cap at 10/s" runs instantly
 and deterministically rather than sleeping two seconds and flaking on a loaded
@@ -152,44 +157,6 @@ def lmdb_uri(path: Path) -> str:
 #: Environment flag that opts a live EDGAR call in. Absent by default, so the
 #: default suite cannot reach the network even by accident.
 LIVE_FLAG: Final = "QRP_EDGAR_LIVE"
-
-
-@pytest.fixture(autouse=True)
-def refuse_network(
-    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
-) -> None:
-    """Make any outbound HTTP call in this package fail loudly.
-
-    A belt-and-braces guard, not a substitute for the fixtures: every test here
-    is already served from committed data. This exists because the failure it
-    prevents is expensive and delayed — a suite that quietly reaches EDGAR on
-    every run gets the operator's IP blocked, and the block arrives long after
-    the commit that caused it.
-
-    ``urllib.request.urlopen`` is the single chokepoint: it is the only path
-    :class:`~qrp.intelligence.filings.UrllibFetcher` can take, and it is the only
-    HTTP client in the lockfile's reach.
-
-    Lifted for a test explicitly marked ``live``, which is itself skipped unless
-    :data:`LIVE_FLAG` is set.
-
-    Args:
-        monkeypatch: pytest's patcher, scoped to one test.
-        request: Used to detect the ``live`` marker.
-    """
-    if request.node.get_closest_marker("live") is not None:
-        return
-
-    def _refuse(*args: object, **kwargs: object) -> None:
-        raise AssertionError(
-            "a test attempted an outbound HTTP call. The default suite runs "
-            "against committed fixtures only: SEC fair access is a condition of "
-            "use, and a suite that reaches EDGAR on every run eventually gets "
-            "the operator's IP blocked (ARCHITECTURE.md 19). Mark the test "
-            f"`live` and set {LIVE_FLAG}=1 if a live call is genuinely intended."
-        )
-
-    monkeypatch.setattr("urllib.request.urlopen", _refuse)
 
 
 @pytest.fixture

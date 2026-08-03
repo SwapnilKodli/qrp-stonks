@@ -55,8 +55,11 @@ def test_the_network_guard_is_active(edgar_client: EdgarClient) -> None:
     would leave the suite one mistake away from live traffic, and nothing would
     say so.
     """
+    # A reserved TLD, not the real host: the guard is host-independent, and
+    # naming the real one here would put a live URL in a file that does not need
+    # it. The cross-source scan in test_access_compliance.py enforces that.
     with pytest.raises(AssertionError, match="outbound HTTP call"):
-        UrllibFetcher().get("https://data.sec.gov/submissions/CIK0000320193.json", {})
+        UrllibFetcher().get("https://edgar.invalid/submissions/CIK0000320193.json", {})
 
 
 def test_the_fixture_client_never_touches_the_network(

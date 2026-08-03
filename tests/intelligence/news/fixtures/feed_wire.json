@@ -1,0 +1,72 @@
+{
+  "_fixture_note": "Synthetic. Shaped like a GDELT doc-api page but carrying no real story. Every row exercises one branch of the knowability model; see _fixture_rows.",
+  "_fixture_rows": [
+    "1 ordinary      published 09:00Z, received 09:05Z -> no flag",
+    "2 backdated     published 10:30Z, received 09:05Z -> RECEIVED_BEFORE_PUBLISHED",
+    "3 edited        published 08:00Z, revised 09:02Z  -> REVISED_AFTER_PUBLICATION",
+    "4 syndicated    published 08:30Z, syndicated 08:15Z -> SYNDICATED_BEFORE_PUBLISHED",
+    "5 no timestamp  no published field -> NO_PUBLICATION_TIME, event_ts = receipt",
+    "6 duplicate A   wire story at outlet-a",
+    "7 duplicate B   SAME wire story at outlet-b, recased and repunctuated -> clusters with row 6",
+    "8 malformed     unparseable published -> annotated, never dropped",
+    "9 reworded      SAME EVENT as rows 6-7 but genuinely reworded -> deliberately NOT clustered; see dedup.py on what exact token matching does and does not catch"
+  ],
+  "articles": [
+    {
+      "url": "https://news.invalid/wire/ordinary-1",
+      "source": "wire.invalid",
+      "headline": "Acme Industries reports record quarterly revenue",
+      "published": "2026-04-15T09:00:00Z"
+    },
+    {
+      "url": "https://news.invalid/wire/backdated-2",
+      "source": "wire.invalid",
+      "headline": "Beta Corporation names new chief executive",
+      "published": "2026-04-15T10:30:00Z"
+    },
+    {
+      "url": "https://news.invalid/wire/edited-3",
+      "source": "wire.invalid",
+      "headline": "Gamma Holdings confirms plant closure",
+      "published": "2026-04-15T08:00:00Z",
+      "revised": "2026-04-15T09:02:00Z"
+    },
+    {
+      "url": "https://news.invalid/wire/syndicated-4",
+      "source": "wire.invalid",
+      "headline": "Delta Shipping raises full year guidance",
+      "published": "2026-04-15T08:30:00Z",
+      "syndicated": "2026-04-15T08:15:00Z"
+    },
+    {
+      "url": "https://news.invalid/wire/untimed-5",
+      "source": "wire.invalid",
+      "headline": "Epsilon Mining opens second site",
+      "published": ""
+    },
+    {
+      "url": "https://news.invalid/outlet-a/merger-6",
+      "source": "outlet-a.invalid",
+      "headline": "Zeta Group to acquire Eta Systems for 2 billion",
+      "published": "2026-04-15T08:45:00Z"
+    },
+    {
+      "url": "https://news.invalid/outlet-b/merger-7",
+      "source": "outlet-b.invalid",
+      "headline": "ZETA GROUP TO ACQUIRE ETA SYSTEMS FOR 2 BILLION.",
+      "published": "2026-04-15T08:47:00Z"
+    },
+    {
+      "url": "https://news.invalid/wire/broken-8",
+      "source": "wire.invalid",
+      "headline": "Theta Energy announces buyback",
+      "published": "last Tuesday"
+    },
+    {
+      "url": "https://news.invalid/outlet-c/merger-9",
+      "source": "outlet-c.invalid",
+      "headline": "Eta Systems to be acquired by Zeta Group in 2 billion deal",
+      "published": "2026-04-15T08:52:00Z"
+    }
+  ]
+}

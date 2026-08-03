@@ -1,0 +1,37 @@
+{
+  "_fixture_note": "Synthetic. Shaped like an ALFRED observations response with output_type=4 (vintage-aware) but carrying no real economic data. Q1 2026 is published on 2026-04-29 and REVISED on 2026-05-28, so an April read must return the April value.",
+  "realtime_start": "2026-04-29",
+  "realtime_end": "9999-12-31",
+  "observations": [
+    {
+      "realtime_start": "2026-01-29",
+      "realtime_end": "9999-12-31",
+      "date": "2025-10-01",
+      "value": "22450.100"
+    },
+    {
+      "realtime_start": "2026-04-29",
+      "realtime_end": "2026-05-27",
+      "date": "2026-01-01",
+      "value": "22610.500"
+    },
+    {
+      "realtime_start": "2026-05-28",
+      "realtime_end": "9999-12-31",
+      "date": "2026-01-01",
+      "value": "22588.300"
+    },
+    {
+      "realtime_start": "2026-07-30",
+      "realtime_end": "9999-12-31",
+      "date": "2026-04-01",
+      "value": "22701.900"
+    },
+    {
+      "realtime_start": "2026-07-30",
+      "realtime_end": "9999-12-31",
+      "date": "2026-07-01",
+      "value": "."
+    }
+  ]
+}

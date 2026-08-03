@@ -1,0 +1,13 @@
+{
+  "_fixture_note": "Synthetic. A series whose observations carry no realtime_start, i.e. no vintage history. It must be reported and SKIPPED — never substituted with the revised series, which is the look-ahead this milestone exists to prevent.",
+  "observations": [
+    {
+      "date": "2026-01-01",
+      "value": "101.400"
+    },
+    {
+      "date": "2026-02-01",
+      "value": "101.900"
+    }
+  ]
+}

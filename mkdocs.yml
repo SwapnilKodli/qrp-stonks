@@ -65,5 +65,7 @@ nav:
   - Historical store: historical_store.md
   - Data cleaning and the leakage guard: data_cleaning.md
   - Real-time ingestion: realtime_ingestion.md
+  - EDGAR ingestion: edgar_ingestion.md
+  - News and macro ingestion: news_macro_ingestion.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

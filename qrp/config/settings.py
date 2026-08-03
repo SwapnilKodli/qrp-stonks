@@ -255,14 +255,60 @@ class EdgarSettings(_StrictModel):
     cache_dir: str | None = None
 
 
+class NewsSettings(_StrictModel):
+    """News feed access configuration (ROADMAP.md P3.2).
+
+    Scope is GDELT or committed fixtures. Commercial vendors are out of scope:
+    their licensing is unresolved, and `TECH_STACK.md` §3.23 isolates them behind
+    adapters for a later milestone.
+
+    Attributes:
+        base_url: Feed origin. Settings-driven; never a literal at a call site.
+        user_agent: Descriptive operator identification, sent on every request.
+        requests_per_second: Rate ceiling, enforced by P3.1's token bucket.
+        cache_dir: Where responses are cached, or ``None`` to disable.
+    """
+
+    base_url: str
+    user_agent: str
+    requests_per_second: float
+    cache_dir: str | None = None
+
+
+class MacroSettings(_StrictModel):
+    """ALFRED vintage access configuration (ROADMAP.md P3.2).
+
+    Attributes:
+        base_url: ALFRED origin.
+        user_agent: Descriptive operator identification.
+        requests_per_second: Rate ceiling.
+        api_key: **A Vault reference, never an inline key.** FRED takes its
+            credential as a query parameter, so the resolved value reaches the
+            wire — which is why every logged URL is redacted before it is
+            emitted. The reference is what lives in configuration and in the
+            config hash; the value never does.
+        cache_dir: Where responses are cached, or ``None`` to disable.
+    """
+
+    base_url: str
+    user_agent: str
+    requests_per_second: float
+    api_key: SecretRef
+    cache_dir: str | None = None
+
+
 class IntelligenceSettings(_StrictModel):
     """Market-intelligence sources (ROADMAP.md P3).
 
     Attributes:
-        edgar: SEC EDGAR access configuration.
+        edgar: SEC EDGAR access configuration (P3.1).
+        news: News feed access configuration (P3.2).
+        macro: ALFRED vintage access configuration (P3.2).
     """
 
     edgar: EdgarSettings
+    news: NewsSettings
+    macro: MacroSettings
 
 
 class StrategySettings(_StrictModel):

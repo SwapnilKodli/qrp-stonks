@@ -46,6 +46,17 @@ intelligence:
     user_agent: QRP Research (dev) research@example.com
     requests_per_second: 10
     cache_dir: .cache/edgar
+  news:
+    base_url: https://api.gdeltproject.org
+    user_agent: QRP Research (dev) research@example.com
+    requests_per_second: 5
+    cache_dir: .cache/gdelt
+  macro:
+    base_url: https://api.stlouisfed.org
+    user_agent: QRP Research (dev) research@example.com
+    requests_per_second: 5
+    api_key: vault://qrp/dev/fred#api_key
+    cache_dir: .cache/alfred
 
 realtime:
   brokers: localhost:9092
