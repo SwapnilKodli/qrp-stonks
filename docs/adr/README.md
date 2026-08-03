@@ -10,6 +10,16 @@ Status transitions: **Proposed → Accepted → (Deprecated | Superseded by ADR-
 the software-engineering mirror of `skill.md` §22, where negative results and
 retired knowledge are preserved rather than discarded.
 
+## Start here — the ratification brief
+
+**[RATIFICATION_BRIEF.md](RATIFICATION_BRIEF.md)** consolidates all ten open
+decisions into one document: ranked by what they block, with the coupled votes
+identified, a measured reversal-cost ledger, and a two-to-three paragraph summary
+of each so an Authority need not open the source ADRs to vote.
+
+Read it before the index below. Three of the ten block scheduled work — **0012**
+(gates M3.3), **0010** (gates P7.1) and **0013** (gates P12).
+
 ## Index
 
 | ADR | Title | Status | Decision requested |
