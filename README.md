@@ -84,9 +84,11 @@ retrofitting them onto a populated codebase means unwinding real violations.
 | Gate | Mechanism | Status |
 |---|---|---|
 | **Dependency contracts** | `.importlinter` — 9 named contracts encoding `ARCHITECTURE.md` §3.2 | **Active** |
-| **Contract mutation gate** | `tests/architecture/test_contract_mutations.py` — injects every forbidden edge and asserts the *named* contract breaks | **Active**; ADR-0005 *Proposed* |
+| **Contract mutation gate** | `tests/architecture/test_contract_mutations.py` — injects every forbidden edge and asserts the *named* contract breaks | **Active**; ADR-0005 *Accepted* |
 | **Anti-deployment** | `tests/architecture/test_anti_deployment.py` — no research-side package writes an MLflow registry alias | Collected, skipped; activates at P12.6 |
 | **No order bypasses Risk** | `tests/architecture/test_no_order_bypasses_risk.py` — every order path traverses the Risk Engine | Collected, skipped; activates at P7.1 |
+| **Gate integrity** | `tests/architecture/test_gate_integrity.py` — every gate above still exists, still blocks, still has a probe | **Active**; ADR-0018 |
+| **Tier gating** | `scripts/check_tier_gating.py` — a boundary change must carry a ratified Tier 3+ ADR | **Active**; ADR-0018 |
 
 `lint-imports` reporting "9 kept, 0 broken" only means no violation exists today —
 it does not mean the contracts would catch one. The mutation gate is what makes
@@ -105,6 +107,11 @@ production trading system can never modify itself, and generative models may
 The remaining three mandatory gates from `CONTRIBUTING.md` §17 — leakage /
 look-ahead, as-of graph replay determinism, and prediction-resolution idempotency
 — are correctly deferred to the milestones that own the code they check.
+
+The last two rows guard the gate set itself. A deleted gate is loud; a silently
+weakened one is not, and `GOVERNANCE.md` §8.10 makes weakening one a Tier 4 act
+rather than a cleanup. The nine standing verification disciplines that keep every
+row above honest are [`GOVERNANCE.md`](governance.md) §8.
 
 ## Repository layout
 
@@ -127,16 +134,20 @@ learning plane is a read-only observer of production, never a dependency of it.
 
 ## Document map
 
-The four constitutions are **immutable**; amending one requires an ADR plus
-sign-off from all three of the Architecture, Research and Engineering Authorities
-(`CONTRIBUTING.md` §2.4).
+The constitutions are **immutable**; amending one is a **Tier 4** act requiring an
+ADR and the Founder's ratification ([`GOVERNANCE.md`](governance.md) §11). The
+three-Authority sign-off this line used to describe was retired by
+[ADR-0018](docs/adr/0018-governance-model.md): with one human and two AI roles the
+separation it encoded was fictional, and a control that appears to provide
+separation of duties but does not is worse than none.
 
 | Document | Governs | Read it before |
 |---|---|---|
 | [`skill.md`](skill.md) | Research constitution — what an edge *is*, the t>3.0 hurdle, decay, the non-bypassable Learning Loop | touching signals, validation, sizing or promotion |
 | [`architecture.md`](architecture.md) | Engineering blueprint — the stack, the §3 module tree, dependency contracts, the Five Planes | any structural change |
 | [`roadmap.md`](roadmap.md) | Execution plan — 13 phases, ~70 milestones, each sized for one session | starting any milestone |
-| [`contributing.md`](contributing.md) | Engineering constitution — coding standards, review policy, Definition of Done | your first contribution |
+| [`governance.md`](governance.md) | Constitutional authority — who decides what, the four decision tiers, the ADR lifecycle, the nine standing verification disciplines, the two non-delegable red lines | any decision you are unsure you may take alone |
+| [`contributing.md`](contributing.md) | Engineering handbook — coding standards, review policy, Definition of Done | your first contribution |
 | [`tech_stack.md`](tech_stack.md) | Technology constitution — approved tools, tiers, tripwires | adding any dependency |
 | [`CLAUDE.md`](CLAUDE.md) | Working agreement for AI contributors (< 200 lines, high signal) | every session |
 | [`docs/domain.md`](docs/domain.md) | Ubiquitous-language glossary: every kernel type, its invariants, and the section that governs it | using any domain term |

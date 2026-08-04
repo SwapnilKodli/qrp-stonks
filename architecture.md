@@ -979,6 +979,19 @@ All breaches emit immutable `risk_events` (§11.3) and may transition the kill-s
 - **Leakage/look-ahead tests (required gate):** assert no feature `available_ts > decision_ts`; assert CPCV purge/embargo removes overlaps; assert restated data never visible pre-transaction-time; assert no knowledge-graph edge with `available_ts > asof` appears in any as-of read.
 - **Continuous-research gates (required):** as-of graph replay determinism; prediction-resolution idempotency and order-independence; and the **anti-deployment test** asserting no research-side package contains a code path that writes a registry alias.
 
+### 12.3 What keeps these gates honest
+
+The gates enumerated above state *what* must be enforced. **`governance.md` §8 — the standing verification disciplines — states how a gate is proved to enforce anything at all**, and is the governing reference for every gate in this section.
+
+The distinction is not academic here. During P0 M0.1 two dependency contracts reported `KEPT` while enforcing nothing, because an import-linter `layers` delimiter had been inverted (`:` permits sibling imports; `|` forbids them). A passing gate is evidence that no violation exists today; it is **not** evidence that the gate would catch one. `governance.md` §8.1 therefore requires every gate to be *observed to fail on a known-bad input* before it is trusted, which is what the contract mutation gate (`tests/architecture/test_contract_mutations.py`, ADR-0005) does for §3.2's contracts.
+
+Two meta-checks guard the gate set itself:
+
+- **`tests/architecture/test_gate_integrity.py`** — asserts every standing gate is still invoked by CI, still blocking (no `continue-on-error`, no `if: false`), that every §3.2 contract still has a mutation case, and that the two pre-authored guards of §12.2 remain *collected* rather than deleted. It carries real probes for the lint and type gates and declares, in-module, the gates whose firing it does **not** probe.
+- **`scripts/check_tier_gating.py`** — blocks a change to a boundary file that ships without a ratified Tier 3+ ADR (`governance.md` §4.2).
+
+Weakening, skipping or removing any gate in this section is a Tier 4 act under `governance.md` §8.10, never a routine cleanup. See ADR-0018.
+
 ---
 
 ## SECTION 13 — Configuration System

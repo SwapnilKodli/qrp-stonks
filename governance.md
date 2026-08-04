@@ -337,6 +337,42 @@ Each is stated with the defect it actually caught. Where a discipline's evidence
 is a mechanism rather than a named incident, that is said plainly rather than
 dressed up.
 
+### 8.0 Which of these are actually enforced
+
+Audited against the repository. **A discipline believed to be mechanical but
+which is only convention is the same failure class as a contract reporting `KEPT`
+while enforcing nothing** — so the status of each is stated here rather than left
+to be inferred from the confident tone of the sections below.
+
+| # | Discipline | Status | Mechanism |
+|---|---|---|---|
+| 8.1 | Prove-the-gate-fires | **Enforced** | `tests/architecture/test_contract_mutations.py` + `_mutation.py`; `test_gate_integrity.py::test_every_import_contract_has_a_mutation_case`; CI jobs 4b, 4c |
+| 8.2 | Genuine 100% coverage on critical paths | **Partial** | No coverage threshold is configured — `pytest-cov` is installed but no `fail_under` exists in `pyproject.toml` or CI. What *is* enforced is targeted exhaustiveness: `tests/core/test_order.py` covers all 81 ordered FSM pairs, and `tests/core/test_ports.py` runs the kernel AST purity scan. The *percentage* is not gated. |
+| 8.3 | Verbatim self-verification | **Behavioural** | None possible. No mechanism can compel an agent to report real output rather than a claim. |
+| 8.4 | Zero-network-calls | **Enforced, scoped** | `tests/intelligence/conftest.py` — an `autouse` fixture patches `urllib.request.urlopen` to raise, lifted only for `@pytest.mark.live`. **Scope is `tests/intelligence/` only**, not the whole suite. |
+| 8.5 | Fresh-clone Definition of Done | **Partial** | Every CI job runs `actions/checkout` + `uv sync --locked`, so the suite is proved from a clean checkout with a locked environment. That a given milestone's *DoD* is demonstrable end-to-end is not itself asserted. |
+| 8.6 | Report conflicts, do not resolve them | **Behavioural** | None. |
+| 8.7 | Verify, do not assume | **Behavioural** | None, though `docs/adr/README.md` is the designated source of truth for number allocation. |
+| 8.8 | Measure, do not estimate | **Partial** | Performance claims are measured — `pytest-benchmark` is wired and `tests/core/test_benchmarks.py` exists. **Reversal cost is not machine-checked**: `scripts/check_tier_gating.py` requires a `Tier:` line and `Status: Accepted`, not the presence of a measurement. |
+| 8.9 | Deliberate investigation tasks | **Behavioural** | None. |
+
+**Four of nine are enforced or partially enforced by a mechanism; four are purely
+behavioural; one (8.4) is enforced but narrower than its own heading suggests.**
+
+That distribution is itself a finding. The behavioural four are exactly the
+disciplines that caught the *subtlest* defects — the ArcticDB valid-time
+confusion, the 37× cost overstatement, the naming error — and none of them can be
+automated, because each requires noticing that a premise is wrong rather than
+checking that a rule is met. They are load-bearing and unenforceable at once,
+which is the honest reason `GOVERNANCE.md §6` keeps a human on the two red lines
+rather than trusting the discipline list to be self-executing.
+
+The gaps above are recorded, not waved through. Closing 8.2 means a
+`fail_under` on `qrp/core` and `qrp/risk`; closing 8.4 means lifting the guard to
+`tests/conftest.py`; closing 8.8 means teaching `check_tier_gating.py` to require
+a measured-reversal-cost section in a Tier 3+ ADR. None of the three is done, and
+none should be claimed as done.
+
 ### 8.1 Prove-the-gate-fires (deliberate-violation probe)
 
 Every new gate must be **observed to fail on a known-bad input** before it is
@@ -360,6 +396,12 @@ paths it is a requirement.
 *Caught:* a `StrEnum`-is-`str` branch that was unreachable — the comparison could
 never take the false arm, which meant the intended check was not being made.
 
+*Enforcement — **partial**.* No coverage threshold is configured anywhere;
+`pytest-cov` is installed but nothing fails the build on a percentage. The
+discipline is real where it has been written as an explicit exhaustiveness test
+(all 81 ordered FSM pairs in `tests/core/test_order.py`) and absent where it has
+not. Read this section as a standard to meet, not a gate that will stop you.
+
 ### 8.3 Verbatim self-verification
 
 Report the **actual output** of the command, not a claim that it passed. An
@@ -376,10 +418,16 @@ No real-host literal appears in the default test suite, and nothing in it reache
 an external endpoint. Anything that must is quarantined behind the `live` pytest
 marker and excluded by default.
 
-*Caught:* recorded twice in the project record. The standing mechanism is the
-`live` marker plus host-literal scanning; the EDGAR and news clients are
+*Caught:* recorded twice in the project record. The EDGAR and news clients are
 exercised entirely against local fixtures, so the default suite cannot breach a
 third party's rate limit or leak a User-Agent.
+
+*Enforcement — **real but narrower than this heading**.* The mechanism is an
+`autouse` fixture in `tests/intelligence/conftest.py` that patches
+`urllib.request.urlopen` to raise, lifted only for a test marked
+`@pytest.mark.live`. **It covers `tests/intelligence/` and nothing else.** A
+network call from any other test package would not be refused. Lifting the guard
+to `tests/conftest.py` is the fix; it has not been done.
 
 ### 8.5 Fresh-clone Definition of Done
 
@@ -388,6 +436,12 @@ working tree that happens to be warm.
 
 *Caught:* the Phase-0 DoD had never been demonstrable — it passed only against
 accumulated local state.
+
+*Enforcement — **partial**.* Every CI job runs `actions/checkout` followed by
+`uv sync --locked`, so the **test suite** is continuously proved from a clean
+checkout against a locked environment. That a particular milestone's **DoD** is
+demonstrable end-to-end is not asserted by anything; it remains a claim the
+session makes.
 
 ### 8.6 Report conflicts, do not resolve them
 
@@ -424,6 +478,14 @@ an estimate, never presented as a measurement.
 - Apache AGE measured at **39.27 ms median** for a 2-hop traversal at 2k nodes /
   10k edges, against a plain SQL recursive CTE at **0.95 ms median** at 100k
   nodes / 1M edges — roughly 40× slower at one hundredth the scale.
+
+*Enforcement — **partial**.* Performance claims are mechanised:
+`pytest-benchmark` is wired and `tests/core/test_benchmarks.py` runs in the
+suite. **Reversal cost is not.** `scripts/check_tier_gating.py` requires a
+`Tier:` line and `Status: Accepted` on the accompanying ADR; it does not check
+that a measured reversal cost is present, so a Tier 3 ADR carrying an *estimate*
+would pass. Four of the outstanding Tier 3–4 records — 0012, 0017, 0013, 0010 —
+have no measured reversal cost today, and `TIER-3-4-SHORTLIST.md` says so.
 
 ### 8.9 Deliberate investigation tasks
 
@@ -558,6 +620,28 @@ This document is **Tier 4**. Amending it requires:
 The `skill.md` axioms restated in §9.1 are not amendable *through* this document
 at all — amending them is an amendment to `skill.md`, which is itself Tier 4 and
 requires the same Founder signature.
+
+### 11.1 A standing note on this file's name
+
+**This file is `governance.md`, lowercase, at the repository root.** There is no
+`GOVERNANCE.md`, and one must never be created.
+
+Every constitution here is lowercase on disk — `skill.md`, `architecture.md`,
+`roadmap.md`, `contributing.md`, `tech_stack.md` — while prose cites them in
+uppercase per `CLAUDE.md`'s citation convention. So `GOVERNANCE.md §8` in running
+text is correct and intended; a **Markdown link** to `GOVERNANCE.md` is not, and
+will 404 on any case-sensitive host even though it resolves on Windows and macOS.
+Two such links shipped in `contributing.md` and had to be repaired.
+
+The hazard is worse than a broken link. The primary development environment is
+Windows, whose filesystem is case-insensitive: writing `GOVERNANCE.md` there does
+not create a second file, it **silently overwrites this one**. That very nearly
+destroyed a 37,232-byte review document during the restructure, which is why the
+review now lives at [`docs/governance-review.md`](docs/governance-review.md)
+rather than at the root.
+
+**Rule:** cite as `GOVERNANCE.md`, link as `governance.md`, and never create a
+case variant of either.
 
 **Unresolved, and to be watched rather than declared solved:** independent
 validation via two same-model-family agents is weaker than human organizational

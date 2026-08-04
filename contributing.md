@@ -2,7 +2,7 @@
 
 > This document governs **how to make a well-formed change** — human, Claude Code, future AI agent, open-source contributor, internal team. Its single objective: **ten years from now, this codebase must still read as though one disciplined engineering organization wrote it.** Every rule below is derived from the immutable constitutions — `skill.md` (research), `ARCHITECTURE.md` (engineering blueprint), `ROADMAP.md` (execution plan) — and may never contradict them. Where a rule is load-bearing, its primary source is cited.
 >
-> **Who decides what, and what must be proved first, lives in [`GOVERNANCE.md`](GOVERNANCE.md)** — authority, decision tiers, the ADR lifecycle, the standing verification disciplines, and the two non-delegable production-safety red lines. That document supersedes this one on those subjects and only those (§2).
+> **Who decides what, and what must be proved first, lives in [`GOVERNANCE.md`](governance.md)** — authority, decision tiers, the ADR lifecycle, the standing verification disciplines, and the two non-delegable production-safety red lines. That document supersedes this one on those subjects and only those (§2).
 
 ---
 
@@ -27,7 +27,7 @@ Every architectural decision must be justified (ADR). Every feature must have a 
 
 ## 2. Repository Governance
 
-**Governance lives in [`GOVERNANCE.md`](GOVERNANCE.md), not here.** This document
+**Governance lives in [`GOVERNANCE.md`](governance.md), not here.** This document
 is the mechanical engineering handbook: how to make a well-formed change.
 `GOVERNANCE.md` answers who has authority and what must be proved before a
 decision takes effect. The split is load-bearing — the two answer different
