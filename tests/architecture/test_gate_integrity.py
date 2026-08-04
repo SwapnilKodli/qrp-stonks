@@ -1,0 +1,424 @@
+"""Meta-gate: proves the standing verification gates still exist and still block.
+
+GOVERNANCE.md 10 names *verification-gate erosion* as a failure mode of the
+tier-based model, with the tripwire "a gate is skipped, disabled, made
+non-blocking, or its deliberate-violation probe is removed". Every other gate in
+this repository guards the production code. This one guards the gates.
+
+The distinction that makes it worth writing: a deleted gate is loud, but a
+*silently weakened* one is not. ``continue-on-error: true`` on a CI step, an
+``if: false`` guard, a ``@pytest.mark.skip`` quietly added to a probe, or a
+mutation case dropped when a contract is added — each leaves a green build that
+enforces less than the build before it. That is the exact shape of the P0 M0.1
+delimiter defect (GOVERNANCE.md 8.1), one level up.
+
+What this module can and cannot prove:
+
+    PROBED      the gate is observed to fail on a known-bad input, here, now.
+    STRUCTURAL  the gate's presence and blocking status are asserted from the
+                CI definition, but its firing is not re-probed here.
+    UNVERIFIED  firing is not probed, and the reason is recorded.
+
+``UNVERIFIED`` rows are declared in ``UNPROBED_GATES`` and asserted to be
+non-empty and justified, so the gap is *visible in the test output* rather than
+implied absent. A fabricated probe would be worse than an honest gap: it would
+report coverage this module does not have.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+from ._mutation import read_contract_names
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+PRE_COMMIT_CONFIG = REPO_ROOT / ".pre-commit-config.yaml"
+IMPORTLINTER_CONFIG = REPO_ROOT / ".importlinter"
+MUTATION_TEST = REPO_ROOT / "tests" / "architecture" / "test_contract_mutations.py"
+MUTATION_HELPER = REPO_ROOT / "tests" / "architecture" / "_mutation.py"
+
+# The two gates authored before the code they guard (CLAUDE.md, "The enforcement
+# gates", items 3 and 4). They are skipped-but-COLLECTED by design: their
+# existence ahead of the production code is the point, so deleting either is a
+# GOVERNANCE.md 10 tripwire rather than a cleanup.
+DEFERRED_GUARDS = (
+    ("test_anti_deployment.py", "P12.6"),
+    ("test_no_order_bypasses_risk.py", "P7.1"),
+)
+
+
+@dataclass(frozen=True)
+class StandingGate:
+    """One standing verification gate and how this module treats it.
+
+    Attributes:
+        gate_id: The identifier used in the CI job name.
+        description: What the gate enforces, in one line.
+        ci_command: A substring that must appear in the invocation named by
+            ``via``.
+        via: ``"run"`` if CI executes the gate as a shell command, ``"uses"`` if
+            a GitHub action invokes it. The distinction matters: searching the
+            wrong one silently passes.
+    """
+
+    gate_id: str
+    description: str
+    ci_command: str
+    via: str = "run"
+
+
+# Every gate CI is required to run, as a blocking step. Sourced from
+# .github/workflows/ci.yml job names 1-7 and CLAUDE.md "Commands".
+STANDING_GATES = (
+    StandingGate("1", "ruff lint", "ruff check ."),
+    StandingGate("2", "ruff format check", "ruff format --check ."),
+    StandingGate("3", "mypy --strict", "mypy --strict"),
+    StandingGate("4", "import-linter dependency contracts", "lint-imports"),
+    StandingGate("4b", "contract mutation gate", "test_contract_mutations.py"),
+    # This module guards the others; it must also guard itself. Without this row
+    # the meta-gate could be dropped from CI and every remaining assertion here
+    # would simply stop running — silently, and green.
+    StandingGate("4c", "gate-integrity meta-test", "test_gate_integrity.py"),
+    StandingGate("4d", "tier gating", "scripts/check_tier_gating.py"),
+    StandingGate("5", "pytest", "uv run pytest"),
+    StandingGate("5b", "deferred guards stay collected", "--collect-only"),
+    StandingGate("6a", "cargo fmt", "cargo fmt --all --check"),
+    StandingGate("6b", "cargo clippy denies warnings", "cargo clippy"),
+    StandingGate("6c", "cargo test", "cargo test"),
+    StandingGate("7", "maturin wheel build", "PyO3/maturin-action", via="uses"),
+)
+
+# Gates whose FIRING this module does not probe, each with the reason. Asserted
+# non-empty: an empty table would claim complete probe coverage, which is false.
+UNPROBED_GATES = {
+    "5": (
+        "Probing that pytest fails on a failing test is tautological — it would "
+        "assert the test runner runs tests. The gates pytest carries (the "
+        "mutation gate, the deferred guards) are probed individually."
+    ),
+    "6a": "Requires a Rust toolchain, which the Python-only env may not carry.",
+    "6b": "Requires a Rust toolchain, which the Python-only env may not carry.",
+    "6c": "Requires a Rust toolchain, which the Python-only env may not carry.",
+    "7": (
+        "maturin build needs a Rust toolchain and produces a wheel; probing it "
+        "on known-bad input means breaking the crate, which is not cheap."
+    ),
+    "gitleaks": (
+        "The secret-scanning hook runs in the pre-commit hook environment, not "
+        "the pytest environment. Probing it means committing a known-bad "
+        "credential fixture; that is deliberately not done here. Its presence "
+        "in .pre-commit-config.yaml IS asserted."
+    ),
+}
+
+
+def _ci_text() -> str:
+    """Return the CI workflow definition as text.
+
+    Returns:
+        The full contents of ``.github/workflows/ci.yml``.
+    """
+    return CI_WORKFLOW.read_text(encoding="utf-8")
+
+
+def _ci_run_commands() -> str:
+    """Return only the shell commands CI actually executes.
+
+    Scanning the whole workflow for a gate's command is not sufficient, and the
+    difference is not academic: the first draft of this module did exactly that
+    and a deliberate-violation probe caught it. Gutting the ``mypy --strict``
+    ``run:`` step still left the string in the *job name* (``3. mypy --strict``),
+    so the gate reported present while nothing ran it — the same silently
+    permissive shape as the P0 M0.1 delimiter defect (GOVERNANCE.md 8.1).
+
+    Returns:
+        The concatenated command text of every ``run:`` step, one per line,
+        including the bodies of block scalars (``run: |``).
+    """
+    commands: list[str] = []
+    lines = CI_WORKFLOW.read_text(encoding="utf-8").splitlines()
+
+    index = 0
+    while index < len(lines):
+        match = re.match(r"^(\s*)-?\s*run:\s*(.*)$", lines[index])
+        index += 1
+        if match is None:
+            continue
+
+        indent, inline = match.group(1), match.group(2).strip()
+        if inline not in {"|", ">", "|-", ">-"}:
+            commands.append(inline)
+            continue
+
+        # Block scalar: consume the more-indented lines that follow.
+        while index < len(lines):
+            body = lines[index]
+            if body.strip() and len(body) - len(body.lstrip()) <= len(indent):
+                break
+            commands.append(body.strip())
+            index += 1
+
+    return "\n".join(commands)
+
+
+def _ci_action_uses() -> str:
+    """Return the action references CI invokes.
+
+    Gate 7 (the wheel build) runs through ``PyO3/maturin-action`` rather than a
+    shell command, so a run-command scan alone would report it missing.
+
+    Returns:
+        The concatenated ``uses:`` values of every step, one per line.
+    """
+    text = CI_WORKFLOW.read_text(encoding="utf-8")
+    return "\n".join(re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, flags=re.MULTILINE))
+
+
+def _console_script(name: str) -> str | None:
+    """Locate a console script installed alongside the running interpreter.
+
+    Args:
+        name: Console-script name, e.g. ``ruff``.
+
+    Returns:
+        An absolute path to the executable, or ``None`` if it is not installed.
+    """
+    bin_dir = Path(sys.executable).parent
+    for candidate in (
+        bin_dir / name,
+        bin_dir / f"{name}.exe",
+        bin_dir / "Scripts" / name,
+    ):
+        if candidate.exists():
+            return str(candidate)
+    return shutil.which(name)
+
+
+def test_every_standing_gate_has_a_ci_step() -> None:
+    """Each gate in STANDING_GATES is still invoked by the CI workflow.
+
+    Matched against executed commands only, never against job or step names —
+    see ``_ci_run_commands`` for the probe that forced this distinction.
+    """
+    invocations = {"run": _ci_run_commands(), "uses": _ci_action_uses()}
+    missing = [
+        gate.gate_id
+        for gate in STANDING_GATES
+        if gate.ci_command not in invocations[gate.via]
+    ]
+
+    assert not missing, (
+        f"standing gates absent from {CI_WORKFLOW.name}: {missing}. Removing a "
+        f"gate from CI is a GOVERNANCE.md 10 tripwire (verification-gate "
+        f"erosion), not a Tier 1 cleanup. Re-adding the step is the fix; "
+        f"deleting the row from STANDING_GATES is not."
+    )
+
+
+def test_no_ci_step_is_made_non_blocking() -> None:
+    """No CI step opts out of failing the build.
+
+    ``continue-on-error: true`` and ``if: false`` both leave a step visible in
+    the workflow while removing its power to block. Either is erosion.
+    """
+    text = _ci_text()
+
+    non_blocking = re.findall(r"continue-on-error:\s*true", text)
+    disabled = re.findall(r"if:\s*false", text)
+
+    assert not non_blocking, (
+        "a CI step sets continue-on-error: true, so it reports failure without "
+        "blocking the merge. GOVERNANCE.md 8.10: weakening a standing gate is "
+        "never a Tier 1 or Tier 2 act."
+    )
+    assert not disabled, "a CI step is guarded by `if: false` and can never run."
+
+
+def test_every_import_contract_has_a_mutation_case() -> None:
+    """Adding a contract without a mutation case leaves it unverified.
+
+    This is the specific hole GOVERNANCE.md 8.1 was written from: a contract can
+    report ``KEPT`` while enforcing nothing, and only a deliberate-violation
+    probe distinguishes the two.
+    """
+    assert MUTATION_TEST.exists(), (
+        "the contract mutation gate has been deleted. It is the only thing "
+        "proving the import-linter contracts enforce anything at all."
+    )
+    assert MUTATION_HELPER.exists(), (
+        "the mutation harness _mutation.py has been deleted; the gate cannot "
+        "inject a forbidden edge without it."
+    )
+
+    contract_names = read_contract_names(IMPORTLINTER_CONFIG)
+    mutation_source = MUTATION_TEST.read_text(encoding="utf-8")
+
+    unreferenced = sorted(
+        slug for slug in contract_names if slug not in mutation_source
+    )
+
+    assert not unreferenced, (
+        f"import-linter contracts with no mutation case: {unreferenced}. Every "
+        f"contract must be observed to BREAK on the edge it governs before it "
+        f"is trusted (GOVERNANCE.md 8.1)."
+    )
+
+
+@pytest.mark.parametrize(("filename", "milestone"), DEFERRED_GUARDS)
+def test_deferred_guard_is_present_and_collected(filename: str, milestone: str) -> None:
+    """The two pre-authored guards still exist and are still collected.
+
+    They are skipped, not deleted: a gate that exists before the code it guards
+    cannot be forgotten when that code arrives. ``pytest.mark.skip`` keeps them
+    in the collected set; deletion, or a conditional that silently drops them
+    from collection, does not.
+
+    Args:
+        filename: Guard module under ``tests/architecture/``.
+        milestone: The ROADMAP milestone that activates it.
+    """
+    path = REPO_ROOT / "tests" / "architecture" / filename
+    assert path.exists(), (
+        f"{filename} has been deleted. It activates in {milestone}; its "
+        f"existence before the code it guards is the point (CLAUDE.md, 'The "
+        f"enforcement gates'). Deleting it for 'doing nothing yet' is a "
+        f"forbidden shortcut and a GOVERNANCE.md 10 tripwire."
+    )
+
+    source = path.read_text(encoding="utf-8")
+    assert "pytest.mark.skip" in source, (
+        f"{filename} no longer carries an explicit skip marker. It must remain "
+        f"COLLECTED and visibly deferred, not silently absent from the run."
+    )
+    assert re.search(r"^def test_", source, flags=re.MULTILINE), (
+        f"{filename} contains no test function; the guard is now an empty shell."
+    )
+
+
+def test_ci_asserts_the_deferred_guards_are_collected() -> None:
+    """CI itself checks collection, not just this module."""
+    assert "tests/architecture --collect-only" in _ci_run_commands(), (
+        "CI no longer asserts the deferred guard tests are collected. Without "
+        "it, deleting a guard produces a green build."
+    )
+
+
+def test_pre_commit_still_runs_the_four_local_gates() -> None:
+    """ruff, mypy, lint-imports and gitleaks are all still wired to pre-commit."""
+    text = PRE_COMMIT_CONFIG.read_text(encoding="utf-8")
+    required = ("ruff-check", "ruff-format", "mypy", "lint-imports", "gitleaks")
+    missing = [hook for hook in required if f"id: {hook}" not in text]
+
+    assert not missing, (
+        f"pre-commit hooks removed: {missing}. CLAUDE.md pins these four gates "
+        f"to the commit itself so a bypass requires --no-verify, which is a "
+        f"forbidden shortcut."
+    )
+
+
+@pytest.mark.skipif(
+    _console_script("ruff") is None, reason="ruff is not installed in this env"
+)
+def test_ruff_gate_fires_on_a_known_bad_input(tmp_path: Path) -> None:
+    """Ruff, under this repository's own configuration, rejects a bad file.
+
+    The probe copies ``ruff.toml`` so the *configured* gate is exercised, not
+    ruff's defaults — a repository could select so few rules that the gate is
+    decorative, and that would pass a defaults-based probe.
+
+    Args:
+        tmp_path: pytest-provided scratch directory.
+    """
+    shutil.copy(REPO_ROOT / "ruff.toml", tmp_path / "ruff.toml")
+    bad = tmp_path / "gate_probe_bad.py"
+    bad.write_text("import os\n", encoding="utf-8")
+
+    executable = _console_script("ruff")
+    assert executable is not None
+    result = subprocess.run(
+        [executable, "check", str(bad)],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        check=False,
+    )
+
+    assert result.returncode != 0, (
+        f"ruff accepted a file with an unused import. The lint gate is not "
+        f"firing. stdout={result.stdout!r}"
+    )
+    assert "F401" in result.stdout, (
+        f"ruff failed, but not on the expected rule; the probe is no longer "
+        f"testing what it claims. stdout={result.stdout!r}"
+    )
+
+
+@pytest.mark.skipif(
+    _console_script("mypy") is None, reason="mypy is not installed in this env"
+)
+def test_mypy_strict_gate_fires_on_a_known_bad_input(tmp_path: Path) -> None:
+    """``mypy --strict`` rejects an untyped definition.
+
+    ``--strict`` is passed explicitly, exactly as CI invokes it, so this probes
+    the flag the gate depends on rather than the ambient configuration.
+
+    Args:
+        tmp_path: pytest-provided scratch directory.
+    """
+    bad = tmp_path / "gate_probe_untyped.py"
+    bad.write_text(
+        '"""Probe."""\n\n\ndef identity(value):\n    return value\n', encoding="utf-8"
+    )
+
+    executable = _console_script("mypy")
+    assert executable is not None
+    result = subprocess.run(
+        [executable, "--strict", "--no-incremental", str(bad)],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        check=False,
+    )
+
+    assert result.returncode != 0, (
+        f"mypy --strict accepted an untyped function definition. The type gate "
+        f"is not firing. stdout={result.stdout!r}"
+    )
+    assert "no-untyped-def" in result.stdout, (
+        f"mypy failed for some other reason; the probe no longer tests what it "
+        f"claims. stdout={result.stdout!r}"
+    )
+
+
+def test_unprobed_gates_are_declared_with_a_reason() -> None:
+    """The probe-coverage gap is stated, not implied absent.
+
+    GOVERNANCE.md 8.3 requires reporting the actual result rather than a claim
+    of success. A meta-gate that silently omitted the gates it cannot probe
+    would misreport its own coverage.
+    """
+    assert UNPROBED_GATES, (
+        "UNPROBED_GATES is empty, which claims every standing gate is probed "
+        "for firing. That is not true of this module and must not be implied."
+    )
+
+    unjustified = sorted(k for k, v in UNPROBED_GATES.items() if len(v.strip()) < 40)
+    assert not unjustified, (
+        f"unprobed gates without a substantive reason: {unjustified}. 'TODO' or "
+        f"'hard' is not a reason."
+    )
+
+    known = {gate.gate_id for gate in STANDING_GATES} | {"gitleaks"}
+    unknown = sorted(set(UNPROBED_GATES) - known)
+    assert not unknown, (
+        f"UNPROBED_GATES names gates that are not standing gates: {unknown}. "
+        f"The two tables have drifted apart."
+    )

@@ -99,6 +99,44 @@ jobs:
       - name: Mutate every forbidden edge and assert the named contract breaks
         run: uv run pytest tests/architecture/test_contract_mutations.py -q
 
+  # Every gate above guards the production code. This one guards the gates.
+  # GOVERNANCE.md 10 names verification-gate erosion as a failure mode of the
+  # tier model: a gate that is skipped, disabled, made non-blocking, or stripped
+  # of its deliberate-violation probe leaves a green build enforcing less than
+  # the build before it. See docs/adr/0018-governance-model.md.
+  gate-integrity:
+    name: 4c. gate integrity
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Assert every standing gate still exists and still blocks
+        run: uv run pytest tests/architecture/test_gate_integrity.py -q
+
+  # GOVERNANCE.md 10, autonomy creep: a boundary change that ships without a
+  # ratified Tier 3+ ADR. fetch-depth: 0 is required — the check diffs against
+  # the base branch and refuses to pass when it cannot see the diff.
+  tier-gating:
+    name: 4d. tier gating
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Assert boundary changes carry a ratified Tier 3+ ADR
+        run: uv run python scripts/check_tier_gating.py
+
   test:
     name: 5. pytest
     runs-on: ubuntu-latest

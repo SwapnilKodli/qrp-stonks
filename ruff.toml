@@ -52,6 +52,17 @@ max-complexity = 10
 # here as configuration rather than an inline `# noqa`, which CONTRIBUTING.md 13
 # forbids. See docs/adr/0005-contract-mutation-gate.md.
 "tests/architecture/_mutation.py" = ["S603"]
+# The gate-integrity meta-test invokes ruff and mypy on known-bad fixtures to
+# observe each gate actually fire (GOVERNANCE.md 8.1). Both executables are
+# resolved from the running interpreter's own environment, never from untrusted
+# input, so S603's untrusted-argument concern does not apply.
+"tests/architecture/test_gate_integrity.py" = ["S603"]
+# The tier-gating check shells out to `git` to read the diff it is checking.
+# The executable is a fixed literal and the arguments are constructed here, not
+# taken from user input; S603's untrusted-input concern does not apply. S607 is
+# not carved out: `git` is resolved from PATH deliberately, as CI and local
+# developer environments install it in different places.
+"scripts/check_tier_gating.py" = ["S603", "S607"]
 # The cross-process golden-master check must launch a fresh interpreter: in-process
 # repetition cannot detect state that survives only within one interpreter, which
 # is exactly what the test exists to rule out. argv is `sys.executable` plus a
