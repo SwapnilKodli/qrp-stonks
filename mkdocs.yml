@@ -66,6 +66,7 @@ nav:
       - ADR-0017 PostgreSQL/AGE/pgvector image: adr/0017-postgres-age-pgvector-image.md
       - ADR-0018 Tier-based governance model: adr/0018-governance-model.md
       - ADR-0019 Governance cleanup: adr/0019-governance-cleanup-cross-links.md
+      - ADR-0020 Mechanising three disciplines: adr/0020-mechanise-three-disciplines.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md

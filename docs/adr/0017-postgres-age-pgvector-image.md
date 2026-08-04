@@ -3,6 +3,12 @@
 **Status: Proposed** · **Tier: 3** (`GOVERNANCE.md` §4.2) — awaiting Founder
 ratification. Not ratified by its author.
 
+- **Reversal-Cost:** files=2, lines=6 — MEASURED in §7 of this record: reversing
+  the custom image means deleting a ~6-line Dockerfile and one `image:` line in
+  `docker-compose.yml`, with no application change if the projection is SQL.
+  `qrp/knowledge/` holds only `__init__.py` files today, so nothing else depends
+  on the choice.
+
 > Tier 3 by gating clause: it selects a Primary/core technology image and decides
 > whether AGE is load-bearing. See [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).
 

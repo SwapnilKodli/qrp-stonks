@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Tier:** 4 (constitutional — `GOVERNANCE.md §4.1`)
+- **Reversal-Cost:** files=23, lines=2105 — MEASURED with `git diff --numstat 88db373 452e015` across the two commits carrying this change (2105 added, 86 removed). All text and tests; no stored data, no schema, no external contract. Reverts by `git revert` of two commits.
 - **Date:** 2026-08-04
 - **Deciders:** Founder
 - **Milestone:** Governance restructure (out-of-band; not a `ROADMAP.md` phase)

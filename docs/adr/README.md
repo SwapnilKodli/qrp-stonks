@@ -68,6 +68,7 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | 3 | **Proposed** | Choose the image and whether AGE is load-bearing; **blocks M3.3** |
 | [0018](0018-governance-model.md) | Tier-based governance model | **4** | Accepted | — Founder-directed adoption |
 | [0019](0019-governance-cleanup-cross-links.md) | Governance cleanup: cross-links, naming, discipline audit | **4** | Accepted | — Founder-directed; records that 3 of 9 disciplines are only partially enforced |
+| [0020](0020-mechanise-three-disciplines.md) | Mechanise the coverage, network and reversal-cost disciplines | **4** | Accepted | — Founder-directed; closes the three gaps ADR-0019 found |
 
 **Seven records await Founder ratification** (`GOVERNANCE.md` §7.2). None was
 ratified by its author, and no agent may ratify a Tier 3–4 record.
@@ -84,7 +85,7 @@ the risk-veto path.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0020**.
+the repository layout, which is 0004. The next free number is **0021**.
 
 ## Open / proposed, not yet authored
 

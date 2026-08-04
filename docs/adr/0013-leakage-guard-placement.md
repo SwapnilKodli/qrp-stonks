@@ -3,6 +3,12 @@
 **Status: Proposed** · **Tier: 3** (`GOVERNANCE.md` §4.2) — awaiting Founder
 ratification. Not ratified by its author.
 
+- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — the guard's placement
+  is ratified or not; moving it is blocked by contract 9 and the `core` purity
+  contract, so the reversal is not a refactor but a contract change whose cost is
+  dominated by the contract, not the file count. Closing it means costing the
+  contract amendment.
+
 > Tier 3 by gating clause (3): the leakage guard enforces the point-in-time law,
 > a `skill.md` scientific guarantee. See
 > [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).

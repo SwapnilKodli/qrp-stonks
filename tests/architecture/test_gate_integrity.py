@@ -88,6 +88,8 @@ STANDING_GATES = (
     # would simply stop running — silently, and green.
     StandingGate("4c", "gate-integrity meta-test", "test_gate_integrity.py"),
     StandingGate("4d", "tier gating", "scripts/check_tier_gating.py"),
+    StandingGate("4e", "critical-path coverage floors", "check_critical_coverage.py"),
+    StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
     StandingGate("5b", "deferred guards stay collected", "--collect-only"),
     StandingGate("6a", "cargo fmt", "cargo fmt --all --check"),
@@ -395,6 +397,65 @@ def test_mypy_strict_gate_fires_on_a_known_bad_input(tmp_path: Path) -> None:
     assert "no-untyped-def" in result.stdout, (
         f"mypy failed for some other reason; the probe no longer tests what it "
         f"claims. stdout={result.stdout!r}"
+    )
+
+
+def test_the_network_guard_is_tree_wide() -> None:
+    """The outbound-network guard lives at the test-tree root, not in a package.
+
+    `GOVERNANCE.md` §8.4 claims the default suite makes no outbound call. Until
+    ADR-0020 that guard sat in ``tests/intelligence/conftest.py``, so the claim
+    held for one package and not the tree — the discipline read as mechanical
+    while covering a fraction of what it named. This asserts the scope matches
+    the claim.
+    """
+    root_conftest = REPO_ROOT / "tests" / "conftest.py"
+    source = root_conftest.read_text(encoding="utf-8")
+
+    assert "def refuse_network" in source, (
+        "the outbound-network guard is no longer defined in tests/conftest.py. "
+        "Moving it back into a package silently narrows GOVERNANCE.md 8.4 to "
+        "whatever that package covers."
+    )
+    assert "autouse=True" in source, (
+        "refuse_network is no longer autouse, so suites inherit it only by "
+        "remembering to request it — which is the failure mode hoisting it fixed."
+    )
+    assert "LOOPBACK_HOSTS" in source, (
+        "the loopback allowance is gone. Without it the MinIO and Redpanda "
+        "integration tests cannot reach their local containers, and the guard "
+        "would break three passing tests rather than protect anything."
+    )
+
+
+def test_critical_coverage_floors_are_declared_and_sourced() -> None:
+    """Every coverage floor names where its commitment came from.
+
+    A floor with no source is an arbitrary number, and arbitrary numbers get
+    argued down the first time they are inconvenient.
+    """
+    checker = REPO_ROOT / "scripts" / "check_critical_coverage.py"
+    assert checker.exists(), (
+        "the critical-path coverage gate has been deleted. GOVERNANCE.md 8.2 "
+        "returns to being convention rather than enforcement."
+    )
+
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        from check_critical_coverage import CRITICAL_PATHS
+    finally:
+        sys.path.pop(0)
+
+    assert CRITICAL_PATHS, "the critical-path table is empty; the gate guards nothing."
+
+    unsourced = [
+        critical.prefix
+        for critical in CRITICAL_PATHS
+        if len(critical.rationale.strip()) < 20
+    ]
+    assert not unsourced, (
+        f"coverage floors with no stated source: {unsourced}. Every floor must "
+        f"name the prior commitment it enforces."
     )
 
 

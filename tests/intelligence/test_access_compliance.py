@@ -38,15 +38,18 @@ from qrp.intelligence.sources import (
     SourceSession,
     redact_url,
 )
-from tests.conftest import FakeClock
-from tests.intelligence.conftest import REAL_SOURCE_HOSTS
+from tests.conftest import REAL_SOURCE_HOSTS, FakeClock
 from tests.intelligence.macro.conftest import SERIES, TEST_API_KEY
 
 #: The ceiling used by both new sources.
 CEILING: Final = 5.0
 
-#: Root of the intelligence test tree.
-TEST_ROOT: Final = Path(__file__).parent
+#: Root of the **whole** test tree. Widened from ``tests/intelligence`` when the
+#: network guard was hoisted to the root conftest (GOVERNANCE.md §8.4): a scan
+#: that covers only the package which happens to own the deny-list leaves every
+#: other suite free to hardcode a live endpoint. The guard and the scan now share
+#: one scope, which is the point — they are two halves of the same rule.
+TEST_ROOT: Final = Path(__file__).parents[1]
 
 #: Root of the intelligence package. Resolved from the imported module rather
 #: than ``__import__("qrp.intelligence")``, which returns the *top-level* ``qrp``

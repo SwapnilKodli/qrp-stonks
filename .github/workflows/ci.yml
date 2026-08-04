@@ -149,7 +149,13 @@ jobs:
           cache-dependency-glob: uv.lock
       - run: uv sync --locked --no-install-project
       - name: pytest
-        run: uv run pytest
+        run: uv run pytest --cov=qrp --cov-branch --cov-report=json:coverage.json
+      # GOVERNANCE.md 8.2. Per-path floors, never a repository-wide number: a
+      # blanket 100% pressures contributors toward assertion-free tests that
+      # execute lines without checking anything. Every floor is pinned at a
+      # MEASURED value. See scripts/check_critical_coverage.py.
+      - name: Enforce critical-path coverage floors
+        run: uv run python scripts/check_critical_coverage.py
       # The two standing gates must remain visible, not merely absent-and-passing.
       - name: Assert both guard tests are collected
         run: uv run pytest tests/architecture --collect-only -q

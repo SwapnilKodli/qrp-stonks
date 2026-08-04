@@ -2,6 +2,7 @@
 
 - **Status:** Proposed
 - **Tier:** 3 (`GOVERNANCE.md` §4.2)
+- **Reversal-Cost:** files=14, lines=UNMEASURED — file count measured during the ADR-0018 triage (7 modules in `qrp/config/` plus 7 data files in root `config/`); the line count was never taken, and most of those files would move rather than be rewritten. Closing it means performing the move on a branch and running `git diff --numstat`.
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.2
 - **Contingent on:** [ADR-0004](0004-repository-layout.md)

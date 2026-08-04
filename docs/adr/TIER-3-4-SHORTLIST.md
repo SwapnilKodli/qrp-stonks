@@ -166,10 +166,28 @@ for the sitting. It is the last artifact the old process produced.
   rewritten. A reasonable reading puts both at Tier 2. They are listed as Tier 3
   because escalating on doubt is the rule, and because neither blocks anything, so
   the cost of the caution is zero.
-- **Reversal costs above are measured for the four cleared records and for 0009
-  and 0006.** For 0012, 0017, 0013 and 0010 the reversal cost is **not yet
-  measured**; `GOVERNANCE.md §7.5` requires it before ratification, so that
-  measurement is outstanding work, not an omission being waved through.
+- **Correction (ADR-0020).** An earlier revision of this document said the
+  reversal cost was unmeasured for "0012, 0017, 0013 and 0010". **That was wrong
+  about 0017**, which carries a measured cost in its own §7: reversing the custom
+  image is a ~6-line Dockerfile plus one `image:` line in `docker-compose.yml`,
+  verified against a `qrp/knowledge/` that holds only `__init__.py` files. The
+  error was found by reading the ADRs rather than trusting this summary — the
+  §8.7 discipline applied to a document that had itself skipped it.
+
+  Every Tier 3+ record now carries a machine-checked `Reversal-Cost:` field:
+
+  | Record | Reversal cost |
+  |---|---|
+  | 0017 | **measured** — files=2, lines=6 |
+  | 0018, 0019 | **measured** — from `git … --numstat` |
+  | 0006 | files=14 measured; **lines outstanding** |
+  | 0009 | files=10 measured; **lines outstanding** |
+  | 0008, 0010, 0012, 0013 | **UNMEASURED**, each with a stated reason |
+
+  The four `UNMEASURED` records are mostly unmeasured *because the decision is
+  unmade*: 0010 asks the Founder to choose between resolutions with different
+  costs, and 0012's cost depends on which driver is selected. Measuring before
+  the choice would cost a change nobody has decided to make.
 - **ADR-0017 was not among the ten** the review triaged — it was filed after the
   review was written. It is included here because it is `Proposed`, Tier 3, and
   jointly blocks M3.3 with 0012; leaving it out would have made this shortlist

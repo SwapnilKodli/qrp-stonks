@@ -31,6 +31,10 @@ venv/
 .coverage.*
 htmlcov/
 coverage.xml
+# Produced by the pytest --cov run that feeds scripts/check_critical_coverage.py
+# (GOVERNANCE.md 8.2). A build artifact, regenerated every run; committing it
+# would let a stale report satisfy the gate.
+coverage.json
 
 # --- Rust ---------------------------------------------------------------------
 target/

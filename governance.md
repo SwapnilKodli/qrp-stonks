@@ -344,34 +344,46 @@ which is only convention is the same failure class as a contract reporting `KEPT
 while enforcing nothing** — so the status of each is stated here rather than left
 to be inferred from the confident tone of the sections below.
 
+Re-audited after ADR-0020, which closed the three gaps the ADR-0019 audit found.
+
 | # | Discipline | Status | Mechanism |
 |---|---|---|---|
 | 8.1 | Prove-the-gate-fires | **Enforced** | `tests/architecture/test_contract_mutations.py` + `_mutation.py`; `test_gate_integrity.py::test_every_import_contract_has_a_mutation_case`; CI jobs 4b, 4c |
-| 8.2 | Genuine 100% coverage on critical paths | **Partial** | No coverage threshold is configured — `pytest-cov` is installed but no `fail_under` exists in `pyproject.toml` or CI. What *is* enforced is targeted exhaustiveness: `tests/core/test_order.py` covers all 81 ordered FSM pairs, and `tests/core/test_ports.py` runs the kernel AST purity scan. The *percentage* is not gated. |
+| 8.2 | Genuine 100% coverage on critical paths | **Enforced** | `scripts/check_critical_coverage.py` — nine per-path floors, every one pinned at a **measured** value, run as a blocking CI step. See the scope note in §8.2. |
 | 8.3 | Verbatim self-verification | **Behavioural** | None possible. No mechanism can compel an agent to report real output rather than a claim. |
-| 8.4 | Zero-network-calls | **Enforced, scoped** | `tests/intelligence/conftest.py` — an `autouse` fixture patches `urllib.request.urlopen` to raise, lifted only for `@pytest.mark.live`. **Scope is `tests/intelligence/` only**, not the whole suite. |
+| 8.4 | Zero-network-calls | **Enforced, tree-wide** | `tests/conftest.py` — an `autouse` fixture patching `urllib.request.urlopen`, allowing loopback so local containers still work, lifted only for `@pytest.mark.live`. The real-host literal scan covers the whole `tests/` tree. |
 | 8.5 | Fresh-clone Definition of Done | **Partial** | Every CI job runs `actions/checkout` + `uv sync --locked`, so the suite is proved from a clean checkout with a locked environment. That a given milestone's *DoD* is demonstrable end-to-end is not itself asserted. |
 | 8.6 | Report conflicts, do not resolve them | **Behavioural** | None. |
 | 8.7 | Verify, do not assume | **Behavioural** | None, though `docs/adr/README.md` is the designated source of truth for number allocation. |
-| 8.8 | Measure, do not estimate | **Partial** | Performance claims are measured — `pytest-benchmark` is wired and `tests/core/test_benchmarks.py` exists. **Reversal cost is not machine-checked**: `scripts/check_tier_gating.py` requires a `Tier:` line and `Status: Accepted`, not the presence of a measurement. |
+| 8.8 | Measure, do not estimate | **Partial — form enforced, truth not** | Performance is mechanised (`pytest-benchmark`, `tests/core/test_benchmarks.py`). Reversal cost now requires a structured `Reversal-Cost: files=… lines=…` field on every Tier 3+ ADR, with `UNMEASURED` permitted only alongside a substantive reason. The check **cannot verify a number is true** — only that a countable claim was made instead of a rhetorical one. |
 | 8.9 | Deliberate investigation tasks | **Behavioural** | None. |
 
-**Four of nine are enforced or partially enforced by a mechanism; four are purely
-behavioural; one (8.4) is enforced but narrower than its own heading suggests.**
+**Three of nine are fully enforced (8.1, 8.2, 8.4); two are partial (8.5, 8.8);
+four are purely behavioural (8.3, 8.6, 8.7, 8.9).**
 
-That distribution is itself a finding. The behavioural four are exactly the
-disciplines that caught the *subtlest* defects — the ArcticDB valid-time
-confusion, the 37× cost overstatement, the naming error — and none of them can be
-automated, because each requires noticing that a premise is wrong rather than
-checking that a rule is met. They are load-bearing and unenforceable at once,
-which is the honest reason `GOVERNANCE.md §6` keeps a human on the two red lines
-rather than trusting the discipline list to be self-executing.
+### Why the remaining gaps stay open
 
-The gaps above are recorded, not waved through. Closing 8.2 means a
-`fail_under` on `qrp/core` and `qrp/risk`; closing 8.4 means lifting the guard to
-`tests/conftest.py`; closing 8.8 means teaching `check_tier_gating.py` to require
-a measured-reversal-cost section in a Tier 3+ ADR. None of the three is done, and
-none should be claimed as done.
+**8.5** would need a DoD to be a machine-readable artifact before a check could
+assert it is demonstrable. That is a change to how milestones are written, not a
+script, and nothing in the record says the current arrangement has failed.
+
+**8.8 cannot be fully closed by any check.** Verifying that a reversal cost is
+*true* means performing the reversal. What the gate does instead is force a
+countable claim: ADR-0004 asserted "298 imports" where the measured cost was 8
+lines in 5 files, and while a structured field would not have caught the wrong
+number, it would have made the claim checkable by someone — which is how the
+truth was eventually found. **Enforcing form is not enforcing truth, and this
+section will not pretend otherwise.**
+
+**The behavioural four are unmechanisable in principle**, not merely unimplemented.
+Each requires noticing that a *premise* is wrong rather than checking that a rule
+is met: that ArcticDB's `as_of` means transaction time and not valid time, that a
+cost estimate is out by 37×, that a prompt names a function which does not exist.
+A check can compare a value to a threshold; it cannot notice that the wrong
+question is being asked. These four caught the subtlest defects in the project's
+record and they remain load-bearing and unenforceable at once — which is the
+honest reason §6 keeps a human on the two red lines rather than trusting this
+list to be self-executing.
 
 ### 8.1 Prove-the-gate-fires (deliberate-violation probe)
 
@@ -396,11 +408,25 @@ paths it is a requirement.
 *Caught:* a `StrEnum`-is-`str` branch that was unreachable — the comparison could
 never take the false arm, which meant the intended check was not being made.
 
-*Enforcement — **partial**.* No coverage threshold is configured anywhere;
-`pytest-cov` is installed but nothing fails the build on a percentage. The
-discipline is real where it has been written as an explicit exhaustiveness test
-(all 81 ordered FSM pairs in `tests/core/test_order.py`) and absent where it has
-not. Read this section as a standard to meet, not a gate that will stop you.
+*Enforcement — **mechanical**, via `scripts/check_critical_coverage.py` as a
+blocking CI step (ADR-0020).*
+
+Nine per-path floors, **not** a repository-wide number. A blanket `fail_under`
+would pressure contributors toward assertion-free tests that execute lines
+without checking anything, which `CONTRIBUTING.md` §17 already rejects: coverage
+is a floor and a gap-finder, never a KPI. Each floor cites the prior commitment
+it enforces — ADR-0009 and ADR-0010 for the kernel, ADR-0015 for the transport,
+`docs/data_cleaning.md` for validation and cleaning — and a floor with no stated
+source fails its own meta-test.
+
+**Every floor is pinned at a measured value.** Eight sit at 100%.
+`qrp/intelligence/filings/client.py` sits at **98%**, and that number is the
+honest one: its only uncovered lines are the live `urllib` transport, which §8.4
+forbids the default suite from exercising. **The two disciplines are in genuine
+tension there** — reaching 100% would require either a real network call or a
+fake that proves nothing about the real transport — so the floor records the
+tension rather than resolving it by pretending. Raising it was declined; lowering
+any floor is a Tier 4 act under §8.10.
 
 ### 8.3 Verbatim self-verification
 
@@ -422,12 +448,27 @@ marker and excluded by default.
 exercised entirely against local fixtures, so the default suite cannot breach a
 third party's rate limit or leak a User-Agent.
 
-*Enforcement — **real but narrower than this heading**.* The mechanism is an
-`autouse` fixture in `tests/intelligence/conftest.py` that patches
-`urllib.request.urlopen` to raise, lifted only for a test marked
-`@pytest.mark.live`. **It covers `tests/intelligence/` and nothing else.** A
-network call from any other test package would not be refused. Lifting the guard
-to `tests/conftest.py` is the fix; it has not been done.
+*Enforcement — **mechanical and tree-wide** (ADR-0020).* An `autouse` fixture in
+the root `tests/conftest.py` patches `urllib.request.urlopen`, so every suite
+inherits it by default rather than by someone remembering. This is the guard's
+third widening — `filings` → `intelligence` (M3.2) → the tree — and the ADR-0019
+audit is what caught that its scope still lagged its own heading.
+
+**Scoped by destination, not by an exemption list.** Loopback is allowed, because
+MinIO and Redpanda are local containers rather than third parties, and because a
+named-fixture allowlist rots: it needs editing every time a container test is
+added, and the edit that is forgotten is silent. A destination rule needs no
+maintenance and still refuses every real host. Lifted entirely for
+`@pytest.mark.live`, which is itself skipped unless its own flag is set.
+
+The real-host literal scan in `tests/intelligence/test_access_compliance.py` now
+covers the whole `tests/` tree for the same reason — a scan bounded to the one
+package that happens to own the deny-list leaves every other suite free to
+hardcode a live endpoint.
+
+**Its stated bound:** `urllib.request.urlopen` is the chokepoint only because no
+other HTTP client is in the lockfile's reach. A future dependency bringing its
+own transport would not be caught, and this fixture would need extending.
 
 ### 8.5 Fresh-clone Definition of Done
 
@@ -479,13 +520,33 @@ an estimate, never presented as a measurement.
   10k edges, against a plain SQL recursive CTE at **0.95 ms median** at 100k
   nodes / 1M edges — roughly 40× slower at one hundredth the scale.
 
-*Enforcement — **partial**.* Performance claims are mechanised:
-`pytest-benchmark` is wired and `tests/core/test_benchmarks.py` runs in the
-suite. **Reversal cost is not.** `scripts/check_tier_gating.py` requires a
-`Tier:` line and `Status: Accepted` on the accompanying ADR; it does not check
-that a measured reversal cost is present, so a Tier 3 ADR carrying an *estimate*
-would pass. Four of the outstanding Tier 3–4 records — 0012, 0017, 0013, 0010 —
-have no measured reversal cost today, and `TIER-3-4-SHORTLIST.md` says so.
+*Enforcement — **form is mechanical; truth is not** (ADR-0020).*
+
+Performance claims are fully mechanised: `pytest-benchmark` is wired and
+`tests/core/test_benchmarks.py` runs in the suite.
+
+Reversal cost is now **structurally** enforced. `scripts/check_tier_gating.py`
+requires every Tier 3+ ADR to carry a field of the form
+
+```
+- **Reversal-Cost:** files=<int|UNMEASURED>, lines=<int|UNMEASURED> — <reason>
+```
+
+with a substantive reason mandatory whenever either value is `UNMEASURED`, and
+with hand-waves (`significant`, `substantial`, `every import`, `TBD`) rejected by
+name.
+
+**Be precise about what that buys.** The check cannot verify a number is *true* —
+nothing short of performing the reversal could. It verifies that a **countable
+claim** was made instead of a rhetorical one. ADR-0004 asserted "298 imports"
+against a measured 8 lines in 5 files; a structured field would not have caught
+the wrong number, but it would have made the claim checkable, and being checkable
+is how the truth was eventually found. **Enforcing form is not enforcing truth.**
+
+Of the nine Tier 3+ records, three carry measured costs (0017, 0018, 0019), two
+carry measured *file* counts with lines outstanding (0006, 0009), and four are
+explicitly `UNMEASURED` with a stated reason (0008, 0010, 0012, 0013) — mostly
+because the decision itself is unmade, so there is no change to cost yet.
 
 ### 8.9 Deliberate investigation tasks
 

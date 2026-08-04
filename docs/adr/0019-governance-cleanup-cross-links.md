@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Tier:** 4 (constitutional — it edits `ARCHITECTURE.md` and `GOVERNANCE.md`)
+- **Reversal-Cost:** files=7, lines=275 — MEASURED with `git show --numstat 166d0b5` (275 added, 10 removed). All documentation; `architecture.md` additive-only at 13 added / 0 removed. Reverts by `git revert` of one commit.
 - **Date:** 2026-08-04
 - **Deciders:** Founder (directed in-session)
 - **Milestone:** Governance cleanup (out-of-band; not a `ROADMAP.md` phase)

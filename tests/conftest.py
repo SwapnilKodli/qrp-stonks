@@ -13,11 +13,13 @@ a test to be retried.
 from __future__ import annotations
 
 import os
+import urllib.parse
+import urllib.request
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 import pytest
 from hypothesis import HealthCheck, Verbosity, settings
@@ -28,6 +30,99 @@ from qrp.core.event import Timestamp
 from qrp.core.logging import LogRecord
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[1]
+
+# --- The tree-wide outbound-network guard -----------------------------------
+#
+# GOVERNANCE.md 8.4. This guard began in tests/intelligence/filings, was widened
+# to tests/intelligence in M3.2, and is here now for the same reason both earlier
+# moves happened: a new suite should inherit it by default rather than by someone
+# remembering. The ADR-0019 audit found its scope was still one package, not the
+# tree, while 8.4's heading claimed the whole suite.
+#
+# Scoped by DESTINATION, not by an exemption list. Loopback is allowed because
+# MinIO and Redpanda are local containers, not third parties -- and because a
+# named-fixture allowlist rots: it must be edited every time a container test is
+# added, and the edit that is forgotten is silent. A destination rule needs no
+# maintenance and still refuses every real host.
+
+#: Hosts a test may reach: local containers only (ROADMAP.md P2 integration
+#: suites). Anything else is a third party with rate limits and terms of use.
+#: The unspecified address is deliberately absent — it is a bind address, not a
+#: destination, so including it would widen the allowlist for no reachable case.
+LOOPBACK_HOSTS: Final = frozenset({"localhost", "127.0.0.1", "::1"})
+
+#: Hosts that must never appear in a fixture or a test module. Reserved TLDs are
+#: used instead, so a fixture URL that looks live cannot become live by accident.
+REAL_SOURCE_HOSTS: Final = (
+    "data.sec.gov",
+    "api.stlouisfed.org",
+    "api.gdeltproject.org",
+)
+
+
+def _destination_host(target: str | urllib.request.Request) -> str:
+    """Extract the hostname a urlopen call is aimed at.
+
+    Args:
+        target: The first argument to ``urllib.request.urlopen`` — either a URL
+            string or a :class:`urllib.request.Request`.
+
+    Returns:
+        The lowercased hostname, or ``""`` if none could be determined. An
+        undeterminable destination is treated as external, never as loopback:
+        the guard fails closed.
+    """
+    url = target.full_url if isinstance(target, urllib.request.Request) else target
+    return (urllib.parse.urlsplit(url).hostname or "").lower()
+
+
+@pytest.fixture(autouse=True)
+def refuse_network(
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> None:
+    """Make any outbound HTTP call to a non-loopback host fail loudly.
+
+    A belt-and-braces guard, not a substitute for fixtures: suites are already
+    served from committed data. It exists because the failure it prevents is
+    expensive and *delayed* — a suite that reaches a public source on every run
+    eventually gets the operator blocked, long after the commit that caused it.
+    Rate limits and terms of use are access **conditions** (`ARCHITECTURE.md`
+    §19), not performance settings.
+
+    ``urllib.request.urlopen`` is the chokepoint: it is the only path the stdlib
+    fetcher takes, and no other HTTP client is in the lockfile's reach. Note the
+    bound it therefore has — a future dependency bringing its own transport
+    would not be caught here, and this fixture would need extending.
+
+    Lifted entirely for a test marked ``live``, which is itself skipped unless
+    its own environment flag is set.
+
+    Args:
+        monkeypatch: pytest's patcher, scoped to one test.
+        request: Used to detect the ``live`` marker.
+    """
+    if request.node.get_closest_marker("live") is not None:
+        return
+
+    real_urlopen = urllib.request.urlopen
+
+    def _guarded(
+        target: str | urllib.request.Request, *args: Any, **kwargs: Any
+    ) -> Any:
+        host = _destination_host(target)
+        if host in LOOPBACK_HOSTS:
+            return real_urlopen(target, *args, **kwargs)
+        raise AssertionError(
+            f"a test attempted an outbound HTTP call to {host or 'an unknown host'!r}. "
+            f"Suites run against committed fixtures only; local containers "
+            f"({', '.join(sorted(LOOPBACK_HOSTS))}) are permitted. Source rate "
+            f"limits and terms are conditions of use, and a suite that reaches "
+            f"out on every run eventually gets the operator blocked "
+            f"(ARCHITECTURE.md 19). Mark the test `live` if it genuinely must."
+        )
+
+    monkeypatch.setattr("urllib.request.urlopen", _guarded)
+
 
 #: A canary credential that must never appear in any log sink. Distinctive
 #: enough that a search over captured output is conclusive. Named a canary

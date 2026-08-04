@@ -2,6 +2,7 @@
 
 - **Status:** Proposed
 - **Tier:** 4 (`GOVERNANCE.md` §4.2)
+- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — deliberately not measured: the ADR asks the Founder to *choose* a resolution, and the two candidate resolutions have different costs. Measuring before the choice would cost a change nobody has decided to make. Closing it means costing each candidate separately, which is the Founder's call to commission.
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.1 (transcription of `ARCHITECTURE.md` §10.1)
 - **Decision requested:** *Choose a resolution for each of the two gaps below, and amend `ARCHITECTURE.md` §10.1 accordingly — or confirm that the diagram is correct as drawn and the gaps are handled outside the FSM.*

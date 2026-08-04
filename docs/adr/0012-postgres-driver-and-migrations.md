@@ -2,6 +2,7 @@
 
 - **Status:** Proposed
 - **Tier:** 3 (`GOVERNANCE.md` §4.2)
+- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — the driver, SQL toolkit and migration tool are undecided, and reversal cost differs per combination. The 0012 decision brief measured *performance*, not reversal. Closing it means costing a swap away from each candidate once one is selected.
 - **Date:** 2026-08-03
 - **Raised at:** `ROADMAP.md` P2 M2.1
 - **Decision requested:** *Select a PostgreSQL driver, a SQL toolkit, and a migration tool, and add them to `TECH_STACK.md` §3.5 — once, rather than per-milestone.*

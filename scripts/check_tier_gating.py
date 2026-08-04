@@ -61,6 +61,57 @@ ADR_FILENAME = re.compile(r"^docs/adr/\d{4}-[a-z0-9-]+\.md$")
 _TIER_PATTERN = re.compile(r"^-?\s*\*{0,2}Tier:?\*{0,2}:?\s*(\d)", re.MULTILINE)
 _STATUS_PATTERN = re.compile(r"^-?\s*\*{0,2}Status:?\*{0,2}:?\s*(\w+)", re.MULTILINE)
 
+# --- the reversal-cost field (GOVERNANCE.md 8.8) -----------------------------
+#
+# What this can and cannot check, stated plainly so the enforcement is not
+# overclaimed a second time: it CANNOT verify that a number is true. Nothing
+# short of performing the reversal could. What it CAN verify is that a number is
+# PRESENT, STRUCTURED, and not hand-waved -- which is exactly the failure the
+# record contains. ADR-0004 asserted "298 imports"; the measured cost was 8 lines
+# in 5 files, an overstatement of ~37x that gated the decision as expensive for
+# ten milestones. A structured field would not have caught the wrong number, but
+# it would have forced the author to write a countable claim instead of a
+# rhetorical one, and a countable claim invites the check that found the truth.
+#
+# Required form, on one line:
+#     - **Reversal-Cost:** files=<int|UNMEASURED>, lines=<int|UNMEASURED> — <reason>
+# The reason is mandatory whenever either value is UNMEASURED.
+
+# The body continues onto any following indented lines, so a field wrapped for
+# readability is read whole. Matching only the first line would let a field whose
+# counts wrapped onto line two fail for a formatting reason rather than a
+# substantive one -- a false positive is as corrosive to a gate's authority as a
+# false negative.
+_REVERSAL_PATTERN = re.compile(
+    r"^-?\s*\*{0,2}Reversal-Cost:?\*{0,2}:?\s*(?P<body>.+(?:\n[ \t]+\S.*)*)",
+    re.MULTILINE,
+)
+_FILES_PATTERN = re.compile(r"\bfiles\s*=\s*(\d+|UNMEASURED)\b")
+_LINES_PATTERN = re.compile(r"\blines\s*=\s*(\d+|UNMEASURED)\b")
+
+#: Words that stand in for a measurement without being one. Their presence in a
+#: reversal-cost field with no counts is the hand-wave this check exists to
+#: reject. "every import in the codebase" is quoted from ADR-0004's own text.
+_HAND_WAVE_WORDS = (
+    "significant",
+    "substantial",
+    "considerable",
+    "minimal",
+    "trivial",
+    "large",
+    "small",
+    "extensive",
+    "every import",
+    "the whole codebase",
+    "hard to say",
+    "unclear",
+    "tbd",
+)
+
+#: Minimum length of the reason accompanying an UNMEASURED value. Short enough
+#: not to encourage padding, long enough to exclude "n/a", "todo" and "later".
+_MIN_REASON_LENGTH = 20
+
 
 def _run_git(args: list[str]) -> tuple[int, str]:
     """Run a git command inside the repository.
@@ -173,6 +224,73 @@ def ratified_tier3_adrs(paths: list[str]) -> list[str]:
     return ratified
 
 
+def validate_reversal_cost(text: str) -> str | None:
+    """Check one ADR's reversal-cost field.
+
+    Args:
+        text: Full ADR source.
+
+    Returns:
+        An error message, or ``None`` if the field is well formed.
+    """
+    match = _REVERSAL_PATTERN.search(text)
+    if match is None:
+        return (
+            "no `Reversal-Cost:` field. GOVERNANCE.md 7.5 requires a measured "
+            "reversal cost on every Tier 3+ record. Add a line of the form:\n"
+            "        - **Reversal-Cost:** files=12, lines=340\n"
+            "      or, if it genuinely has not been measured:\n"
+            "        - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — "
+            "<why not, and what would close it>"
+        )
+
+    body = " ".join(match.group("body").split())
+    files_match = _FILES_PATTERN.search(body)
+    lines_match = _LINES_PATTERN.search(body)
+
+    if files_match is None or lines_match is None:
+        lowered = body.lower()
+        hand_waved = [word for word in _HAND_WAVE_WORDS if word in lowered]
+        detail = (
+            f" It reads {body!r}, which uses {hand_waved} in place of a count."
+            if hand_waved
+            else f" It reads {body!r}."
+        )
+        return (
+            "the `Reversal-Cost:` field carries no `files=` and `lines=` counts."
+            + detail
+            + " A countable claim is required; a rhetorical one is what ADR-0004 "
+            "made when it asserted 298 imports against a measured 8 lines."
+        )
+
+    values = (files_match.group(1), lines_match.group(1))
+    if "UNMEASURED" in values:
+        reason = _FILES_PATTERN.sub("", _LINES_PATTERN.sub("", body))
+        reason = reason.strip(" ,—-:·").strip()
+        if len(reason) < _MIN_REASON_LENGTH:
+            return (
+                f"the `Reversal-Cost:` field marks a value UNMEASURED but gives "
+                f"no substantive reason (got {reason!r}). An unmeasured cost is "
+                f"acceptable and honest; an unexplained one is not."
+            )
+
+    return None
+
+
+def tier3_plus_adrs() -> list[Path]:
+    """List every Tier 3 or Tier 4 ADR on disk.
+
+    Returns:
+        Paths, sorted.
+    """
+    found: list[Path] = []
+    for path in sorted((REPO_ROOT / "docs" / "adr").glob("[0-9][0-9][0-9][0-9]-*.md")):
+        tier_match = _TIER_PATTERN.search(path.read_text(encoding="utf-8"))
+        if tier_match is not None and int(tier_match.group(1)) >= 3:
+            found.append(path)
+    return found
+
+
 def main() -> int:
     """Run the tier-gating check.
 
@@ -193,6 +311,24 @@ def main() -> int:
         )
         return 2
 
+    # Phase 1: every Tier 3+ ADR carries a structured reversal cost. Checked on
+    # every run, not only when the diff touches one — a field deleted later is a
+    # regression the diff-scoped check would miss.
+    cost_failures = [
+        f"  {path.relative_to(REPO_ROOT).as_posix()}: {problem}"
+        for path in tier3_plus_adrs()
+        if (problem := validate_reversal_cost(path.read_text(encoding="utf-8")))
+    ]
+    if cost_failures:
+        sys.stderr.write(
+            "check_tier_gating: TIER 3+ ADR WITHOUT A STRUCTURED REVERSAL COST.\n\n"
+            + "\n".join(cost_failures)
+            + "\n\nThis check cannot verify a number is TRUE — only that it is "
+            "present, structured, and not hand-waved (GOVERNANCE.md 8.8).\n"
+        )
+        return 1
+
+    # Phase 2: a boundary change carries a ratified Tier 3+ ADR.
     paths = changed_files(base)
     boundaries = boundary_paths(paths)
     if not boundaries:
