@@ -1,6 +1,7 @@
 # ADR-0009: Value-object idiom in the domain kernel
 
 - **Status:** Proposed
+- **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.1
 - **Decision requested:** *Ratify "stdlib frozen slotted dataclasses in `qrp/core`; Pydantic at adapter boundaries", and amend `ROADMAP.md` M1.1's "Pydantic/attrs value objects" accordingly.*

@@ -1,6 +1,7 @@
 # ADR-0006: Configuration code/data split
 
 - **Status:** Proposed
+- **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.2
 - **Contingent on:** [ADR-0004](0004-repository-layout.md)

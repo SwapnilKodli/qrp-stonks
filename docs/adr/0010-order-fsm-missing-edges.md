@@ -1,6 +1,7 @@
 # ADR-0010: Two missing edges in the order lifecycle FSM
 
 - **Status:** Proposed
+- **Tier:** 4 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.1 (transcription of `ARCHITECTURE.md` §10.1)
 - **Decision requested:** *Choose a resolution for each of the two gaps below, and amend `ARCHITECTURE.md` §10.1 accordingly — or confirm that the diagram is correct as drawn and the gaps are handled outside the FSM.*

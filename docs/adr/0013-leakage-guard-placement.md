@@ -1,7 +1,11 @@
 # ADR-0013: The leakage guard lives in `qrp.data.validation`
 
-**Status: Proposed** — awaiting Architecture Authority sign-off
-(`CONTRIBUTING.md` §2.4). Not ratified by its author.
+**Status: Proposed** · **Tier: 3** (`GOVERNANCE.md` §4.2) — awaiting Founder
+ratification. Not ratified by its author.
+
+> Tier 3 by gating clause (3): the leakage guard enforces the point-in-time law,
+> a `skill.md` scientific guarantee. See
+> [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).
 
 **Date:** 2026-08-03 · **Milestone:** `ROADMAP.md` P2.2
 

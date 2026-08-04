@@ -1,7 +1,10 @@
 # ADR-0017: Obtaining PostgreSQL 17 with both Apache AGE and pgvector
 
-**Status: Proposed** — awaiting tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
-Not ratified by its author.
+**Status: Proposed** · **Tier: 3** (`GOVERNANCE.md` §4.2) — awaiting Founder
+ratification. Not ratified by its author.
+
+> Tier 3 by gating clause: it selects a Primary/core technology image and decides
+> whether AGE is load-bearing. See [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).
 
 **Date:** 2026-08-04 · **Raised at:** the [ADR-0012 Decision
 Brief](0012-DECISION-BRIEF.md) §2 · **Blocks:** `ROADMAP.md` P3 M3.3

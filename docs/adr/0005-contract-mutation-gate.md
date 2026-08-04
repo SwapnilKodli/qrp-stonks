@@ -1,6 +1,7 @@
 # ADR-0005: Import-contract mutation gate
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Tier:** 2 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Proposed by:** Architecture Authority
 - **Requires:** tri-Authority ratification (`CONTRIBUTING.md` §2.4) before the gate
@@ -8,6 +9,8 @@
 - **Milestone:** Hardening addendum to `ROADMAP.md` P0 M0.1 — **not** a roadmap
   amendment and **not** a new roadmap phase
 
+
+> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `GOVERNANCE.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
 ## Context
 
 `ROADMAP.md` P0 M0.1 states its acceptance criterion as "`lint-imports` passes

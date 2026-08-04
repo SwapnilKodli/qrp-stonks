@@ -2,7 +2,16 @@
 
 ADRs live in `docs/adr/NNNN-title.md`, are numbered monotonically, and follow the
 **Nygard format**: Status · Context · Decision · Consequences
-(`CONTRIBUTING.md` §2.3, §18).
+(`GOVERNANCE.md` §7, `CONTRIBUTING.md` §18).
+
+**ADRs default to `Accepted` at authorship** ([ADR-0018](0018-governance-model.md)).
+Only **Tier 3 and Tier 4** records are filed `Proposed` pending Founder
+ratification; everything else self-accepts. An ADR is a *record of a decision*,
+not an approval gate — conflating the two is what stranded ten records across ten
+milestones.
+
+Every ADR carries its **tier** (`GOVERNANCE.md` §4.2), the three-lens checklist
+(§4.3), and — for Tier 3 and above — a **measured** reversal cost (§7.5).
 
 Status transitions: **Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN)**.
 
@@ -10,12 +19,22 @@ Status transitions: **Proposed → Accepted → (Deprecated | Superseded by ADR-
 the software-engineering mirror of `skill.md` §22, where negative results and
 retired knowledge are preserved rather than discarded.
 
-## Start here — the ratification brief
+## Start here — what still needs a signature
+
+**[TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md)** is the whole of the outstanding
+decision backlog. The ten previously-`Proposed` records were triaged under the
+§4.2 gating test: **four self-accepted** (0002, 0004, 0005, 0015), **six are
+Tier 3** and **one is Tier 4 and non-delegable** (0010, the risk-veto edge).
+Read it first — it is shorter than the index below and it is the actionable part.
+
+## The ratification brief
 
 **[RATIFICATION_BRIEF.md](RATIFICATION_BRIEF.md)** consolidates all ten open
 decisions into one document: ranked by what they block, with the coupled votes
 identified, a measured reversal-cost ledger, and a two-to-three paragraph summary
-of each so an Authority need not open the source ADRs to vote.
+of each so the Founder need not open the source ADRs to vote. It predates the
+tier triage; the shortlist above supersedes it as the *agenda*, while this remains
+the *evidence*.
 
 Read it before the index below. Three of the ten block scheduled work — **0012**
 (gates M3.3), **0010** (gates P7.1) and **0013** (gates P12).
@@ -33,41 +52,44 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 
 ## Index
 
-| ADR | Title | Status | Decision requested |
-|---|---|---|---|
-| [0001](0001-architecture-baseline.md) | Architecture baseline | Accepted | — |
-| [0002](0002-rust-toolchain-floor.md) | Rust toolchain floor | **Proposed** | Amend `ROADMAP.md` M0.1 from "≥1.64" to "≥1.83" |
-| [0004](0004-repository-layout.md) | Repository layout (D2) | **Proposed** | Ratify the flat layout, or direct a move to `src/qrp/` now |
-| [0005](0005-contract-mutation-gate.md) | Import-contract mutation gate | **Proposed** | Ratify a sixth CI gate; decide `dashboard → reporting` |
-| [0006](0006-configuration-code-data-split.md) | Configuration code/data split | **Proposed** | Ratify `qrp/config/` code vs root `config/` data |
-| [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | **Proposed** | Ratify as the standing pattern for all ports |
-| [0009](0009-value-object-idiom.md) | Value-object idiom | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
-| [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **Proposed** | Choose a resolution for the risk-veto and partial-fill gaps |
-| [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | **Proposed** | Select a driver, SQL toolkit and migration tool for `TECH_STACK.md` §3.5 |
-| [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | **Proposed** | Ratify the placement, and accept that the learning plane is outside its reach |
-| [0015](0015-kafka-client-selection.md) | Python client for the Redpanda / Kafka-API log | **Proposed** | Select the client (`aiokafka` recommended), or defer to P13's measured volumes |
-| [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | **Proposed** | Choose the image, and whether AGE is load-bearing; also blocks M3.3 |
+| ADR | Title | Tier | Status | Decision requested |
+|---|---|---|---|---|
+| [0001](0001-architecture-baseline.md) | Architecture baseline | — | Accepted | — |
+| [0002](0002-rust-toolchain-floor.md) | Rust toolchain floor | 2 | Accepted | *self-accepted* — amend `ROADMAP.md` M0.1 to "≥1.83" |
+| [0004](0004-repository-layout.md) | Repository layout (D2) | 2 | Accepted | *self-accepted* — the flat layout stands |
+| [0005](0005-contract-mutation-gate.md) | Import-contract mutation gate | 2 | Accepted | *self-accepted* — gate is active |
+| [0006](0006-configuration-code-data-split.md) | Configuration code/data split | 3 | **Proposed** | Ratify `qrp/config/` code vs root `config/` data |
+| [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | 3 | **Proposed** | Ratify as the standing pattern for all ports |
+| [0009](0009-value-object-idiom.md) | Value-object idiom | 3 | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
+| [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **4** | **Proposed** | Resolve the risk-veto and partial-fill gaps — **non-delegable** |
+| [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | 3 | **Proposed** | Select a driver, SQL toolkit and migration tool; **blocks M3.3** |
+| [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | 3 | **Proposed** | Ratify the placement; accept the learning plane is outside its reach |
+| [0015](0015-kafka-client-selection.md) | Python client for the Redpanda / Kafka-API log | 2 | Accepted | *self-accepted* — the **deferral** is accepted, not a client |
+| [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | 3 | **Proposed** | Choose the image and whether AGE is load-bearing; **blocks M3.3** |
+| [0018](0018-governance-model.md) | Tier-based governance model | **4** | Accepted | — Founder-directed adoption |
 
-All twelve open records await tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
-None was ratified by its author.
+**Seven records await Founder ratification** (`GOVERNANCE.md` §7.2). None was
+ratified by its author, and no agent may ratify a Tier 3–4 record.
 
-**ADR-0013 needs ratification before P12.** It records a real tension rather than
-a preference: the leakage guard lives in `qrp/data`, which contract 9 makes
-unreachable from the learning plane, and it cannot move to `core` under the
-purity contract. Nothing before P12 is blocked by it; P12 is.
+**Three block scheduled work.** 0012 and 0017 jointly gate M3.3 and should be
+taken in one sitting. 0013 gates P12: it records a real tension rather than a
+preference — the leakage guard lives in `qrp/data`, which contract 9 makes
+unreachable from the learning plane, and it cannot move to `core` under the purity
+contract. 0010 gates P7.1 and is **Tier 4, non-delegable**: one of its two gaps is
+the risk-veto path.
 
 ### Number allocation
 
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0018**.
+the repository layout, which is 0004. The next free number is **0019**.
 
 ## Open / proposed, not yet authored
 
-These are recorded here so they are not lost between sessions. Authoring them
-requires the relevant Authority; they are **not** in scope for the milestone that
-surfaced them.
+These are recorded here so they are not lost between sessions. They are **not** in
+scope for the milestone that surfaced them; each is authored at the tier it earns
+under `GOVERNANCE.md` §4.2 when its trigger fires.
 
 All records surfaced through Phase 1 have now been authored; see the index above.
 
@@ -83,8 +105,17 @@ All records surfaced through Phase 1 have now been authored; see the index above
 
 ## Writing a new ADR
 
-Copy the structure of [0001](0001-architecture-baseline.md). An ADR is required
-whenever a change alters a module boundary, a dependency contract, or a core
-technology (`CONTRIBUTING.md` §2.2; `TECH_STACK.md` §10). Consequences must state
-the costs accepted, not only the benefits — an ADR with no negative consequences
-has not been thought through.
+Copy the structure of [0018](0018-governance-model.md), which carries the current
+required elements: **Status**, **Tier**, the three-lens checklist, and a
+**measured** reversal cost.
+
+An ADR is required whenever a change alters a module boundary, a dependency
+contract, or a core technology (`GOVERNANCE.md` §4.2; `TECH_STACK.md` §10). **Do
+not** write one for a Tier 1 item — folder structure, formatting, naming, utility
+functions, boilerplate, minor refactors, small version bumps. Writing ADRs for
+those turns the log into noise the team stops reading, which is how a real record
+gets missed (`GOVERNANCE.md` §7.3).
+
+File it `Accepted` unless it is Tier 3 or 4, in which case it is `Proposed` and
+awaits the Founder. Consequences must state the costs accepted, not only the
+benefits — an ADR with no negative consequences has not been thought through.

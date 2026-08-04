@@ -1,10 +1,13 @@
 # ADR-0002: Rust toolchain floor
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Tier:** 2 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P0 M0.1; verified at Phase 1 closeout
 - **Decision requested:** *Amend `ROADMAP.md` P0 M0.1 Failure Modes to read "pin Rust ≥1.83/manylinux2014" instead of "≥1.64".*
 
+
+> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `GOVERNANCE.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
 ## Context
 
 Two governing documents disagree on the minimum Rust toolchain.

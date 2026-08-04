@@ -1,6 +1,7 @@
 # ADR-0012: PostgreSQL driver, SQL toolkit and migration tool
 
 - **Status:** Proposed
+- **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-03
 - **Raised at:** `ROADMAP.md` P2 M2.1
 - **Decision requested:** *Select a PostgreSQL driver, a SQL toolkit, and a migration tool, and add them to `TECH_STACK.md` §3.5 — once, rather than per-milestone.*

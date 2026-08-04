@@ -45,8 +45,11 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Governance:
+      - Governance review (evidence base): governance-review.md
   - Architecture Decision Records:
       - Index: adr/README.md
+      - Tier 3–4 shortlist: adr/TIER-3-4-SHORTLIST.md
       - Ratification brief: adr/RATIFICATION_BRIEF.md
       - ADR-0012 decision brief (Apache AGE): adr/0012-DECISION-BRIEF.md
       - ADR-0001 Architecture baseline: adr/0001-architecture-baseline.md
@@ -61,6 +64,7 @@ nav:
       - ADR-0013 Leakage guard placement: adr/0013-leakage-guard-placement.md
       - ADR-0015 Kafka client selection: adr/0015-kafka-client-selection.md
       - ADR-0017 PostgreSQL/AGE/pgvector image: adr/0017-postgres-age-pgvector-image.md
+      - ADR-0018 Tier-based governance model: adr/0018-governance-model.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md

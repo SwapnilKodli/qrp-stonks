@@ -1,6 +1,7 @@
 # ADR-0008: Ports declared in `core`, implementations in adapter packages
 
 - **Status:** Proposed
+- **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.2
 - **Decision requested:** *Ratify that when `ROADMAP.md` names a file under `qrp/core/`, that file holds the Protocol and value types only, with any implementation living in an adapter package — and adopt this as the general pattern for every future port.*

@@ -1,7 +1,12 @@
 # ADR-0015: Python client for the Redpanda / Kafka-API durable log
 
-**Status: Proposed** — awaiting Architecture Authority sign-off
-(`CONTRIBUTING.md` §2.4). Not ratified by its author.
+**Status: Accepted** · **Tier: 2** (`GOVERNANCE.md` §4.2)
+
+> **Retro-accepted under [ADR-0018](0018-governance-model.md).** Tier 2 records
+> self-accept at authorship. What is accepted here is the **deferral** and the
+> narrow four-method transport seam — not a client. `aiokafka` remains a
+> recommendation, and selecting it is a separate decision to be taken against
+> P13's measured volumes. Reversal cost is nil: no dependency was added.
 
 **Date:** 2026-08-03 · **Milestone:** `ROADMAP.md` P2.3 · **Supersedes:** none
 

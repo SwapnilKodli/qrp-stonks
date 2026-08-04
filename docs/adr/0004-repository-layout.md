@@ -1,10 +1,13 @@
 # ADR-0004: Repository layout (decision D2)
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Tier:** 2 (`GOVERNANCE.md` §4.2)
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P0 M0.1; deferred through 0.2, 1.1, 1.2
 - **Decision requested:** *Ratify the as-built flat layout — `qrp/` is the Python package, with `config/`, `tests/`, `scripts/`, `docs/`, `assets/`, `examples/` and `rust/` as its siblings at the repository root — and amend `ARCHITECTURE.md` §3.1's indentation to match; or direct a move to `src/qrp/` now, before P2 populates `data/`.*
 
+
+> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `GOVERNANCE.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
 ## Context
 
 `ARCHITECTURE.md` §3.1 draws a single tree rooted at `qrp/` that contains both the

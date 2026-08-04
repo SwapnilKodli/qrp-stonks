@@ -1,6 +1,8 @@
-# CONTRIBUTING.md — The Engineering Constitution of the Quantitative Research Platform (QRP)
+# CONTRIBUTING.md — The Engineering Handbook of the Quantitative Research Platform (QRP)
 
-> This document governs every contribution — human, Claude Code, future AI agent, open-source contributor, internal team. Its single objective: **ten years from now, this codebase must still read as though one disciplined engineering organization wrote it.** Every rule below is derived from the three immutable constitutions — `skill.md` (research), `ARCHITECTURE.md` (engineering blueprint), `ROADMAP.md` (execution plan) — and may never contradict them. Where a rule is load-bearing, its primary source is cited.
+> This document governs **how to make a well-formed change** — human, Claude Code, future AI agent, open-source contributor, internal team. Its single objective: **ten years from now, this codebase must still read as though one disciplined engineering organization wrote it.** Every rule below is derived from the immutable constitutions — `skill.md` (research), `ARCHITECTURE.md` (engineering blueprint), `ROADMAP.md` (execution plan) — and may never contradict them. Where a rule is load-bearing, its primary source is cited.
+>
+> **Who decides what, and what must be proved first, lives in [`GOVERNANCE.md`](GOVERNANCE.md)** — authority, decision tiers, the ADR lifecycle, the standing verification disciplines, and the two non-delegable production-safety red lines. That document supersedes this one on those subjects and only those (§2).
 
 ---
 
@@ -25,40 +27,51 @@ Every architectural decision must be justified (ADR). Every feature must have a 
 
 ## 2. Repository Governance
 
-### 2.1 Ownership and authority
+**Governance lives in [`GOVERNANCE.md`](GOVERNANCE.md), not here.** This document
+is the mechanical engineering handbook: how to make a well-formed change.
+`GOVERNANCE.md` answers who has authority and what must be proved before a
+decision takes effect. The split is load-bearing — the two answer different
+questions, change at different rates, and sit at different tiers.
 
-| Authority | Owns | Final say on |
-|---|---|---|
-| **Architecture Authority** (Principal Engineer) | `ARCHITECTURE.md`, module boundaries, `core/`, ports/adapters | Structural decisions, ADR acceptance, dependency contracts |
-| **Research Authority** (Head of Research) | `skill.md`, validation gauntlet, promotion gates | Statistical methodology, edge acceptance, retirement |
-| **Engineering Authority** (Eng Standards Lead) | This document, CI gates, coding standards | Tooling, review policy, DoD |
-| **Documentation Authority** | `docs/`, ADR index, README tree | Docstring/ADR standards, doc completeness |
+This section is a pointer, not a summary. Where the two documents disagree on
+authority, ADR lifecycle, or verification discipline, **`GOVERNANCE.md` wins**.
 
-Module ownership is encoded in `CODEOWNERS`, mapped 1:1 to the `ARCHITECTURE.md §3` tree. Every path under `qrp/` has at least one owning team; a PR touching a path requires that owner's review.
+| Question | Answered in |
+|---|---|
+| Who decides what, and who may act without waiting | `GOVERNANCE.md §5` (ownership map) |
+| What tier is my change, and what does that require | `GOVERNANCE.md §4` (decision tiers and the gating test) |
+| When do I need an ADR, and does it self-accept | `GOVERNANCE.md §7` (ADR lifecycle) |
+| Who challenges my work, and how | `GOVERNANCE.md §6` (adversarial review) |
+| Which verification disciplines are mandatory | `GOVERNANCE.md §8` — **the load-bearing section** |
+| What may never be delegated to an AI | `GOVERNANCE.md §9` (production-safety red lines) |
+| How do I amend a constitution | `GOVERNANCE.md §11` (Tier 4, Founder ratifies) |
 
-### 2.2 Decision hierarchy
+### 2.1 What this means for a change in flight
 
-```mermaid
-flowchart TD
-    A[Proposed change] --> B{Contradicts a constitution?}
-    B -- Yes --> R[Rejected: requires constitutional amendment]
-    B -- No --> C{Changes architecture or a boundary?}
-    C -- Yes --> D[ADR required + Architecture Authority approval]
-    C -- No --> E{Touches risk / promotion / sizing?}
-    E -- Yes --> F[Four-eyes + Research Authority sign-off]
-    E -- No --> G[Standard module-owner review]
-    D --> H[Merge]
-    F --> H
-    G --> H
-```
+- **Tier 1** (implementation, no boundary change) — proceed. Standing gates are
+  the control.
+- **Tier 2** (boundary-preserving but non-trivial) — an `Accepted` ADR is filed
+  at authorship; no waiting.
+- **Tier 3–4** (boundary, schema, `as_of`, Primary technology, `skill.md`,
+  production safety, live capital) — a `Proposed` ADR carrying a **measured**
+  reversal cost, ratified by the Founder before code depends on it.
 
-### 2.3 ADR lifecycle
+Every ADR carries the three-lens checklist (`GOVERNANCE.md §4.3`): **Boundaries ·
+Scientific guarantee · Maintainability.** Any "no" or "unsure" escalates one
+tier.
 
-Architecture Decision Records live in `docs/adr/NNNN-title.md`, numbered monotonically, and follow the Nygard format (Status · Context · Decision · Consequences). Status transitions: **Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN)**. An ADR is never deleted; superseded ADRs remain for the historical record — the software-engineering mirror of `skill.md §22` (negative results and retired knowledge are preserved, never discarded).
+### 2.2 Escalation and appeal
 
-### 2.4 Escalation and appeal
+Two rungs: **agent adversarial review → Founder.** A contributor who believes a
+rule is wrong files an ADR proposing the amendment; rules change by evidence and
+argument, never by exception. **No rule is waived silently.**
 
-Disagreement escalates: reviewer → module owner → relevant Authority → Principal Engineer. A contributor who believes a rule is wrong files an ADR proposing the amendment; rules are changed by evidence and argument, not by exception. **No rule is waived silently.** Constitutional amendments (`skill.md`/`ARCHITECTURE.md`/`ROADMAP.md`) require sign-off from all three of Architecture, Research, and Engineering Authorities.
+### 2.3 Reviewer routing
+
+`CODEOWNERS` is retained solely as a **machine-readable review router**: it
+assigns Claude Chat as mandatory reviewer on every path. It does not encode
+ownership separation — there is one owner (`GOVERNANCE.md §2`) — and it must not
+be read as if it did.
 
 ---
 
@@ -183,7 +196,7 @@ Honesty clause: cyclomatic complexity is partly a proxy for size, and whether it
 Rust is reserved for profiled bottlenecks (§19), exposed to Python via PyO3/maturin.
 
 - **Format & lint:** `cargo fmt --check` and `cargo clippy -- -D warnings` are mandatory CI gates (warnings are errors).
-- **`unsafe` policy:** `#![deny(unsafe_code)]` by default in every crate. Any `unsafe` block requires (a) a crate-level opt-out reviewed by the Architecture Authority, and (b) a `// SAFETY:` comment documenting every invariant the caller must uphold — per the Rust API Guidelines' rule that unsafe functions carry a "Safety" section.
+- **`unsafe` policy:** `#![deny(unsafe_code)]` by default in every crate. Any `unsafe` block requires (a) a crate-level opt-out carried by an ADR at the tier it earns under `GOVERNANCE.md §4`, and (b) a `// SAFETY:` comment documenting every invariant the caller must uphold — per the Rust API Guidelines' rule that unsafe functions carry a "Safety" section.
 - **Panics:** deny `clippy::unwrap_used`, `clippy::expect_used`, `clippy::panic` in non-test code. A panic across the FFI boundary is a process risk.
 - **Error handling across FFI:** return `Result<T, PyErr>`; map domain errors to typed Python exceptions. Do not return bare `Option` where an error is meaningful.
 - **CI:** maturin builds wheels in the same GitHub Actions matrix as the Python package; Rust unit tests (`cargo test`) run alongside pytest.
@@ -221,7 +234,7 @@ Default to **parsimonious regularized linear baselines**; adopt complex ML only 
 
 **Reproducibility of training** follows a checklist discipline (Pineau et al. ML reproducibility checklist; the NeurIPS checklist). Seed management must control the known sources of nondeterminism. Per the PyTorch "Reproducibility" docs: set `torch.use_deterministic_algorithms(True)` (which "throw[s] an error if an operation is known to be nondeterministic and without a deterministic alternative"); for the cuDNN backend "two further options must be set: `torch.backends.cudnn.deterministic = True; torch.backends.cudnn.benchmark = False`"; be aware that GPU **atomic operations** (e.g., `index_add_`, `scatter_add_`, embedding-bag/CTC/interpolate backward kernels) have "currently no simple way of avoiding nondeterminism"; and seed the DataLoader via `worker_init_fn` + a seeded `generator`, plus Python `random`, NumPy, and `torch.manual_seed`/`cuda.manual_seed_all` and `CUBLAS_WORKSPACE_CONFIG=:4096:8`. Document explicitly that PyTorch "does not guarantee reproducibility across different hardware, PyTorch versions or versions of upstream dependencies such as CUDA."
 
-**Promotion via MLflow aliases.** Per MLflow docs, "As of MLflow 2.9.0, Model Stages have been deprecated and will be removed in a future major release"; use **aliases** `@champion` / `@challenger` instead. The only legal promotion path is `ARCHITECTURE.md §18`: Validation writes an immutable `validation_history` row → Governance Gate (independent reviewer + four-eyes) → alias moves to `@challenger` → shadow → canary → `@champion`, with armed rollback. **No research-side package may write a registry alias** — enforced by the anti-deployment CI test (§12, §17).
+**Promotion via MLflow aliases.** Per MLflow docs, "As of MLflow 2.9.0, Model Stages have been deprecated and will be removed in a future major release"; use **aliases** `@champion` / `@challenger` instead. The only legal promotion path is `ARCHITECTURE.md §18`: Validation writes an immutable `validation_history` row → Governance Gate (automated promotion gate + agent adversarial review + **the Founder's signature**, which is non-delegable per `GOVERNANCE.md §9`) → alias moves to `@challenger` → shadow → canary → `@champion`, with armed rollback. **No research-side package may write a registry alias** — enforced by the anti-deployment CI test (§12, §17).
 
 Datasets ship with a **datasheet** (Gebru et al.) describing provenance, PIT timestamping, survivorship treatment, and known biases.
 
@@ -289,7 +302,7 @@ flowchart LR
     E --> R[Research experiment]
     R --> V["Validation (CPCV/WF, DSR/PBO)"]
     V --> PT[Paper trading]
-    PT --> G["Governance gate (independent reviewer, four-eyes)"]
+    PT --> G["Governance gate (automated gate + adversarial<br/>review + Founder signature — GOVERNANCE.md §9)"]
     G --> D[Production promotion]
     D -.armed rollback.-> G
 ```
@@ -354,7 +367,9 @@ BREAKING CHANGE: all feature reads must now pass decision_ts explicitly.
 
 ## 15. Pull Request Process
 
-Small PRs are policy, not preference. SmartBear's Cisco Systems study (2,500 reviews, 3.2M LOC, 50 developers) found developers "should review no more than 200 to 400 lines of code at a time… beyond 400 LOC, the ability to find defects diminishes," with "a significant drop in defect density at rates faster than 500 LOC per hour"; a 200–400 LOC review over 60–90 minutes yields 70–90% defect discovery. Google's guidance concurs: "100 lines is usually a reasonable size for a CL, and 1000 lines is usually too large," with ~200 lines the strong target. Keep PRs focused and under ~400 lines of substantive change where practical.
+Small PRs are policy, not preference — and the justification has been re-founded. The original reason was review-queue fairness, which is meaningless with one human and an on-demand AI reviewer. **The real reason is batch size.** DORA's small-batch finding is that large changes degrade both throughput and stability, and this becomes *more* important under AI-assisted development, not less: DORA's *2024* report found a 25% increase in AI adoption associated with an estimated 1.5% decrease in delivery throughput and a 7.2% decrease in delivery stability, driven substantially by larger batch sizes as AI inflates change volume. An agent can produce a 2,000-line change as easily as a 200-line one; the ceiling is what stops it.
+
+The defect-detection evidence points the same way. SmartBear's Cisco Systems study (2,500 reviews, 3.2M LOC, 50 developers) found developers "should review no more than 200 to 400 lines of code at a time… beyond 400 LOC, the ability to find defects diminishes," with "a significant drop in defect density at rates faster than 500 LOC per hour"; a 200–400 LOC review over 60–90 minutes yields 70–90% defect discovery. Google's guidance concurs: "100 lines is usually a reasonable size for a CL, and 1000 lines is usually too large," with ~200 lines the strong target. Keep PRs focused and under ~400 lines of substantive change where practical — and track median change size as a first-class metric, because a rising trend is a `GOVERNANCE.md §10` tripwire.
 
 **PR template (verbatim — copy into `.github/pull_request_template.md`):**
 
@@ -406,23 +421,28 @@ Every review answers, explicitly:
 - Are edge cases and failure modes handled and logged?
 - Are performance implications measured, not guessed?
 
-**Review SLAs & rules:**
+**Review rules:**
 
-- First response within **one business day** — Google's eng-practices guide states "one business day is the maximum time it should take to respond to a code review request."
 - Review ≤ 200–400 LOC per sitting, ≤ 60–90 minutes per session, ≤ 500 LOC/hour — the SmartBear/Cisco findings.
-- **Minimum one reviewer**; **two reviewers (four-eyes)** mandatory for anything touching `risk/`, promotion/governance, sizing, live credentials, or a constitution.
+- **Mandatory adversarial review for every Tier 2+ change** (`GOVERNANCE.md §6`): the role that did *not* author it produces a **written** challenge. Claude Chat reviews Claude Code's diffs **in a fresh context** — seeing the diff and the criteria, not the reasoning that produced them.
+- **Four-eyes, as redesigned** (`GOVERNANCE.md §6`) for anything touching `risk/`, promotion, sizing, live credentials, or a constitution: eye 1 = the author; eye 2 = the other agent's written adversarial review; **plus** a mechanical gate that must be *observed to fire*; **plus** the Founder's signature for the promotion or deployment act itself. **No AI reviewer discharges four-eyes on a production-safety or deployment decision.**
 - Use comment-weight labels (`Nit:`, `Consider:`, `FYI:`) so non-blocking feedback does not stall merges.
+
+There is no review-response SLA. The reviewer is available on demand; a
+business-day deadline addressed a human queue that does not exist here.
 
 ```mermaid
 flowchart TD
-    PR[PR opened] --> CI{CI green?}
+    PR[Change opened] --> CI{CI green?}
     CI -- No --> Fix[Author fixes]
     Fix --> CI
-    CI -- Yes --> Scope{Touches risk/promotion/sizing?}
-    Scope -- Yes --> Four[Two reviewers + Authority sign-off]
-    Scope -- No --> One[One module-owner review]
-    Four --> MQ[Merge queue]
-    One --> MQ
+    CI -- Yes --> Tier{"Tier? (GOVERNANCE.md §4)"}
+    Tier -- "Tier 1" --> Gates[Standing gates are the control]
+    Tier -- "Tier 2" --> Adv["Written adversarial review<br/>+ Accepted ADR auto-filed"]
+    Tier -- "Tier 3–4" --> Sign["Written adversarial review<br/>+ Proposed ADR with measured reversal cost<br/>+ Founder ratification"]
+    Gates --> MQ[Merge queue]
+    Adv --> MQ
+    Sign --> MQ
     MQ --> Trunk[Squash to trunk]
 ```
 
@@ -509,7 +529,7 @@ Document algorithmic complexity for non-trivial functions. Measure memory, laten
 - **Secret scanning:** `gitleaks` as a fast, offline **pre-commit hook** (blocks the leak before it enters history) and in CI; `trufflehog` on a schedule for verified history sweeps (it validates whether a detected credential is still live via provider API calls). Rotate first, then scrub — deleting from history does not invalidate a leaked credential.
 - **Pre-commit hooks:** Ruff, mypy, gitleaks, and the leakage test run before every commit.
 - **Supply chain:** pinned dependencies via `uv` lockfile; SBOM generated per release; SLSA provenance on build artifacts; dependency/vulnerability scanning in CI.
-- **Secrets management:** HashiCorp Vault dynamic secrets; Keycloak OIDC/MFA; RBAC with **separation of duties** and **four-eyes for live promotion**.
+- **Secrets management:** HashiCorp Vault dynamic secrets; Keycloak OIDC/MFA; RBAC with **separation of duties** and **four-eyes for live promotion** as redesigned in `GOVERNANCE.md §6` — the Founder's signature on the promotion act is non-delegable.
 - **Per-plane credential scoping:** each of the Five Planes (Inference, Learning, Research, Validation, Deployment) has its own service account, secrets scope, and network policy (`ARCHITECTURE.md §18`); broker credentials are scoped and rotated per environment.
 
 OWASP Top 10 and OWASP ASVS inform input-handling and auth standards even for an internal platform.
@@ -609,4 +629,4 @@ In the discipline of `skill.md`'s Contested-Findings Register, we record where e
 
 ---
 
-*This document is itself versioned and amendable only through the ADR + tri-Authority process of §2. Live practice is evidence for improving it — never a licence to bypass it. The measure of our success is singular: a decade from now, a new engineer should open any file and recognize the same disciplined hand that wrote the first commit.*
+*This document is versioned and amendable through the ADR process of `GOVERNANCE.md §7`, at the tier the change earns under `GOVERNANCE.md §4` — most amendments here are Tier 1–2. Live practice is evidence for improving it — never a licence to bypass it. The measure of our success is singular: a decade from now, a new engineer should open any file and recognize the same disciplined hand that wrote the first commit.*

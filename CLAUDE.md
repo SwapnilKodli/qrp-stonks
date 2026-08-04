@@ -43,8 +43,27 @@ They live in `qrp/core` and are defined in ROADMAP.md P1.1. Do not invent
 4. **No-order-bypasses-Risk test** — every order path traverses the Risk Engine.
    Skipped-but-collected; activates in P7.1.
 
+5. **Gate-integrity meta-test** (`tests/architecture/test_gate_integrity.py`) —
+   asserts every gate above still exists, still blocks, and still has a probe.
+   ACTIVE. Proved to fire on six known-bad inputs.
+6. **Tier-gating check** (`scripts/check_tier_gating.py`) — a boundary change
+   must carry a ratified Tier 3+ ADR. ACTIVE.
+
 Gates 3 and 4 must stay **collected**. Do not delete them for "doing nothing yet";
 their existence before the code they guard is the point.
+
+## Governance
+
+`GOVERNANCE.md` decides **who decides what**: four tiers keyed to measured
+reversal cost, the ADR lifecycle (`Accepted` at authorship; only Tier 3–4 wait for
+the Founder), the nine standing verification disciplines (§8), and the two
+non-delegable red lines — production safety and deployment to live capital (§9).
+`CONTRIBUTING.md` is now mechanical process only. Adopted by ADR-0018.
+
+Claude Code is autonomous at **Tier 1** and escalates anything touching a public
+interface, a dependency contract, a dependency, stored-data schema, `as_of`
+semantics, a `skill.md` guarantee, or risk/promotion/sizing. Weakening a standing
+gate is never permitted at any tier.
 
 ## Non-negotiable invariants
 
