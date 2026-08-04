@@ -66,3 +66,19 @@ realtime:
   reorder_window: 64
   sequence_modulus: null
   max_staleness_seconds: 300
+
+# Feature store (ROADMAP.md P4.1). `fracdiff_weight_threshold` is the measured
+# tradeoff, not a convention: 1e-5 is the textbook value and buys under 2% more
+# retained memory for a five-fold longer window, during which the feature is
+# null. `redundancy_notable_correlation` is a REPORTING threshold — nothing is
+# ever pruned automatically, because which of two correlated features to keep is
+# a research decision (skill.md 7).
+features:
+  online_cache_capacity: 4096
+  fracdiff_order: 0.4
+  fracdiff_weight_threshold: 1.0e-4
+  tick_bar_threshold: 100
+  volume_bar_threshold: '10000'
+  dollar_bar_threshold: '1000000'
+  redundancy_notable_correlation: 0.95
+  redundancy_min_overlap: 30

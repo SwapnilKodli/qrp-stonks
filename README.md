@@ -10,7 +10,7 @@ The platform is a factory for statistically repeatable inefficiencies with
 positive expected value **net of all frictions**: brokerage, taxes, slippage,
 spread, liquidity, market impact, latency, sizing, risk and behavioral error.
 
-> **Status: ROADMAP.md P3 M3.2.** The architectural boundaries are enforced from
+> **Status: ROADMAP.md P4 M4.1.** The architectural boundaries are enforced from
 > commit #1 (P0.1) and are themselves under test (P0.2). `qrp/core` — the domain
 > kernel — holds the value objects, the order lifecycle FSM, and every port as an
 > implementation-free Protocol (P1.1). `qrp/config` — the composition layer — adds
@@ -156,6 +156,7 @@ separation of duties but does not is worse than none.
 | [`docs/historical_store.md`](docs/historical_store.md) | The bitemporal model, the two temporal axes, survivorship-free universes, corporate actions | reading history |
 | [`docs/data_cleaning.md`](docs/data_cleaning.md) | Non-destructive cleaning, the causality argument per rule, the reusable leakage guard, validation severities | cleaning, validating, or producing any timestamped artifact |
 | [`docs/realtime_ingestion.md`](docs/realtime_ingestion.md) | Receipt vs venue time, the backpressure policy, gap detection and the no-repair rule, deterministic replay | ingesting any live stream |
+| [`docs/feature_store.md`](docs/feature_store.md) | How offline/online parity is made structural, the `available_ts` max-of-inputs rule, each transform's causality argument, and why redundancy is reported but never pruned | adding a feature or any causal transform |
 | [`docs/execution_contract.md`](docs/execution_contract.md) | What the `ExecutionPort` conformance suite guarantees, and how P8/P10/P11 consume it | implementing an `ExecutionPort` |
 | [`docs/edgar_ingestion.md`](docs/edgar_ingestion.md) | EDGAR's three timestamps, the dissemination rules with worked examples, SEC fair-access enforcement, the holiday calendar | ingesting filings or any dated public disclosure |
 | [`docs/news_macro_ingestion.md`](docs/news_macro_ingestion.md) | News knowability without an anchor and its weaker guarantees, the provenance schema, dedup-never-merge, ALFRED vintages with a worked revision | ingesting news, macro, or any source lacking a dissemination stamp |

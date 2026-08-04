@@ -105,6 +105,41 @@ CRITICAL_PATHS = (
     CriticalPath(
         "qrp/intelligence/news/knowability.py", 100.0, "the knowability model"
     ),
+    # ROADMAP.md P4.1 requires these two at 100%, and the reason is that both
+    # fail SILENTLY. parity.py is the feature layer's leakage boundary — the last
+    # place `asof` can leak before every upstream guarantee is void — so an
+    # uncovered branch there is a path on which the look-ahead check does not
+    # happen and nothing downstream can tell. fracdiff.py decides how far back a
+    # window reaches; a wrong branch reads the future and the backtest still
+    # reports a Sharpe ratio. Both measured at 100.00% and pinned there.
+    CriticalPath(
+        "qrp/features/parity.py",
+        100.0,
+        "P4.1: the feature-layer leakage boundary and available_ts propagation",
+    ),
+    CriticalPath(
+        "qrp/features/transforms/fracdiff.py",
+        100.0,
+        "P4.1: fractional differentiation's causal window",
+    ),
+    # The rest of qrp/features. P4.1 required 100% on the two above; the package
+    # reached 100% throughout, so these are pinned there — at the MEASURED value,
+    # which happens to be 100, not at an aspiration. The first draft of this
+    # table pinned several at rounded display figures (90 against a true 89.52),
+    # and the gate rejected them: a floor read off a rounded report is an
+    # estimate, and GOVERNANCE.md 8.8 does not accept estimates here either.
+    CriticalPath(
+        "qrp/features/store.py", 100.0, "P4.1: the two-context computation path"
+    ),
+    CriticalPath("qrp/features/registry.py", 100.0, "P4.1: the parity guarantee"),
+    CriticalPath("qrp/features/cache.py", 100.0, "P4.1: the online cache seam"),
+    CriticalPath("qrp/features/redundancy.py", 100.0, "P4.1: redundancy reporting"),
+    CriticalPath(
+        "qrp/features/transforms/bars.py", 100.0, "P4.1: information-driven bars"
+    ),
+    CriticalPath(
+        "qrp/features/transforms/rolling.py", 100.0, "P4.1: causal rolling statistics"
+    ),
 )
 
 

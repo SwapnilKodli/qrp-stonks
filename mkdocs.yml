@@ -77,5 +77,6 @@ nav:
   - Real-time ingestion: realtime_ingestion.md
   - EDGAR ingestion: edgar_ingestion.md
   - News and macro ingestion: news_macro_ingestion.md
+  - The feature store: feature_store.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

@@ -72,3 +72,18 @@ realtime:
   reorder_window: 256
   sequence_modulus: null
   max_staleness_seconds: 60
+
+# Feature store (ROADMAP.md P4.1). These values must match paper's exactly. A
+# feature computed with a different differencing order or bar threshold in live
+# than in paper is train/serve skew arriving through configuration rather than
+# through code — the same defect ARCHITECTURE.md 7 arranges the transformation
+# path to prevent, entering by the one door the code path cannot close.
+features:
+  online_cache_capacity: 65536
+  fracdiff_order: 0.4
+  fracdiff_weight_threshold: 1.0e-4
+  tick_bar_threshold: 100
+  volume_bar_threshold: '10000'
+  dollar_bar_threshold: '1000000'
+  redundancy_notable_correlation: 0.95
+  redundancy_min_overlap: 30

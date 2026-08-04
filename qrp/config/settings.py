@@ -193,6 +193,50 @@ class DataQualitySettings(_StrictModel):
     trailing_deviation_threshold: Decimal
 
 
+class FeatureStoreSettings(_StrictModel):
+    """Feature store configuration (ROADMAP.md P4.1).
+
+    Every value here is configuration rather than a constant in code, for the
+    reason `skill.md` §5 gives: an information-driven bar threshold that suits a
+    liquid large-cap is meaningless for a thinly-traded one, and a fractional
+    differencing order that achieves stationarity on daily bars will
+    over-difference on ticks.
+
+    Attributes:
+        online_cache_capacity: Entries the in-process online cache retains
+            before evicting least-recently-used. The cache is keyed by every
+            input to a computation, so it can never change a value — only how
+            often one is recomputed.
+        fracdiff_order: The differencing order ``d`` in ``[0, 1]``. ``0`` is the
+            identity, ``1`` a first difference; between them lies stationarity
+            with retained memory (`skill.md` §3).
+        fracdiff_weight_threshold: Weights below this magnitude truncate the
+            expansion. Measured tradeoff in
+            ``qrp.features.transforms.fracdiff``: tightening it from 1e-4 to
+            1e-5 buys under 2% more retained memory for a five-fold longer
+            window, and the window is dead history during which the feature is
+            null.
+        tick_bar_threshold: Trades per tick bar.
+        volume_bar_threshold: Shares per volume bar.
+        dollar_bar_threshold: Currency units of traded value per dollar bar.
+        redundancy_notable_correlation: Absolute correlation at or above which a
+            feature pair is surfaced in the redundancy report. A **reporting**
+            threshold only — nothing is pruned at any value, because which of two
+            correlated features to keep is a research decision (`skill.md` §7).
+        redundancy_min_overlap: Jointly-observed rows below which a pair is not
+            reported at all, so a correlation is never claimed on thin evidence.
+    """
+
+    online_cache_capacity: int
+    fracdiff_order: float
+    fracdiff_weight_threshold: float
+    tick_bar_threshold: int
+    volume_bar_threshold: Decimal
+    dollar_bar_threshold: Decimal
+    redundancy_notable_correlation: float
+    redundancy_min_overlap: int
+
+
 class RealTimeSettings(_StrictModel):
     """Streaming ingestion configuration (ROADMAP.md P2.3).
 
@@ -352,6 +396,7 @@ class QRPSettings(BaseSettings):
         historical_store: Point-in-time store location (ROADMAP.md P2.1).
         data_quality: Cleaning and validation thresholds (ROADMAP.md P2.2).
         realtime: Streaming ingestion configuration (ROADMAP.md P2.3).
+        features: Feature store configuration (ROADMAP.md P4.1).
         intelligence: Market-intelligence sources (ROADMAP.md P3.1).
         strategy: Strategy-configuration layer.
         risk_profile: Risk-profile layer.
@@ -371,6 +416,7 @@ class QRPSettings(BaseSettings):
     historical_store: HistoricalStoreSettings
     data_quality: DataQualitySettings
     realtime: RealTimeSettings
+    features: FeatureStoreSettings
     intelligence: IntelligenceSettings
     strategy: StrategySettings
     risk_profile: RiskProfileSettings

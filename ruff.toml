@@ -63,6 +63,12 @@ max-complexity = 10
 # not carved out: `git` is resolved from PATH deliberately, as CI and local
 # developer environments install it in different places.
 "scripts/check_tier_gating.py" = ["S603", "S607"]
+# The cross-process determinism check (ROADMAP.md P4.1) re-computes a feature in
+# a fresh interpreter to prove no per-process state leaks into a value. The
+# executable is `sys.executable` and the script is a literal in this file, so
+# there is no untrusted input for S603 to be about. A dict ordering or hash seed
+# affecting a feature would show up here and nowhere else.
+"tests/features/test_registry_and_reporting.py" = ["S603"]
 # The cross-process golden-master check must launch a fresh interpreter: in-process
 # repetition cannot detect state that survives only within one interpreter, which
 # is exactly what the test exists to rule out. argv is `sys.executable` plus a

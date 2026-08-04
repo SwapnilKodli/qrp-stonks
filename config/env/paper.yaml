@@ -62,3 +62,16 @@ realtime:
   reorder_window: 256
   sequence_modulus: null
   max_staleness_seconds: 60
+
+# Feature store (ROADMAP.md P4.1). Identical to live: paper exists to be a
+# faithful rehearsal, and a feature computed differently here than in live would
+# make the rehearsal misleading in exactly the way ARCHITECTURE.md 7 forbids.
+features:
+  online_cache_capacity: 65536
+  fracdiff_order: 0.4
+  fracdiff_weight_threshold: 1.0e-4
+  tick_bar_threshold: 100
+  volume_bar_threshold: '10000'
+  dollar_bar_threshold: '1000000'
+  redundancy_notable_correlation: 0.95
+  redundancy_min_overlap: 30
