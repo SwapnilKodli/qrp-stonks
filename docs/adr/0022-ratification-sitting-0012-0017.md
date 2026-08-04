@@ -3,9 +3,9 @@
 - **Status:** Accepted
 - **Tier:** 4 (it edits `docs/adr/` records that `check_tier_gating.py` treats as
   boundary-carrying, and it records a constitutional-adjacent act)
-- **Reversal-Cost:** files=6, lines=UNMEASURED — the sitting touches two ratified
-  ADRs, two new records, the shortlist and the index. The line count is stamped
-  after the commit rather than guessed here, per the ADR-0020 correction where a
+- **Reversal-Cost:** files=7, lines=627 — MEASURED with
+  `git show --numstat 4169841` (627 added, 94 removed) and stamped **after** the
+  commit rather than guessed before it, per the ADR-0020 correction where a
   pre-commit guess of `files=13` proved to be 23. Reverting means `git revert` of
   one commit and returning both ADRs to `Proposed`; **no code depends on either
   decision yet**, which ADR-0012's own measured cost of `files=0, lines=0`
