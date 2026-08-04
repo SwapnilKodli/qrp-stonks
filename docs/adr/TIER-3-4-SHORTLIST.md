@@ -1,10 +1,41 @@
 # Tier 3–4 shortlist — what the Founder still has to decide
 
 The ten `Proposed` ADRs were triaged under the `GOVERNANCE.md §4.2` gating test,
-as [ADR-0018](0018-governance-model.md) directs. **Four self-accepted. Seven
-remain.** This document is the whole of what still needs a human signature.
+as [ADR-0018](0018-governance-model.md) directs. **Four self-accepted; seven went
+to the Founder; two have since been ratified.** This document is the whole of what
+still needs a human signature.
 
-**Nothing here has been decided.** Tier 3 and Tier 4 records are the Founder's,
+## Six records await a signature
+
+| Record | Tier | Blocks | In one line |
+|---|---|---|---|
+| [0010](0010-order-fsm-missing-edges.md) | **4** | **P7.1** | The risk-veto and partial-fill gaps in the order FSM. **Non-delegable** — one gap is the veto itself. |
+| [0013](0013-leakage-guard-placement.md) | 3 | **P12** | The leakage guard's home, and accepting that the learning plane is outside its reach. |
+| [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled | Amend `ARCHITECTURE.md` §20: the projection is SQL, AGE is an exploration tool. **Filed by the 0012/0017 sitting; §20 and ADR-0017 disagree on the record until this is signed.** |
+| [0009](0009-value-object-idiom.md) | 3 | nothing | Stdlib dataclasses in `core`, Pydantic at boundaries. Already implemented. |
+| [0008](0008-port-protocol-adapter-split.md) | 3 | nothing | Ports in `core`, implementations in adapters, as the standing pattern. |
+| [0006](0006-configuration-code-data-split.md) | 3 | nothing | `qrp/config/` code vs root `config/` data. Already implemented. |
+
+**Two block scheduled work: 0010 (P7.1) and 0013 (P12).** The other four block
+nothing and can wait without cost.
+
+## Ratified 2026-08-04
+
+Recorded by [ADR-0022](0022-ratification-sitting-0012-0017.md). Both jointly gated
+M3.3 and were taken in one sitting.
+
+| Record | Outcome |
+|---|---|
+| [0012](0012-postgres-driver-and-migrations.md) | **Accepted** — `psycopg` 3; **no** SQL toolkit; versioned SQL scripts + `schema_version`. Decided by *zero `async def` in `qrp/core/ports`*. Rider: psycopg 3's core is LGPL-3.0. |
+| [0017](0017-postgres-age-pgvector-image.md) | **Accepted** — custom PG17 image with AGE and pgvector via PGDG packages; **projection in SQL**, AGE installed but **not load-bearing**. Decided by 0.95 ms recursive-CTE median at 1M edges against AGE's 39.27 ms at 1/100th the scale. Riders: the AGE package is `1.7.0~rc0`; `ARCHITECTURE.md` §20 needs amending, filed as 0021. |
+
+**M3.3 is still not unblocked.** These ratifications unblock the preparatory work
+— `TECH_STACK.md` §3.5 entries, `migrations/`, the two-line Dockerfile. M3.3 also
+needs the image built and the SQL projection written.
+
+---
+
+**Nothing below has been decided.** Tier 3 and Tier 4 records are the Founder's,
 and no agent may ratify one. Where a source ADR carries a recommendation, it is
 reproduced as a recommendation and labelled as such.
 
@@ -57,47 +88,11 @@ mechanical gates: the gate that would catch it is the one this decision unblocks
 
 Ordered by what they block, per `GOVERNANCE.md`'s blast-radius rule.
 
-### 1. [ADR-0012](0012-postgres-driver-and-migrations.md) — PostgreSQL driver, toolkit and migrations
+*ADR-0012 and ADR-0017 stood at 1 and 2 here. Both were ratified on 2026-08-04;
+see [Ratified 2026-08-04](#ratified-2026-08-04) above and
+[ADR-0022](0022-ratification-sitting-0012-0017.md).*
 
-**Escalated by:** Primary/core technology selection **and** a migration tool,
-which means stored-data schema — auto-Tier 3 regardless of line count.
-
-**Blocks:** M3.3, the next scheduled milestone.
-
-**Evidence already gathered:** the
-[0012 decision brief](0012-DECISION-BRIEF.md) carries measured driver spikes
-against a real AGE database, and `COPY` into the edge log measured at
-**118,473 rows/second**.
-
-**Coupled with:** ADR-0017 below. They are one sitting, not two.
-
-### 2. [ADR-0017](0017-postgres-age-pgvector-image.md) — PostgreSQL 17 with both AGE and pgvector
-
-**Escalated by:** Primary/core technology, and it decides whether AGE is
-load-bearing at all.
-
-**Blocks:** M3.3, jointly with 0012.
-
-**Evidence already gathered, measured not estimated:**
-
-| | measured |
-|---|---|
-| `postgresql-17-age` | PGDG package, 1.7.0~rc0 — a **release candidate** |
-| `postgresql-17-pgvector` | PGDG package, 0.8.6 |
-| Custom image cost | a **two-line Dockerfile**, no source build, no constitutional amendment |
-| Recursive CTE, 100k nodes / 1M edges | **0.95 ms median**, 1.45 ms p95 |
-| Apache AGE 2-hop, 2k nodes / 10k edges | **39.27 ms median** — 39% of the §20 budget at 1% of the scale |
-| AGE edge ingest | 178 edges/s, against 118,473 rows/s by `COPY` |
-
-**Recommendation carried in the ADR (a recommendation, not a decision):** take
-the custom PG17 + AGE + pgvector image *and* build M3.3's projection in SQL,
-leaving AGE installed but not load-bearing. **A dissent is recorded** in favour of
-dropping AGE outright, which the same measurements also support and which costs
-an `ARCHITECTURE.md §20` and `TECH_STACK.md §3.12` amendment.
-
-Six rows in that ADR remain **UNVERIFIED**, each with what would close it.
-
-### 3. [ADR-0013](0013-leakage-guard-placement.md) — the leakage guard lives in `qrp.data.validation`
+### 1. [ADR-0013](0013-leakage-guard-placement.md) — the leakage guard lives in `qrp.data.validation`
 
 **Escalated by:** gating clause (3), scientific-guarantee blast radius. The guard
 enforces the point-in-time law.
@@ -109,7 +104,7 @@ which contract 9 makes unreachable from the learning plane, and it cannot move t
 `core` under the purity contract. Ratifying it means accepting that the learning
 plane is outside the guard's reach.
 
-### 4. [ADR-0009](0009-value-object-idiom.md) — stdlib dataclasses in `core`, Pydantic at boundaries
+### 2. [ADR-0009](0009-value-object-idiom.md) — stdlib dataclasses in `core`, Pydantic at boundaries
 
 **Escalated by:** gating clause (2), measured reversal cost. **`@dataclass`
 appears at 12 sites across 10 files in `qrp/core`** — over the >5-file threshold.
@@ -120,7 +115,7 @@ AST purity scan.
 Measured baselines already recorded: `Money` construction 900 ns, `Money.__add__`
 1.3 µs, `Bar` construction 4.3 µs including its guards.
 
-### 5. [ADR-0008](0008-port-protocol-adapter-split.md) — ports in `core`, implementations in adapters
+### 3. [ADR-0008](0008-port-protocol-adapter-split.md) — ports in `core`, implementations in adapters
 
 **Escalated by:** it adopts a **standing pattern binding every future port**,
 which is the architecturally-significant test. Under `GOVERNANCE.md §4.3` the
@@ -130,7 +125,7 @@ which is the architecturally-significant test. Under `GOVERNANCE.md §4.3` the
 **Blocks:** nothing today; P2's `HistoricalDataPort` and P9's `BrokerPort` face
 the same question and would otherwise re-litigate it.
 
-### 6. [ADR-0006](0006-configuration-code-data-split.md) — `qrp/config/` code vs root `config/` data
+### 4. [ADR-0006](0006-configuration-code-data-split.md) — `qrp/config/` code vs root `config/` data
 
 **Escalated by:** gating clause (2). Reversal touches **7 Python files in
 `qrp/config` and 7 data files in root `config/` — 14 files**, over the threshold.
@@ -144,17 +139,29 @@ the same question and would otherwise re-litigate it.
 | | count | ADRs |
 |---|---|---|
 | Self-accepted (Tier 2) | 4 | 0002, 0004, 0005, 0015 |
-| Founder decides (Tier 3) | 6 | 0012, 0017, 0013, 0009, 0008, 0006 |
-| Founder decides (Tier 4, non-delegable) | 1 | 0010 |
+| **Ratified 2026-08-04** | **2** | **0012, 0017** |
+| Founder decides (Tier 3) | 3 | 0013, 0009, 0006 |
+| Founder decides (Tier 4, non-delegable) | 3 | 0010, 0008 → *see note*, 0021 |
 
-**Three block scheduled work:** 0012 and 0017 gate M3.3 and are one sitting;
-0013 gates P12; 0010 gates P7.1.
+*0008 is Tier 3, not 4 — it appears in the Tier 3 body above. The Tier 4 records
+are **0010** and **0021**.* Corrected inline rather than silently, because a
+miscounted table is how a record gets missed.
 
-**Four block nothing** — 0009, 0008, 0006, and the already-cleared 0004. They are
-Tier 3 by measurement rather than by urgency, and can wait without cost.
+| Tier 3 awaiting | Tier 4 awaiting |
+|---|---|
+| 0013, 0009, 0008, 0006 | 0010, 0021 |
 
-The [ratification brief](RATIFICATION_BRIEF.md) supplies the per-ADR summaries
-for the sitting. It is the last artifact the old process produced.
+**Two block scheduled work:** 0013 gates P12; 0010 gates P7.1. M3.3's two
+blockers were cleared on 2026-08-04, though M3.3 still needs the image built.
+
+**Four block nothing** — 0009, 0008, 0006 and 0021. The first three are Tier 3 by
+measurement rather than urgency. **0021 blocks nothing scheduled but leaves
+`ARCHITECTURE.md` §20 contradicting a ratified decision until it is signed**,
+which is a different kind of cost from a blocked milestone and should not be
+allowed to sit indefinitely on the grounds that nothing is waiting on it.
+
+The [ratification brief](RATIFICATION_BRIEF.md) supplies the per-ADR summaries.
+It is the last artifact the old process produced.
 
 ---
 

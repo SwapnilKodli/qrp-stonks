@@ -23,9 +23,12 @@ retired knowledge are preserved rather than discarded.
 
 **[TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md)** is the whole of the outstanding
 decision backlog. The ten previously-`Proposed` records were triaged under the
-§4.2 gating test: **four self-accepted** (0002, 0004, 0005, 0015), **six are
-Tier 3** and **one is Tier 4 and non-delegable** (0010, the risk-veto edge).
-Read it first — it is shorter than the index below and it is the actionable part.
+§4.2 gating test: **four self-accepted** (0002, 0004, 0005, 0015) and seven went
+to the Founder, of which **0012 and 0017 were ratified on 2026-08-04**.
+
+**Six now await a signature** — 0006, 0008, 0009, 0013 (Tier 3) and 0010, 0021
+(Tier 4, non-delegable). Read it first: it is shorter than the index below and it
+is the actionable part.
 
 ## The ratification brief
 
@@ -62,30 +65,38 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | 3 | **Proposed** | Ratify as the standing pattern for all ports |
 | [0009](0009-value-object-idiom.md) | Value-object idiom | 3 | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
 | [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **4** | **Proposed** | Resolve the risk-veto and partial-fill gaps — **non-delegable** |
-| [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | 3 | **Proposed** | Select a driver, SQL toolkit and migration tool; **blocks M3.3** |
+| [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | 3 | Accepted | — ratified 2026-08-04: psycopg 3, no toolkit, versioned SQL scripts |
 | [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | 3 | **Proposed** | Ratify the placement; accept the learning plane is outside its reach |
 | [0015](0015-kafka-client-selection.md) | Python client for the Redpanda / Kafka-API log | 2 | Accepted | *self-accepted* — the **deferral** is accepted, not a client |
-| [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | 3 | **Proposed** | Choose the image and whether AGE is load-bearing; **blocks M3.3** |
+| [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | 3 | Accepted | — ratified 2026-08-04: custom image; SQL projection, AGE not load-bearing |
 | [0018](0018-governance-model.md) | Tier-based governance model | **4** | Accepted | — Founder-directed adoption |
 | [0019](0019-governance-cleanup-cross-links.md) | Governance cleanup: cross-links, naming, discipline audit | **4** | Accepted | — Founder-directed; records that 3 of 9 disciplines are only partially enforced |
 | [0020](0020-mechanise-three-disciplines.md) | Mechanise the coverage, network and reversal-cost disciplines | **4** | Accepted | — Founder-directed; closes the three gaps ADR-0019 found |
+| [0021](0021-architecture-20-sql-projection.md) | Amend `ARCHITECTURE.md` §20 — SQL projection, AGE as exploration tool | **4** | **Proposed** | Amend §20; decide whether `TECH_STACK.md` §3.12 moves with it |
+| [0022](0022-ratification-sitting-0012-0017.md) | Record of the 0012 / 0017 ratification sitting | **4** | Accepted | — Founder-directed; records the act, its riders and the dissent declined |
 
-**Seven records await Founder ratification** (`GOVERNANCE.md` §7.2). None was
-ratified by its author, and no agent may ratify a Tier 3–4 record.
+**Six records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
+0009, 0010, 0013, 0021. None was ratified by its author, and no agent may ratify a
+Tier 3–4 record.
 
-**Three block scheduled work.** 0012 and 0017 jointly gate M3.3 and should be
-taken in one sitting. 0013 gates P12: it records a real tension rather than a
-preference — the leakage guard lives in `qrp/data`, which contract 9 makes
+**Two block scheduled work.** 0013 gates P12: it records a real tension rather
+than a preference — the leakage guard lives in `qrp/data`, which contract 9 makes
 unreachable from the learning plane, and it cannot move to `core` under the purity
 contract. 0010 gates P7.1 and is **Tier 4, non-delegable**: one of its two gaps is
 the risk-veto path.
+
+**0012 and 0017 were ratified on 2026-08-04** ([ADR-0022](0022-ratification-sitting-0012-0017.md)),
+clearing M3.3's decision blockers — though M3.3 still needs the image built.
+**0021 is the amendment that ratification implies and does not itself grant:**
+`ARCHITECTURE.md` §20 still says the projection is AGE, and will keep saying so
+until the Founder signs.
 
 ### Number allocation
 
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0021**.
+the repository layout, which is 0004. The next free number is **0023**.
 
 ## Open / proposed, not yet authored
 

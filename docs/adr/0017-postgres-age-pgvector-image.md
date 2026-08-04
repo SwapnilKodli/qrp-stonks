@@ -1,16 +1,18 @@
 # ADR-0017: Obtaining PostgreSQL 17 with both Apache AGE and pgvector
 
-**Status: Proposed** · **Tier: 3** (`GOVERNANCE.md` §4.2) — awaiting Founder
-ratification. Not ratified by its author.
+**Status: Accepted** · **Tier: 3** (`GOVERNANCE.md` §4.2)
 
+- **Ratified:** 2026-08-04 by the **Founder**, in-session, on the recommendation
+  in §6 of this record (`GOVERNANCE.md` §7.2). Not ratified by its author.
 - **Reversal-Cost:** files=2, lines=6 — MEASURED in §7 of this record: reversing
   the custom image means deleting a ~6-line Dockerfile and one `image:` line in
   `docker-compose.yml`, with no application change if the projection is SQL.
   `qrp/knowledge/` holds only `__init__.py` files today, so nothing else depends
   on the choice.
 
-> Tier 3 by gating clause: it selects a Primary/core technology image and decides
-> whether AGE is load-bearing. See [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).
+> **The decision taken is in §10 below.** §1–§9 are the evidence that produced it
+> and are preserved unchanged, including the dissent recorded in §6, which was
+> considered and not taken.
 
 **Date:** 2026-08-04 · **Raised at:** the [ADR-0012 Decision
 Brief](0012-DECISION-BRIEF.md) §2 · **Blocks:** `ROADMAP.md` P3 M3.3
@@ -348,18 +350,101 @@ outright, which is why the recommendation keeps AGE installed.
 
 ---
 
-## 10. Decision requested
+## 10. Decision
 
-Choose one:
+**Ratified by the Founder on 2026-08-04: Option 1 as recommended in §6 — a custom
+PostgreSQL 17 image carrying both Apache AGE and pgvector via PGDG packages, with
+M3.3's projection built in SQL over the edge log and AGE installed but not
+load-bearing.**
 
-1. **Custom PG17 + AGE + pgvector image, SQL projection, AGE available but not
-   load-bearing** — *recommended*; no amendment.
-2. Custom image, AGE as the projection engine per §20 as written — no amendment,
-   but accepts an RC on the critical path against the measurements in §3.
-3. **Option 5 outright** — stock `pgvector/pgvector:pg17`, no AGE, no Dockerfile;
-   costs a §20 and `TECH_STACK.md` §3.12 amendment.
+This was the first of the three choices offered above. It is a *combination*
+rather than a single option, because the collision bundled two questions with
+different answers.
 
-And, for whichever is chosen: **where the Dockerfile lives**, if there is one.
+### The image question — a cheap, amendment-free answer
+
+The ADR-0012 brief's finding — no published image provides PG17 with both
+extensions — **holds at the image level and dissolves at the package level.**
+Both are PGDG packages installable onto the approved PG17 base:
+
+```
+postgresql-17-age       1.7.0~rc0-1.pgdg12+1
+postgresql-17-pgvector  0.8.6-1.pgdg12+1
+```
+
+Installed into a throwaway `postgres:17.2-bookworm` container, both create and
+load (`age 1.7.0`, `vector 0.8.6`). **The custom image is a two-line Dockerfile,
+not a source build**, so `TECH_STACK.md` §3.5 keeps PostgreSQL 17, §20 keeps AGE
+available, §6.4 is satisfied, and **no constitution is amended for the image.**
+
+It also preserves the guarantee that motivated one database rather than two,
+confirmed rather than presumed: a Cypher `CREATE` and a pgvector `INSERT` issued
+in **one transaction** and rolled back left **neither** behind — graph rows after
+rollback 0, vector rows unchanged at 2. That is the single-transaction consistency
+`TECH_STACK.md` §3.13 chose pgvector for, and it is the direct argument against
+Option 3.
+
+### The engine question — an empirical answer favouring SQL
+
+**The measurement that decided it**, from §3:
+
+| | median | p95 |
+|---|---|---|
+| Plain PG17 recursive CTE, targeted shape — **100k nodes / 1M edges** | **0.95 ms** | 1.45 ms |
+| Apache AGE 1.7.0, 2-hop — **2k nodes / 10k edges** (1/100th the scale) | **39.27 ms** | 69.27 ms |
+
+AGE meets §20's sub-100 ms budget, but consumes **39% of it at 1% of the scale** —
+roughly 40× slower than the plain-SQL equivalent, and the AGE figure is at the
+*easier* scale, so the gap is a lower bound rather than an exaggeration. Ingest is
+starker: AGE edge creation via `MATCH … CREATE` ran at **178 edges/second**
+against **118 473 rows/second** for `COPY` into the edge log.
+
+§20 already anticipates "native SQL over `agtype` with explicit indexes" for hot
+paths. This evidence says the hot path is *every* path at this platform's scale.
+
+Keeping AGE installed but off the critical path costs one `apt` line and buys the
+Cypher exploration §20 values, without betting the most latency-sensitive read
+path on an RC-packaged extension. If AGE is never needed, Option 5 follows later
+at near-zero cost — the edge log is unchanged either way, which is exactly why §20
+made it the source of truth.
+
+### The recorded dissent was considered and not taken
+
+§6 records a dissent with its own recommendation: an Authority weighting
+supply-chain ownership heavily could prefer **Option 5 outright** — stock
+`pgvector/pgvector:pg17`, no AGE, no Dockerfile — which removes the RC dependency
+entirely and which the same measurements support.
+
+**The Founder considered it and did not take it.** Option 5 forfeits Cypher for
+exploratory traversal, and it costs an `ARCHITECTURE.md` §20 and `TECH_STACK.md`
+§3.12 amendment now, in exchange for avoiding a two-line Dockerfile. Option 1
+reaches the same performance position while keeping the exploration tool and
+leaving Option 5 available later at near-zero cost. The dissent is preserved
+above rather than deleted, per `GOVERNANCE.md` §7.6.
+
+### Riders accepted
+
+> **The AGE package for PG17 is `1.7.0~rc0` — a release candidate.**
+> `pg_extension` reports `1.7.0`, but the Debian packaging says RC, and this is
+> the system of record. **Accepted specifically because AGE is non-load-bearing
+> under this decision.** Had AGE been the projection engine, an RC on the
+> platform's most latency-sensitive read path would have been a materially
+> different proposition — and the measurements above are why it is not.
+
+> **`ARCHITECTURE.md` §20 requires amendment.** It states the projection *is*
+> AGE. Under this decision the projection is SQL and AGE is an exploration tool.
+> **That amendment is not made here** — it is a constitutional change the Founder
+> has not signed. It is filed as
+> [ADR-0021](0021-architecture-20-sql-projection.md), `Status: Proposed`.
+> Until it is ratified, §20 and this record disagree on the record, deliberately
+> and visibly, rather than one being quietly bent to fit the other.
+
+### Placement
+
+**Where the Dockerfile lives is not decided here.** `ARCHITECTURE.md` §3.1 does
+not list a `docker/` directory, and adding one touches the module tree — a Tier 3
+question in its own right, on the ADR-0004 and ADR-0006 precedent for directory
+placement. It is deferred to the milestone that builds the image.
 
 ## References
 
