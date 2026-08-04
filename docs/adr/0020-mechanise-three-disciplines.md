@@ -2,11 +2,20 @@
 
 - **Status:** Accepted
 - **Tier:** 4 (constitutional — it edits `GOVERNANCE.md` §8)
-- **Reversal-Cost:** files=13, lines=UNMEASURED — file count is known from the
-  commit; the line count is stamped after the fact in the Consequences table
-  below rather than here, because this field is written before the commit exists.
-  Closing it means re-reading `git show --numstat` for this commit, which the
-  table already does.
+- **Reversal-Cost:** files=23, lines=929 — MEASURED with
+  `git show --numstat c4b1b30` (929 added, 100 removed). All documentation,
+  scripts and tests; no `qrp/` code, no stored data, no schema. Reverts by
+  `git revert` of one commit.
+
+> **This field was wrong when first written, and the correction is the point.**
+> It originally read `files=13, lines=UNMEASURED` — a guess made before the
+> commit existed. The measured figure is **23 files**, so the estimate was out by
+> 77%. That happened *in the record that mechanised "measure, don't estimate"*,
+> which is the most direct possible demonstration of why §8.8 exists and of its
+> limit: the structured-field check accepted `files=13` because 13 is a countable
+> claim. **It cannot tell a true number from a false one** — only a countable
+> claim from a rhetorical one. A human reading `13` against a 23-file diff can
+> catch it; the gate cannot. §8.8 says so, and now this record does too.
 - **Date:** 2026-08-04
 - **Deciders:** Founder (directed in-session)
 - **Milestone:** Discipline mechanisation (out-of-band; not a `ROADMAP.md` phase)
