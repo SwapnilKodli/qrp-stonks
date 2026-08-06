@@ -63,6 +63,14 @@ max-complexity = 10
 # not carved out: `git` is resolved from PATH deliberately, as CI and local
 # developer environments install it in different places.
 "scripts/check_tier_gating.py" = ["S603", "S607"]
+# The cold-clone harness (M-CI.1) shells out by design: it clones with `git`,
+# builds with `uv`, and runs `cargo` and `docker`. Every executable is a literal
+# in the STAGES table and every argument vector is constructed there, so S603's
+# untrusted-input concern does not apply. S607 is not carved out either, for the
+# same reason as the tier gate above: these tools are resolved from PATH
+# deliberately, because a cold clone must find whatever the environment provides
+# rather than a path this repository hardcoded.
+"scripts/verify_cold_clone.py" = ["S603", "S607"]
 # The cross-process determinism check (ROADMAP.md P4.1) re-computes a feature in
 # a fresh interpreter to prove no per-process state leaks into a value. The
 # executable is `sys.executable` and the script is a literal in this file, so
