@@ -1,14 +1,24 @@
 # ADR-0010: Two missing edges in the order lifecycle FSM
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Tier:** 4 (`GOVERNANCE.md` §4.2)
-- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — deliberately not measured: the ADR asks the Founder to *choose* a resolution, and the two candidate resolutions have different costs. Measuring before the choice would cost a change nobody has decided to make. Closing it means costing each candidate separately, which is the Founder's call to commission.
+- **Reversal-Cost:** files=3, lines=148 — MEASURED with `git diff --numstat` over
+  the commit implementing this decision (148 added, 7 removed across
+  `architecture.md` +20/−0, `qrp/core/order.py` +26/−4,
+  `tests/core/test_order.py` +102/−3). The cost is dominated by the test matrix,
+  not the change: adding one enum member and two edges is 4 lines of relation.
+  **`OrderState` has no dependants outside `qrp/core`** — verified by grep, which
+  is exactly the condition M1.1 predicted would make this cheap now and expensive
+  at P7. Reverting is `git revert` of one commit; no stored data, no schema, no
+  external contract, because no order has ever been persisted.
 - **Date:** 2026-08-02
+- **Ratified:** 2026-08-04 by the **Founder**, in-session, on the recommendation
+  in this record (`GOVERNANCE.md` §7.2). Not ratified by its author.
 - **Raised at:** `ROADMAP.md` P1 M1.1 (transcription of `ARCHITECTURE.md` §10.1)
 - **Decision requested:** *Choose a resolution for each of the two gaps below, and amend `ARCHITECTURE.md` §10.1 accordingly — or confirm that the diagram is correct as drawn and the gaps are handled outside the FSM.*
 
-**No code has been changed by this ADR.** `qrp/core/order.py` transcribes
-`ARCHITECTURE.md` §10.1 edge for edge, and remains as transcribed.
+> **The decision is in [§Decision](#decision) below.** The gap analysis and
+> options are preserved unchanged above it, including the options not taken.
 
 ## Context
 
@@ -123,6 +133,73 @@ argument. This gap is materially less urgent than Gap 1 — it cannot strand an
 order, only complicate accounting.
 
 ---
+
+## Decision
+
+**Ratified by the Founder on 2026-08-04.** The two gaps were decided
+differently, and the asymmetry is the point.
+
+### Gap 1 — accepted: Option 1B, a distinct `VETOED` terminal
+
+`VETOED` is added to `OrderState` and `TERMINAL_STATES`, reachable from
+`VALIDATED` and `RISK_APPROVED`, with no outgoing transitions.
+
+**Why not Option 1A** (route vetoes to the existing `REJECTED`), which was
+smaller and added no state: because conflating our refusal with the venue's
+**permanently destroys the ability to measure veto rate as a query over order
+state** rather than a join against `risk_events` — on a platform whose central
+claim (`ARCHITECTURE.md` §9, `skill.md` §10) is that the risk veto is
+independent and auditable.
+
+A `REJECTED` order tells you the venue said no. A `VETOED` order tells you *we*
+did. Those are different facts with different owners, and transaction-cost and
+capacity analysis both depend on telling them apart: a broker rejection is a
+market-access problem, a veto is a deliberate risk decision. Merging them is
+cheap today and unrecoverable later, because the distinction cannot be
+reconstructed from history that never recorded it.
+
+**Why not Option 1C** (a vetoed order never becomes an `Order`): it contradicts
+§10.1, which already contains a `RISK_APPROVED` state — a state that only makes
+sense if the order exists while awaiting approval — and it would lose the record
+that a specific order was considered and refused, which is precisely what the
+audit trail is for.
+
+**The costs accepted**, as the option's own analysis stated them: every consumer
+of `OrderState` must handle a tenth state; `TERMINAL_STATES` grows; the
+exhaustive transition matrix expands from 81 pairs to 100. All three are real and
+all three were paid.
+
+Reachability is deliberately narrow. `VETOED` is **not** reachable from
+`SUBMITTED`: once an order is at the venue our refusal is no longer the operative
+fact, and that path is a cancel. A test asserts this explicitly, because it is
+the edge someone would add next without thinking about it.
+
+### Gap 2 — accepted: Option 2B, leave the FSM unchanged
+
+**No `PARTIALLY_FILLED` self-loop is added.**
+
+A self-loop is a transition that changes no state. What actually changes across
+successive partial fills is the accumulated filled quantity — **data, not
+state** — and encoding it as a transition invites the FSM to be treated as an
+event log, which it is not. The event log is the event log.
+
+Filled-quantity tracking lands at **P9.1**, where `Order` gains the field M1.1
+deliberately omitted as execution state.
+
+**A note for P9.1, recorded now so it is not lost:** if the execution runtime
+naturally reaches for `transition(order, PARTIALLY_FILLED)` on each fill event,
+**Option 2A is a one-line change and should be taken then** rather than
+contorting the runtime around a purity argument. This decision is a default, not
+a prohibition. A test asserts the self-loop is currently illegal *and says why*,
+so a future session changing it does so deliberately rather than by accident.
+
+### Why the two gaps were decided differently
+
+Gap 1 can **strand an order** — it blocks P7.1 and has no workaround short of
+the Risk Engine inventing a local transition, which would defeat the single
+source of truth the FSM exists to be. Gap 2 can only complicate accounting, and
+is not exercised by any code that exists today. Urgency differed, so the
+decisions differed.
 
 ## Consequences
 

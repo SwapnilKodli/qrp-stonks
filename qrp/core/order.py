@@ -61,7 +61,11 @@ class TimeInForce(StrEnum):
 
 
 class OrderState(StrEnum):
-    """Order lifecycle states, exactly as drawn in ARCHITECTURE.md 10.1."""
+    """Order lifecycle states, exactly as drawn in ARCHITECTURE.md 10.1.
+
+    ``VETOED`` and ``REJECTED`` are deliberately distinct terminals: a veto is
+    *our* refusal, a rejection is the *venue's*. See :data:`LEGAL_TRANSITIONS`.
+    """
 
     CREATED = "CREATED"
     VALIDATED = "VALIDATED"
@@ -72,21 +76,38 @@ class OrderState(StrEnum):
     FILLED = "FILLED"
     REJECTED = "REJECTED"
     CANCELLED = "CANCELLED"
+    VETOED = "VETOED"
 
 
 #: States from which no further transition is legal (ARCHITECTURE.md 10.1).
 TERMINAL_STATES: Final[frozenset[OrderState]] = frozenset(
-    {OrderState.FILLED, OrderState.REJECTED, OrderState.CANCELLED}
+    {
+        OrderState.FILLED,
+        OrderState.REJECTED,
+        OrderState.CANCELLED,
+        OrderState.VETOED,
+    }
 )
 
 #: The complete legal-transition relation, transcribed edge for edge from the
 #: ARCHITECTURE.md 10.1 state diagram. Note that ACKED reaches FILLED both
 #: directly and via PARTIALLY_FILLED, and that REJECTED is reachable only from
 #: SUBMITTED.
+#:
+#: **VETOED is reachable only from VALIDATED and RISK_APPROVED** — the two states
+#: in which an order exists and is awaiting or holding a risk decision. It is not
+#: reachable from SUBMITTED, because once an order is at the venue our refusal is
+#: no longer the operative fact; that path is a cancel.
+#:
+#: Kept as one explicit mapping rather than scattered conditionals so the relation
+#: can be read off in a single place and diffed against the diagram
+#: (CONTRIBUTING.md 7.2). Adding VETOED as a branch inside ``transition`` would
+#: have been smaller and would have put the veto rule somewhere a reader of this
+#: table could not see it.
 LEGAL_TRANSITIONS: Final[dict[OrderState, frozenset[OrderState]]] = {
     OrderState.CREATED: frozenset({OrderState.VALIDATED}),
-    OrderState.VALIDATED: frozenset({OrderState.RISK_APPROVED}),
-    OrderState.RISK_APPROVED: frozenset({OrderState.SUBMITTED}),
+    OrderState.VALIDATED: frozenset({OrderState.RISK_APPROVED, OrderState.VETOED}),
+    OrderState.RISK_APPROVED: frozenset({OrderState.SUBMITTED, OrderState.VETOED}),
     OrderState.SUBMITTED: frozenset({OrderState.ACKED, OrderState.REJECTED}),
     OrderState.ACKED: frozenset(
         {OrderState.PARTIALLY_FILLED, OrderState.FILLED, OrderState.CANCELLED}
@@ -95,6 +116,7 @@ LEGAL_TRANSITIONS: Final[dict[OrderState, frozenset[OrderState]]] = {
     OrderState.FILLED: frozenset(),
     OrderState.REJECTED: frozenset(),
     OrderState.CANCELLED: frozenset(),
+    OrderState.VETOED: frozenset(),
 }
 
 # Field separator for the canonical pre-image of a client order id. ASCII unit

@@ -5,19 +5,30 @@ as [ADR-0018](0018-governance-model.md) directs. **Four self-accepted; seven wen
 to the Founder; two have since been ratified.** This document is the whole of what
 still needs a human signature.
 
-## Six records await a signature
+## Five records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
-| [0010](0010-order-fsm-missing-edges.md) | **4** | **P7.1** | The risk-veto and partial-fill gaps in the order FSM. **Non-delegable** — one gap is the veto itself. |
 | [0013](0013-leakage-guard-placement.md) | 3 | **P12** | The leakage guard's home, and accepting that the learning plane is outside its reach. |
 | [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled | Amend `ARCHITECTURE.md` §20: the projection is SQL, AGE is an exploration tool. **Filed by the 0012/0017 sitting; §20 and ADR-0017 disagree on the record until this is signed.** |
 | [0009](0009-value-object-idiom.md) | 3 | nothing | Stdlib dataclasses in `core`, Pydantic at boundaries. Already implemented. |
 | [0008](0008-port-protocol-adapter-split.md) | 3 | nothing | Ports in `core`, implementations in adapters, as the standing pattern. |
 | [0006](0006-configuration-code-data-split.md) | 3 | nothing | `qrp/config/` code vs root `config/` data. Already implemented. |
 
-**Two block scheduled work: 0010 (P7.1) and 0013 (P12).** The other four block
-nothing and can wait without cost.
+**One blocks scheduled work: 0013 (P12).** The other four block nothing and can
+wait without cost.
+
+### Ratified 2026-08-04 — ADR-0010
+
+`VETOED` added as a distinct terminal reachable from `VALIDATED` and
+`RISK_APPROVED`, so a risk veto no longer strands an order. **P7.1 is
+unblocked.** Routing vetoes to the existing `REJECTED` was rejected: it would
+permanently destroy the ability to measure veto rate as a query over order state
+rather than a join against `risk_events`. The partial-fill self-loop was
+deliberately **not** added — successive fills change accumulated quantity, which
+is data, not state — with the reasoning recorded for P9.1. Measured reversal
+cost: 3 files, 148 lines, dominated by the 81→100 test matrix rather than by the
+change itself.
 
 ## Ratified 2026-08-04
 

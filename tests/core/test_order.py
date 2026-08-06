@@ -98,6 +98,7 @@ def test_states_match_the_architecture_diagram() -> None:
         "FILLED",
         "REJECTED",
         "CANCELLED",
+        "VETOED",
     }
 
 
@@ -108,7 +109,7 @@ def test_every_state_has_a_transition_entry() -> None:
 
 @pytest.mark.parametrize("state", sorted(TERMINAL_STATES))
 def test_terminal_states_admit_no_outgoing_transition(state: OrderState) -> None:
-    """A filled, rejected or cancelled order is final."""
+    """A filled, rejected, cancelled or vetoed order is final."""
     assert LEGAL_TRANSITIONS[state] == frozenset()
 
 
@@ -141,11 +142,109 @@ def test_every_illegal_transition_raises(
 ) -> None:
     """Every pair the diagram does not connect is rejected.
 
-    This is exhaustive over all 81 ordered pairs, so a transition added to the
-    code without being added to the diagram fails here.
+    Exhaustive over all **100** ordered pairs (nine states became ten when
+    ADR-0010 added ``VETOED``), so a transition added to the code without being
+    added to the diagram fails here.
     """
     with pytest.raises(InvalidOrderStateTransitionError):
         transition(_order(instrument, source), target)
+
+
+def test_the_matrix_covers_every_ordered_pair() -> None:
+    """The exhaustive matrix is exhaustive: |states|² pairs, no more, no fewer.
+
+    Asserted rather than assumed. The parametrisation derives from
+    ``LEGAL_TRANSITIONS``, so a state added to ``OrderState`` and forgotten in the
+    relation would silently shrink the matrix instead of failing.
+    """
+    legal = sum(len(targets) for targets in LEGAL_TRANSITIONS.values())
+    illegal = sum(
+        1
+        for source in ALL_STATES
+        for target in ALL_STATES
+        if target not in LEGAL_TRANSITIONS[source]
+    )
+    assert len(ALL_STATES) == 10
+    assert legal + illegal == 100, (
+        f"the matrix covers {legal + illegal} pairs, not 100; a state is missing "
+        f"from LEGAL_TRANSITIONS or ALL_STATES"
+    )
+
+
+# --- ADR-0010 Gap 1: the risk veto ------------------------------------------
+
+
+@pytest.mark.parametrize("source", [OrderState.VALIDATED, OrderState.RISK_APPROVED])
+def test_a_risk_veto_has_a_legal_transition(
+    instrument: Instrument, source: OrderState
+) -> None:
+    """The gap ADR-0010 was filed for: a veto used to strand the order.
+
+    ARCHITECTURE.md 9 gives the Risk Engine veto authority *before* submission,
+    and 10.1 places RISK_APPROVED between VALIDATED and SUBMITTED. Before this
+    edge existed, an order presented to Risk and refused had nowhere legal to go.
+
+    Args:
+        instrument: Instrument fixture.
+        source: The state the veto arrives in.
+    """
+    vetoed = transition(_order(instrument, source), OrderState.VETOED)
+    assert vetoed.state is OrderState.VETOED
+    assert vetoed.is_terminal
+
+
+def test_a_veto_is_distinguishable_from_a_venue_rejection() -> None:
+    """``VETOED`` and ``REJECTED`` have disjoint predecessors, by design.
+
+    This is the whole reason ADR-0010 chose Option 1B over routing vetoes to the
+    existing REJECTED. Conflating them would make "how often did Risk veto?" a
+    join against ``risk_events`` rather than a query over order state, on a
+    platform whose central claim is that the veto is independent and auditable.
+    A REJECTED order says the venue declined; a VETOED order says we did.
+    """
+    veto_predecessors = {
+        source
+        for source, targets in LEGAL_TRANSITIONS.items()
+        if OrderState.VETOED in targets
+    }
+    rejection_predecessors = {
+        source
+        for source, targets in LEGAL_TRANSITIONS.items()
+        if OrderState.REJECTED in targets
+    }
+
+    assert veto_predecessors == {OrderState.VALIDATED, OrderState.RISK_APPROVED}
+    assert rejection_predecessors == {OrderState.SUBMITTED}
+    assert not (veto_predecessors & rejection_predecessors), (
+        "a state can reach both terminals, so the two refusals are no longer "
+        "distinguishable from the order's history alone"
+    )
+
+
+def test_a_submitted_order_cannot_be_vetoed(instrument: Instrument) -> None:
+    """Once an order is at the venue, our refusal is no longer the operative fact.
+
+    That path is a cancel, not a veto. Asserted explicitly because it is the
+    edge someone would add next without thinking about it.
+    """
+    with pytest.raises(InvalidOrderStateTransitionError, match="SUBMITTED -> VETOED"):
+        transition(_order(instrument, OrderState.SUBMITTED), OrderState.VETOED)
+
+
+def test_partially_filled_still_has_no_self_loop(instrument: Instrument) -> None:
+    """ADR-0010 Gap 2 was deliberately NOT resolved.
+
+    Successive partial fills change the accumulated *quantity*, which is data,
+    not state. Encoding that as a transition would invite the FSM to be treated
+    as an event log, which it is not. P9.1 adds filled-quantity tracking; if the
+    execution runtime then naturally reaches for this transition, the self-loop
+    is a one-line change and should be taken at that point.
+    """
+    with pytest.raises(InvalidOrderStateTransitionError):
+        transition(
+            _order(instrument, OrderState.PARTIALLY_FILLED),
+            OrderState.PARTIALLY_FILLED,
+        )
 
 
 def test_created_cannot_jump_to_filled(instrument: Instrument) -> None:

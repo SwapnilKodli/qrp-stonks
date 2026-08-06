@@ -64,7 +64,7 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0006](0006-configuration-code-data-split.md) | Configuration code/data split | 3 | **Proposed** | Ratify `qrp/config/` code vs root `config/` data |
 | [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | 3 | **Proposed** | Ratify as the standing pattern for all ports |
 | [0009](0009-value-object-idiom.md) | Value-object idiom | 3 | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
-| [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **4** | **Proposed** | Resolve the risk-veto and partial-fill gaps — **non-delegable** |
+| [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **4** | Accepted | — ratified 2026-08-04: `VETOED` terminal added; partial-fill self-loop deliberately not |
 | [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | 3 | Accepted | — ratified 2026-08-04: psycopg 3, no toolkit, versioned SQL scripts |
 | [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | 3 | **Proposed** | Ratify the placement; accept the learning plane is outside its reach |
 | [0015](0015-kafka-client-selection.md) | Python client for the Redpanda / Kafka-API log | 2 | Accepted | *self-accepted* — the **deferral** is accepted, not a client |
@@ -75,15 +75,20 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0021](0021-architecture-20-sql-projection.md) | Amend `ARCHITECTURE.md` §20 — SQL projection, AGE as exploration tool | **4** | **Proposed** | Amend §20; decide whether `TECH_STACK.md` §3.12 moves with it |
 | [0022](0022-ratification-sitting-0012-0017.md) | Record of the 0012 / 0017 ratification sitting | **4** | Accepted | — Founder-directed; records the act, its riders and the dissent declined |
 
-**Six records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
-0009, 0010, 0013, 0021. None was ratified by its author, and no agent may ratify a
+**Five records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
+0009, 0013, 0021. None was ratified by its author, and no agent may ratify a
 Tier 3–4 record.
 
-**Two block scheduled work.** 0013 gates P12: it records a real tension rather
+**One blocks scheduled work.** 0013 gates P12: it records a real tension rather
 than a preference — the leakage guard lives in `qrp/data`, which contract 9 makes
 unreachable from the learning plane, and it cannot move to `core` under the purity
-contract. 0010 gates P7.1 and is **Tier 4, non-delegable**: one of its two gaps is
-the risk-veto path.
+contract. Its import-site count is the input to that decision and it keeps rising.
+
+**0010 was ratified on 2026-08-04**, unblocking P7.1: `VETOED` is now a distinct
+terminal reachable from `VALIDATED` and `RISK_APPROVED`, so a risk veto has a
+legal transition instead of stranding the order. Its second gap — the
+partial-fill self-loop — was deliberately **not** resolved, and the reasoning is
+recorded for P9.1 rather than left to be rediscovered.
 
 **0012 and 0017 were ratified on 2026-08-04** ([ADR-0022](0022-ratification-sitting-0012-0017.md)),
 clearing M3.3's decision blockers — though M3.3 still needs the image built.

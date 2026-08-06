@@ -908,10 +908,30 @@ stateDiagram-v2
   SUBMITTED --> REJECTED
   ACKED --> CANCELLED
   PARTIALLY_FILLED --> CANCELLED
+  VALIDATED --> VETOED
+  RISK_APPROVED --> VETOED
   FILLED --> [*]
   REJECTED --> [*]
   CANCELLED --> [*]
+  VETOED --> [*]
 ```
+
+**`VETOED` is our refusal; `REJECTED` is the venue's.** Added by
+[ADR-0010](docs/adr/0010-order-fsm-missing-edges.md), ratified 2026-08-04. §9
+gives the Risk Engine veto authority *before* submission, and this diagram places
+`RISK_APPROVED` between `VALIDATED` and `SUBMITTED` — so an order can be
+validated, presented to Risk, refused, and left with nowhere legal to go. Both
+new edges close that.
+
+They are deliberately **not** routed to `REJECTED`. Conflating the two would
+permanently destroy the ability to measure veto rate as a query over order state
+rather than a join against `risk_events`, on a platform whose central claim (§9,
+`skill.md` §10) is that the risk veto is independent and auditable. A `REJECTED`
+order says the venue declined; a `VETOED` order says *we* did. Those are
+different facts with different owners, and transaction-cost and capacity analysis
+both need to tell them apart.
+
+`VETOED` is terminal and has no outgoing transitions.
 
 ### 10.2 Reliability
 - **Idempotency:** deterministic `client_order_id`; duplicate submits are no-ops.
