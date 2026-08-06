@@ -69,7 +69,13 @@ features = ["pyo3/extension-module"]
 minversion = "8.0"
 addopts = "-ra --strict-markers --strict-config"
 testpaths = ["tests"]
-pythonpath = ["."]
+# `scripts` joins the path so the standing gates can be tested as code rather than
+# as text. tests/architecture/test_tier_gating_parsing.py asserts against the real
+# parser objects; the alternative is pattern-matching the script's source, which
+# is how a gate ends up verified by a test that would still pass if the gate were
+# rewritten. Mirrors `mypy_path = scripts` in mypy.ini, so both tools see the same
+# module set.
+pythonpath = [".", "scripts"]
 # `--strict-markers` above means every marker must be declared here, so a typo
 # in a marker name fails the run instead of silently selecting nothing.
 markers = [

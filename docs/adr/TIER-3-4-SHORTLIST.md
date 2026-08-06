@@ -6,13 +6,14 @@ to the Founder; three have since been ratified.** ADR-0024 was filed later, by
 M6.1a, and is included because it blocks scheduled work. This document is the whole of what
 still needs a human signature.
 
-## Six records await a signature
+## Seven records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
 | [0013](0013-leakage-guard-placement.md) | 3 | **P12** | The leakage guard's home, and accepting that the learning plane is outside its reach. |
 | [0024](0024-sizing-ownership-portfolio-vs-risk.md) | **4** | **M6.1b, half of P7.1** | Who owns fractional Kelly, hard position caps, ATR sizing and volatility targeting — `portfolio` (§4.9) or `risk` (§9.2)? A duplicated safety control that sizes wrong without raising. **`GOVERNANCE.md` §9 non-delegable.** |
 | [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled | Amend `ARCHITECTURE.md` §20: the projection is SQL, AGE is an exploration tool. **Filed by the 0012/0017 sitting; §20 and ADR-0017 disagree on the record until this is signed.** |
+| [0025](0025-boundary-files-scope-vs-tier.md) | 3 | nothing scheduled | `BOUNDARY_FILES` treats *any* edit to a constitution as Tier 3, so a Tier 2 dependency addition cannot record itself. **`tech_stack.md` §3.9 does not mention scipy, which the platform now ships.** |
 | [0009](0009-value-object-idiom.md) | 3 | nothing | Stdlib dataclasses in `core`, Pydantic at boundaries. Already implemented. |
 | [0008](0008-port-protocol-adapter-split.md) | 3 | nothing | Ports in `core`, implementations in adapters, as the standing pattern. |
 | [0006](0006-configuration-code-data-split.md) | 3 | nothing | `qrp/config/` code vs root `config/` data. Already implemented. |

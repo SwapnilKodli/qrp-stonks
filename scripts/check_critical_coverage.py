@@ -193,6 +193,31 @@ CRITICAL_PATHS = (
         100.0,
         "P6.1a: posterior blending, and the required tau and Omega",
     ),
+    # M-GATE.1. This floor is LOW and deliberately so; it is pinned at the
+    # measured value, which is what this table promises, rather than at a number
+    # that would flatter it.
+    #
+    # 55% is the whole file. The parsing half -- adr_header, parse_tier,
+    # parse_status, validate_reversal_cost, boundary_paths, adr_files,
+    # undeclared_tiers -- is fully exercised by
+    # tests/architecture/test_tier_gating_parsing.py, and that is the half where
+    # both real defects lived: prose matching the tier pattern, and the inline
+    # declaration form being unreadable, which left ADR-0013 and ADR-0017 outside
+    # every check keyed on tier.
+    #
+    # The uncovered remainder is git plumbing (_run_git, resolve_base,
+    # changed_files) and main(). Those run on every commit and in CI, so they are
+    # exercised constantly -- just not by a unit test that could record a
+    # percentage. Simulating them means building throwaway git repositories, and
+    # a fake git tells you about the fake.
+    #
+    # The floor exists to stop the PARSER's coverage regressing. Raise it when
+    # the plumbing gets honest tests; never lower it (GOVERNANCE.md 8.10).
+    CriticalPath(
+        "scripts/check_tier_gating.py",
+        55.0,
+        "M-GATE.1: the ADR tier and reversal-cost parser, header-scoped",
+    ),
 )
 
 

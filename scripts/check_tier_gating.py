@@ -17,10 +17,37 @@ that Tier 3-4 records need Founder ratification *before code depends on them*. A
 it would make the ratification retroactive, which is the failure the tier model
 exists to prevent.
 
+Where a tier is read from
+-------------------------
+
+**Only from an ADR's header block** — the region before its first ``##`` heading
+— and only from a field spelling ``Tier:`` with a colon. Both declaration forms
+in the register are accepted::
+
+    - **Tier:** 3
+    **Status: Accepted** · **Tier: 3**
+
+A tier mentioned in prose is not a declaration, and a header declaring two
+different tiers **fails the run** rather than being guessed at. A record with no
+tier fails too, unless it is listed in ``_UNTIERED_ADRS`` with a reason.
+
+This is stricter than it looks, and M-GATE.1 made it so after two defects of the
+project's most-repeated class — a gate reporting green while measuring the wrong
+thing. The comment above ``_TIER_FIELD`` records both in full; the short version
+is that the old pattern could not read the inline form, so ADR-0013 and ADR-0017
+were absent from every check keyed on tier, and prose won by default.
+
 What this script deliberately does NOT do: block on CI-workflow edits. Gate
 removal is caught by ``tests/architecture/test_gate_integrity.py``, which is the
 right instrument. Requiring an ADR for every CI tweak would rebuild the approval
 ceremony GOVERNANCE.md 3 discards.
+
+It also does not distinguish a *tier change* from a *clarification* inside a
+constitution: ``BOUNDARY_FILES`` is path-scoped, so any edit to ``tech_stack.md``
+demands a ratified Tier 3+ record. That is a governance-design question rather
+than a defect, and it is open as ADR-0025. ``BOUNDARY_FILES`` must not be
+narrowed before that record is ratified — narrowing a gate is Tier 4
+(GOVERNANCE.md 8.10).
 
 Usage:
     uv run python scripts/check_tier_gating.py [--base <ref>]
@@ -58,8 +85,56 @@ BOUNDARY_FILES = frozenset(
 
 ADR_FILENAME = re.compile(r"^docs/adr/\d{4}-[a-z0-9-]+\.md$")
 
-_TIER_PATTERN = re.compile(r"^-?\s*\*{0,2}Tier:?\*{0,2}:?\s*(\d)", re.MULTILINE)
-_STATUS_PATTERN = re.compile(r"^-?\s*\*{0,2}Status:?\*{0,2}:?\s*(\w+)", re.MULTILINE)
+#: The same shape as ADR_FILENAME, applied to a bare filename for on-disk scans.
+#: Kept in step with it deliberately: the two used to disagree, so a decision
+#: brief (`0012-DECISION-BRIEF.md`, excluded by the lower-case class) was scanned
+#: by one path and ignored by the other.
+_ADR_BASENAME = re.compile(r"^\d{4}-[a-z0-9-]+\.md$")
+
+# --- header-scoped field parsing (GOVERNANCE.md 8.1) -------------------------
+#
+# WHY THE HEADER, AND WHY A COLON IS REQUIRED.
+#
+# These patterns used to run over the WHOLE ADR with re.MULTILINE and take the
+# first match. Two defects followed, both of the project's most-repeated class --
+# a gate reporting green while measuring the wrong thing:
+#
+#   1. PROSE MATCHED. ADR-0023's own sentence "**Tier 3 or 4** *and* ..." matched
+#      before its header did, so a Tier 2 record classified as Tier 3. Found at
+#      M6.1a, worked around in the ADR rather than here.
+#
+#   2. A DECLARATION FORM WAS INVISIBLE. The old pattern anchored `Tier` to the
+#      start of a line, so the inline form used by ADR-0013, ADR-0015 and
+#      ADR-0017 -- `**Status: Accepted** · **Tier: 3**` -- never matched at all.
+#      Both Tier 3 records were therefore ABSENT from the reversal-cost check and
+#      from the set that can authorise a boundary change. They happen to carry
+#      well-formed fields, so nothing was broken; the gate simply was not looking.
+#
+# The fix is scope plus shape. Scope: only the header block, the region before
+# the first `##` heading, where a record declares what it IS rather than
+# discussing what tiers mean. Shape: a declared field always spells `Tier:` with
+# a colon, and prose ("Tier 3 or 4") does not -- so the colon is required and
+# both the list form and the inline form are accepted.
+
+#: Start of the first section heading; everything before it is the header block.
+_SECTION_HEADING = re.compile(r"^## ", re.MULTILINE)
+
+#: A declared `Tier:` field. Matches `- **Tier:** 3` and `**Tier: 3**` alike.
+#: The colon is mandatory, which is what excludes prose.
+_TIER_FIELD = re.compile(r"\*{0,2}Tier\*{0,2}\s*:\s*\*{0,2}\s*(\d)")
+
+#: A declared `Status:` field, in either form.
+_STATUS_FIELD = re.compile(r"\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*(\w+)")
+
+#: ADRs that legitimately declare no tier, with the reason. ADR-0001 predates the
+#: tier model entirely -- it is the P0 architecture baseline, and tiers arrived
+#: with ADR-0018. Assigning it one retroactively would be a governance act, not a
+#: parsing fix, so it is exempted here where the exemption is visible rather than
+#: silently tolerated by a parser that returns None.
+#:
+#: This list is the only way an ADR may lack a tier. Adding to it is a deliberate,
+#: reviewable act; forgetting a tier is not.
+_UNTIERED_ADRS = frozenset({"0001-architecture-baseline.md"})
 
 # --- the reversal-cost field (GOVERNANCE.md 8.8) -----------------------------
 #
@@ -111,6 +186,61 @@ _HAND_WAVE_WORDS = (
 #: Minimum length of the reason accompanying an UNMEASURED value. Short enough
 #: not to encourage padding, long enough to exclude "n/a", "todo" and "later".
 _MIN_REASON_LENGTH = 20
+
+
+def adr_header(text: str) -> str:
+    """Return an ADR's header block — everything before the first ``##`` heading.
+
+    This is where a record declares what it *is*. Everything after it is
+    argument, and argument is allowed to discuss tiers without being one.
+
+    Args:
+        text: Full ADR source.
+
+    Returns:
+        The header block, or the whole text if the record has no sections.
+    """
+    match = _SECTION_HEADING.search(text)
+    return text[: match.start()] if match else text
+
+
+def parse_tier(text: str) -> int | None:
+    """Return the tier an ADR declares in its header.
+
+    Args:
+        text: Full ADR source.
+
+    Returns:
+        The declared tier, or ``None`` if the header declares none.
+
+    Raises:
+        ValueError: If the header declares two different tiers. Guessing between
+            them is exactly the behaviour this parser exists to remove — a record
+            that cannot say what tier it is has not been thought through, and
+            picking the first would silently favour whichever was typed higher up.
+    """
+    header = adr_header(text)
+    tiers = {int(match.group(1)) for match in _TIER_FIELD.finditer(header)}
+    if len(tiers) > 1:
+        raise ValueError(
+            f"declares more than one tier in its header: {sorted(tiers)}. A "
+            f"record has exactly one tier (GOVERNANCE.md 4.2). Resolve the "
+            f"header rather than leaving the gate to choose."
+        )
+    return tiers.pop() if tiers else None
+
+
+def parse_status(text: str) -> str | None:
+    """Return the status an ADR declares in its header.
+
+    Args:
+        text: Full ADR source.
+
+    Returns:
+        The declared status lower-cased, or ``None`` if the header declares none.
+    """
+    match = _STATUS_FIELD.search(adr_header(text))
+    return match.group(1).lower() if match else None
 
 
 def _run_git(args: list[str]) -> tuple[int, str]:
@@ -212,14 +342,14 @@ def ratified_tier3_adrs(paths: list[str]) -> list[str]:
             continue
         text = source.read_text(encoding="utf-8")
 
-        tier_match = _TIER_PATTERN.search(text)
-        status_match = _STATUS_PATTERN.search(text)
-        if tier_match is None or status_match is None:
+        try:
+            tier = parse_tier(text)
+        except ValueError:
+            # An ambiguous header cannot authorise anything. Phase 0 reports it
+            # with the reason and fails the run; skipping here means the boundary
+            # change is refused rather than carried by a record nobody can read.
             continue
-        if (
-            int(tier_match.group(1)) >= 3
-            and status_match.group(1).lower() == "accepted"
-        ):
+        if tier is not None and tier >= 3 and parse_status(text) == "accepted":
             ratified.append(path)
     return ratified
 
@@ -277,6 +407,45 @@ def validate_reversal_cost(text: str) -> str | None:
     return None
 
 
+def adr_files() -> list[Path]:
+    """List every ADR on disk, by the same filename rule the diff path uses.
+
+    Returns:
+        Paths, sorted.
+    """
+    directory = REPO_ROOT / "docs" / "adr"
+    return sorted(
+        path for path in directory.glob("*.md") if _ADR_BASENAME.match(path.name)
+    )
+
+
+def undeclared_tiers() -> list[str]:
+    """Report ADRs whose header declares no tier, or two different ones.
+
+    A missing tier is **not** treated as Tier 1. That default is what let two
+    Tier 3 records sit outside the reversal-cost check for ten milestones: the
+    old parser could not read their declaration form, returned ``None``, and the
+    caller quietly skipped them.
+
+    Returns:
+        One message per offending ADR; empty if every record declares exactly one.
+    """
+    problems: list[str] = []
+    for path in adr_files():
+        try:
+            tier = parse_tier(path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            problems.append(f"  {path.name}: {exc}")
+            continue
+        if tier is None and path.name not in _UNTIERED_ADRS:
+            problems.append(
+                f"  {path.name}: header declares no `Tier:` field. Every ADR "
+                f"carries its tier (GOVERNANCE.md 7.5). A record the parser "
+                f"cannot tier is a record no gate can enforce against."
+            )
+    return problems
+
+
 def tier3_plus_adrs() -> list[Path]:
     """List every Tier 3 or Tier 4 ADR on disk.
 
@@ -284,9 +453,12 @@ def tier3_plus_adrs() -> list[Path]:
         Paths, sorted.
     """
     found: list[Path] = []
-    for path in sorted((REPO_ROOT / "docs" / "adr").glob("[0-9][0-9][0-9][0-9]-*.md")):
-        tier_match = _TIER_PATTERN.search(path.read_text(encoding="utf-8"))
-        if tier_match is not None and int(tier_match.group(1)) >= 3:
+    for path in adr_files():
+        try:
+            tier = parse_tier(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue  # reported by undeclared_tiers(), which fails the run first
+        if tier is not None and tier >= 3:
             found.append(path)
     return found
 
@@ -311,13 +483,39 @@ def main() -> int:
         )
         return 2
 
+    # Phase 0: every ADR declares exactly one tier, in its header. This runs
+    # first because every later phase reads a tier: a record the parser cannot
+    # classify is silently exempt from the reversal-cost check and cannot
+    # authorise a boundary change, and both failures are invisible.
+    tier_problems = undeclared_tiers()
+    if tier_problems:
+        sys.stderr.write(
+            "check_tier_gating: ADR TIER CANNOT BE READ FROM THE HEADER.\n\n"
+            + "\n".join(tier_problems)
+            + "\n\nDeclare the tier in the header block, before the first `##` "
+            "section, in either accepted form:\n"
+            "        - **Tier:** 3\n"
+            "        **Status: Accepted** · **Tier: 3**\n"
+            "A tier mentioned only in prose is not a declaration (GOVERNANCE.md "
+            "7.5).\n"
+        )
+        return 1
+
     # Phase 1: every Tier 3+ ADR carries a structured reversal cost. Checked on
     # every run, not only when the diff touches one — a field deleted later is a
     # regression the diff-scoped check would miss.
+    #
+    # Read from the header for the same reason the tier is: ADR-0020 and ADR-0025
+    # both DISCUSS this field at length, and a prose example of the required form
+    # would otherwise satisfy the check for a record that never declared one.
     cost_failures = [
         f"  {path.relative_to(REPO_ROOT).as_posix()}: {problem}"
         for path in tier3_plus_adrs()
-        if (problem := validate_reversal_cost(path.read_text(encoding="utf-8")))
+        if (
+            problem := validate_reversal_cost(
+                adr_header(path.read_text(encoding="utf-8"))
+            )
+        )
     ]
     if cost_failures:
         sys.stderr.write(

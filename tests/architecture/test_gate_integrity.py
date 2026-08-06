@@ -459,6 +459,66 @@ def test_critical_coverage_floors_are_declared_and_sourced() -> None:
     )
 
 
+def test_tier_gating_parser_is_probed_for_firing() -> None:
+    """Gate 4d had no firing probe, and was not declared unprobed either.
+
+    That gap is exactly the shape this module exists to catch: the tier check ran
+    on every commit and reported OK, and nothing established that it could report
+    anything else. Two real defects lived inside it — prose matching the tier
+    pattern, and the inline declaration form being invisible entirely, which left
+    two Tier 3 records outside the reversal-cost check.
+    """
+    probe = REPO_ROOT / "tests" / "architecture" / "test_tier_gating_parsing.py"
+    assert probe.exists(), (
+        "the tier-gating probe module has been deleted. Gate 4d returns to being "
+        "trusted rather than observed (GOVERNANCE.md 8.1)."
+    )
+
+    assert "4d" not in UNPROBED_GATES, (
+        "gate 4d is declared unprobed while a probe module exists; the two "
+        "tables have drifted apart."
+    )
+
+
+def test_the_tier_gate_refuses_an_ambiguous_header() -> None:
+    """Observe gate 4d failing, here, rather than trusting the probe module.
+
+    A contradictory header is the known-bad input: guessing between two declared
+    tiers is what the parser exists to refuse.
+    """
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        from check_tier_gating import parse_tier
+    finally:
+        sys.path.pop(0)
+
+    contradictory = "# ADR-9999: Bad\n\n- **Tier:** 2\n- **Tier:** 4\n\n## Context\n"
+
+    with pytest.raises(ValueError, match="more than one tier"):
+        parse_tier(contradictory)
+
+
+def test_the_tier_gate_reads_both_declaration_forms() -> None:
+    """Both header forms in the real register must parse.
+
+    The inline form is not cosmetic: ADR-0013 and ADR-0017 use it, and while it
+    was unreadable both sat outside every check keyed on tier.
+    """
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        from check_tier_gating import parse_tier, undeclared_tiers
+    finally:
+        sys.path.pop(0)
+
+    assert parse_tier("# A\n\n- **Tier:** 2\n\n## Context\n") == 2
+    assert parse_tier("# A\n\n**Status: Accepted** · **Tier: 3**\n\n## Context\n") == 3
+    assert undeclared_tiers() == [], (
+        "an ADR in docs/adr/ declares no readable tier. Every record keyed on "
+        "tier — the reversal-cost check, and what may authorise a boundary "
+        "change — silently skips it."
+    )
+
+
 def test_unprobed_gates_are_declared_with_a_reason() -> None:
     """The probe-coverage gap is stated, not implied absent.
 

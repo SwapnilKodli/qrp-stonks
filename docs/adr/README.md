@@ -76,9 +76,10 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0022](0022-ratification-sitting-0012-0017.md) | Record of the 0012 / 0017 ratification sitting | **4** | Accepted | — Founder-directed; records the act, its riders and the dissent declined |
 | [0023](0023-portfolio-numerical-dependencies.md) | scikit-learn and SciPy for portfolio allocation | 2 | Accepted | *self-accepted* — scikit-learn is already `TECH_STACK.md` §3.9 **Primary**; not a selection |
 | [0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position sizing — `portfolio` or `risk`? | **4** | **Proposed** | Name the owner of fractional Kelly, hard caps, ATR sizing and vol targeting. **Blocks M6.1b**; §9 non-delegable |
+| [0025](0025-boundary-files-scope-vs-tier.md) | `BOUNDARY_FILES` gates whole files; the tier model gates changes | 3 | **Proposed** | A Tier 2 dependency addition cannot record itself in `tech_stack.md`. Real consequence: §3.9 does not mention scipy |
 
-**Six records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
-0009, 0013, 0021, 0024. None was ratified by its author, and no agent may ratify
+**Seven records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
+0009, 0013, 0021, 0024, 0025. None was ratified by its author, and no agent may ratify
 a Tier 3–4 record.
 
 **Two now block scheduled work.** 0024 gates M6.1b and half of P7.1: the same
@@ -110,7 +111,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0025**.
+the repository layout, which is 0004. The next free number is **0026**.
 
 ## Open / proposed, not yet authored
 

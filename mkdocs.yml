@@ -71,6 +71,7 @@ nav:
       - ADR-0022 Ratification sitting for 0012 and 0017: adr/0022-ratification-sitting-0012-0017.md
       - ADR-0023 Portfolio numerical dependencies: adr/0023-portfolio-numerical-dependencies.md
       - ADR-0024 Sizing ownership — portfolio vs risk: adr/0024-sizing-ownership-portfolio-vs-risk.md
+      - ADR-0025 Boundary files vs tier scope: adr/0025-boundary-files-scope-vs-tier.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
