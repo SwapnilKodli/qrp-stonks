@@ -69,6 +69,11 @@ max-complexity = 10
 # there is no untrusted input for S603 to be about. A dict ordering or hash seed
 # affecting a feature would show up here and nowhere else.
 "tests/features/test_registry_and_reporting.py" = ["S603"]
+# The strategy-definition determinism check (ROADMAP.md P5.1) re-fingerprints a
+# definition in a fresh interpreter, so a hash seed or dict ordering leaking into
+# a content hash shows up here and nowhere else. Same shape as the P4.1 case
+# above: `sys.executable` plus a literal script, no untrusted input.
+"tests/strategies/test_signals_and_discovery.py" = ["S603"]
 # The cross-process golden-master check must launch a fresh interpreter: in-process
 # repetition cannot detect state that survives only within one interpreter, which
 # is exactly what the test exists to rule out. argv is `sys.executable` plus a

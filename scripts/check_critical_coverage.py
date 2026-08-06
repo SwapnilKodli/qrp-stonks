@@ -91,13 +91,16 @@ CRITICAL_PATHS = (
     ),
     CriticalPath(
         "qrp/intelligence/filings/client.py",
-        98.0,
-        "MEASURED at 98.22%, pinned at the measured level. The only uncovered "
-        "lines (148, 154, 160) are the live urllib transport, which §8.4 forbids "
-        "the default suite from exercising. Two disciplines are in genuine "
-        "tension here; the floor records that rather than hiding it. Raising this "
-        "to 100 would require either a live network call or a fake that proves "
-        "nothing about the real transport.",
+        100.0,
+        "MEASURED at 100%, RAISED from a 98.0 floor that no longer held: the run "
+        "measured 97.87%, because the note this replaces recorded 98.22% against "
+        "a statement count that had since changed. The three lines it excused "
+        "(the UrllibFetcher response mapping) are now covered by patching "
+        "urlopen, which the autouse refuse_network guard already forbids calling "
+        "for real -- so §8.4 is upheld, not traded away. What is asserted is the "
+        "mapping that is ours: status and lower-cased headers, HTTPError back "
+        "into a response so retry logic keeps one owner, and OSError translated "
+        "with its cause kept. The socket beneath remains untested by design.",
     ),
     CriticalPath(
         "qrp/intelligence/macro/vintages.py", 100.0, "ALFRED vintage resolution"
@@ -139,6 +142,30 @@ CRITICAL_PATHS = (
     ),
     CriticalPath(
         "qrp/features/transforms/rolling.py", 100.0, "P4.1: causal rolling statistics"
+    ),
+    # ROADMAP.md P5.1 pins the registration validator and the lifecycle mapping,
+    # for the reason that governed M4.1's leakage boundary: both DECIDE whether
+    # something may proceed, so an uncovered branch is a path on which the
+    # decision is not made. A validator with an unreached branch has never run on
+    # the input it was written for. The package reached 100% throughout, so all
+    # three decision-bearing modules are pinned at the measured value.
+    # `qrp/strategies/__init__.py` is deliberately NOT pinned: it is re-exports
+    # only and decides nothing, so a floor on it would measure import success
+    # rather than a decision path and dilute what this list means.
+    CriticalPath(
+        "qrp/strategies/registry.py",
+        100.0,
+        "P5.1: the edge_rationale and retirement-criteria registration validator",
+    ),
+    CriticalPath(
+        "qrp/strategies/lifecycle.py",
+        100.0,
+        "P5.1: the lifecycle transition mapping and the tighten-only criteria",
+    ),
+    CriticalPath(
+        "qrp/strategies/signals.py",
+        100.0,
+        "P5.1: signal causality and available_ts propagation",
     ),
 )
 

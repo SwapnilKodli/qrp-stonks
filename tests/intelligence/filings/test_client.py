@@ -12,9 +12,14 @@ it flakes on a loaded machine and gets marked flaky rather than fixed.
 
 from __future__ import annotations
 
+import email.message
+import io
 import json
+import urllib.error
+import urllib.request
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import TracebackType
 
 import pytest
 
@@ -450,6 +455,47 @@ def test_a_cache_write_failure_does_not_fail_the_fetch(
 # --- the transport adapter --------------------------------------------------
 
 
+class _FakeRawResponse:
+    """The shape ``urlopen`` returns: a context manager with status and body.
+
+    Stands in for ``http.client.HTTPResponse`` so the adapter's mapping can be
+    exercised without a socket. Deliberately minimal — it implements only what
+    :meth:`UrllibFetcher.get` actually touches, so a change in what the adapter
+    reads fails here rather than passing against a fake that anticipated it.
+
+    Attributes:
+        status: The HTTP status to report.
+        headers: The response headers.
+    """
+
+    def __init__(self, status: int, headers: email.message.Message) -> None:
+        """Record what the fake should report.
+
+        Args:
+            status: The HTTP status.
+            headers: The response headers.
+        """
+        self.status = status
+        self.headers = headers
+
+    def read(self) -> bytes:
+        """Return the response body."""
+        return b'{"ok": true}'
+
+    def __enter__(self) -> _FakeRawResponse:
+        """Enter the context manager, as ``urlopen``'s result does."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Leave the context manager without suppressing anything."""
+        return None
+
+
 def test_the_stdlib_adapter_refuses_plain_http() -> None:
     """A silent downgrade would send the operator-identifying header in clear.
 
@@ -458,6 +504,85 @@ def test_the_stdlib_adapter_refuses_plain_http() -> None:
     """
     with pytest.raises(EdgarClientError, match="non-HTTPS"):
         UrllibFetcher().get("http://edgar.invalid/x.json", {})
+
+
+def test_the_stdlib_adapter_maps_a_success_to_a_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A 200 becomes an ``HttpResponse`` with lower-cased header names.
+
+    ``urlopen`` is patched rather than called: the mapping from urllib's response
+    object to ours is our code and worth covering, while the socket underneath is
+    not ours to test. The autouse ``refuse_network`` guard already forbids the
+    real call, so this asserts the adapter without weakening §8.4.
+
+    Header lower-casing matters because callers look up ``retry-after`` by that
+    name, and HTTP header names are case-insensitive on the wire.
+    """
+    headers = email.message.Message()
+    headers["Retry-After"] = "3"
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *_a, **_k: _FakeRawResponse(200, headers)
+    )
+
+    response = UrllibFetcher().get("https://edgar.invalid/x.json", {})
+
+    assert response.status == 200
+    assert response.headers == {"retry-after": "3"}
+    assert response.body == b'{"ok": true}'
+
+
+def test_the_stdlib_adapter_returns_an_http_error_rather_than_raising(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A 429 is a *response*, not an exception.
+
+    urllib raises ``HTTPError`` for any 4xx/5xx, but the retry and back-off logic
+    above needs the status and ``Retry-After`` to decide. Translating it back into
+    a response is what keeps that decision in one place instead of split between
+    the adapter and its caller.
+    """
+    headers = email.message.Message()
+    headers["Retry-After"] = "7"
+    error = urllib.error.HTTPError(
+        "https://edgar.invalid/x.json",
+        429,
+        "Too Many Requests",
+        headers,
+        io.BytesIO(b"slow down"),
+    )
+
+    def _raise(*_args: object, **_kwargs: object) -> object:
+        raise error
+
+    monkeypatch.setattr(urllib.request, "urlopen", _raise)
+
+    response = UrllibFetcher().get("https://edgar.invalid/x.json", {})
+
+    assert response.status == 429
+    assert response.headers == {"retry-after": "7"}
+    assert response.body == b"slow down"
+
+
+def test_the_stdlib_adapter_translates_a_transport_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A socket failure surfaces as ``EdgarClientError``, with the cause kept.
+
+    The translation exists so callers handle one error type rather than urllib's;
+    ``from exc`` is asserted because a swallowed cause turns a DNS failure and a
+    refused connection into the same unactionable message.
+    """
+
+    def _raise(*_args: object, **_kwargs: object) -> object:
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(urllib.request, "urlopen", _raise)
+
+    with pytest.raises(EdgarClientError, match="transport failure") as caught:
+        UrllibFetcher().get("https://edgar.invalid/x.json", {})
+
+    assert isinstance(caught.value.__cause__, TimeoutError)
 
 
 def test_the_request_asks_for_json(
