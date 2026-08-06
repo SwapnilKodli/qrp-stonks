@@ -30,6 +30,16 @@ dependencies = [
     "arcticdb>=5.0",
     "polars>=1.0",
     "pyarrow>=17.0",
+    # ROADMAP.md P6.1 M6.1a — covariance estimation and HRP (ADR-0023).
+    # scikit-learn is already Primary in TECH_STACK.md 3.9 and Production
+    # Approved in 8, so this is the "approved tech already covers it" branch of
+    # the 10.1 decision tree, not a technology selection. scipy is its
+    # irreducible substrate and arrives transitively regardless; it is declared
+    # because qrp/portfolio/hrp.py imports it directly (cluster.hierarchy.linkage,
+    # spatial.distance.squareform) and a direct import must not rest on another
+    # package's transitive closure.
+    "scikit-learn>=1.5",
+    "scipy>=1.14",
 ]
 
 [dependency-groups]

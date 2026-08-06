@@ -2,21 +2,29 @@
 
 The ten `Proposed` ADRs were triaged under the `GOVERNANCE.md §4.2` gating test,
 as [ADR-0018](0018-governance-model.md) directs. **Four self-accepted; seven went
-to the Founder; two have since been ratified.** This document is the whole of what
+to the Founder; three have since been ratified.** ADR-0024 was filed later, by
+M6.1a, and is included because it blocks scheduled work. This document is the whole of what
 still needs a human signature.
 
-## Five records await a signature
+## Six records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
 | [0013](0013-leakage-guard-placement.md) | 3 | **P12** | The leakage guard's home, and accepting that the learning plane is outside its reach. |
+| [0024](0024-sizing-ownership-portfolio-vs-risk.md) | **4** | **M6.1b, half of P7.1** | Who owns fractional Kelly, hard position caps, ATR sizing and volatility targeting — `portfolio` (§4.9) or `risk` (§9.2)? A duplicated safety control that sizes wrong without raising. **`GOVERNANCE.md` §9 non-delegable.** |
 | [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled | Amend `ARCHITECTURE.md` §20: the projection is SQL, AGE is an exploration tool. **Filed by the 0012/0017 sitting; §20 and ADR-0017 disagree on the record until this is signed.** |
 | [0009](0009-value-object-idiom.md) | 3 | nothing | Stdlib dataclasses in `core`, Pydantic at boundaries. Already implemented. |
 | [0008](0008-port-protocol-adapter-split.md) | 3 | nothing | Ports in `core`, implementations in adapters, as the standing pattern. |
 | [0006](0006-configuration-code-data-split.md) | 3 | nothing | `qrp/config/` code vs root `config/` data. Already implemented. |
 
-**One blocks scheduled work: 0013 (P12).** The other four block nothing and can
-wait without cost.
+**Two block scheduled work: 0013 (P12) and 0024 (M6.1b, and P7.1's pre-trade
+sizing row).** The other four block nothing and can wait without cost.
+
+**0024 is the cheapest it will ever be to decide.** M6.1a was split so that no
+sizing code was written either way, which is why its reversal cost is nil today.
+The moment M6.1b or P7.1 lands, the losing module has computed sizes it was not
+entitled to compute — and unwinding that is expensive precisely because nothing
+about it looks wrong from the outside.
 
 ### Ratified 2026-08-04 — ADR-0010
 

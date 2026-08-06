@@ -74,12 +74,21 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0020](0020-mechanise-three-disciplines.md) | Mechanise the coverage, network and reversal-cost disciplines | **4** | Accepted | — Founder-directed; closes the three gaps ADR-0019 found |
 | [0021](0021-architecture-20-sql-projection.md) | Amend `ARCHITECTURE.md` §20 — SQL projection, AGE as exploration tool | **4** | **Proposed** | Amend §20; decide whether `TECH_STACK.md` §3.12 moves with it |
 | [0022](0022-ratification-sitting-0012-0017.md) | Record of the 0012 / 0017 ratification sitting | **4** | Accepted | — Founder-directed; records the act, its riders and the dissent declined |
+| [0023](0023-portfolio-numerical-dependencies.md) | scikit-learn and SciPy for portfolio allocation | 2 | Accepted | *self-accepted* — scikit-learn is already `TECH_STACK.md` §3.9 **Primary**; not a selection |
+| [0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position sizing — `portfolio` or `risk`? | **4** | **Proposed** | Name the owner of fractional Kelly, hard caps, ATR sizing and vol targeting. **Blocks M6.1b**; §9 non-delegable |
 
-**Five records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
-0009, 0013, 0021. None was ratified by its author, and no agent may ratify a
-Tier 3–4 record.
+**Six records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
+0009, 0013, 0021, 0024. None was ratified by its author, and no agent may ratify
+a Tier 3–4 record.
 
-**One blocks scheduled work.** 0013 gates P12: it records a real tension rather
+**Two now block scheduled work.** 0024 gates M6.1b and half of P7.1: the same
+sizing control — fractional Kelly, hard caps, ATR sizing, volatility targeting —
+is assigned to `portfolio` by `ARCHITECTURE.md` §4.9 and to `risk` by §9.2's
+pre-trade row. A duplicated safety control does not raise when its two copies
+disagree; it sizes wrong while every downstream number stays plausible. M6.1a was
+split rather than guessing, so the reversal cost is nil until it is decided.
+
+**And the standing one.** 0013 gates P12: it records a real tension rather
 than a preference — the leakage guard lives in `qrp/data`, which contract 9 makes
 unreachable from the learning plane, and it cannot move to `core` under the purity
 contract. Its import-site count is the input to that decision and it keeps rising.
@@ -101,7 +110,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0023**.
+the repository layout, which is 0004. The next free number is **0025**.
 
 ## Open / proposed, not yet authored
 

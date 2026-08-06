@@ -167,6 +167,32 @@ CRITICAL_PATHS = (
         100.0,
         "P5.1: signal causality and available_ts propagation",
     ),
+    # ROADMAP.md P6.1 M6.1a. Same reasoning as the P5.1 block above: each of
+    # these DECIDES whether something may proceed, so an uncovered branch is a
+    # path on which the decision has never been made. The covariance validator
+    # is the sharpest case -- it is the only thing standing between a raw sample
+    # matrix and an allocator, and skill.md 9 names that matrix as the origin of
+    # Markowitz's curse. Measured at 100% across the package and pinned there.
+    CriticalPath(
+        "qrp/portfolio/covariance.py",
+        100.0,
+        "P6.1a: the estimator gate -- an unshrunk sample covariance cannot be built",
+    ),
+    CriticalPath(
+        "qrp/portfolio/hrp.py",
+        100.0,
+        "P6.1a: the three HRP stages and the no-inversion allocation path",
+    ),
+    CriticalPath(
+        "qrp/portfolio/weights.py",
+        100.0,
+        "P6.1a: the allocation invariant and available_ts as max-of-signals",
+    ),
+    CriticalPath(
+        "qrp/portfolio/black_litterman.py",
+        100.0,
+        "P6.1a: posterior blending, and the required tau and Omega",
+    ),
 )
 
 
