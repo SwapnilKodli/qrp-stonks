@@ -412,3 +412,109 @@ def test_adr_files_excludes_documents_that_are_not_adrs() -> None:
 
     assert "0012-DECISION-BRIEF.md" not in names
     assert "0012-postgres-driver-and-migrations.md" in names
+
+
+# --- the git plumbing and main(), exercised rather than assumed --------------
+#
+# M-CI.1 recorded this half of the script as uncovered, on the grounds that it
+# runs on every commit and cannot be unit-tested without building throwaway
+# repositories. That was half right: the read-only paths -- resolving a base ref,
+# listing changed files, and the whole main() flow -- run harmlessly against the
+# real repository and were simply never called from a test.
+#
+# They are called now, because the floor is measured under branch coverage and a
+# floor that cannot be met is not a floor.
+
+
+def test_resolve_base_finds_a_real_ref() -> None:
+    """The script refuses to pass when it cannot see a diff; prove it can."""
+    from check_tier_gating import resolve_base
+
+    assert resolve_base("HEAD") == "HEAD"
+
+
+def test_resolve_base_returns_none_for_an_unresolvable_ref() -> None:
+    """A missing base is reported, never silently treated as an empty diff."""
+    from check_tier_gating import resolve_base
+
+    assert resolve_base("refs/heads/definitely-not-a-branch-9f3a2b") is None
+
+
+def test_resolve_base_falls_back_through_the_candidates() -> None:
+    """With no explicit ref it tries origin/main, then main, then HEAD~1."""
+    from check_tier_gating import resolve_base
+
+    assert resolve_base(None) is not None
+
+
+def test_changed_files_returns_repo_relative_forward_slashed_paths() -> None:
+    """Boundary matching is exact-string, so a backslash would silently miss."""
+    from check_tier_gating import changed_files
+
+    for path in changed_files("HEAD"):
+        assert "\\" not in path, f"{path!r} is not forward-slashed"
+
+
+def test_changed_files_sees_untracked_files() -> None:
+    """The defect this list was extended for.
+
+    `git diff` cannot see an untracked file, and a NEW boundary file -- a fresh
+    constitution, a new qrp/core module -- is precisely the case the check must
+    not miss. The first local run reported OK while governance.md sat
+    uncommitted beside it.
+    """
+    import subprocess
+
+    from check_tier_gating import REPO_ROOT, changed_files
+
+    probe = REPO_ROOT / "untracked_probe_9f3a2b.tmp"
+    probe.write_text("probe\n", encoding="utf-8")
+    try:
+        # Confirm git really does consider it untracked, so the assertion below
+        # is testing the script rather than a stale working tree.
+        listed = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout
+        assert probe.name in listed
+
+        assert any(probe.name in path for path in changed_files("HEAD"))
+    finally:
+        probe.unlink()
+
+
+def test_main_runs_to_completion_against_the_real_repository() -> None:
+    """The whole flow: phase 0 tiers, phase 1 reversal costs, phase 2 boundaries.
+
+    Exercised against the real register, which is the input it will always have.
+    """
+    import sys
+
+    from check_tier_gating import main
+
+    argv = sys.argv
+    sys.argv = ["check_tier_gating.py", "--base", "HEAD"]
+    try:
+        assert main() == 0
+    finally:
+        sys.argv = argv
+
+
+def test_main_refuses_an_unresolvable_base_rather_than_passing() -> None:
+    """A check that cannot see the diff proves nothing, so it exits 2.
+
+    GOVERNANCE.md 8.3: report the actual result, never a claim of success.
+    """
+    import sys
+
+    from check_tier_gating import main
+
+    argv = sys.argv
+    sys.argv = ["check_tier_gating.py", "--base", "refs/heads/nope-9f3a2b"]
+    try:
+        assert main() == 2
+    finally:
+        sys.argv = argv

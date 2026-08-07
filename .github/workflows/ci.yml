@@ -149,7 +149,12 @@ jobs:
           cache-dependency-glob: uv.lock
       - run: uv sync --locked --no-install-project
       - name: pytest
-        run: uv run pytest --cov=qrp --cov-branch --cov-report=json:coverage.json
+        # `--cov=scripts` is not decoration. The standing gates live there, and
+        # scripts/check_critical_coverage.py pins floors on them. Without it the
+        # floors check reports CRITICAL PATH NO LONGER MEASURED and this job
+        # fails -- which is exactly what the M-CI.1 cold-clone harness observed
+        # on the first cold run, and it had been latent since M-GATE.1.
+        run: uv run pytest --cov=qrp --cov=scripts --cov-branch --cov-report=json:coverage.json
       # GOVERNANCE.md 8.2. Per-path floors, never a repository-wide number: a
       # blanket 100% pressures contributors toward assertion-free tests that
       # execute lines without checking anything. Every floor is pinned at a
@@ -159,6 +164,39 @@ jobs:
       # The two standing gates must remain visible, not merely absent-and-passing.
       - name: Assert both guard tests are collected
         run: uv run pytest tests/architecture --collect-only -q
+
+  # CONTRIBUTING.md 20: SBOM + dependency/vulnerability scanning.
+  #
+  # NOTE WHAT BLOCKS AND WHAT DOES NOT, because the distinction is the whole
+  # design. The SBOM check BLOCKS: a stale SBOM describes a dependency tree the
+  # project no longer resolves, and TECH_STACK.md 6's "automated SBOM diff"
+  # cannot work against one. The scan does NOT block on findings -- there is no
+  # triage owner and no severity threshold, both of which are the Founder's to
+  # set -- but it DOES block when the scan could not run, because a scanner that
+  # cannot reach its database and a clean tree must never look alike.
+  #
+  # That asymmetry lives in scan_dependencies.py's exit contract (0 = ran,
+  # 2 = did not run), NOT in `continue-on-error`, which the gate-integrity
+  # meta-test forbids outright and rightly.
+  supply-chain:
+    name: 8. supply chain
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: SBOM is current
+        run: uv run python scripts/generate_sbom.py --check
+      - name: Install the pinned scanner
+        run: |
+          curl -sSL -o /usr/local/bin/osv-scanner             https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64
+          chmod +x /usr/local/bin/osv-scanner
+      - name: Scan dependencies against OSV
+        run: uv run python scripts/scan_dependencies.py
 
   rust:
     name: 6. cargo fmt + clippy + test

@@ -197,7 +197,13 @@ CRITICAL_PATHS = (
     # measured value, which is what this table promises, rather than at a number
     # that would flatter it.
     #
-    # 55% is the whole file. The parsing half -- adr_header, parse_tier,
+    # 74% is the whole file, measured under CI's own invocation
+    # (--cov=qrp --cov=scripts --cov-branch). The original 55% was measured with
+    # a bare --cov and was therefore both unsatisfiable in CI (scripts/ was not
+    # in scope) and measured against a laxer mode; M-SEC.1 fixed the scope, added
+    # tests for the git plumbing, and re-pinned at the measured value.
+    #
+    # The parsing half -- adr_header, parse_tier,
     # parse_status, validate_reversal_cost, boundary_paths, adr_files,
     # undeclared_tiers -- is fully exercised by
     # tests/architecture/test_tier_gating_parsing.py, and that is the half where
@@ -205,18 +211,34 @@ CRITICAL_PATHS = (
     # declaration form being unreadable, which left ADR-0013 and ADR-0017 outside
     # every check keyed on tier.
     #
-    # The uncovered remainder is git plumbing (_run_git, resolve_base,
-    # changed_files) and main(). Those run on every commit and in CI, so they are
-    # exercised constantly -- just not by a unit test that could record a
-    # percentage. Simulating them means building throwaway git repositories, and
-    # a fake git tells you about the fake.
+    # The uncovered remainder is now the error branches of main() and the
+    # subprocess failure paths. The read-only git plumbing IS tested as of
+    # M-SEC.1 -- resolving a base, listing changed files including untracked
+    # ones, and the whole main() flow all run harmlessly against the real
+    # repository. The earlier claim that they could not be tested without a fake
+    # git was wrong: they needed no fake, only to be called.
     #
     # The floor exists to stop the PARSER's coverage regressing. Raise it when
     # the plumbing gets honest tests; never lower it (GOVERNANCE.md 8.10).
     CriticalPath(
         "scripts/check_tier_gating.py",
-        55.0,
+        74.0,
         "M-GATE.1: the ADR tier and reversal-cost parser, header-scoped",
+    ),
+    # M-SEC.1. Both scripts are read-lockfile-and-report; the uncovered remainder
+    # is argparse plumbing and the subprocess call to the pinned scanner, which
+    # needs the network the default suite forbids. The PARSING is what is pinned,
+    # and the parsing is where a defect would be silent -- a scan report
+    # misparsed into zero findings looks exactly like a clean tree.
+    CriticalPath(
+        "scripts/generate_sbom.py",
+        61.0,
+        "M-SEC.1: deterministic SBOM generation from the two lockfiles",
+    ),
+    CriticalPath(
+        "scripts/scan_dependencies.py",
+        60.0,
+        "M-SEC.1: advisory-report parsing, severity and fixed-version extraction",
     ),
 )
 

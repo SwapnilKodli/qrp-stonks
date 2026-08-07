@@ -156,6 +156,7 @@ STAGES: Final[tuple[Stage, ...]] = (
             "run",
             "pytest",
             "--cov=qrp",
+            "--cov=scripts",
             "--cov-branch",
             "--cov-report=json:coverage.json",
         ),
@@ -208,6 +209,23 @@ STAGES: Final[tuple[Stage, ...]] = (
             "CI builds --release via PyO3/maturin-action with manylinux 2014; "
             "this is a local debug build, so it proves the crate compiles and "
             "links but not that the release wheel is producible"
+        ),
+    ),
+    Stage(
+        "8a",
+        "SBOM is current",
+        ("uv", "run", "python", "scripts/generate_sbom.py", "--check"),
+        "8. supply chain",
+    ),
+    Stage(
+        "8b",
+        "dependency vulnerability scan",
+        ("uv", "run", "python", "scripts/scan_dependencies.py"),
+        "8. supply chain",
+        weaker_than_ci=(
+            "this stage REPORTS findings and does not block on them; it blocks "
+            "only when the scan could not run. Promoting findings to blocking "
+            "needs a triage owner and a severity threshold, both the Founder's"
         ),
     ),
     Stage(

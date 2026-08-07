@@ -57,6 +57,13 @@ max-complexity = 10
 # resolved from the running interpreter's own environment, never from untrusted
 # input, so S603's untrusted-argument concern does not apply.
 "tests/architecture/test_gate_integrity.py" = ["S603"]
+# M-SEC.1 added a probe asserting changed_files() sees untracked files, which
+# shells out to `git ls-files` to confirm git really considers the probe file
+# untracked -- otherwise the assertion would be testing a stale working tree
+# rather than the script. Same rationale as scripts/check_tier_gating.py's own
+# carve-out: a literal executable, arguments constructed here, git resolved from
+# PATH deliberately.
+"tests/architecture/test_tier_gating_parsing.py" = ["S603", "S607"]
 # The tier-gating check shells out to `git` to read the diff it is checking.
 # The executable is a fixed literal and the arguments are constructed here, not
 # taken from user input; S603's untrusted-input concern does not apply. S607 is
@@ -71,6 +78,13 @@ max-complexity = 10
 # deliberately, because a cold clone must find whatever the environment provides
 # rather than a path this repository hardcoded.
 "scripts/verify_cold_clone.py" = ["S603", "S607"]
+# The dependency scanner (M-SEC.1) shells out to the pinned osv-scanner binary.
+# The executable is resolved with shutil.which from a module constant and every
+# argument is constructed here, so S603's untrusted-input concern does not apply.
+# S607 is not carved out: the binary is deliberately found on PATH, following the
+# gitleaks precedent, because a pinned binary release is installed wherever the
+# environment puts it rather than at a path this repository can hardcode.
+"scripts/scan_dependencies.py" = ["S603"]
 # The cross-process determinism check (ROADMAP.md P4.1) re-computes a feature in
 # a fresh interpreter to prove no per-process state leaks into a value. The
 # executable is `sys.executable` and the script is a literal in this file, so
