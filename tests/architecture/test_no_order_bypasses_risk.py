@@ -51,26 +51,86 @@ ACTIVATION_REASON = (
 )
 
 
-def _modules_referencing(package: str, marker: str) -> set[str]:
+def _modules_referencing(package: str, marker: str, root: Path = REPO_ROOT) -> set[str]:
     """Return modules within a package whose source references ``marker``.
+
+    **Discovery is a raw substring match over source text**, not a structural
+    one. That is recorded here rather than silently relied on: the marker would
+    match inside a comment, a docstring or a string literal, and a module could
+    satisfy the risk half by mentioning ``RiskPort`` in prose. Changing this
+    changes what the guard asserts and is above Tier 2 (GOVERNANCE.md 8.10);
+    M-GATE.2 recorded it and did not touch it.
 
     Args:
         package: Package name directly beneath ``qrp/``.
         marker: Symbol name to look for in the module source.
+        root: Tree to scan. Parameterised so a fixture tree runs through the
+            SAME code path as the real one.
 
     Returns:
-        Repository-relative paths of the matching modules.
+        Relative paths of the matching modules.
     """
     matches: set[str] = set()
-    for path in sorted((REPO_ROOT / "qrp" / package).rglob("*.py")):
+    base = root / "qrp" / package
+    if not base.exists():
+        return matches
+    for path in sorted(base.rglob("*.py")):
         if marker in path.read_text(encoding="utf-8"):
-            matches.add(str(path.relative_to(REPO_ROOT)))
+            matches.add(str(path.relative_to(root)))
     return matches
+
+
+def candidate_count(root: Path = REPO_ROOT) -> int:
+    """Return how many order-submitting modules this guard actually inspects.
+
+    Not the file count. The assertion is ``submitters - risk_aware``; when
+    ``submitters`` is empty the difference is empty **whatever risk_aware
+    contains**, so the guard cannot fail. Four docstring-only ``__init__.py``
+    files give four files and **zero candidates**.
+
+    Args:
+        root: Tree to scan.
+
+    Returns:
+        The number of modules referencing the execution port.
+    """
+    return sum(
+        len(_modules_referencing(package, EXECUTION_SUBMIT_MARKER, root))
+        for package in ORDER_SUBMITTING_PACKAGES
+    )
+
+
+def require_non_vacuous(root: Path = REPO_ROOT) -> None:
+    """Refuse to report a pass over an empty scope.
+
+    Same refusal as ``check_gate_parity.main()`` makes when an extractor returns
+    nothing. Runs only when the guard is ACTIVATED; while skipped it is never
+    reached, which is correct — today the scope is legitimately empty because
+    qrp/risk, qrp/execution, qrp/live and qrp/paper hold no code.
+
+    Args:
+        root: Tree to scan.
+
+    Raises:
+        AssertionError: If no module in scope reaches the execution port.
+    """
+    count = candidate_count(root)
+    assert count > 0, (
+        f"the no-order-bypasses-Risk guard found {count} modules referencing "
+        f"{EXECUTION_SUBMIT_MARKER} across {ORDER_SUBMITTING_PACKAGES}. The "
+        f"assertion is `submitters - risk_aware`, so an empty submitters set "
+        f"makes it trivially true whatever risk_aware holds -- the guard reports "
+        f"green having checked nothing. If those packages are still empty this "
+        f"gate is not ready to activate; if they are not, the scan is looking in "
+        f"the wrong place."
+    )
 
 
 @pytest.mark.skip(reason=ACTIVATION_REASON)
 def test_every_order_submitting_module_also_invokes_risk() -> None:
     """No module may reach the execution port without reaching the risk port."""
+    require_non_vacuous()
+
     bypassing: set[str] = set()
     for package in ORDER_SUBMITTING_PACKAGES:
         submitters = _modules_referencing(package, EXECUTION_SUBMIT_MARKER)

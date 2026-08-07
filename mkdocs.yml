@@ -73,6 +73,7 @@ nav:
       - ADR-0024 Sizing ownership — portfolio vs risk: adr/0024-sizing-ownership-portfolio-vs-risk.md
       - ADR-0025 Boundary files vs tier scope: adr/0025-boundary-files-scope-vs-tier.md
       - ADR-0026 Cold-clone verification harness: adr/0026-cold-clone-verification-harness.md
+      - ADR-0027 Network guard scope: adr/0027-network-guard-scope.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
@@ -88,5 +89,6 @@ nav:
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md
   - Performance budgets: performance.md
+  - The dormant guards: dormant_guards.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

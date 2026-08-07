@@ -75,26 +75,87 @@ def _alias_writes_in_file(path: Path) -> list[str]:
     return found
 
 
-def _scan_package(package: str) -> dict[str, list[str]]:
+def _scan_package(package: str, root: Path = REPO_ROOT) -> dict[str, list[str]]:
     """Scan one research-side package for registry-alias writes.
 
     Args:
         package: Package name directly beneath ``qrp/``.
+        root: Tree to scan. Parameterised so a fixture tree can be scanned by
+            the SAME code path the real one uses — a probe against a
+            reimplementation would prove something about the reimplementation.
 
     Returns:
-        A mapping of repository-relative file path to the offending call names.
+        A mapping of relative file path to the offending call names.
     """
     offenders: dict[str, list[str]] = {}
-    for path in sorted((REPO_ROOT / "qrp" / package).rglob("*.py")):
+    base = root / "qrp" / package
+    if not base.exists():
+        return offenders
+    for path in sorted(base.rglob("*.py")):
         writes = _alias_writes_in_file(path)
         if writes:
-            offenders[str(path.relative_to(REPO_ROOT))] = writes
+            offenders[str(path.relative_to(root))] = writes
     return offenders
+
+
+def candidate_count(root: Path = REPO_ROOT) -> int:
+    """Return how many call expressions this guard actually inspects.
+
+    Not the file count. The assertion examines ``ast.Call`` nodes, so a tree of
+    docstring-only ``__init__.py`` files gives twelve files and **zero
+    candidates** — and a guard with zero candidates cannot fail.
+
+    Args:
+        root: Tree to scan.
+
+    Returns:
+        The number of call expressions in scope.
+    """
+    total = 0
+    for package in RESEARCH_SIDE_PACKAGES:
+        base = root / "qrp" / package
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            total += sum(1 for node in ast.walk(tree) if isinstance(node, ast.Call))
+    return total
+
+
+def require_non_vacuous(root: Path = REPO_ROOT) -> None:
+    """Refuse to report a pass over an empty scope.
+
+    A guard that examines nothing and reports green is the project's
+    most-repeated defect shape (GOVERNANCE.md 8.1), and it is invisible because
+    it is indistinguishable from success. This is the same refusal
+    ``check_gate_parity.main()`` makes when an extractor returns nothing.
+
+    Runs only when the guard is ACTIVATED — while the test is skipped this is
+    never reached, which is correct: today the scope is legitimately empty
+    because the code it guards does not exist yet.
+
+    Args:
+        root: Tree to scan.
+
+    Raises:
+        AssertionError: If the scope contains no call expressions.
+    """
+    count = candidate_count(root)
+    assert count > 0, (
+        f"the anti-deployment guard examined {count} call expressions across "
+        f"{RESEARCH_SIDE_PACKAGES}. A guard over an empty scope passes VACUOUSLY "
+        f"-- it reports green having checked nothing, which is indistinguishable "
+        f"from success and is why the failure mode survives. If the research-side "
+        f"packages are still empty this gate is not ready to activate; if they "
+        f"are not, the scan is looking in the wrong place."
+    )
 
 
 @pytest.mark.skip(reason=ACTIVATION_REASON)
 def test_no_research_side_package_writes_a_registry_alias() -> None:
     """The learning plane observes production; it never promotes a model."""
+    require_non_vacuous()
+
     offenders: dict[str, list[str]] = {}
     for package in RESEARCH_SIDE_PACKAGES:
         offenders.update(_scan_package(package))

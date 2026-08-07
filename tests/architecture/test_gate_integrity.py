@@ -614,6 +614,48 @@ def test_documentation_integrity_is_probed_for_firing() -> None:
     assert "4h" not in UNPROBED_GATES
 
 
+def test_the_dormant_guards_are_probed_for_firing() -> None:
+    """Gates 3 and 4 enforce GOVERNANCE.md 9's two red lines.
+
+    Both were collected-and-skipped since Phase 0 and neither had ever been
+    observed to fail -- which by 8.1's own definition made them assertions. The
+    probes are registered so they cannot be deleted silently, and so a future
+    session cannot return the guards to unproven.
+    """
+    probe = REPO_ROOT / "tests" / "architecture" / "test_dormant_guard_probes.py"
+    assert probe.exists(), (
+        "the dormant-guard probes have been deleted. Both guards return to "
+        "collected-but-unproven, which is where they spent the whole project."
+    )
+
+    transports = REPO_ROOT / "tests" / "architecture" / "test_lockfile_transports.py"
+    assert transports.exists(), (
+        "the lockfile transport audit has been deleted. GOVERNANCE.md 8.4's "
+        "stated bound goes back to being untested."
+    )
+
+
+def test_both_dormant_guards_expose_a_vacuity_refusal() -> None:
+    """A guard over an empty scope must refuse, not pass.
+
+    Both currently examine ZERO candidates -- twelve docstring-only files give no
+    call expressions, and an empty submitters set makes the order assertion
+    trivially true. Legitimate today; a silent pass at activation would not be.
+    """
+    sys.path.insert(0, str(REPO_ROOT))
+    try:
+        from tests.architecture import (
+            test_anti_deployment,
+            test_no_order_bypasses_risk,
+        )
+    finally:
+        sys.path.pop(0)
+
+    for module in (test_anti_deployment, test_no_order_bypasses_risk):
+        assert hasattr(module, "require_non_vacuous"), module.__name__
+        assert hasattr(module, "candidate_count"), module.__name__
+
+
 def test_unprobed_gates_are_declared_with_a_reason() -> None:
     """The probe-coverage gap is stated, not implied absent.
 

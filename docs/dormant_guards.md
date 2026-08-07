@@ -1,0 +1,154 @@
+# The dormant guards
+
+Two gates enforce `governance.md` §9's non-delegable red lines. Both have been
+**collected and skipped since Phase 0**, and until M-GATE.2 **neither had ever
+been observed to fail** — which by §8.1's own definition made them assertions
+rather than gates.
+
+| Guard | Asserts | Activates |
+|---|---|---|
+| **anti-deployment** | No `evaluation` / `learning` / `research_memory` code writes an MLflow registry alias | P12.6 |
+| **no-order-bypasses-Risk** | Every order path traverses the Risk Engine | P7.1 |
+
+They stay skipped. Their existence *before* the code they guard is the point
+(`governance.md` §9.3), and deleting either is a §10 tripwire. P7.1 is
+additionally behind ADR-0024.
+
+## Both currently pass vacuously
+
+This is the milestone's headline finding, and it is not a defect — it is a
+property nobody had measured.
+
+| Guard | Files scanned | **What it actually examines** |
+|---|---|---|
+| anti-deployment | 12 | **0 `ast.Call` nodes** |
+| no-order-bypasses-Risk | 4 | **0 modules referencing `ExecutionPort`** |
+
+The research-side packages hold twelve docstring-only `__init__.py` files, so the
+AST walk inspects **zero call expressions**. The no-order guard's assertion is
+`submitters - risk_aware`, and `submitters` is **empty** — so the difference is
+empty *whatever the other set contains*.
+
+**Both are structurally incapable of failing today.** That is legitimate: the
+code they guard does not exist. What is not legitimate is reading their pass as
+evidence, and that is what a reader at P7.1 or P12.6 would naturally do.
+
+!!! danger "A guard over an empty scope now refuses"
+    `require_non_vacuous()` in each module fails loudly when the scope contains
+    no candidates, naming the guard and the empty scope. It runs **only on
+    activation** — while the test is skipped it is never reached, which is
+    correct today.
+
+    This is the same refusal `check_gate_parity.main()` makes when an extractor
+    returns nothing. Vacuous truth is the failure mode, and it is invisible
+    precisely because it is indistinguishable from success.
+
+## Discovery mechanisms — one is structural, one is not
+
+**Recorded plainly, because the difference matters and only one is sound.**
+
+### anti-deployment — AST walk, name-matched
+
+Parses each module and walks for `ast.Call` nodes whose `func.attr` or `func.id`
+is in `ALIAS_WRITING_CALLS` (`set_registered_model_alias`,
+`delete_registered_model_alias`, `transition_model_version_stage`).
+
+Robust against comments and string literals — a mention in prose is not a call.
+But it matches the **method name**, not the receiver, and the forbidden set is
+**closed**: a promotion method not in the list is not exempted, it is simply
+never looked for.
+
+### no-order-bypasses-Risk — raw substring match
+
+```python
+if marker in path.read_text(encoding="utf-8"):
+```
+
+This is **not structural**. `"ExecutionPort"` would match inside a comment, a
+docstring or a string literal, and a module could satisfy the risk half by
+*mentioning* `RiskPort` in prose without ever calling it.
+
+**This is defect #7's shape — the CI check that matched the job name
+`"mypy --strict"` rather than running it — inside a red-line guard.** It is
+recorded and **not fixed**: changing how a guard discovers violations changes
+what it asserts, which is Tier 4 under `governance.md` §8.10 and was not
+M-GATE.2's to do.
+
+The complementary static guarantee *is* sound and *is* active: import-linter
+contracts 3 and 6 make `qrp.risk` and `qrp.execution` structurally unreachable
+from `qrp.strategies`, with mutation cases proving they fire by name.
+
+## No exemption mechanism exists
+
+Audited structurally over each module's collection constants, not by grepping
+source — the first attempt grepped for `EXEMPT` and matched the no-order guard's
+own error message, *"do not add an exemption"*.
+
+| Module | Collection constants |
+|---|---|
+| `test_anti_deployment` | `RESEARCH_SIDE_PACKAGES`, `ALIAS_WRITING_CALLS` |
+| `test_no_order_bypasses_risk` | `ORDER_SUBMITTING_PACKAGES` |
+
+All three are **scope** definitions, which are the inverse of exemptions: a name
+absent from `ALIAS_WRITING_CALLS` is not excused, it is never looked for. A test
+pins this set, so a new collection constant — scope change or exemption registry
+— has to be read before it is trusted.
+
+## Both are now observed firing
+
+`tests/architecture/test_dormant_guard_probes.py` runs each guard's **own scan
+function**, parameterised by root, against a synthetic tree that violates it. A
+probe against a reimplementation would prove something about the
+reimplementation.
+
+Every probe has a negative control, following the mutation-gate idiom: a probe
+that fails on everything proves nothing.
+
+| Probe | Known-bad input | Control |
+|---|---|---|
+| anti-deployment | a learning-plane module calling `set_registered_model_alias` | the same module reading the registry only |
+| — per call | each of the three forbidden names, separately | — |
+| no-order | a `live` module reaching `ExecutionPort` with no `RiskPort` | the same path with `risk.evaluate` first |
+| vacuity | an empty tree | a populated tree |
+
+Fixtures live under `tmp_path`, never in `qrp/`, and compute no position size,
+notional or veto decision.
+
+## The network guard's bound is breached
+
+`governance.md` §8.4 states its own limit — that `urllib.request.urlopen` is the
+chokepoint only because nothing else in the lockfile carries a transport. **That
+sentence had never been re-tested.** It has now.
+
+**Method:** enumerate all 84 distributions in `uv.lock`; classify each by known
+role; probe the fixture with a transport it does not patch. Classification is by
+what a package *is*, not by import-scanning every wheel — which cannot be done
+offline and would not be honest to claim.
+
+| Locked and transport-capable | Transport | Caught? |
+|---|---|---|
+| `requests` | its own urllib3-backed session | **No** |
+| `urllib3` | raw HTTP connection pooling | **No** |
+| `arcticdb` | bundled C++ S3 client — not Python at all | **No** |
+
+**scikit-learn and scipy are clean.** Neither ships an HTTP client.
+`sklearn.datasets`' fetchers use `urllib.request` and *are* caught.
+
+`osv-scanner` is outside both the audit and the fixture: a Go binary invoked as a
+subprocess by a script, never from the default suite.
+
+**The probe:** a raw socket to a closed loopback port returns
+`ConnectionRefusedError`, not the fixture's `AssertionError`. The guard never
+sees the connection. **Breached in fact, not in theory** — recorded as
+[ADR-0027](adr/0027-network-guard-scope.md) and deliberately not fixed, because
+widening a standing gate's scope is Tier 4.
+
+## What remains open
+
+- **Neither guard has ever run against real code**, and will not until P12.6 and
+  P7.1. The probes prove the mechanisms fire; they do not prove the guards will
+  catch a real violation in code nobody has written.
+- **The no-order guard's substring discovery** stands uncorrected. It needs its
+  own record.
+- **ADR-0027 is unratified**, so §8.4 still states a bound the measurement
+  contradicts.
