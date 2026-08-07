@@ -149,6 +149,12 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4g",
+        "gate invocation parity",
+        ("uv", "run", "python", "scripts/check_gate_parity.py"),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (

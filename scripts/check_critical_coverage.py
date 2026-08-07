@@ -20,7 +20,7 @@ lowered to make this pass, and none was raised to force work — both would be
 `GOVERNANCE.md` §8.8 violations committed by the very script meant to enforce it.
 
 Usage:
-    uv run pytest --cov=qrp --cov-branch --cov-report=json:coverage.json
+    uv run pytest --cov=qrp --cov=scripts --cov-branch --cov-report=json:coverage.json
     uv run python scripts/check_critical_coverage.py [--report coverage.json]
 
 Exit status:
@@ -34,11 +34,25 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REPORT = REPO_ROOT / "coverage.json"
+CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+
+#: The coverage invocation every floor below was measured under.
+#:
+#: This is not documentation. It is compared against the invocation CI actually
+#: runs, and a mismatch FAILS -- because M-GATE.1 pinned a floor measured with a
+#: bare ``--cov`` while CI ran ``--cov=qrp``, which does not measure ``scripts/``
+#: at all. The floor could not pass in CI and nothing noticed for two milestones,
+#: since nothing recorded which command produced the number.
+#:
+#: Changing CI's coverage flags therefore breaks this check on purpose. That is
+#: the point: the floors must be RE-MEASURED under the new invocation, not
+#: assumed to carry over.
+COVERAGE_INVOCATION = "--cov=qrp --cov=scripts --cov-branch"
 
 
 @dataclass(frozen=True)
@@ -56,6 +70,25 @@ class CriticalPath:
     prefix: str
     floor: float
     rationale: str
+    measured_under: str = field(kw_only=True)
+
+    def __post_init__(self) -> None:
+        """Refuse a floor that does not say how it was measured.
+
+        Raises:
+            ValueError: If the invocation is missing or blank. **Not a default.**
+                A percentage is meaningless without the command that produced it,
+                and M-GATE.1 proved that concretely: a floor pinned at 55% under a
+                bare ``--cov`` could not pass under CI's ``--cov=qrp``, and
+                nothing noticed for two milestones because nothing recorded which
+                invocation the number came from.
+        """
+        if not self.measured_under.strip():
+            raise ValueError(
+                f"{self.prefix}: a floor must record the invocation it was "
+                f"measured under. A percentage without its command is not a "
+                f"measurement of the thing being enforced (GOVERNANCE.md 8.8)."
+            )
 
 
 # Derived from explicit prior commitments in the record, not invented here:
@@ -70,24 +103,40 @@ class CriticalPath:
 # rate limiting, dissemination derivation, vintage resolution, knowability.
 CRITICAL_PATHS = (
     CriticalPath(
-        "qrp/core/", 100.0, "ADR-0009, ADR-0010: the kernel at 100% branch coverage"
+        "qrp/core/",
+        100.0,
+        "ADR-0009, ADR-0010: the kernel at 100% branch coverage",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/data/validation/", 100.0, "docs/data_cleaning.md: the leakage guard"
+        "qrp/data/validation/",
+        100.0,
+        "docs/data_cleaning.md: the leakage guard",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/data/cleaning/", 100.0, "docs/data_cleaning.md: non-destructive cleaning"
+        "qrp/data/cleaning/",
+        100.0,
+        "docs/data_cleaning.md: non-destructive cleaning",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/data/realtime/", 100.0, "ADR-0015: transport exercised hermetically"
+        "qrp/data/realtime/",
+        100.0,
+        "ADR-0015: transport exercised hermetically",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/intelligence/sources.py", 100.0, "the shared rate-limited source layer"
+        "qrp/intelligence/sources.py",
+        100.0,
+        "the shared rate-limited source layer",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/intelligence/filings/dissemination.py",
         100.0,
         "dissemination derivation — decides available_ts, so it decides leakage",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/intelligence/filings/client.py",
@@ -101,12 +150,19 @@ CRITICAL_PATHS = (
         "mapping that is ours: status and lower-cased headers, HTTPError back "
         "into a response so retry logic keeps one owner, and OSError translated "
         "with its cause kept. The socket beneath remains untested by design.",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/intelligence/macro/vintages.py", 100.0, "ALFRED vintage resolution"
+        "qrp/intelligence/macro/vintages.py",
+        100.0,
+        "ALFRED vintage resolution",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/intelligence/news/knowability.py", 100.0, "the knowability model"
+        "qrp/intelligence/news/knowability.py",
+        100.0,
+        "the knowability model",
+        measured_under=COVERAGE_INVOCATION,
     ),
     # ROADMAP.md P4.1 requires these two at 100%, and the reason is that both
     # fail SILENTLY. parity.py is the feature layer's leakage boundary — the last
@@ -119,11 +175,13 @@ CRITICAL_PATHS = (
         "qrp/features/parity.py",
         100.0,
         "P4.1: the feature-layer leakage boundary and available_ts propagation",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/features/transforms/fracdiff.py",
         100.0,
         "P4.1: fractional differentiation's causal window",
+        measured_under=COVERAGE_INVOCATION,
     ),
     # The rest of qrp/features. P4.1 required 100% on the two above; the package
     # reached 100% throughout, so these are pinned there — at the MEASURED value,
@@ -132,16 +190,40 @@ CRITICAL_PATHS = (
     # and the gate rejected them: a floor read off a rounded report is an
     # estimate, and GOVERNANCE.md 8.8 does not accept estimates here either.
     CriticalPath(
-        "qrp/features/store.py", 100.0, "P4.1: the two-context computation path"
-    ),
-    CriticalPath("qrp/features/registry.py", 100.0, "P4.1: the parity guarantee"),
-    CriticalPath("qrp/features/cache.py", 100.0, "P4.1: the online cache seam"),
-    CriticalPath("qrp/features/redundancy.py", 100.0, "P4.1: redundancy reporting"),
-    CriticalPath(
-        "qrp/features/transforms/bars.py", 100.0, "P4.1: information-driven bars"
+        "qrp/features/store.py",
+        100.0,
+        "P4.1: the two-context computation path",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
-        "qrp/features/transforms/rolling.py", 100.0, "P4.1: causal rolling statistics"
+        "qrp/features/registry.py",
+        100.0,
+        "P4.1: the parity guarantee",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/features/cache.py",
+        100.0,
+        "P4.1: the online cache seam",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/features/redundancy.py",
+        100.0,
+        "P4.1: redundancy reporting",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/features/transforms/bars.py",
+        100.0,
+        "P4.1: information-driven bars",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/features/transforms/rolling.py",
+        100.0,
+        "P4.1: causal rolling statistics",
+        measured_under=COVERAGE_INVOCATION,
     ),
     # ROADMAP.md P5.1 pins the registration validator and the lifecycle mapping,
     # for the reason that governed M4.1's leakage boundary: both DECIDE whether
@@ -156,16 +238,19 @@ CRITICAL_PATHS = (
         "qrp/strategies/registry.py",
         100.0,
         "P5.1: the edge_rationale and retirement-criteria registration validator",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/strategies/lifecycle.py",
         100.0,
         "P5.1: the lifecycle transition mapping and the tighten-only criteria",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/strategies/signals.py",
         100.0,
         "P5.1: signal causality and available_ts propagation",
+        measured_under=COVERAGE_INVOCATION,
     ),
     # ROADMAP.md P6.1 M6.1a. Same reasoning as the P5.1 block above: each of
     # these DECIDES whether something may proceed, so an uncovered branch is a
@@ -177,21 +262,25 @@ CRITICAL_PATHS = (
         "qrp/portfolio/covariance.py",
         100.0,
         "P6.1a: the estimator gate -- an unshrunk sample covariance cannot be built",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/portfolio/hrp.py",
         100.0,
         "P6.1a: the three HRP stages and the no-inversion allocation path",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/portfolio/weights.py",
         100.0,
         "P6.1a: the allocation invariant and available_ts as max-of-signals",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "qrp/portfolio/black_litterman.py",
         100.0,
         "P6.1a: posterior blending, and the required tau and Omega",
+        measured_under=COVERAGE_INVOCATION,
     ),
     # M-GATE.1. This floor is LOW and deliberately so; it is pinned at the
     # measured value, which is what this table promises, rather than at a number
@@ -224,6 +313,7 @@ CRITICAL_PATHS = (
         "scripts/check_tier_gating.py",
         74.0,
         "M-GATE.1: the ADR tier and reversal-cost parser, header-scoped",
+        measured_under=COVERAGE_INVOCATION,
     ),
     # M-SEC.1. Both scripts are read-lockfile-and-report; the uncovered remainder
     # is argparse plumbing and the subprocess call to the pinned scanner, which
@@ -234,11 +324,23 @@ CRITICAL_PATHS = (
         "scripts/generate_sbom.py",
         61.0,
         "M-SEC.1: deterministic SBOM generation from the two lockfiles",
+        measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
         "scripts/scan_dependencies.py",
         60.0,
         "M-SEC.1: advisory-report parsing, severity and fixed-version extraction",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # M-GATE.3. The extraction and comparison logic is what is pinned; the
+    # uncovered remainder is argparse and the report rendering. A misparse here
+    # would report parity that does not hold, which is the failure this whole
+    # check exists to prevent -- one layer up from the floors it guards.
+    CriticalPath(
+        "scripts/check_gate_parity.py",
+        70.0,
+        "M-GATE.3: gate invocation extraction and token-level comparison",
+        measured_under=COVERAGE_INVOCATION,
     ),
 )
 
@@ -325,6 +427,34 @@ def evaluate(
     return failures, unmatched
 
 
+def ci_coverage_invocation() -> str:
+    """Return the coverage flags CI actually runs, read from the workflow.
+
+    Read rather than restated: a constant that merely *claimed* to match CI would
+    be one more thing that can silently drift, which is the defect this whole
+    check exists to close.
+
+    Returns:
+        The space-joined ``--cov*`` flags from CI's pytest step, or the empty
+        string when the workflow has no coverage run.
+    """
+    text = CI_WORKFLOW.read_text(encoding="utf-8")
+    for line in text.splitlines():
+        stripped = line.strip()
+        if (
+            stripped.startswith("run:")
+            and " pytest " in stripped
+            and "--cov" in stripped
+        ):
+            flags = [
+                token
+                for token in stripped.split()
+                if token.startswith("--cov") and not token.startswith("--cov-report")
+            ]
+            return " ".join(flags)
+    return ""
+
+
 def main() -> int:
     """Run the critical-path coverage check.
 
@@ -338,6 +468,22 @@ def main() -> int:
         "--report", default=str(DEFAULT_REPORT), help="coverage JSON path"
     )
     arguments = parser.parse_args()
+
+    # Phase 0: the floors were measured under a stated invocation. If CI now runs
+    # a different one, every number below describes something else and must be
+    # re-measured rather than trusted.
+    live = ci_coverage_invocation()
+    if live and live != COVERAGE_INVOCATION:
+        sys.stderr.write(
+            "check_critical_coverage: COVERAGE INVOCATION MISMATCH.\n\n"
+            f"  floors were measured under: {COVERAGE_INVOCATION}\n"
+            f"  CI now runs:                {live}\n\n"
+            "  Every floor below is a percentage produced by the first "
+            "command. Under a different one they measure something else.\n"
+            "  Re-measure and re-pin; do not assume they carry over "
+            "(GOVERNANCE.md 8.8).\n"
+        )
+        return 1
 
     report = Path(arguments.report)
     if not report.exists():

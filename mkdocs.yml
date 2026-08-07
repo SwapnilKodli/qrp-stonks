@@ -86,5 +86,6 @@ nav:
   - Portfolio allocation: portfolio.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
+  - Gate invocation parity: gate_parity.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

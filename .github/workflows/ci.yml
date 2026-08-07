@@ -136,6 +136,10 @@ jobs:
       - run: uv sync --locked --no-install-project
       - name: Assert boundary changes carry a ratified Tier 3+ ADR
         run: uv run python scripts/check_tier_gating.py
+      # A gate invoked one way here and another way in the cold-clone harness
+      # enforces two different things, and the weaker one is the one that passes.
+      - name: Assert every gate is invoked identically everywhere
+        run: uv run python scripts/check_gate_parity.py
 
   test:
     name: 5. pytest

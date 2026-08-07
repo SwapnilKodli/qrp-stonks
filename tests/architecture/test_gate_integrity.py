@@ -89,6 +89,7 @@ STANDING_GATES = (
     StandingGate("4c", "gate-integrity meta-test", "test_gate_integrity.py"),
     StandingGate("4d", "tier gating", "scripts/check_tier_gating.py"),
     StandingGate("4e", "critical-path coverage floors", "check_critical_coverage.py"),
+    StandingGate("4g", "gate invocation parity", "check_gate_parity.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
     StandingGate("5b", "deferred guards stay collected", "--collect-only"),
@@ -516,6 +517,49 @@ def test_the_tier_gate_reads_both_declaration_forms() -> None:
         "an ADR in docs/adr/ declares no readable tier. Every record keyed on "
         "tier — the reversal-cost check, and what may authorise a boundary "
         "change — silently skips it."
+    )
+
+
+def test_gate_invocation_parity_is_probed_for_firing() -> None:
+    """Gate 4g: every gate must run the same way everywhere.
+
+    Registered so the probe module cannot be deleted silently. Without it, a
+    stage running `pytest --cov=qrp` where CI runs
+    `pytest --cov=qrp --cov=scripts --cov-branch` reports green -- which is the
+    M-GATE.1 defect, and it survived two milestones exactly that way.
+    """
+    probe = REPO_ROOT / "tests" / "architecture" / "test_gate_invocation_parity.py"
+    assert probe.exists(), (
+        "the invocation-parity probe has been deleted. A gate invoked two ways "
+        "enforces two things, and the weaker one is the one that passes."
+    )
+
+    assert "4g" not in UNPROBED_GATES, (
+        "gate 4g is declared unprobed while a probe module exists; the two "
+        "tables have drifted apart."
+    )
+
+
+def test_every_coverage_floor_records_its_invocation() -> None:
+    """A floor without its command is not a measurement of what is enforced.
+
+    GOVERNANCE.md 8.8. Asserted here as well as in the parity suite, because this
+    module is the one that guards the other gates.
+    """
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        from check_critical_coverage import (
+            COVERAGE_INVOCATION,
+            CRITICAL_PATHS,
+            ci_coverage_invocation,
+        )
+    finally:
+        sys.path.pop(0)
+
+    assert all(c.measured_under.strip() for c in CRITICAL_PATHS)
+    assert ci_coverage_invocation() == COVERAGE_INVOCATION, (
+        "CI's coverage invocation no longer matches the one the floors were "
+        "measured under; every floor must be re-measured."
     )
 
 
