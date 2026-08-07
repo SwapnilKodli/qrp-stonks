@@ -284,6 +284,59 @@ def test_a_cold_cache_directory_reaches_the_subprocess(tmp_path: object) -> None
     )
 
 
+def test_non_ascii_tool_output_does_not_crash_the_stage(tmp_path: object) -> None:
+    """Defect 43: the harness crashed on cp1252 while REPORTING a failure.
+
+    Windows defaults stdio to cp1252, so a tool emitting a byte outside it made
+    the subprocess output undecodable — and a box-drawing character in the report
+    then crashed the renderer *during* the failure it was reporting, replacing
+    the finding with a ``UnicodeEncodeError``.
+
+    Fixed by explicit utf-8 decoding with ``errors="replace"``. Nothing asserted
+    it until M-AUDIT.1, so the fix rested on the harness happening not to be run
+    against such output again.
+
+    Args:
+        tmp_path: pytest temporary directory.
+    """
+    import sys
+    from pathlib import Path
+
+    from verify_cold_clone import Stage, _stage_environment, run_stage
+
+    workspace = Path(str(tmp_path))
+    environment = _stage_environment(workspace, None)
+
+    # Byte 0x81 is UNDEFINED in cp1252, so decoding it under the platform default
+    # raises UnicodeDecodeError. That is the sharp case: a first version of this
+    # test emitted a box-drawing character, which cp1252 decodes to mojibake
+    # WITHOUT raising -- so it passed against the reintroduced defect and proved
+    # nothing. The 0x92 that follows is the smart quote real tools emit.
+    noisy = Stage(
+        "noisy",
+        "emit bytes the platform default cannot decode",
+        (
+            sys.executable,
+            "-c",
+            r"import sys; sys.stdout.buffer.write(b'\x81\x92 tool output\n'); "
+            r"sys.stderr.buffer.write(b'\x81 failure detail\n'); sys.exit(3)",
+        ),
+        None,
+    )
+
+    result = run_stage(noisy, workspace, environment)
+
+    assert result.status == "FAIL", (
+        "the stage did not report the failure it was given. If decoding raised, "
+        "the harness lost the finding it was in the middle of reporting."
+    )
+    assert "tool output" in result.detail or "failure detail" in result.detail, (
+        f"the undecodable bytes took the surrounding text with them: "
+        f"{result.detail!r}. errors='replace' should substitute the bad bytes "
+        f"and keep everything else."
+    )
+
+
 def test_a_failing_command_is_reported_rather_than_raised(tmp_path: object) -> None:
     """SV-4 in miniature: a non-zero exit becomes a FAIL result, not an exception.
 

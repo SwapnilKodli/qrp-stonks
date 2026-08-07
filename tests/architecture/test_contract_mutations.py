@@ -203,6 +203,31 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
         contract_id=CONTRACT_RISK_ISOLATED,
         summary="portfolio-imports-risk",
     ),
+    # The two cases below close a gap found by M-AUDIT.1, and the gap was in the
+    # suite's own coverage of the defect it was written for.
+    #
+    # Every sibling-independence case above joins a DIFFERENT sibling group --
+    # live|paper, intelligence|knowledge, dashboard|reporting. None joins
+    # strategies|portfolio|risk, which is the group whose delimiter was actually
+    # inverted in P0 M0.1. Inverting `|` to `:` in that group, in BOTH layers
+    # contracts, was measured to leave all 26 cases green: contract 3 (forbidden)
+    # and contract 6 (independence) still fired, so the tree stayed protected,
+    # but the two contracts that silently stopped enforcing did so undetected.
+    #
+    # That is the P0 defect's exact shape -- a contract reporting KEPT while
+    # enforcing nothing -- surviving inside the gate built to catch it.
+    MutationCase(
+        rule=2,
+        edges=(("portfolio", "qrp.strategies"),),
+        contract_id=CONTRACT_INWARD,
+        summary="portfolio-imports-strategies",
+    ),
+    MutationCase(
+        rule=5,
+        edges=(("risk", "qrp.portfolio"),),
+        contract_id=CONTRACT_NO_CYCLES,
+        summary="risk-imports-portfolio",
+    ),
     # --- Composition-layer cases ----------------------------------------------
     # ROADMAP.md P1.2 added qrp.config, the first package holding real adapters
     # (the OTel logger, the DI container). These edges became expressible with it.

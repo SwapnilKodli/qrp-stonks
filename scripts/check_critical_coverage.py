@@ -342,6 +342,17 @@ CRITICAL_PATHS = (
         "M-GATE.3: gate invocation extraction and token-level comparison",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-AUDIT.1. The renderer is the only path by which the published defect map
+    # can disagree with the enforced one. Pinned high because the failure is
+    # silent: a table that renders wrong, or a --check that passes on a stale
+    # document, republishes a summary that has stopped matching its source --
+    # which is defect 23 in the map this very script's floors help protect.
+    CriticalPath(
+        "scripts/render_defect_map.py",
+        96.0,
+        "M-AUDIT.1: defect-map rendering and the staleness refusal",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # M-PERF.1. The derivation rule and the environment refusal are what is
     # pinned. A misderived ceiling is a budget that never fires; a refusal that
     # silently passes is a comparison across machines that were never

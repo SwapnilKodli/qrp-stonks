@@ -162,3 +162,25 @@ max-complexity = 10
 # within one interpreter and is exactly what the test rules out. argv is
 # `sys.executable` plus a literal script, with no user input and no shell.
 "tests/intelligence/filings/test_golden_master.py" = ["S603"]
+# The defect-map renderer reads its data from tests/architecture/defect_map.py,
+# which is the single source the meta-test also asserts against. Duplicating 45
+# rows into scripts/ would recreate the drift the renderer exists to prevent, so
+# the repository root is put on sys.path before the import -- which is E402 by
+# construction, since the path must be set before the module can be found.
+# Scoped here as configuration with the rationale recorded, which
+# CONTRIBUTING.md 13 requires in place of an inline `# noqa`.
+"scripts/render_defect_map.py" = ["E402"]
+# The case-collision sweep shells out to `git ls-files` because git's index is
+# the authority on what is tracked -- walking the filesystem would miss the
+# distinction entirely. The executable is a literal and both arguments are
+# constructed here, so S603's untrusted-input concern does not apply. S607 is
+# not carved out for the same reason as the tier gate: `git` is resolved from
+# PATH deliberately, because CI and developer machines install it elsewhere.
+"tests/architecture/test_repository_invariants.py" = ["S603", "S607"]
+# The Class A checker's fixtures reproduce three historical self-defeating
+# assertions verbatim, and its Finding dataclass names the asserted literal
+# `token`. S105 reads any comparison against a field of that name as a hardcoded
+# credential; none of these values is one -- they are `--benchmark-only`,
+# `EXEMPT` and `relax`. Renaming the field to satisfy the rule would make the
+# checker's vocabulary worse to silence a false positive.
+"tests/architecture/test_self_defeating_assertions.py" = ["S105"]

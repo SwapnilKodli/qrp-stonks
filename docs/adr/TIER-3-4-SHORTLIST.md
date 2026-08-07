@@ -51,9 +51,24 @@ M3.3 and were taken in one sitting.
 | [0012](0012-postgres-driver-and-migrations.md) | **Accepted** — `psycopg` 3; **no** SQL toolkit; versioned SQL scripts + `schema_version`. Decided by *zero `async def` in `qrp/core/ports`*. Rider: psycopg 3's core is LGPL-3.0. |
 | [0017](0017-postgres-age-pgvector-image.md) | **Accepted** — custom PG17 image with AGE and pgvector via PGDG packages; **projection in SQL**, AGE installed but **not load-bearing**. Decided by 0.95 ms recursive-CTE median at 1M edges against AGE's 39.27 ms at 1/100th the scale. Riders: the AGE package is `1.7.0~rc0`; `ARCHITECTURE.md` §20 needs amending, filed as 0021. |
 
-**M3.3 is still not unblocked.** These ratifications unblock the preparatory work
-— `TECH_STACK.md` §3.5 entries, `migrations/`, the two-line Dockerfile. M3.3 also
-needs the image built and the SQL projection written.
+**M3.3 is still not unblocked.** These ratifications unblock `migrations/` and
+the Dockerfile, both of which M3.0 has since delivered. M3.3 additionally needs
+the SQL projection written, which is blocked on [0021](0021-architecture-20-sql-projection.md)
+reconciling `ARCHITECTURE.md` §20 with ratified 0017.
+
+**`TECH_STACK.md` §3.5 was listed here as unblocked preparatory work. It is
+not** — the claim was wrong when written and M3.0 could not act on it.
+`tech_stack.md` is a **boundary file**, so `check_tier_gating.py` treats *any*
+edit to it as Tier 3, including a clarification that changes no tier and merely
+records an already-ratified decision. Ratifying 0012 and 0017 does not confer
+permission to edit the document that would record them. That collision is
+[0025](0025-boundary-files-scope-vs-tier.md), row one of this table, and it is
+unsigned — so §3.5 stays silent about the Postgres image and psycopg exactly as
+it stays silent about scipy.
+
+Corrected by M-AUDIT.1. A shortlist that says "unblocked" about blocked work is
+the same failure as the stale summary in §8.7: a reader trusts the summary
+instead of the source, and the source here is `BOUNDARY_FILES`.
 
 ---
 
