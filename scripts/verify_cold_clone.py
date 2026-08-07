@@ -218,6 +218,25 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
     ),
     Stage(
+        "9a",
+        "measure the benchmarks",
+        ("uv", "run", "pytest", "--benchmark-only", "--benchmark-json=benchmarks.json"),
+        "9. performance budgets",
+    ),
+    Stage(
+        "9b",
+        "performance budgets",
+        ("uv", "run", "python", "scripts/check_performance_budgets.py"),
+        "9. performance budgets",
+        weaker_than_ci=(
+            "this stage is SINGLE-MACHINE. The budgets record the environment "
+            "they were measured on and the check refuses to compare across a "
+            "different one, so on any other machine it reports a mismatch and "
+            "exits 2 rather than passing or failing on numbers that were never "
+            "comparable"
+        ),
+    ),
+    Stage(
         "8a",
         "SBOM is current",
         ("uv", "run", "python", "scripts/generate_sbom.py", "--check"),

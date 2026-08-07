@@ -85,6 +85,13 @@ max-complexity = 10
 # gitleaks precedent, because a pinned binary release is installed wherever the
 # environment puts it rather than at a path this repository can hardcode.
 "scripts/scan_dependencies.py" = ["S603"]
+# The variance study (M-PERF.1) shells out to run the benchmark suite repeatedly:
+# seven whole-SUITE runs in fresh processes, because pytest-benchmark's own
+# stddev describes variation inside one process and a budget must survive
+# variation between them. The executable and every argument are literals in this
+# file. S607 is not carved out for the same reason as the tier gate: `uv` is
+# resolved from PATH deliberately.
+"scripts/check_performance_budgets.py" = ["S603", "S607"]
 # The cross-process determinism check (ROADMAP.md P4.1) re-computes a feature in
 # a fresh interpreter to prove no per-process state leaks into a value. The
 # executable is `sys.executable` and the script is a literal in this file, so

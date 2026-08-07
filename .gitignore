@@ -35,6 +35,9 @@ coverage.xml
 # (GOVERNANCE.md 8.2). A build artifact, regenerated every run; committing it
 # would let a stale report satisfy the gate.
 coverage.json
+# Produced by the --benchmark-json run that feeds scripts/check_performance_budgets.py
+benchmarks.json
+.benchmark-study-*.json
 
 # --- Rust ---------------------------------------------------------------------
 target/

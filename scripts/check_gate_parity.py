@@ -297,11 +297,19 @@ def _matches_a_ci_command(
         from CI entirely — which queue 2's presence check already reports.
     """
     head = tuple(token for token in command if not token.startswith("-"))[:4]
-    for candidate in ci:
-        candidate_head = tuple(t for t in candidate if not t.startswith("-"))[:4]
-        if candidate_head and candidate_head == head:
-            return candidate
-    return None
+    sharing = [
+        candidate
+        for candidate in ci
+        if tuple(t for t in candidate if not t.startswith("-"))[:4] == head and head
+    ]
+    if not sharing:
+        return None
+    # One head can cover several genuinely different invocations -- `pytest
+    # --cov=...` and `pytest --benchmark-only` share `uv run pytest`. Taking the
+    # first would compare a benchmark stage against the coverage command and
+    # report a difference that is really a mis-pairing. Pick the closest by token
+    # overlap instead.
+    return max(sharing, key=lambda candidate: len(set(candidate) & set(command)))
 
 
 def harness_differences() -> list[Difference]:

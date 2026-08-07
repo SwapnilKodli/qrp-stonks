@@ -202,6 +202,33 @@ jobs:
       - name: Scan dependencies against OSV
         run: uv run python scripts/scan_dependencies.py
 
+  # CONTRIBUTING.md 19: hot paths carry explicit budgets.
+  #
+  # THIS STEP IS SINGLE-MACHINE BY NATURE. The budgets record the environment
+  # they were measured on and the check REFUSES to compare across a different
+  # one -- so on a GitHub runner this job reports "environment mismatch" and
+  # exits 2 rather than producing a pass or a fail that means nothing. That is
+  # the honest outcome, not a bug: a median measured on a developer's Windows
+  # host is not a measurement of a runner.
+  #
+  # It is wired here so the measurement exists and the refusal is visible, not
+  # because it enforces anything on CI today. See docs/performance.md.
+  performance:
+    name: 9. performance budgets
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Measure the benchmarks
+        run: uv run pytest --benchmark-only --benchmark-json=benchmarks.json
+      - name: Enforce performance budgets
+        run: uv run python scripts/check_performance_budgets.py
+
   rust:
     name: 6. cargo fmt + clippy + test
     runs-on: ubuntu-latest

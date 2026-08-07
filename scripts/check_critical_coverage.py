@@ -342,6 +342,16 @@ CRITICAL_PATHS = (
         "M-GATE.3: gate invocation extraction and token-level comparison",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-PERF.1. The derivation rule and the environment refusal are what is
+    # pinned. A misderived ceiling is a budget that never fires; a refusal that
+    # silently passes is a comparison across machines that were never
+    # comparable. Both are the "green while measuring nothing" class.
+    CriticalPath(
+        "scripts/check_performance_budgets.py",
+        74.0,
+        "M-PERF.1: variance derivation and the environment-mismatch refusal",
+        measured_under=COVERAGE_INVOCATION,
+    ),
 )
 
 

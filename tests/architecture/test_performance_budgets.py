@@ -1,0 +1,285 @@
+"""Performance budgets, and proof the gate fires on known-bad input.
+
+`governance.md` §8.1: a gate must be **observed to fail on a known-bad input**
+before it is trusted. Three things must be observed here, because a performance
+budget has three distinct ways of being a lie:
+
+1. a slow path that is not caught,
+2. a budget with no record of how it was measured,
+3. a comparison made across environments that were never comparable.
+
+**Nothing here runs a benchmark.** The budgets are enforced by an opt-in gate,
+not by this suite, and these tests exercise the gate's logic against synthetic
+reports so the default suite gains no timing sensitivity and therefore no new
+flake surface.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from check_performance_budgets import (
+    BENCHMARK_INVOCATION,
+    BUDGETS,
+    MAX_USABLE_CV,
+    MEASURED_ON,
+    PerformanceBudget,
+    check,
+    ci_benchmark_invocation,
+    coefficient_of_variation,
+    derive_ceiling,
+    environment_fingerprint,
+    percentile,
+)
+
+
+def _report(path: Path, medians_us: dict[str, float]) -> Path:
+    """Write a synthetic pytest-benchmark report.
+
+    Args:
+        path: Where to write it.
+        medians_us: Benchmark name to median in microseconds.
+
+    Returns:
+        The path written.
+    """
+    document: dict[str, Any] = {
+        "benchmarks": [
+            {"name": name, "stats": {"median": value / 1e6}}
+            for name, value in medians_us.items()
+        ]
+    }
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path
+
+
+# --- budgets carry their measurement context --------------------------------
+
+
+def test_every_budget_records_its_invocation_and_environment() -> None:
+    """A duration without its machine is not a measurement of anything."""
+    for budget in BUDGETS:
+        assert budget.measured_under.strip(), budget.benchmark
+        assert budget.environment.strip(), budget.benchmark
+
+
+def test_a_budget_without_an_invocation_is_refused() -> None:
+    """PROBE 2a. Observed refusing, not assumed."""
+    with pytest.raises(ValueError, match="measured under"):
+        PerformanceBudget("x", 1.0, "why", measured_under="  ", environment=MEASURED_ON)
+
+
+def test_a_budget_without_an_environment_is_refused() -> None:
+    """PROBE 2b. The half that coverage floors did not need and budgets do."""
+    with pytest.raises(ValueError, match="environment fingerprint"):
+        PerformanceBudget(
+            "x", 1.0, "why", measured_under=BENCHMARK_INVOCATION, environment=" "
+        )
+
+
+def test_the_context_fields_are_required_at_all() -> None:
+    """Omitting either must be a TypeError, never a silent default."""
+    with pytest.raises(TypeError):
+        PerformanceBudget("x", 1.0, "why")  # type: ignore[call-arg]
+
+
+def test_every_budget_was_measured_under_the_same_context() -> None:
+    """One study, one machine, one command — or the numbers are not comparable."""
+    assert {b.measured_under for b in BUDGETS} == {BENCHMARK_INVOCATION}
+    assert {b.environment for b in BUDGETS} == {MEASURED_ON}
+
+
+def test_the_recorded_environment_is_this_machine() -> None:
+    """The budgets were measured here, so the fingerprint must still match.
+
+    If this fails on someone else's machine that is the gate working: see
+    :func:`test_an_environment_mismatch_refuses_to_compare`.
+    """
+    assert environment_fingerprint() == MEASURED_ON
+
+
+def test_the_fingerprint_is_stable_across_calls() -> None:
+    """An unstable fingerprint would refuse on the machine that produced it."""
+    assert environment_fingerprint() == environment_fingerprint()
+
+
+# --- the gate fires ---------------------------------------------------------
+
+
+def test_a_slow_path_is_caught(tmp_path: Path) -> None:
+    """PROBE 1. A path exceeding its ceiling fails, naming the overrun.
+
+    Args:
+        tmp_path: pytest temporary directory.
+    """
+    inflated = {b.benchmark: b.ceiling_us * 1.5 for b in BUDGETS}
+
+    assert check(_report(tmp_path / "slow.json", inflated), BUDGETS) == 1
+
+
+def test_a_path_within_budget_passes(tmp_path: Path) -> None:
+    """The negative control. A gate that fails on everything proves nothing.
+
+    Args:
+        tmp_path: pytest temporary directory.
+    """
+    within = {b.benchmark: b.ceiling_us * 0.5 for b in BUDGETS}
+
+    assert check(_report(tmp_path / "fast.json", within), BUDGETS) == 0
+
+
+def test_a_budgeted_benchmark_missing_from_the_report_is_not_a_pass(
+    tmp_path: Path,
+) -> None:
+    """A budget whose benchmark no longer runs enforces nothing.
+
+    This fired for real during M-PERF.1: three budgets carried names truncated by
+    the study table's column width, and the gate refused rather than silently
+    enforcing 22 of 25.
+
+    Args:
+        tmp_path: pytest temporary directory.
+    """
+    partial = {BUDGETS[0].benchmark: BUDGETS[0].ceiling_us * 0.5}
+
+    assert check(_report(tmp_path / "partial.json", partial), BUDGETS) == 1
+
+
+def test_an_environment_mismatch_refuses_to_compare(tmp_path: Path) -> None:
+    """PROBE 3. The distinction this milestone exists to make.
+
+    A median from another machine is not a measurement of this one. Comparing
+    across them yields a pass or a fail that means nothing, so the gate exits 2
+    and refuses — it does not warn, and it does not skip in a way that reads as
+    green.
+
+    Args:
+        tmp_path: pytest temporary directory.
+    """
+    elsewhere = tuple(
+        PerformanceBudget(
+            b.benchmark,
+            b.ceiling_us,
+            b.rationale,
+            measured_under=b.measured_under,
+            environment="Linux6.8-3.12.4-0000000000000000",
+        )
+        for b in BUDGETS
+    )
+    within = {b.benchmark: b.ceiling_us * 0.5 for b in elsewhere}
+
+    verdict = check(_report(tmp_path / "elsewhere.json", within), elsewhere)
+
+    assert verdict == 2, (
+        "a foreign-environment report must be REFUSED, not compared. Note the "
+        "durations were all well within budget: a naive check would have "
+        "reported a confident pass on numbers from another machine."
+    )
+
+
+def test_a_missing_report_is_refused_not_treated_as_empty(tmp_path: Path) -> None:
+    """No report and no breaches must never look alike."""
+    assert check(tmp_path / "absent.json", BUDGETS) == 2
+
+
+# --- the derivation rule ----------------------------------------------------
+
+
+def test_the_ceiling_scales_with_measured_spread() -> None:
+    """The rule's whole point: headroom is derived, never chosen.
+
+    A flat multiplier would give a quiet path an unfireable budget and a noisy
+    one a flaky budget. This gives each path headroom proportional to its own
+    observed noise.
+    """
+    quiet = [100.0, 101.0, 100.5, 99.5, 100.2, 100.8, 100.1]
+    noisy = [100.0, 130.0, 80.0, 120.0, 90.0, 110.0, 95.0]
+
+    quiet_ceiling = derive_ceiling(quiet)
+    noisy_ceiling = derive_ceiling(noisy)
+
+    assert quiet_ceiling is not None
+    assert noisy_ceiling is not None
+    assert quiet_ceiling / 100.0 < noisy_ceiling / 100.0
+
+
+def test_a_path_too_noisy_to_budget_is_left_unbudgeted() -> None:
+    """An honest gap beats a fabricated gate.
+
+    A path this noisy would need headroom so wide the budget could never fire,
+    which `governance.md` §8.1 calls a comment rather than a gate.
+    """
+    wild = [10.0, 100.0, 5.0, 200.0, 8.0, 150.0, 12.0]
+
+    assert coefficient_of_variation(wild) > MAX_USABLE_CV
+    assert derive_ceiling(wild) is None
+
+
+def test_too_few_observations_yield_no_budget() -> None:
+    """Two runs cannot characterise a spread."""
+    assert derive_ceiling([100.0, 101.0]) is None
+
+
+def test_the_ceiling_always_exceeds_the_observed_p95() -> None:
+    """A ceiling at or below the p95 would fire on ordinary noise."""
+    observations = [100.0, 105.0, 98.0, 110.0, 102.0, 99.0, 103.0]
+
+    ceiling = derive_ceiling(observations)
+
+    assert ceiling is not None
+    assert ceiling > percentile(observations, 95)
+
+
+def test_every_budget_sits_above_the_p95_it_was_derived_from() -> None:
+    """Recorded in each rationale, so the derivation is auditable from the table."""
+    import re
+
+    for budget in BUDGETS:
+        match = re.search(r"p95 ([\d.]+)us", budget.rationale)
+        assert match, f"{budget.benchmark} does not record its p95"
+        assert budget.ceiling_us > float(match.group(1))
+
+
+# --- the gate stays out of the default suite --------------------------------
+
+
+def test_no_budget_check_runs_in_the_default_suite() -> None:
+    """The gate is opt-in. This module tests its LOGIC, never its timings.
+
+    A default-suite test that measured a duration would add exactly the flake
+    surface `contributing.md` §17 warns about — and a quarantined test is worse
+    than none.
+
+    Checked by inspecting this module's own signatures rather than by grepping
+    its source: the first attempt asserted ``"--benchmark-only" not in source``
+    and failed on its own assertion string, which is a test that cannot pass
+    rather than a property that holds.
+    """
+    import inspect
+    import sys as _sys
+
+    module = _sys.modules[__name__]
+    timed = [
+        name
+        for name, function in inspect.getmembers(module, inspect.isfunction)
+        if name.startswith("test_")
+        and "benchmark" in inspect.signature(function).parameters
+    ]
+
+    assert not timed, (
+        f"these tests take the pytest-benchmark fixture and would time real "
+        f"work in the default suite: {timed}"
+    )
+
+
+def test_ci_invocation_matches_the_one_budgets_were_measured_under() -> None:
+    """Reuses M-GATE.3's extractor rather than parsing the workflow twice."""
+    live = ci_benchmark_invocation()
+
+    assert live, "CI has no benchmark step; the budgets enforce nothing there"
+    assert live == BENCHMARK_INVOCATION, (
+        f"CI runs {live!r} but the budgets were measured under {BENCHMARK_INVOCATION!r}"
+    )

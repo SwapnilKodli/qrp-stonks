@@ -1,0 +1,191 @@
+# Performance budgets
+
+Every benchmark in this repository was **recorded**. None was **budgeted**, and a
+recorded number detects nothing. This turns them into ceilings derived from
+measured run-to-run spread.
+
+```bash
+uv run pytest --benchmark-only --benchmark-json=benchmarks.json
+uv run python scripts/check_performance_budgets.py          # enforce
+uv run python scripts/check_performance_budgets.py --study 7  # re-measure
+```
+
+!!! warning "This gate is opt-in and single-machine. It is not continuously enforced."
+    Saying so plainly is the point, not a caveat. `governance.md` §8.0 exists
+    because a discipline *believed* mechanical but only conventional is the same
+    failure class as an import contract reporting `KEPT` while enforcing nothing.
+
+    There is no CI and no second machine here. A budget presented as
+    continuously enforced would be that mistake in its purest form.
+
+## Why an environment mismatch refuses rather than compares
+
+M-GATE.3 made coverage floors record the invocation that produced them, and left
+one gap open in its own report:
+
+> parity compares commands, not environments — two sites running the same command
+> under different tool versions would still diverge and nothing checks that
+
+For coverage that gap is theoretical: a percentage is a percentage. **For a
+benchmark it is the whole problem.** A median measured on this CPU, this Python,
+this build of scipy is not a measurement of anything on a different one.
+
+So the gate carries an environment fingerprint and **exits 2 on a mismatch**. It
+does not warn, and it does not skip in a way that reads as green:
+
+```
+check_performance_budgets: ENVIRONMENT MISMATCH - REFUSING TO COMPARE.
+
+  budgets were measured on: Linux6.8-3.12.4-0000000000000000
+  this machine is:          Windows10-3.13.7-db313553fa2bc3fa
+  differing fields:         system/python (Linux6.8-3.12.4 vs Windows10-3.13.7)
+
+  A median measured on another machine is not a measurement of this one.
+  Comparing across them would produce a pass or a fail that means nothing,
+  so the check refuses rather than misleads (GOVERNANCE.md 8.3).
+```
+
+**On a CI runner this job will report exactly that and exit 2.** It is wired so
+the measurement exists and the refusal is visible — not because it enforces
+anything there today.
+
+### What the fingerprint does not capture
+
+OS, CPU model, core count, Python version, and the resolved versions of numpy,
+polars, scipy and scikit-learn. It does **not** capture background load, thermal
+state, CPU frequency scaling, or whether a browser was open — and those move a
+median more than a Python patch release does.
+
+That limit is why the derivation rule is built on measured spread rather than a
+chosen multiplier: the noise the fingerprint cannot see is exactly what the
+variance study measures.
+
+## The derivation rule
+
+One rule, stated once, applied uniformly:
+
+```
+ceiling = p95(run medians) × (1 + 3 × coefficient_of_variation)
+```
+
+**Why not a flat multiplier.** `governance.md` §8.8 forbids an estimate wearing a
+gate's clothes, and "2× looks safe" is exactly that. Headroom here is a function
+of each path's *own* measured spread — a quiet path gets a tight ceiling and a
+noisy one gets a wide one, automatically.
+
+**Why p95 of run medians, not the max.** The max of seven runs is a single
+observation of the tail and is itself high-variance. The p95 sits above ordinary
+noise while staying stable enough to pin against.
+
+**Why 3 CV of headroom.** Under an approximately normal spread, three standard
+deviations above the mean is exceeded roughly 0.13% of the time, one-sided.
+Applied on top of the p95 rather than the mean, the implied false-positive rate is
+*below* that — the two margins compound.
+
+The honest statement: **the 3 was chosen to make a spurious failure rare, not
+derived from a required rate**, and run medians are not guaranteed normal. What
+makes the rule defensible is that it scales with observed noise; what makes it a
+judgement is the 3.
+
+Against the two failure modes:
+
+| | Consequence | What prevents it |
+|---|---|---|
+| **Too tight** | Flakes, gets quarantined; `contributing.md` §17 says a permanently-ignored test is worse than none | The 3-CV term, which is *measured* per path rather than chosen |
+| **Too loose** | Never fires; `governance.md` §8.1 calls it a comment | A flat 2× on `Money` construction (CV 0.034) would be ~60× its noise. This rule gives it 1.13× |
+
+A path whose CV exceeds **0.35** is left unbudgeted with the number recorded. An
+honest gap beats a fabricated gate.
+
+## The variance study
+
+Seven **whole-suite** repeats — not seven rounds within one run. `pytest-benchmark`'s
+own stddev describes variation *inside* a process; a budget has to survive
+variation *between* them: a cold import, a different allocator state, whatever
+else the machine was doing.
+
+- **Environment:** `Windows10-3.13.7-db313553fa2bc3fa`
+  (Windows 10, Intel i7-8665U class, 8 cores, Python 3.13.7, numpy 2.5.1,
+  polars 1.43.2, scipy 1.18.0, scikit-learn 1.9.0)
+- **Invocation:** `uv run pytest --benchmark-only`
+- **Repeats:** 7
+
+All values in microseconds.
+
+| benchmark | min | median | mean | p95 | max | stdev | CV | ceiling |
+|---|---|---|---|---|---|---|---|---|
+| `annotated_asof_read_baseline` | 9868.85 | 10184.20 | 10179.71 | 10358.88 | 10367.70 | 179.13 | 0.018 | 10905.7 |
+| `bar_construction_baseline` | 5.70 | 6.20 | 6.19 | 6.72 | 6.90 | 0.37 | 0.060 | 7.9 |
+| `black_litterman_blend` | 304.00 | 317.10 | 333.48 | 410.23 | 448.00 | 50.82 | 0.152 | 597.8 |
+| `cleaning_pass_baseline` | 3390.00 | 3701.55 | 3741.40 | 4023.11 | 4069.45 | 212.05 | 0.057 | 4707.2 |
+| `definition_fingerprinting` | 6.50 | 7.00 | 7.10 | 7.74 | 7.80 | 0.45 | 0.063 | 9.2 |
+| `dissemination_derivation_baseline` | 23783.50 | 24046.80 | 24134.86 | 24700.32 | 24752.00 | 380.63 | 0.016 | 25869.0 |
+| `dollar_bar_construction` | 7149.55 | 8047.60 | 8002.45 | 8440.34 | 8477.15 | 427.40 | 0.053 | 9792.7 |
+| `end_to_end_ingestion_baseline` | 14936.40 | 15759.30 | 15626.38 | 16008.73 | 16011.35 | 397.41 | 0.025 | 17230.1 |
+| `fractional_differentiation` | 162024.40 | 168721.45 | 176174.45 | 207616.84 | 220939.10 | 20243.21 | 0.115 | 279185.1 |
+| `frame_materialisation_baseline` | 275.60 | 298.00 | 296.50 | 307.97 | 311.00 | 10.61 | 0.036 | 341.0 |
+| `gap_detection_baseline` | 8196.65 | 8930.60 | 9508.50 | 12315.28 | 13657.60 | 1854.40 | 0.195 | 19520.7 |
+| `hrp_allocation` | 2830.00 | 2995.85 | 2958.73 | 3013.19 | 3014.65 | 69.07 | 0.023 | 3224.2 |
+| `ingestion_throughput_baseline` | 32082.75 | 35307.05 | 37846.05 | 50335.98 | 56305.25 | 8253.09 | 0.218 | 83266.3 |
+| `ledoit_wolf_estimation` | 2347.65 | 2470.90 | 2490.19 | 2634.06 | 2659.85 | 105.76 | 0.042 | 2969.7 |
+| `money_addition_baseline` | 1.80 | 1.90 | 2.04 | 2.69 | 2.90 | 0.40 | 0.198 | 4.3 |
+| `money_construction_baseline` | 1.40 | 1.40 | 1.43 | 1.50 | 1.50 | 0.05 | 0.034 | 1.7 |
+| `offline_batch_compute` | 4293.40 | 4851.00 | 4973.49 | 5844.57 | 6215.40 | 590.23 | 0.119 | 7925.4 |
+| `online_single_feature_lookup_on_a_cache_hit` | 17.00 | 17.60 | 19.41 | 27.00 | 30.60 | 4.96 | 0.256 | 47.7 |
+| `online_single_feature_lookup_on_a_cache_miss` | 2020.65 | 2262.60 | 2253.85 | 2362.76 | 2391.50 | 112.91 | 0.050 | 2717.9 |
+| `signal_knowability_over_a_representative_universe` | 75.90 | 79.70 | 79.66 | 82.55 | 82.70 | 2.33 | 0.029 | 89.8 |
+| `single_symbol_asof_read_baseline` | 3127.95 | 3467.15 | 3411.23 | 3537.88 | 3539.80 | 149.48 | 0.044 | 4003.0 |
+| `strategy_registration` | 337.00 | 361.20 | 359.20 | 368.01 | 369.10 | 10.36 | 0.029 | 399.8 |
+| `stream_recording_baseline` | 11270.50 | 12351.90 | 13312.60 | 17065.67 | 17901.65 | 2368.75 | 0.178 | 26175.3 |
+| `submissions_parse_baseline` | 238.00 | 254.05 | 254.49 | 269.21 | 272.90 | 10.62 | 0.042 | 302.9 |
+| `universe_reconstruction_baseline` | 8177.80 | 8925.90 | 8986.11 | 9753.32 | 10044.70 | 557.58 | 0.062 | 11568.9 |
+
+## Nothing was left unbudgeted, and that is worth stating precisely
+
+The rule leaves a path unbudgeted when its CV exceeds 0.35. **No path reached
+that.** The noisiest is the online cache-hit lookup at CV 0.256; the quietest is
+dissemination derivation at 0.016. All 25 carry budgets.
+
+Two caveats on the noisier end, recorded rather than smoothed over:
+
+- **`money_addition_baseline` (CV 0.198) and `money_construction_baseline`** run
+  at 1.4–1.9 µs. At that scale timer resolution and interpreter scheduling
+  dominate, so the CV describes measurement noise more than the operation. Their
+  budgets are correspondingly loose in ratio (2.3× and 1.13× the median) while
+  still catching any real regression.
+- **`ingestion_throughput_baseline` (CV 0.218)** and **`gap_detection_baseline`
+  (CV 0.195)** have the widest absolute spread. Both touch bounded queues, where
+  scheduling variation is inherent rather than incidental.
+
+## `Bar` construction is the one to think hardest about
+
+`test_bar_construction_baseline` is budgeted at **7.9 µs** against a 6.20 µs
+median. `Bar` pays the timestamp guard, the currency check and the OHLC ordering
+check **on the hottest replay path**.
+
+It is the price of the leakage guarantee, and this budget is a budget on how much
+that guarantee may cost. It is ~4.4× `Money` construction, and that ratio is the
+number to watch: if it grows, the guarantee got more expensive and somebody
+should know why.
+
+## Direction is one-way
+
+Tightening a budget to a newly measured value is routine. **Loosening one needs
+the same justification lowering a coverage floor does** — the standing rule from
+M-GATE.3: a number measured under a demonstrably wrong invocation or environment
+is a wrong number being corrected, not a pin being lowered, and correcting it
+requires both contexts printed and the discrepancy explained.
+
+**There is no auto-update mode.** A gate that rewrites its thresholds from the
+latest run agrees with whatever it measures, which is not a gate.
+
+## What remains open
+
+- **No CI run has ever executed.** The `9. performance budgets` job is wired and
+  unproven, and will report an environment mismatch when it first runs.
+- **Rust `criterion` budgets are unbuilt.** The Rust chain is benchmarked by
+  `cargo test` only; `criterion` budgets remain open.
+- **Cross-machine variance is unmeasured** — and is now *structurally refused*
+  rather than silently assumed, which is the honest version of not knowing.
+- The budgets describe **one machine on one day**. Re-run `--study 7` after any
+  change to the environment fields, because the gate will refuse until you do.

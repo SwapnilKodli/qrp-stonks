@@ -90,6 +90,7 @@ STANDING_GATES = (
     StandingGate("4d", "tier gating", "scripts/check_tier_gating.py"),
     StandingGate("4e", "critical-path coverage floors", "check_critical_coverage.py"),
     StandingGate("4g", "gate invocation parity", "check_gate_parity.py"),
+    StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
     StandingGate("5b", "deferred guards stay collected", "--collect-only"),
@@ -561,6 +562,40 @@ def test_every_coverage_floor_records_its_invocation() -> None:
         "CI's coverage invocation no longer matches the one the floors were "
         "measured under; every floor must be re-measured."
     )
+
+
+def test_performance_budgets_are_probed_for_firing() -> None:
+    """Gate 9: budgets derived from measured variance, refusing across machines.
+
+    Registered so the probe module cannot be deleted silently. The gate has three
+    distinct ways of lying -- a slow path uncaught, a budget with no measurement
+    context, and a comparison across environments that were never comparable --
+    and all three are observed failing in the probe module.
+    """
+    probe = REPO_ROOT / "tests" / "architecture" / "test_performance_budgets.py"
+    assert probe.exists(), (
+        "the performance-budget probe has been deleted. A recorded benchmark "
+        "detects nothing; only a budget does."
+    )
+
+    assert "9" not in UNPROBED_GATES, (
+        "gate 9 is declared unprobed while a probe module exists; the two "
+        "tables have drifted apart."
+    )
+
+
+def test_the_performance_gate_is_opt_in_and_says_so() -> None:
+    """It is single-machine and not continuously enforced, and must not imply it.
+
+    GOVERNANCE.md 8.0's failure class is a discipline believed mechanical but
+    only conventional. A budget gate that cannot run on CI's machine, presented
+    as enforcement, would be exactly that.
+    """
+    script = REPO_ROOT / "scripts" / "check_performance_budgets.py"
+    text = script.read_text(encoding="utf-8")
+
+    assert "OPT-IN AND SINGLE-MACHINE" in text
+    assert "NOT CONTINUOUSLY ENFORCED" in text
 
 
 def test_unprobed_gates_are_declared_with_a_reason() -> None:
