@@ -140,6 +140,11 @@ jobs:
       # enforces two different things, and the weaker one is the one that passes.
       - name: Assert every gate is invoked identically everywhere
         run: uv run python scripts/check_gate_parity.py
+      # A document nobody can reach and a reference resolving to nothing are the
+      # same defect: a claim that looks present and is not. Both were previously
+      # caught only by hand.
+      - name: Assert documentation integrity
+        run: uv run python scripts/check_doc_integrity.py
 
   test:
     name: 5. pytest

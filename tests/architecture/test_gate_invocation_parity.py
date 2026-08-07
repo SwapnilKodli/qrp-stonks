@@ -196,3 +196,71 @@ def test_gate_names_are_derived_from_shape_not_truncation() -> None:
     assert gate_name(("uv", "run", "pytest", "--cov=qrp")) == "pytest"
     assert gate_name(("uv", "run", "ruff", "check", ".")) == "ruff check"
     assert gate_name(("uv", "sync", "--locked")) == "uv sync"
+
+
+# --- the emptiness guard, and main() ----------------------------------------
+#
+# M-DOC.1 added a prose paragraph between CLAUDE.md's `## Commands` heading and
+# its code fence. The extractor's pattern required the fence to follow the
+# heading immediately, so it silently returned NOTHING -- and check_gate_parity
+# reported "0 undeclared" having compared an empty list. The defect this script
+# exists to catch, inside the script itself.
+
+
+def test_main_runs_to_completion_against_the_real_sites() -> None:
+    """The whole flow: extract, compare, classify, report."""
+    from check_gate_parity import main
+
+    assert main() == 0
+
+
+def test_main_refuses_when_an_extractor_returns_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Guard the guard, observed firing.
+
+    A parity check comparing an empty list reports OK having checked nothing.
+    That must be a refusal, not a pass.
+
+    Args:
+        monkeypatch: Restores the extractor.
+    """
+    import check_gate_parity
+
+    monkeypatch.setattr(check_gate_parity, "claude_md_commands", list)
+
+    assert check_gate_parity.main() == 2
+
+
+def test_the_extractor_tolerates_prose_before_the_code_fence() -> None:
+    """The exact regression. CLAUDE.md now carries a paragraph there."""
+    from check_gate_parity import claude_md_commands
+
+    commands = claude_md_commands()
+
+    assert len(commands) > 15, (
+        "the CLAUDE.md extractor returned almost nothing. A prose paragraph "
+        "between the heading and the fence silently emptied it once already."
+    )
+    assert any("--cov=scripts" in " ".join(c) for c in commands), (
+        "the documented pytest command lost its coverage flags"
+    )
+
+
+def test_a_missing_site_is_reported_rather_than_skipped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A parity check that silently skips a site reports parity it never established.
+
+    Args:
+        monkeypatch: Redirects one site to a path that does not exist.
+    """
+    from pathlib import Path
+
+    import check_gate_parity
+
+    monkeypatch.setattr(
+        check_gate_parity, "CLAUDE_MD", Path("does_not_exist_9f3a2b.md")
+    )
+
+    assert check_gate_parity.main() == 2

@@ -352,6 +352,16 @@ CRITICAL_PATHS = (
         "M-PERF.1: variance derivation and the environment-mismatch refusal",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-DOC.1. The four audits are what is pinned. A miswritten extractor here
+    # reports a clean sweep of an empty set -- which is how the orphaned page
+    # survived a --strict build in the first place, and how this very script
+    # briefly reported OK while extracting zero commands from CLAUDE.md.
+    CriticalPath(
+        "scripts/check_doc_integrity.py",
+        72.0,
+        "M-DOC.1: orphan, dead-reference, cross-link and status audits",
+        measured_under=COVERAGE_INVOCATION,
+    ),
 )
 
 

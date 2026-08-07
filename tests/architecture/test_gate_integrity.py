@@ -90,6 +90,7 @@ STANDING_GATES = (
     StandingGate("4d", "tier gating", "scripts/check_tier_gating.py"),
     StandingGate("4e", "critical-path coverage floors", "check_critical_coverage.py"),
     StandingGate("4g", "gate invocation parity", "check_gate_parity.py"),
+    StandingGate("4h", "documentation integrity", "check_doc_integrity.py"),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
@@ -596,6 +597,21 @@ def test_the_performance_gate_is_opt_in_and_says_so() -> None:
 
     assert "OPT-IN AND SINGLE-MACHINE" in text
     assert "NOT CONTINUOUSLY ENFORCED" in text
+
+
+def test_documentation_integrity_is_probed_for_firing() -> None:
+    """Gate 4h: nothing orphaned, no dead reference, no broken ADR link.
+
+    Two documentation defects were caught by hand and none by a gate. Registered
+    so the probe module cannot be deleted silently.
+    """
+    probe = REPO_ROOT / "tests" / "architecture" / "test_doc_integrity.py"
+    assert probe.exists(), (
+        "the documentation-integrity probe has been deleted. An orphaned page "
+        "and a dangling reference both look present and are not."
+    )
+
+    assert "4h" not in UNPROBED_GATES
 
 
 def test_unprobed_gates_are_declared_with_a_reason() -> None:

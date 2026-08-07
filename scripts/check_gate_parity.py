@@ -29,14 +29,23 @@ That is the ``UNPROBED_GATES`` idiom from the gate-integrity meta-test: the gap
 is stated rather than implied absent, so a new divergence has to be argued for
 rather than merely arriving.
 
-What it does NOT do
--------------------
+`CLAUDE.md` is checked, not merely reported
+-------------------------------------------
 
-It does not check that `CLAUDE.md`'s Commands block matches — it *reports* the
-divergence. `CLAUDE.md` is a human quick-reference, not an enforcement site, and
-editing it belongs to the documentation milestone. Its divergences are printed on
-every run so they cannot be forgotten, and the two that matter are recorded in
-:data:`DECLARED_DIFFERENCES`.
+It used to be reported. M-GATE.3 found four commands there weaker than CI's and
+printed them every run; nothing closed them, which is `governance.md` §8.1's
+definition of not-enforcement. M-DOC.1 corrected all four **in the strengthening
+direction** — the documentation now matches CI — and an undeclared divergence
+here fails like any other.
+
+The direction matters and is not symmetric: a documented command weaker than the
+enforced one is how a developer is green locally and red in CI, and it is why a
+coverage floor that could not pass in CI went unexercised for two milestones.
+**Never reconcile by trimming a CI flag.** That is weakening a gate, Tier 4.
+
+One declared variant remains: `CLAUDE.md` documents the full `uv sync --locked`
+alongside CI's `--no-install-project` form, because work needing the Rust
+extension requires it. It does *more* than CI's, not less.
 
 Usage:
     uv run python scripts/check_gate_parity.py
@@ -114,29 +123,13 @@ DECLARED_DIFFERENCES: Final[dict[tuple[str, str], str]] = {
         "harness runs a local debug `maturin build`, already recorded on the "
         "stage as weaker_than_ci and printed in every harness report."
     ),
-    ("pytest", "CLAUDE.md"): (
-        "CLAUDE.md documents `uv run pytest` with no coverage flags. That is a "
-        "REAL divergence and it is why the M-GATE.1 floor defect survived: a "
-        "developer following the Commands block never writes coverage.json and "
-        "therefore never runs the floors check. Recorded here rather than fixed "
-        "-- CLAUDE.md is a human quick-reference, and editing it belongs to the "
-        "documentation milestone."
-    ),
-    ("cargo clippy", "CLAUDE.md"): (
-        "CLAUDE.md omits `--all-features`, so the documented clippy invocation "
-        "is WEAKER than the one CI enforces. Same treatment and same owner as "
-        "the pytest divergence above."
-    ),
     ("uv sync", "CLAUDE.md"): (
-        "CLAUDE.md documents `uv sync` and `uv sync --no-install-project`; CI "
-        "runs both WITH `--locked`. Without it a developer's sync may re-resolve "
-        "the lockfile and end up on versions CI never saw -- which is the same "
-        "shape as the coverage-flag divergence, one tool over. Recorded here; "
-        "CLAUDE.md is owned by the documentation milestone."
-    ),
-    ("cargo test", "CLAUDE.md"): (
-        "CLAUDE.md omits `--all-features`, so the documented test invocation "
-        "covers less than CI's. Same treatment and same owner."
+        "CLAUDE.md documents BOTH sync forms and marks which the gates use. The "
+        "gate form is `--locked --no-install-project`, identical to CI and listed "
+        "first. The full `uv sync --locked` is the convenience variant for work "
+        "needing the Rust extension -- it does MORE than CI's, not less, which is "
+        "why it is a variant rather than a weakening. M-DOC.1 corrected the four "
+        "divergences that WERE weakenings; this is the one that was not."
     ),
 }
 
@@ -155,9 +148,16 @@ def _read(path: Path) -> str:
             site reports parity it did not establish.
     """
     if not path.exists():
+        # `relative_to` raises ValueError for a path outside the repository, and
+        # a check that crashes while REPORTING a missing site hides the site it
+        # just failed to read.
+        try:
+            named = path.relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            named = path.as_posix()
         raise FileNotFoundError(
-            f"{path.relative_to(REPO_ROOT).as_posix()} is missing; refusing to "
-            f"report parity across sites one of which was not read."
+            f"{named} is missing; refusing to report parity across sites one of "
+            f"which was not read."
         )
     return path.read_text(encoding="utf-8")
 
@@ -227,7 +227,13 @@ def claude_md_commands() -> list[tuple[str, ...]]:
         One token tuple per documented command, comments stripped.
     """
     text = _read(CLAUDE_MD)
-    match = re.search(r"## Commands\s*\n```bash\n(.*?)```", text, re.DOTALL)
+    # Prose may sit between the heading and the fence. The first version of this
+    # pattern required the fence to follow the heading immediately; when a
+    # paragraph was added between them it silently extracted NOTHING, and the
+    # parity check reported "0 undeclared" while comparing an empty list. That is
+    # the exact defect class this script exists to catch, inside the script
+    # itself. Hence the emptiness guard in main().
+    match = re.search(r"## Commands\b.*?```bash\n(.*?)```", text, re.DOTALL)
     if match is None:
         return []
     commands: list[tuple[str, ...]] = []
@@ -378,6 +384,27 @@ def main() -> int:
         documentation = documentation_differences()
     except FileNotFoundError as exc:
         sys.stderr.write(f"check_gate_parity: {exc}\n")
+        return 2
+
+    # Guard the guard. An extractor returning nothing makes every comparison
+    # below vacuous, and the run reports OK having checked nothing — the defect
+    # class this script exists to catch. It happened: a prose paragraph added
+    # between CLAUDE.md's heading and its code fence silently emptied the
+    # documentation extractor, and the check went green.
+    extracted = (
+        len(ci_run_commands()),
+        len(harness_stages()),
+        len(claude_md_commands()),
+    )
+    if min(extracted) == 0:
+        sys.stderr.write(
+            "\ncheck_gate_parity: AN EXTRACTOR RETURNED NOTHING.\n\n"
+            f"  CI commands:        {extracted[0]}\n"
+            f"  harness stages:     {extracted[1]}\n"
+            f"  CLAUDE.md commands: {extracted[2]}\n\n"
+            "  A parity check comparing an empty list reports OK having checked\n"
+            "  nothing. Refusing rather than passing vacuously.\n"
+        )
         return 2
 
     every = harness + documentation

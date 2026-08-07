@@ -90,29 +90,65 @@ a new divergence has to be argued for rather than merely arriving.
 | `cargo clippy` | `CLAUDE.md` | Documented without `--all-features`. |
 | `cargo test` | `CLAUDE.md` | Documented without `--all-features`. |
 
-## `CLAUDE.md` diverges from CI in four places, and one of them explains the bug
+## `CLAUDE.md` diverged from CI in four places — corrected at M-DOC.1
 
-`CLAUDE.md`'s Commands block is what a developer or agent actually types. It is
-**not** an enforcement site, and editing it belongs to the documentation
-milestone — but the divergences are printed on every parity run because they are
-not cosmetic:
+M-GATE.3 found four commands in the Commands block weaker than the ones CI
+enforces, and **printed them every run without closing them**, which is
+`governance.md` §8.1's definition of not-enforcement. M-DOC.1 corrected all four
+**in the strengthening direction**.
 
-| | `CLAUDE.md` says | CI runs |
+| | was | now |
 |---|---|---|
-| tests | `uv run pytest` | `uv run pytest --cov=qrp --cov=scripts --cov-branch --cov-report=json:coverage.json` |
+| tests | `uv run pytest` | `pytest --cov=qrp --cov=scripts --cov-branch --cov-report=json:coverage.json` |
 | sync | `uv sync` | `uv sync --locked --no-install-project` |
-| clippy | `cargo clippy --all-targets -- -D warnings` | `cargo clippy --all-targets --all-features -- -D warnings` |
+| clippy | `cargo clippy --all-targets -- -D warnings` | `+ --all-features` |
 | cargo test | `cargo test` | `cargo test --all-features` |
 
-**The first row is the root cause of the original defect.** Anyone following the
-Commands block runs `pytest` with no coverage flags, never writes
-`coverage.json`, and therefore **never runs the floors check at all**. The floor
+**The first row was the root cause of the M-GATE.1 floor defect.** Anyone
+following the Commands block ran `pytest` with no coverage flags, never wrote
+`coverage.json`, and therefore **never ran the floors check at all** — so a floor
 that could not pass in CI was never exercised locally either.
 
-The clippy and `--all-features` rows are the same shape: the documented command
-is *weaker* than the enforced one, so a developer can be green locally and red in
-CI. The `--locked` omission means a developer's sync may re-resolve the lockfile
-onto versions CI never saw.
+!!! danger "The direction is not symmetric"
+    Never reconcile by trimming a CI flag. A documented command weaker than the
+    enforced one means a developer is green locally and red in CI; weakening CI
+    to match is Tier 4 under `governance.md` §8.10 and is never available.
+
+One declared variant remains: `CLAUDE.md` documents the full `uv sync --locked`
+alongside CI's `--no-install-project` form, because work needing the Rust
+extension requires it. It does *more* than CI's, not less.
+
+## Documentation integrity
+
+`scripts/check_doc_integrity.py` runs four audits, each stating its method rather
+than asserting a result.
+
+| Audit | Method | Result |
+|---|---|---|
+| **Orphans** | Parse the nav's `path.md` values, glob `docs/`, compare both directions | 43 docs, all listed |
+| **Dead references** | Regex over *inline-code spans only* in the constitutions, `CLAUDE.md` and every ADR; suffix matching so `filings/client.py` resolves | 78 paths, all resolve |
+| **ADR cross-links** | Index against disk both ways, reserved numbers, next-free claim | 21 ADRs consistent |
+| **Status agreement** | Each ADR's own header against the index — **the ADR wins** (§8.7) | no disagreements |
+
+Two documentation defects were previously caught by hand and none by a gate:
+`docs/strategy_framework.md` shipped orphaned from the nav at M5.1 — `mkdocs
+--strict` reports an unlisted page only at INFO level — and a coverage comment
+claimed four floors were pinned when three were.
+
+### Declared absences
+
+Some cited paths are legitimately not on disk and are declared with reasons
+rather than silently skipped: `ARCHITECTURE.md`'s forward-looking
+`evaluation/ports.py` and siblings for packages still empty at P12, the
+`NNNN-title.md` filename template, and `qrp/core/ports.py` which became a package
+at M1.1.
+
+**Three are real gaps, not false positives.** `CONTRIBUTING.md` cites
+`.github/pull_request_template.md`, `examples/model_card.md` and
+`examples/preregistration.md`; none exists and `examples/` is empty. They are
+declared so the audit stays green on everything else, and reported here because
+closing them means either editing a constitution or authoring new documentation —
+neither of which was M-DOC.1's to do.
 
 ## The standing rule on correcting a wrongly-measured floor
 
