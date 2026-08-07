@@ -90,5 +90,6 @@ nav:
   - Gate invocation parity: gate_parity.md
   - Performance budgets: performance.md
   - The dormant guards: dormant_guards.md
+  - The database substrate: database.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

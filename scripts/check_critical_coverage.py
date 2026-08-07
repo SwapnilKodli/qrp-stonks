@@ -362,6 +362,17 @@ CRITICAL_PATHS = (
         "M-DOC.1: orphan, dead-reference, cross-link and status audits",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M3.0. The four refusals the runner's correctness rests on -- discovery,
+    # vacuity, gap and checksum -- are pure and exercised offline, so they are
+    # covered on every run. The uncovered remainder is the apply path and main(),
+    # which need a live Postgres; those tests skip when Docker is down, and
+    # pinning them would make the floor depend on whether a daemon was running.
+    CriticalPath(
+        "scripts/migrate.py",
+        55.0,
+        "M3.0: migration discovery, gap refusal, vacuity refusal and checksums",
+        measured_under=COVERAGE_INVOCATION,
+    ),
 )
 
 

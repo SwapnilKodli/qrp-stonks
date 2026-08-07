@@ -260,6 +260,26 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
     ),
     Stage(
+        "10a",
+        "build the PG17 image with AGE and pgvector",
+        ("docker", "build", "-t", "qrp-postgres:17.2-age-pgvector", "docker/postgres"),
+        "10. postgres migrations",
+        needs_docker=True,
+    ),
+    Stage(
+        "10b",
+        "apply the migrations",
+        ("uv", "run", "python", "scripts/migrate.py"),
+        "10. postgres migrations",
+        needs_docker=True,
+        weaker_than_ci=(
+            "this stage needs QRP_POSTGRES_DSN pointing at a running instance; "
+            "without it the runner exits 2 rather than applying anything, which "
+            "is the refusal working -- a migration run against the wrong database "
+            "is not recoverable by re-running it"
+        ),
+    ),
+    Stage(
         "docs",
         "mkdocs --strict",
         ("uv", "run", "mkdocs", "build", "--strict"),

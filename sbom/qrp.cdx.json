@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:48d45e82-c4cd-8e3f-3111-7a8fecabe0e7",
+  "serialNumber": "urn:uuid:86d802ee-39fd-f766-02c1-38d490a849df",
   "version": 1,
   "metadata": {
     "component": {
@@ -436,6 +436,18 @@
       "name": "protobuf",
       "version": "6.33.6",
       "purl": "pkg:pypi/protobuf@6.33.6"
+    },
+    {
+      "type": "library",
+      "name": "psycopg",
+      "version": "3.3.4",
+      "purl": "pkg:pypi/psycopg@3.3.4"
+    },
+    {
+      "type": "library",
+      "name": "psycopg-binary",
+      "version": "3.3.4",
+      "purl": "pkg:pypi/psycopg-binary@3.3.4"
     },
     {
       "type": "library",

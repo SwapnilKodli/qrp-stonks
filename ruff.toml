@@ -92,6 +92,17 @@ max-complexity = 10
 # file. S607 is not carved out for the same reason as the tier gate: `uv` is
 # resolved from PATH deliberately.
 "scripts/check_performance_budgets.py" = ["S603", "S607"]
+# The migration runner interpolates ONE identifier -- the ledger table name, a
+# module constant -- into two statements, because SQL does not parameterise
+# identifiers. Every VALUE is bound with %s placeholders and nothing reaches the
+# statement from user input or from the database. S608's injection concern does
+# not apply. ADR-0012 rejected a SQL toolkit, so there is no query builder to
+# delegate the quoting to, which is the point rather than an oversight.
+"scripts/migrate.py" = ["S608"]
+# The migration suite reads the ledger back through the same interpolated
+# identifier the runner uses, for the same reason: SQL does not parameterise
+# table names, and ADR-0012 rejected the toolkit that would quote one.
+"tests/database/test_migrations.py" = ["S608"]
 # The cross-process determinism check (ROADMAP.md P4.1) re-computes a feature in
 # a fresh interpreter to prove no per-process state leaks into a value. The
 # executable is `sys.executable` and the script is a literal in this file, so

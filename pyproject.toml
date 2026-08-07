@@ -40,6 +40,21 @@ dependencies = [
     # package's transitive closure.
     "scikit-learn>=1.5",
     "scipy>=1.14",
+    # ROADMAP.md M3.0 — the Postgres driver, ratified by ADR-0012.
+    # Decided by a measurement, not a preference: qrp/core/ports contains ZERO
+    # `async def`, so asyncpg would mean a permanent concurrency bridge for a
+    # synchronous port surface. No SQL toolkit: migrations are versioned SQL
+    # scripts applied by a small deterministic runner.
+    # RIDER (ADR-0022): psycopg 3's CORE IS LGPL-3.0.
+    #
+    # The `binary` extra is required, not chosen. The pure-Python core links a
+    # SYSTEM libpq, which is absent on the developer host and not guaranteed on a
+    # CI runner, so `import psycopg` fails outright without it. The extra ships a
+    # prebuilt libpq (PostgreSQL License, permissive) alongside the same LGPL-3.0
+    # core -- it is how the ratified driver is obtained on a machine without
+    # libpq, not a different driver. No pool extra: ADR-0012 rejected a toolkit
+    # and one test's connection is not a pool.
+    "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]

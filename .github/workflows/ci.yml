@@ -234,6 +234,26 @@ jobs:
       - name: Enforce performance budgets
         run: uv run python scripts/check_performance_budgets.py
 
+  # ROADMAP.md M3.0. Container-dependent by nature: it builds the ADR-0017 image
+  # and applies migrations against it. The migration TESTS skip loudly when
+  # QRP_POSTGRES_DSN is unset, matching the MinIO and Redpanda suites -- a
+  # container-dependent test that flakes is a defect, not something to paper over.
+  migrations:
+    name: 10. postgres migrations
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Build the PG17 image with AGE and pgvector
+        run: docker build -t qrp-postgres:17.2-age-pgvector docker/postgres
+      - name: Apply the migrations
+        run: uv run python scripts/migrate.py
+
   rust:
     name: 6. cargo fmt + clippy + test
     runs-on: ubuntu-latest

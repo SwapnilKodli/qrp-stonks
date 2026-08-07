@@ -168,11 +168,19 @@ def test_the_total_includes_every_stage_that_ran() -> None:
 # --- container stages are declared, not discovered ---------------------------
 
 
-def test_exactly_the_container_stage_declares_a_docker_dependency() -> None:
-    """A stage needing Docker must say so, or it fails confusingly when it is down."""
+def test_exactly_the_container_stages_declare_a_docker_dependency() -> None:
+    """A stage needing Docker must say so, or it fails confusingly when it is down.
+
+    Pinned as a set rather than a count: a stage that quietly acquires a Docker
+    dependency without declaring one skips for the wrong reason, and a skip that
+    reads as a pass is the failure this harness exists to prevent.
+    """
     needing = {stage.stage_id for stage in STAGES if stage.needs_docker}
 
-    assert needing == {"containers"}
+    assert needing == {"containers", "10a", "10b"}, (
+        f"the Docker-dependent stage set changed to {sorted(needing)}. Each entry "
+        f"skips loudly when the daemon is down; an undeclared one fails instead."
+    )
 
 
 def test_the_maturin_stage_records_that_it_is_weaker_than_ci() -> None:

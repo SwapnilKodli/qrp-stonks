@@ -16,7 +16,12 @@ name: qrp
 services:
   # System of record — entities, orders, experiments, audit (ARCHITECTURE.md 6.1).
   postgres:
-    image: postgres:17.2-bookworm
+    # ADR-0017: custom PG17 image carrying Apache AGE and pgvector as PGDG apt
+    # packages. AGE is installed for Cypher exploration and is NOT load-bearing --
+    # the graph projection is SQL, measured ~40x faster.
+    build:
+      context: docker/postgres
+    image: qrp-postgres:17.2-age-pgvector
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required; copy .env.example to .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required; copy .env.example to .env}
