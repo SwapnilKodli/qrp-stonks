@@ -160,6 +160,10 @@ jobs:
       # hostile input, and forbid an unguarded repo-relative path computation.
       - name: Assert every gate reports rather than crashes
         run: uv run pytest tests/architecture/test_failure_paths.py tests/architecture/test_relative_path_fallbacks.py -q
+      # A probe whose assertion is decided by its own construction reports on
+      # nothing -- and can report a finding that is not there.
+      - name: Assert no probe is unfailable
+        run: uv run pytest tests/architecture/test_unfailable_probes.py tests/architecture/test_self_defeating_assertions.py -q
 
   test:
     name: 5. pytest

@@ -6,12 +6,13 @@ to the Founder; three have since been ratified.** ADR-0024 was filed later, by
 M6.1a, and is included because it blocks scheduled work. This document is the whole of what
 still needs a human signature.
 
-## Nine records await a signature
+## Ten records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
 | [0013](0013-leakage-guard-placement.md) | 3 | **P12** | The leakage guard's home, and accepting that the learning plane is outside its reach. |
 | [0024](0024-sizing-ownership-portfolio-vs-risk.md) | **4** | **M6.1b, half of P7.1** | Who owns fractional Kelly, hard position caps, ATR sizing and volatility targeting — `portfolio` (§4.9) or `risk` (§9.2)? A duplicated safety control that sizes wrong without raising. **`GOVERNANCE.md` §9 non-delegable.** |
+| [0028](0028-no-order-guard-discovery-mechanism.md) | **4** | **P7.1 activating strong rather than weak** | The no-order-bypasses-Risk guard discovers order paths by `if marker in path.read_text()`, so a docstring mentioning `RiskPort` satisfies the risk half. Defect #7's shape, inside a `GOVERNANCE.md` §9 red line. Vacuously safe today because the packages are empty; **that expires the moment P7.1 writes a module.** Sits with 0024, not behind it. |
 | [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled | Amend `ARCHITECTURE.md` §20: the projection is SQL, AGE is an exploration tool. **Filed by the 0012/0017 sitting; §20 and ADR-0017 disagree on the record until this is signed.** |
 | [0025](0025-boundary-files-scope-vs-tier.md) | 3 | nothing scheduled | `BOUNDARY_FILES` treats *any* edit to a constitution as Tier 3, so a Tier 2 dependency addition cannot record itself. **`tech_stack.md` §3.9 does not mention scipy, which the platform now ships.** |
 | [0026](0026-cold-clone-verification-harness.md) | **4** | nothing scheduled | Record discipline 8.5 as Enforced now a cold-clone harness exists? It passes, but reports one real failure and two gates absent from CI. |
@@ -20,8 +21,13 @@ still needs a human signature.
 | [0008](0008-port-protocol-adapter-split.md) | 3 | nothing | Ports in `core`, implementations in adapters, as the standing pattern. |
 | [0006](0006-configuration-code-data-split.md) | 3 | nothing | `qrp/config/` code vs root `config/` data. Already implemented. |
 
-**Two block scheduled work: 0013 (P12) and 0024 (M6.1b, and P7.1's pre-trade
-sizing row).** The other four block nothing and can wait without cost.
+**Three bear on scheduled work: 0013 (P12), 0024 (M6.1b and P7.1's pre-trade
+sizing row), and 0028 (the shape P7.1's risk guard takes when it activates).**
+The other five block nothing and can wait without cost.
+
+**0024 and 0028 should be taken together.** 0024 unblocks P7.1; 0028 decides
+whether the red-line guard P7.1 activates checks what it claims to. Signing the
+first without the second lets the guard go live weak, and it does so quietly.
 
 **0024 is the cheapest it will ever be to decide.** M6.1a was split so that no
 sizing code was written either way, which is why its reversal cost is nil today.

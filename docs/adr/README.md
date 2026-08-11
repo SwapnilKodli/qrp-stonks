@@ -79,10 +79,15 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0025](0025-boundary-files-scope-vs-tier.md) | `BOUNDARY_FILES` gates whole files; the tier model gates changes | 3 | **Proposed** | A Tier 2 dependency addition cannot record itself in `tech_stack.md`. Real consequence: §3.9 does not mention scipy |
 | [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row from Partial to Enforced | **4** | **Proposed** | A cold-clone harness now exists and passes, but reports one real failure and two gates CI does not run |
 | [0027](0027-network-guard-scope.md) | `refuse_network`'s stated bound is breached | **4** | **Proposed** | 3 transport-capable packages are locked and a raw socket escapes the fixture. Widen the guard, or amend §8.4 to state the narrower guarantee |
+| [0028](0028-no-order-guard-discovery-mechanism.md) | The no-order-bypasses-Risk guard discovers order paths by substring | **4** | **Proposed** | A docstring mentioning `RiskPort` satisfies the risk half. Activates at **P7.1**, which ADR-0024 unblocks — decide the mechanism before it goes live |
 
-**Nine records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
-0009, 0013, 0021, 0024, 0025, 0026, 0027. None was ratified by its author, and no agent may ratify
-a Tier 3–4 record.
+**Ten records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
+0009, 0013, 0021, 0024, 0025, 0026, 0027, 0028. None was ratified by its author, and no agent may
+ratify a Tier 3–4 record.
+
+**0028 was carried as a defect-map entry, not a record, until M-AUDIT.2.** It is
+the tenth because an unrecorded obligation is not a smaller one — it is one
+nothing surfaces at decision time.
 
 **Two now block scheduled work.** 0024 gates M6.1b and half of P7.1: the same
 sizing control — fractional Kelly, hard caps, ATR sizing, volatility targeting —
@@ -113,7 +118,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
 reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0028**.
+the repository layout, which is 0004. The next free number is **0029**.
 
 ## Open / proposed, not yet authored
 

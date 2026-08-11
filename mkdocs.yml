@@ -74,6 +74,7 @@ nav:
       - ADR-0025 Boundary files vs tier scope: adr/0025-boundary-files-scope-vs-tier.md
       - ADR-0026 Cold-clone verification harness: adr/0026-cold-clone-verification-harness.md
       - ADR-0027 Network guard scope: adr/0027-network-guard-scope.md
+      - ADR-0028 No-order guard discovery: adr/0028-no-order-guard-discovery-mechanism.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
@@ -90,6 +91,7 @@ nav:
   - Gate invocation parity: gate_parity.md
   - Gate coverage completeness: gate_coverage.md
   - Failure-path hardening: failure_paths.md
+  - Probes that cannot fail: unfailable_probes.md
   - Performance budgets: performance.md
   - The dormant guards: dormant_guards.md
   - The defect regression map: defect_regression_map.md

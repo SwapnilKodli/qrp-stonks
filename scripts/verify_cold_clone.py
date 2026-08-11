@@ -186,6 +186,19 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4l",
+        "unfailable probes",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_unfailable_probes.py",
+            "tests/architecture/test_self_defeating_assertions.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (

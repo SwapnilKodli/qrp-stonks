@@ -103,6 +103,10 @@ STANDING_GATES = (
     # defect there survives every green run. The `relative_to` class reached
     # FOUR occurrences before this made it mechanical.
     StandingGate("4k", "failure-path hardening", "tests/architecture/test_failure"),
+    # An unfailable probe does not merely miss defects -- two of them nearly
+    # MANUFACTURED findings at M-GATE.6. Class A covers one sub-case; this
+    # covers the phantom patch and the self-substitution.
+    StandingGate("4l", "unfailable probes", "tests/architecture/test_unfailable"),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

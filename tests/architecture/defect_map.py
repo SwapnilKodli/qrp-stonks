@@ -489,9 +489,13 @@ DEFECTS: Final[tuple[Defect, ...]] = (
         "source text; 'ExecutionPort' in a comment would match",
         "characterising the discovery mechanism (8.7)",
         Bucket.GAP_EXPENSIVE,
-        "NOT FIXED AND NOT FIXABLE HERE. Changing how a guard discovers "
-        "violations changes what it asserts, which is Tier 4 under 8.10. "
-        "Recorded in docs/dormant_guards.md and in the guard's own docstring.",
+        "NOT FIXED, and now FILED. Changing how a guard discovers violations "
+        "changes what it asserts, which is Tier 4 under 8.10, so M-AUDIT.2 "
+        "authored docs/adr/0028-no-order-guard-discovery-mechanism.md as "
+        "Proposed rather than fixing it. Three options are stated with no "
+        "recommendation. The deadline is P7.1, which ADR-0024 unblocks: the "
+        "guard is vacuously safe only while the packages are empty. Also "
+        "recorded in docs/dormant_guards.md and the guard's own docstring.",
         _X,
     ),
     Defect(
@@ -550,9 +554,14 @@ DEFECTS: Final[tuple[Defect, ...]] = (
         "which is UNDEFINED in cp1252; observed raising UnicodeDecodeError when "
         "errors='replace' is removed. A first version emitted a box-drawing "
         "character instead and passed against the reintroduced defect, because "
-        "cp1252 decodes it to mojibake without raising. The RENDERING half — the "
-        "stdout reconfigure — remains unasserted: it depends on the console's "
-        "encoding, which pytest replaces.",
+        "cp1252 decodes it to mojibake without raising. The RENDERING half is "
+        "CLOSED by M-GATE.6: the stdout reconfigure was extracted as "
+        "verify_cold_clone.force_utf8_stdout(), which pytest could not reach "
+        "while it was inline, and "
+        "tests/architecture/test_failure_paths.py::"
+        "test_force_utf8_stdout_makes_the_report_survivable builds a real "
+        "cp1252 TextIOWrapper, asserts a box-drawing character raises on it "
+        "unaided, then asserts it does not after the call.",
         _X,
     ),
     Defect(
@@ -575,6 +584,51 @@ DEFECTS: Final[tuple[Defect, ...]] = (
         Bucket.COVERED,
         "tests/architecture/test_cold_clone_harness.py::"
         "test_exactly_the_container_stages_declare_a_docker_dependency",
+        _X,
+    ),
+    Defect(
+        46,
+        "a patch onto an attribute the module does not define: "
+        "setattr(mod, 'COVERAGE_JSON', ...) when the name is DEFAULT_REPORT, and "
+        "'UV_LOCK' when it is PYTHON_LOCK; the gate then ran against the real files",
+        "noticing two 'wrong verdict' findings were too convenient (8.3)",
+        Bucket.COVERED,
+        "tests/architecture/test_unfailable_probes.py::"
+        "test_rule_one_catches_the_phantom_patch. setattr on a MISSING name "
+        "silently succeeds, so the probe reported on nothing -- and these did not "
+        "merely miss a defect, they MANUFACTURED two. Three negative controls "
+        "keep the rule narrow: the real attribute, setattr on an object rather "
+        "than a module, and monkeypatch.setattr, which already raises.",
+        _X,
+    ),
+    Defect(
+        47,
+        "an assertion that its own substitution took effect: "
+        "assert '\\|' in row.replace('|', '\\|'), which tests str.replace",
+        "re-reading an assertion that could not fail",
+        Bucket.COVERED,
+        "tests/architecture/test_unfailable_probes.py::"
+        "test_rule_two_catches_the_self_substitution, with "
+        "tests/architecture/test_unfailable_probes.py::"
+        "test_rule_two_does_not_flag_a_different_needle as the control -- the "
+        "same shape with a needle that was NOT substituted in can genuinely fail.",
+        _X,
+    ),
+    Defect(
+        48,
+        "three unfailable probes rest on domain facts no static rule sees: "
+        "cp1252 decoding box-drawing bytes to mojibake without raising; "
+        "isinstance(x, str) under text=True; an import appearing in co_names as "
+        "its full dotted string",
+        "each caught by reading, after the fact",
+        Bucket.NOT_MECHANISABLE,
+        "MEASURED, not assumed: mypy --strict --warn-unreachable and "
+        "--enable-error-code redundant-expr were both run against a reproduction "
+        "of the isinstance shape and neither flagged it, because assert "
+        "isinstance is a narrowing construct mypy tolerates by design. The "
+        "general catch is mutation testing, priced at M-AUDIT.2: 4,784 covered "
+        "statements against a 163 s suite is ~217 hours naive. Priced and NOT "
+        "adopted; see docs/unfailable_probes.md.",
         _X,
     ),
 )
