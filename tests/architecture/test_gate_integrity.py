@@ -95,6 +95,10 @@ STANDING_GATES = (
     # cover the whole surface those contracts claim — the question M-AUDIT.1
     # showed was unasked, when inverting one delimiter left all 26 cases green.
     StandingGate("4i", "gate coverage completeness", "check_gate_coverage.py"),
+    # The tier gate demands an ADR when .importlinter CHANGES, and stops looking
+    # once the change is merged. This asserts the semantics themselves, every
+    # run -- a different guarantee, not a redundant one (M-GATE.5 §T5).
+    StandingGate("4j", "contract semantics pin", "check_contract_pin.py"),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

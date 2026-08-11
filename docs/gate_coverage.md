@@ -103,11 +103,97 @@ invocation it was measured under, as a **ratchet**: raising it is welcome,
 lowering it fails the gate. That keeps the honest number visible instead of
 letting a partial result read as a complete one.
 
-!!! warning "Gap, expensive — left open deliberately"
-    144 ordered pairs have no mutation case. Each is a distinct entry in a
-    contract's `forbidden_modules` list, and deleting one entry is a silent
-    weakening that the remaining cases would not catch. Closing this properly
-    needs a cheaper probe than a subprocess per edge — not 144 more subprocesses.
+!!! success "Closed by M-GATE.5 — with a different guarantee"
+    144 ordered pairs still have no mutation case, and that is now a deliberate
+    division rather than a gap. They are covered by the **semantic pin** below,
+    which catches the exact failure the missing cases would have — a deleted
+    `forbidden_modules` entry — at zero subprocess cost.
+
+## Two guarantees, and why they are never added together
+
+| | **Firing proof** (mutation case) | **Semantic pin** |
+|---|---|---|
+| Answers | would the gate *catch* a violation? | has the contract *changed*? |
+| Method | inject the edge, watch the named contract break | parse to canonical form, compare to a committed expectation |
+| Cost | ~1 s subprocess per case | none |
+| Catches a deleted `forbidden_modules` entry | **no** | **yes** |
+| Catches a contract that reports `KEPT` while enforcing nothing | **yes** | only if the file changed |
+| Ordered pairs covered | 28 / 172 | **172 / 172** |
+
+**Neither replaces the other**, and the two numbers are reported in separate
+columns by `check_gate_coverage.py`:
+
+```
+ordered pairs (172): 28 with a firing proof AND a pin, 144 with a pin only,
+                     0 with neither.
+```
+
+A pin reported as though it were a firing proof would be the
+naming-stands-for-the-thing failure a third time. The pin says the file has not
+moved; only a mutation case says the contract works.
+
+## The pin, and why it is validated rather than snapshotted
+
+!!! danger "A snapshot freezes whatever is there, including anything already wrong"
+    Taken in P0, a snapshot pin would have frozen the inverted `|`/`:` delimiter
+    as correct and reported green for the life of the project.
+
+So the pin is cross-validated against `ARCHITECTURE.md` §3.2 **before** it is
+trusted, and before `--update` writes anything. All **5** mechanically parseable
+`FORBIDDEN` arrows match a contract. §3.2's other **4** rules are quantified
+prose — *"domain layers import only `core`"* — and are **counted as unvalidated,
+not resolved into edges**. Inventing an interpretation of the architecture is the
+resolve-by-assumption failure `governance.md` §8.6 forbids.
+
+### Canonical form
+
+`tests/architecture/importlinter_pin.json`, produced by the **existing**
+`claim_surface.py` parser — a second parser would be two readings that can
+disagree, and detecting disagreement is the pin's whole job.
+
+Contracts are sorted by id and every declared list is sorted, so **presentation
+is invisible**. The one exception is layer *positions*: their order **is** the
+dependency direction, so it is preserved. Each position records `independent`,
+which is the `|`-versus-`:` bit the P0 defect turned on.
+
+### What justifies a pin update
+
+A contract change is Tier 3 (`governance.md` §4.2). The sequence is: land the
+ratified ADR, then re-pin deliberately with
+`uv run python scripts/check_contract_pin.py --update`. The update path
+re-runs cross-validation first and refuses on disagreement, so `--update` cannot
+be used to paper over a contract that has drifted from the architecture.
+
+### Observed firing, and observed *not* firing
+
+| Probe | Result |
+|---|---|
+| delete `qrp.risk` from contract 1's `forbidden_modules` | **fires** — *"no longer forbids qrp.risk … a silent weakening"* |
+| invert `strategies \| portfolio \| risk` | **fires** — *"is no longer INDEPENDENT (`\|` became `:`)"* |
+| add an `ignore_imports` exemption | **fires** — *"gained the exemption … a hole in the contract"* |
+| shuffle contracts, shuffle entries, reflow spacing | **silent**, hash byte-identical |
+
+The fourth matters as much as the first three. A pin that fires on cosmetic
+change gets updated reflexively, and a reflexively-updated pin protects nothing.
+
+## What this adds over the tier gate — measured, not assumed
+
+`.importlinter` is in `check_tier_gating.py`'s `BOUNDARY_FILES`, so that gate
+already demands a ratified Tier 3+ ADR for an edit. Three probes in a
+**disposable clone** established what it actually catches:
+
+| Scenario | Tier gate |
+|---|---|
+| weaken `.importlinter`, no ADR | **exit 1** — caught |
+| same weakening + a ratified Tier 3 ADR about *object-store geography* | `boundary change … is carried by ['docs/adr/0028-…']`, **exit 0** |
+| same weakening, one ordinary commit later | `no boundary path touched`, **exit 0**, contracts permissive at HEAD |
+
+The tier gate checks that *an* ADR accompanies the change — not that the record
+is **about** the boundary file. And it is diff-scoped against a base ref, so once
+a weakening is merged it never looks again.
+
+**The tier gate guards the transition; the pin guards the state.** They are
+complementary, and the pin is not redundant.
 
 ## Doc integrity and `mkdocs --strict`: the division of labour
 
@@ -145,7 +231,12 @@ reimplementing the tool. Both checks run in CI; neither is redundant.
 
 ## What this does not establish
 
-- **No CI run has ever executed.** Job 4i is wired and unproven, like the others.
-- **144 ordered pairs remain unprobed**, stated above rather than implied absent.
+- **No CI run has ever executed.** Jobs 4i and 4j are wired and unproven, like
+  the others.
+- **144 ordered pairs have no firing proof.** They are pin-protected, which is a
+  weaker and different guarantee — stated above rather than merged into one
+  number.
+- **4 of §3.2's 9 rules are unvalidated** against the contracts, because they are
+  quantified prose rather than drawn edges. Counted, not resolved.
 - The gate proves a case *exists and is collected*. That a case still **fails**
   under mutation is proved by the mutation suite itself, on every run.

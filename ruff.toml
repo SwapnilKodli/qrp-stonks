@@ -191,3 +191,17 @@ max-complexity = 10
 # the repository root goes on sys.path before the import, which is E402 by
 # construction. Same rationale as scripts/render_defect_map.py above.
 "scripts/check_gate_coverage.py" = ["E402"]
+# The contract pin parses .importlinter through tests/architecture/claim_surface,
+# which is the single parser this repository has for that file. Writing a second
+# one for scripts/ would mean two readings that can disagree -- and the pin's
+# whole purpose is to detect disagreement. The repository root therefore goes on
+# sys.path before the import, which is E402 by construction. Same rationale as
+# scripts/check_gate_coverage.py above.
+"scripts/check_contract_pin.py" = ["E402"]
+# The pin's presentation-independence probe shuffles contract blocks and list
+# entries to prove that reordering does NOT fire. The shuffle is seeded so the
+# probe is reproducible -- an unseeded one that passes today and fails next week
+# is worse than no probe. S311's cryptographic concern does not apply: nothing
+# here is a key, a token or a nonce, it is a deterministic reordering of a text
+# file in tmp_path.
+"tests/architecture/test_contract_pin.py" = ["S311"]

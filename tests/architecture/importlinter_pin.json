@@ -1,0 +1,374 @@
+{
+  "contracts": [
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [
+        "qrp.analytics",
+        "qrp.backtesting",
+        "qrp.config",
+        "qrp.dashboard",
+        "qrp.data",
+        "qrp.evaluation",
+        "qrp.execution",
+        "qrp.experiment_tracking",
+        "qrp.features",
+        "qrp.intelligence",
+        "qrp.knowledge",
+        "qrp.learning",
+        "qrp.live",
+        "qrp.ml",
+        "qrp.monitoring",
+        "qrp.optimization",
+        "qrp.paper",
+        "qrp.portfolio",
+        "qrp.reporting",
+        "qrp.research_memory",
+        "qrp.risk",
+        "qrp.strategies"
+      ],
+      "id": "1-core-imports-nothing-internal",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.core"
+      ],
+      "type": "forbidden"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [],
+      "id": "2-dependencies-point-inward",
+      "ignore_imports": [],
+      "positions": [
+        {
+          "independent": true,
+          "members": [
+            "qrp.live",
+            "qrp.paper"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.optimization"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.backtesting"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.execution"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.portfolio",
+            "qrp.risk",
+            "qrp.strategies"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.ml"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.features"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.data"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.config"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "qrp.core"
+          ]
+        }
+      ],
+      "sources": [],
+      "type": "layers"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [
+        "qrp.execution",
+        "qrp.risk"
+      ],
+      "id": "3-strategies-may-not-import-risk-or-execution",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.strategies"
+      ],
+      "type": "forbidden"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [
+        "qrp.config",
+        "qrp.dashboard",
+        "qrp.data",
+        "qrp.execution",
+        "qrp.experiment_tracking",
+        "qrp.knowledge.graph"
+      ],
+      "id": "4-domain-never-imports-an-adapter",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.portfolio",
+        "qrp.risk",
+        "qrp.strategies"
+      ],
+      "type": "forbidden"
+    },
+    {
+      "containers": [
+        "qrp"
+      ],
+      "exhaustive": true,
+      "forbidden": [],
+      "id": "5-no-circular-dependencies",
+      "ignore_imports": [],
+      "positions": [
+        {
+          "independent": true,
+          "members": [
+            "analytics",
+            "dashboard",
+            "monitoring",
+            "reporting"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "learning"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "evaluation"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "research_memory"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "live",
+            "paper"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "optimization"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "backtesting"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "execution"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "portfolio",
+            "risk",
+            "strategies"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "ml"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "experiment_tracking"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "features"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "intelligence",
+            "knowledge"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "data"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "config"
+          ]
+        },
+        {
+          "independent": true,
+          "members": [
+            "core"
+          ]
+        }
+      ],
+      "sources": [],
+      "type": "layers"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [],
+      "id": "6-risk-isolated-from-strategy-paths",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.portfolio",
+        "qrp.risk",
+        "qrp.strategies"
+      ],
+      "type": "independence"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [
+        "qrp.analytics",
+        "qrp.backtesting",
+        "qrp.config",
+        "qrp.dashboard",
+        "qrp.evaluation",
+        "qrp.execution",
+        "qrp.experiment_tracking",
+        "qrp.features",
+        "qrp.learning",
+        "qrp.live",
+        "qrp.ml",
+        "qrp.monitoring",
+        "qrp.optimization",
+        "qrp.paper",
+        "qrp.portfolio",
+        "qrp.reporting",
+        "qrp.research_memory",
+        "qrp.risk",
+        "qrp.strategies"
+      ],
+      "id": "7-intelligence-and-knowledge-import-only-core-and-data",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.intelligence",
+        "qrp.knowledge"
+      ],
+      "type": "forbidden"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [
+        "qrp.evaluation",
+        "qrp.learning",
+        "qrp.research_memory"
+      ],
+      "id": "8-production-must-not-depend-on-the-learning-plane",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.execution",
+        "qrp.live",
+        "qrp.paper",
+        "qrp.risk",
+        "qrp.strategies"
+      ],
+      "type": "forbidden"
+    },
+    {
+      "containers": [],
+      "exhaustive": false,
+      "forbidden": [
+        "qrp.analytics",
+        "qrp.backtesting",
+        "qrp.config",
+        "qrp.dashboard",
+        "qrp.data",
+        "qrp.execution",
+        "qrp.experiment_tracking",
+        "qrp.features",
+        "qrp.intelligence",
+        "qrp.knowledge",
+        "qrp.live",
+        "qrp.ml",
+        "qrp.monitoring",
+        "qrp.optimization",
+        "qrp.paper",
+        "qrp.portfolio",
+        "qrp.reporting",
+        "qrp.risk",
+        "qrp.strategies"
+      ],
+      "id": "9-learning-plane-imports-only-core-and-itself",
+      "ignore_imports": [],
+      "positions": [],
+      "sources": [
+        "qrp.evaluation",
+        "qrp.learning",
+        "qrp.research_memory"
+      ],
+      "type": "forbidden"
+    }
+  ],
+  "settings": {
+    "include_external_packages": [
+      "False"
+    ],
+    "root_packages": [
+      "qrp"
+    ]
+  }
+}

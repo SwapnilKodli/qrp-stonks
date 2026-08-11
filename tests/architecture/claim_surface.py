@@ -31,6 +31,8 @@ So the surface comes from two places, both of which are `BOUNDARY_FILES` and are
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -101,6 +103,32 @@ class SiblingGroup:
 
 
 @dataclass(frozen=True, slots=True)
+class LayerPosition:
+    """One line of a ``layers`` contract, with its independence.
+
+    A position holds one or more packages. ``independent`` records which
+    delimiter joined them, and it is **the** semantic bit: ``|`` makes siblings
+    mutually unimportable, ``:`` permits them to import each other. Inverting it
+    is the P0 M0.1 defect, and it is invisible in any representation that keeps
+    only the member names.
+
+    import-linter refuses a mixed line ("Layer cannot have a mixture of
+    independent and non-independent elements"), so one flag per position is
+    complete rather than a simplification.
+
+    Attributes:
+        members: Packages at this position, **sorted** — order within a line
+            carries no meaning either way, so sorting is canonicalisation and
+            not information loss.
+        independent: True for ``|``. Single-member positions are True
+            vacuously and are recorded that way for a stable canonical form.
+    """
+
+    members: tuple[str, ...]
+    independent: bool
+
+
+@dataclass(frozen=True, slots=True)
 class Contract:
     """One import-linter contract, as declared.
 
@@ -111,6 +139,13 @@ class Contract:
         sources: ``source_modules`` (forbidden) or ``modules`` (independence).
         targets: ``forbidden_modules``; empty for the other kinds.
         groups: Sibling groups, for a layers contract.
+        positions: Every layer line in declared order — **order is semantic**
+            here, unlike everything else, because it *is* the dependency
+            direction.
+        containers: ``containers``, for a layers contract.
+        exhaustive: Whether an undeclared top-level package fails the build.
+        ignore_imports: Declared exemptions. Empty today; an addition is a
+            widening, which is exactly what a pin exists to catch.
     """
 
     contract_id: str
@@ -119,6 +154,10 @@ class Contract:
     sources: tuple[str, ...]
     targets: tuple[str, ...]
     groups: tuple[SiblingGroup, ...]
+    positions: tuple[LayerPosition, ...] = ()
+    containers: tuple[str, ...] = ()
+    exhaustive: bool = False
+    ignore_imports: tuple[str, ...] = ()
 
     def forbidden_pairs(self) -> tuple[tuple[str, str], ...]:
         """Return every ordered import this contract forbids outright.
@@ -180,12 +219,28 @@ def _values(block: str, key: str) -> tuple[str, ...]:
     Returns:
         One entry per line, in declared order.
     """
-    match = re.search(rf"^{key}\s*=\s*$", block, re.MULTILINE)
-    if match is None:
+    lines = block.splitlines()
+    header = re.compile(rf"^{key}\s*=\s*$")
+    start = next((i for i, line in enumerate(lines) if header.match(line)), None)
+    if start is None:
         return ()
 
+    # Line-indexed rather than offset-indexed. The original searched with
+    # `^key\s*=\s*$` and took `block[match.end():].splitlines()[1:]`, and when
+    # M-GATE.5's presentation probe first fired this looked like the culprit --
+    # `\s` matches a newline, so a greedy match could plausibly swallow the line
+    # break and the next line's indent, leaving `[1:]` to drop a real entry.
+    #
+    # It does not. Measured against four spacing variants (trailing spaces,
+    # padded `=`, tab indent), the two implementations agree exactly: `$` only
+    # matches before the newline, so backtracking lands `match.end()` there and
+    # the `[1:]` correctly drops an empty first element. The probe's own reflow
+    # helper was discarding entries, not the parser.
+    #
+    # This form is kept because it says what it does without depending on that
+    # backtracking argument, not because it fixed a defect. There was none.
     collected: list[str] = []
-    for line in block[match.end() :].splitlines()[1:]:
+    for line in lines[start + 1 :]:
         if not line.startswith((" ", "\t")) or not line.strip():
             break
         collected.append(line.strip())
@@ -253,9 +308,11 @@ def _contract(contract_id: str, block: str) -> Contract:
     """
     kind = _scalar(block, "type")
     groups: tuple[SiblingGroup, ...] = ()
+    positions: tuple[LayerPosition, ...] = ()
     sources: tuple[str, ...] = ()
 
     if kind == "layers":
+        positions = tuple(_position(layer) for layer in _values(block, "layers"))
         groups = tuple(
             SiblingGroup(contract_id, tuple(part.strip() for part in layer.split("|")))
             for layer in _values(block, "layers")
@@ -273,6 +330,27 @@ def _contract(contract_id: str, block: str) -> Contract:
         sources=sources,
         targets=_values(block, "forbidden_modules"),
         groups=groups,
+        positions=positions,
+        containers=_values(block, "containers"),
+        exhaustive=_scalar(block, "exhaustive").lower() in {"true", "yes", "1"},
+        ignore_imports=_values(block, "ignore_imports"),
+    )
+
+
+def _position(layer: str) -> LayerPosition:
+    """Parse one ``layers`` line into a canonical position.
+
+    Args:
+        layer: The line, e.g. ``qrp.strategies | qrp.portfolio | qrp.risk``.
+
+    Returns:
+        Its members and whether they are independent.
+    """
+    independent = "|" in layer or ":" not in layer
+    parts = layer.replace("|", ":").split(":")
+    return LayerPosition(
+        members=tuple(sorted(part.strip() for part in parts if part.strip())),
+        independent=independent,
     )
 
 
@@ -294,6 +372,79 @@ def sibling_groups() -> tuple[SiblingGroup, ...]:
             "the exact shape M-AUDIT.1 found in the mutation suite."
         )
     return groups
+
+
+def global_settings() -> dict[str, list[str]]:
+    """Parse the ``[importlinter]`` block.
+
+    ``root_packages`` decides what is analysed at all. Narrowing it to a
+    package that does not exist would leave every contract trivially KEPT while
+    the file still reads as nine enforced guarantees, so it belongs in the pin.
+
+    Returns:
+        Setting name to its values.
+    """
+    text = CONTRACTS.read_text(encoding="utf-8")
+    head = text.split("[importlinter:contract:", 1)[0]
+    settings: dict[str, list[str]] = {}
+    for key in ("root_packages", "root_package", "include_external_packages"):
+        values = _values(head, key)
+        if values:
+            settings[key] = sorted(values)
+        else:
+            scalar = _scalar(head, key)
+            if scalar:
+                settings[key] = [scalar]
+    return settings
+
+
+def canonical() -> str:
+    """Render the contract file's semantics in a presentation-free form.
+
+    **Order- and whitespace-independent by construction.** Contracts are sorted
+    by id and every declared list is sorted, so reordering the source file or
+    reflowing it produces byte-identical output. The one exception is
+    ``positions``: a layers contract's line order *is* the dependency direction,
+    so it is preserved.
+
+    That distinction is the whole design. A pin that fires on cosmetic change
+    gets updated reflexively, and a reflexively-updated pin protects nothing.
+
+    Returns:
+        Canonical JSON, stable across runs and platforms.
+    """
+    payload = {
+        "settings": global_settings(),
+        "contracts": [
+            {
+                "id": contract.contract_id,
+                "type": contract.kind,
+                "sources": sorted(contract.sources),
+                "forbidden": sorted(contract.targets),
+                "containers": sorted(contract.containers),
+                "exhaustive": contract.exhaustive,
+                "ignore_imports": sorted(contract.ignore_imports),
+                "positions": [
+                    {
+                        "members": list(position.members),
+                        "independent": position.independent,
+                    }
+                    for position in contract.positions
+                ],
+            }
+            for contract in sorted(contracts(), key=lambda c: c.contract_id)
+        ],
+    }
+    return json.dumps(payload, indent=2, sort_keys=True) + "\n"
+
+
+def canonical_hash() -> str:
+    """Return the canonical form's SHA-256.
+
+    Returns:
+        Hex digest.
+    """
+    return hashlib.sha256(canonical().encode("utf-8")).hexdigest()
 
 
 def declared_pairs() -> dict[tuple[str, str], tuple[str, ...]]:

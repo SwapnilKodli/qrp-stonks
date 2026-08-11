@@ -34,6 +34,7 @@ uv run python scripts/check_tier_gating.py
 uv run python scripts/check_gate_parity.py
 uv run python scripts/check_doc_integrity.py
 uv run python scripts/check_gate_coverage.py
+uv run python scripts/check_contract_pin.py
 uv run python scripts/generate_sbom.py --check
 uv run mkdocs build --strict
 cd rust && cargo fmt --all --check

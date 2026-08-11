@@ -385,6 +385,18 @@ CRITICAL_PATHS = (
         "M-GATE.4: claim-surface enumeration and the uncovered-element refusals",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-GATE.5. The semantic diff and the ORDERING inside main(): cross-validation
+    # runs before --update writes, so re-pinning cannot launder a contract file
+    # that has drifted from ARCHITECTURE.md 3.2. A pin taken over a drifted file
+    # freezes the drift and reports green for the life of the project, which is
+    # the exact trap this gate exists to avoid.
+    CriticalPath(
+        "scripts/check_contract_pin.py",
+        85.0,
+        "M-GATE.5: canonical semantic diff, cross-validation, and the "
+        "refuse-before-update ordering",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # M3.0. The four refusals the runner's correctness rests on -- discovery,
     # vacuity, gap and checksum -- are pure and exercised offline, so they are
     # covered on every run. The uncovered remainder is the apply path and main(),

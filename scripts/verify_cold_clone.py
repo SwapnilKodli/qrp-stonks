@@ -167,6 +167,12 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4j",
+        "contract semantics pin",
+        ("uv", "run", "python", "scripts/check_contract_pin.py"),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (

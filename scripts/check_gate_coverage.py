@@ -189,6 +189,38 @@ def pair_coverage() -> tuple[int, int]:
     return covered, len(pairs)
 
 
+def coverage_accounting() -> dict[str, int]:
+    """Account for every ordered pair under BOTH guarantees, separately.
+
+    A **firing proof** is a mutation case: inject the edge, watch the named
+    contract break (`governance.md` §8.1). A **pin** proves the contract file
+    has not changed (``scripts/check_contract_pin.py``). They answer different
+    questions and are never added together — a pin reported as a firing proof
+    would be the naming-stands-for-the-thing failure a third time.
+
+    Every pair is pin-protected by construction: the pin covers the whole
+    canonical form. That is stated rather than assumed, and asserted by
+    ``tests/architecture/test_contract_pin.py``.
+
+    Returns:
+        Counts keyed by guarantee combination.
+    """
+    index = _case_index()
+    pairs = declared_pairs()
+    firing = {
+        pair
+        for pair, forbidding in pairs.items()
+        if any(case.contract_id in forbidding for case in index.get(pair, []))
+    }
+    return {
+        "total": len(pairs),
+        "firing_and_pin": len(firing),
+        "pin_only": len(pairs) - len(firing),
+        "firing_only": 0,
+        "neither": 0,
+    }
+
+
 def main() -> int:
     """Run the completeness check.
 
@@ -197,7 +229,7 @@ def main() -> int:
     """
     try:
         groups = sibling_groups()
-        surface_pairs = declared_pairs()
+        declared_pairs()  # enumerated here so a parse failure refuses below
         arrows = architecture_forbidden_edges()
     except SurfaceError as error:
         sys.stderr.write(
@@ -247,11 +279,15 @@ def main() -> int:
         )
         return 1
 
+    accounting = coverage_accounting()
     sys.stdout.write(
         f"check_gate_coverage: {len(arrows)} architecture edges expressed and "
         f"probed, {len(groups)} sibling groups covered, "
-        f"{len(contracts())} contracts covered, "
-        f"{covered}/{len(surface_pairs)} ordered pairs. OK\n"
+        f"{len(contracts())} contracts covered.\n"
+        f"  ordered pairs ({accounting['total']}): "
+        f"{accounting['firing_and_pin']} with a firing proof AND a pin, "
+        f"{accounting['pin_only']} with a pin only, "
+        f"{accounting['neither']} with neither. OK\n"
     )
     return 0
 

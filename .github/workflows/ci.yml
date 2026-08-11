@@ -150,6 +150,11 @@ jobs:
       # two contracts silently stopped enforcing.
       - name: Assert the mutation gate covers the whole claim surface
         run: uv run python scripts/check_gate_coverage.py
+      # The tier gate guards the TRANSITION, and only against the base ref. Once
+      # a weakening is merged it reports "no boundary path touched" forever.
+      # This guards the state, on every run.
+      - name: Assert the contract semantics match the validated pin
+        run: uv run python scripts/check_contract_pin.py
 
   test:
     name: 5. pytest
