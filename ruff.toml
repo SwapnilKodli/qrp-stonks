@@ -184,3 +184,10 @@ max-complexity = 10
 # `EXEMPT` and `relax`. Renaming the field to satisfy the rule would make the
 # checker's vocabulary worse to silence a false positive.
 "tests/architecture/test_self_defeating_assertions.py" = ["S105"]
+# The gate-coverage check enumerates its claim surface from ARCHITECTURE.md and
+# .importlinter, and reads MUTATION_CASES from the mutation suite to ask what is
+# covered. Deriving the surface from the tests instead would be circular -- it
+# would have reported the delimiter gap M-AUDIT.1 found as fully covered -- so
+# the repository root goes on sys.path before the import, which is E402 by
+# construction. Same rationale as scripts/render_defect_map.py above.
+"scripts/check_gate_coverage.py" = ["E402"]

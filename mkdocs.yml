@@ -88,6 +88,7 @@ nav:
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md
+  - Gate coverage completeness: gate_coverage.md
   - Performance budgets: performance.md
   - The dormant guards: dormant_guards.md
   - The defect regression map: defect_regression_map.md

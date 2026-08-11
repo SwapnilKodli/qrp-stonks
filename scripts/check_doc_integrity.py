@@ -111,6 +111,15 @@ _PATH_IN_CODE_SPAN: Final = re.compile(r"`([A-Za-z0-9_./-]+\.(?:py|md|toml|yml|y
 _ADR_REFERENCE: Final = re.compile(r"ADR-(\d{4})")
 _NAV_ENTRY: Final = re.compile(r":\s*([A-Za-z0-9_/-]+\.md)\s*$", re.MULTILINE)
 _ADR_BASENAME: Final = re.compile(r"^(\d{4})-[a-z0-9-]+\.md$")
+#: An inline Markdown link, `[text](target)`. Deliberately separate from
+#: _PATH_IN_CODE_SPAN: a link is a location and must resolve where it points,
+#: while a code span is prose naming a path and is matched more leniently.
+_MARKDOWN_LINK: Final = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+#: A fenced code block, and an inline code span. Stripped before link extraction
+#: -- see :func:`_without_code`. The inline pattern takes the longest run of
+#: backticks first so a ``double`` span is not split by its inner single ones.
+_FENCED_BLOCK: Final = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+_INLINE_CODE: Final = re.compile(r"(`{1,3})(?:(?!\1).)*?\1", re.DOTALL)
 _HEADER_STATUS: Final = re.compile(r"\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*(\w+)")
 
 
@@ -211,6 +220,109 @@ def dead_references() -> list[str]:
     return dead
 
 
+def markdown_link_sources() -> list[Path]:
+    """Return every document whose inline links this audit resolves.
+
+    Every page mkdocs builds, plus the governing documents at the repository
+    root, which mkdocs never sees at all.
+
+    Returns:
+        Paths, in a stable order.
+    """
+    return sorted(DOCS.rglob("*.md")) + [
+        REPO_ROOT / name for name in REFERENCE_SOURCES if (REPO_ROOT / name).exists()
+    ]
+
+
+def _without_code(text: str) -> str:
+    """Blank out fenced blocks and inline code spans.
+
+    Markdown inside code is **not** a link, and mkdocs does not resolve it.
+    Scanning raw text made this audit report ``docs/gate_coverage.md ->
+    0021-...md`` — an illustration inside backticks, in the very page describing
+    this check. Over-reporting is how an audit gets ignored.
+
+    Args:
+        text: Document source.
+
+    Returns:
+        The text with code replaced by spaces, so line and offset are preserved.
+    """
+    without_fences = _FENCED_BLOCK.sub(lambda m: " " * len(m.group(0)), text)
+    return _INLINE_CODE.sub(lambda m: " " * len(m.group(0)), without_fences)
+
+
+def markdown_links() -> list[tuple[Path, str]]:
+    """Collect every resolvable inline Markdown link target.
+
+    External URLs and bare anchors are skipped: neither names a file. A
+    fragment on a real target (``page.md#section``) is truncated to the file,
+    because resolving the anchor is mkdocs' job and stays there — see
+    :func:`main`'s division of labour.
+
+    Returns:
+        ``(containing document, target path)`` pairs.
+    """
+    found: list[tuple[Path, str]] = []
+    for source in markdown_link_sources():
+        text = _without_code(source.read_text(encoding="utf-8"))
+        for target in _MARKDOWN_LINK.findall(text):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            cleaned = target.split("#")[0].strip()
+            if cleaned:
+                found.append((source, cleaned))
+    return found
+
+
+def dead_markdown_links() -> list[str]:
+    """Find inline links whose target does not exist.
+
+    **This is the reach gap M-GATE.4 closed.** :func:`referenced_paths` matches
+    only inline-code spans, so ``[0021](0021-graph-projection-in-sql.md)`` was
+    invisible to every audit above — a broken ADR link was introduced during
+    M-AUDIT.1, this script reported OK, and only ``mkdocs build --strict``
+    caught it.
+
+    Resolution is **relative to the containing document**, which is what mkdocs
+    does. :func:`dead_references` deliberately accepts a suffix match anywhere in
+    the tree, because prose cites module-relative paths; that latitude is wrong
+    for a link, where the target is an actual location.
+
+    Returns:
+        One message per dead link.
+    """
+    # De-duplicated: a document citing the same dead target twice is one defect
+    # with one fix, and listing it twice makes a short report look like a long
+    # one. Sorted for a stable diff between runs.
+    return sorted(
+        {
+            f"{_named(source)} -> {target}"
+            for source, target in markdown_links()
+            if not (source.parent / target).exists()
+        }
+    )
+
+
+def _named(path: Path) -> str:
+    """Render a path for the report, tolerating one outside the repository.
+
+    ``relative_to`` RAISES rather than falling back, and this project has now
+    hit that trap three times -- twice while a check was in the middle of
+    REPORTING a finding, which replaces the finding with a traceback.
+
+    Args:
+        path: The document.
+
+    Returns:
+        A repository-relative path where possible, else the bare name.
+    """
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 def adr_files() -> dict[str, Path]:
     """Return every ADR on disk, keyed by number.
 
@@ -304,19 +416,21 @@ def main() -> int:
     try:
         unlisted, dangling = orphaned_docs()
         dead = dead_references()
+        dead_links = dead_markdown_links()
         adrs = adr_problems()
         statuses = status_disagreements()
         checked = len(referenced_paths())
+        links = len(markdown_links())
     except FileNotFoundError as exc:
         sys.stderr.write(f"check_doc_integrity: {exc}\n")
         return 2
 
     # Guard the guard: an audit that examined nothing must not report OK.
-    if not docs_on_disk() or not nav_entries() or checked == 0:
+    if not docs_on_disk() or not nav_entries() or checked == 0 or links == 0:
         sys.stderr.write(
             "check_doc_integrity: AN AUDIT EXAMINED NOTHING.\n\n"
             f"  docs on disk: {len(docs_on_disk())}  nav entries: "
-            f"{len(nav_entries())}  references: {checked}\n\n"
+            f"{len(nav_entries())}  references: {checked}  links: {links}\n\n"
             "  Refusing rather than reporting a clean sweep of an empty set.\n"
         )
         return 2
@@ -325,6 +439,7 @@ def main() -> int:
         ("documentation files not in the mkdocs nav", unlisted),
         ("nav entries pointing at files that do not exist", dangling),
         ("referenced paths that do not exist", dead),
+        ("inline Markdown links whose target does not exist", dead_links),
         ("ADR cross-link and index problems", adrs),
         ("status disagreements (the ADR wins)", statuses),
     )
@@ -344,8 +459,8 @@ def main() -> int:
 
     sys.stdout.write(
         f"check_doc_integrity: {len(docs_on_disk())} docs all in the nav, "
-        f"{checked} referenced paths all resolve, {len(adr_files())} ADRs "
-        f"consistent. OK\n"
+        f"{checked} referenced paths and {links} inline links all resolve, "
+        f"{len(adr_files())} ADRs consistent. OK\n"
     )
     return 0
 

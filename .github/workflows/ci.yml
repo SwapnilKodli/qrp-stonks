@@ -145,6 +145,11 @@ jobs:
       # caught only by hand.
       - name: Assert documentation integrity
         run: uv run python scripts/check_doc_integrity.py
+      # A gate can have cases and still leave most of what it forbids unprobed.
+      # Inverting one sibling delimiter left all 26 mutation cases passing while
+      # two contracts silently stopped enforcing.
+      - name: Assert the mutation gate covers the whole claim surface
+        run: uv run python scripts/check_gate_coverage.py
 
   test:
     name: 5. pytest

@@ -91,6 +91,10 @@ STANDING_GATES = (
     StandingGate("4e", "critical-path coverage floors", "check_critical_coverage.py"),
     StandingGate("4g", "gate invocation parity", "check_gate_parity.py"),
     StandingGate("4h", "documentation integrity", "check_doc_integrity.py"),
+    # The mutation gate proves each contract CAN break. This proves the cases
+    # cover the whole surface those contracts claim — the question M-AUDIT.1
+    # showed was unasked, when inverting one delimiter left all 26 cases green.
+    StandingGate("4i", "gate coverage completeness", "check_gate_coverage.py"),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

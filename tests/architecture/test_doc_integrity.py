@@ -113,6 +113,60 @@ def test_the_reserved_adr_numbers_are_still_unused() -> None:
 # --- each audit observed firing ---------------------------------------------
 
 
+def test_the_link_audit_fires_on_a_broken_inline_link(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """MUTATION 0: the reach gap M-GATE.4 closed.
+
+    M-AUDIT.1 introduced ``[0021](0021-graph-projection-in-sql.md)`` into the
+    shortlist. Every audit in this script reported OK, because
+    ``_PATH_IN_CODE_SPAN`` matches only backtick spans and a Markdown link is
+    not one. Only ``mkdocs build --strict`` caught it.
+
+    Args:
+        monkeypatch: Redirects the scanned source list.
+        tmp_path: Scratch tree.
+    """
+    import check_doc_integrity
+
+    page = tmp_path / "page.md"
+    page.write_text(
+        "[0021](0021-graph-projection-in-sql.md) and [ok](page.md)\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_doc_integrity, "markdown_link_sources", lambda: [page])
+
+    assert check_doc_integrity.dead_markdown_links() == [
+        f"{page.name} -> 0021-graph-projection-in-sql.md"
+    ]
+
+
+def test_a_link_inside_a_code_span_is_not_a_link(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The negative control, and it caught a real over-report.
+
+    ``docs/gate_coverage.md`` illustrates the defect by quoting a broken link
+    inside backticks. mkdocs does not resolve that, and neither may this — an
+    audit that flags its own documentation gets ignored.
+
+    Args:
+        monkeypatch: Redirects the scanned source list.
+        tmp_path: Scratch tree.
+    """
+    import check_doc_integrity
+
+    page = tmp_path / "page.md"
+    page.write_text(
+        "Illustration: `[0021](0021-nowhere.md)` was invisible.\n\n"
+        "```\n[fenced](also-nowhere.md)\n```\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_doc_integrity, "markdown_link_sources", lambda: [page])
+
+    assert check_doc_integrity.dead_markdown_links() == []
+
+
 def test_the_orphan_audit_fires_on_an_unlisted_document(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -369,8 +369,20 @@ CRITICAL_PATHS = (
     # briefly reported OK while extracting zero commands from CLAUDE.md.
     CriticalPath(
         "scripts/check_doc_integrity.py",
-        72.0,
-        "M-DOC.1: orphan, dead-reference, cross-link and status audits",
+        74.0,
+        "M-DOC.1: orphan, dead-reference, cross-link and status audits; "
+        "M-GATE.4 raised this from 72.0 when the inline-link audit closed the "
+        "reach gap that let a broken ADR link through",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # M-GATE.4. What is pinned is the enumeration and the refusals. A surface
+    # that silently shrinks reports full coverage of a smaller claim, and a
+    # completeness check is the last place that should be possible -- this gate
+    # exists because the mutation gate did exactly that for one sibling group.
+    CriticalPath(
+        "scripts/check_gate_coverage.py",
+        77.0,
+        "M-GATE.4: claim-surface enumeration and the uncovered-element refusals",
         measured_under=COVERAGE_INVOCATION,
     ),
     # M3.0. The four refusals the runner's correctness rests on -- discovery,

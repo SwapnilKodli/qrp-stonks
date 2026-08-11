@@ -228,6 +228,51 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
         contract_id=CONTRACT_NO_CYCLES,
         summary="risk-imports-portfolio",
     ),
+    # The five cases below close the rest of that surface, found by M-GATE.4 by
+    # enumerating the sibling groups from .importlinter rather than from here.
+    #
+    # A sibling GROUP is the enforcement unit -- measured, not assumed. A first
+    # attempt treated each `a | b` position as separately mutable; import-linter
+    # refuses that outright ("Layer cannot have a mixture of independent and
+    # non-independent elements"), so a group's delimiter is one setting.
+    #
+    # Six groups exist across the two layers contracts and one had NO case at
+    # all: contract 5's live|paper. `live-imports-paper` above looks like it
+    # covers that relationship, but it names contract 2 -- so the same package
+    # pair was probed against one contract and not the other, and contract 5's
+    # delimiter had never been observed to do anything. The remaining four cases
+    # give every member of every group a case naming its own contract, so a
+    # member silently dropped from a group is visible too.
+    MutationCase(
+        rule=2,
+        edges=(("portfolio", "qrp.risk"),),
+        contract_id=CONTRACT_INWARD,
+        summary="portfolio-imports-risk-inward",
+    ),
+    MutationCase(
+        rule=5,
+        edges=(("reporting", "qrp.monitoring"),),
+        contract_id=CONTRACT_NO_CYCLES,
+        summary="reporting-imports-monitoring",
+    ),
+    MutationCase(
+        rule=5,
+        edges=(("monitoring", "qrp.analytics"),),
+        contract_id=CONTRACT_NO_CYCLES,
+        summary="monitoring-imports-analytics",
+    ),
+    MutationCase(
+        rule=5,
+        edges=(("paper", "qrp.live"),),
+        contract_id=CONTRACT_NO_CYCLES,
+        summary="paper-imports-live",
+    ),
+    MutationCase(
+        rule=5,
+        edges=(("strategies", "qrp.portfolio"),),
+        contract_id=CONTRACT_NO_CYCLES,
+        summary="strategies-imports-portfolio",
+    ),
     # --- Composition-layer cases ----------------------------------------------
     # ROADMAP.md P1.2 added qrp.config, the first package holding real adapters
     # (the OTel logger, the DI container). These edges became expressible with it.
