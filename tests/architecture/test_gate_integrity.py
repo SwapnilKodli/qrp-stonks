@@ -99,6 +99,10 @@ STANDING_GATES = (
     # once the change is merged. This asserts the semantics themselves, every
     # run -- a different guarantee, not a redundant one (M-GATE.5 §T5).
     StandingGate("4j", "contract semantics pin", "check_contract_pin.py"),
+    # A gate's reporting path runs only when something is already wrong, so a
+    # defect there survives every green run. The `relative_to` class reached
+    # FOUR occurrences before this made it mechanical.
+    StandingGate("4k", "failure-path hardening", "tests/architecture/test_failure"),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

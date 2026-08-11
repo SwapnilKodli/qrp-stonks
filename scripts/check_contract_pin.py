@@ -303,9 +303,16 @@ def main() -> int:
     try:
         current: dict[str, Any] = json.loads(canonical())
         matched, unmatched = cross_validation()
-    except (SurfaceError, OSError) as error:
+    # UnicodeDecodeError is a subclass of ValueError, NOT of OSError, so a
+    # contract file holding a byte utf-8 cannot decode escaped this handler
+    # entirely and surfaced as a traceback. Named exactly rather than broadened
+    # to Exception: an unexpected failure must still crash loudly, because a
+    # handler wide enough to catch everything converts every future defect into
+    # a tidy exit 2 (M-GATE.6 §0.3).
+    except (SurfaceError, OSError, UnicodeDecodeError) as error:
         sys.stderr.write(
-            f"\ncheck_contract_pin: CANNOT READ THE CONTRACTS.\n\n  {error}\n"
+            f"\ncheck_contract_pin: CANNOT READ THE CONTRACTS.\n\n"
+            f"  {type(error).__name__}: {error}\n"
         )
         return 2
 

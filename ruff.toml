@@ -205,3 +205,8 @@ max-complexity = 10
 # here is a key, a token or a nonce, it is a deterministic reordering of a text
 # file in tmp_path.
 "tests/architecture/test_contract_pin.py" = ["S311"]
+# The failure-path suite's payload IS non-ASCII text: an en dash and a
+# box-drawing character are exactly what cp1252 cannot encode, and defect 43 was
+# a crash while rendering them. RUF001 reads them as typos for a hyphen.
+# Replacing them with hyphens would delete the test's subject.
+"tests/architecture/test_failure_paths.py" = ["RUF001"]

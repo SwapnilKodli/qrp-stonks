@@ -173,6 +173,19 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4k",
+        "failure-path hardening",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_failure_paths.py",
+            "tests/architecture/test_relative_path_fallbacks.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (
@@ -627,18 +640,35 @@ def _render(run: Run) -> str:
     return "\n".join(lines)
 
 
+def force_utf8_stdout() -> bool:
+    """Make stdout able to carry a stage's arbitrary output.
+
+    A stage's failure detail is tool output and may carry any byte. The Windows
+    console defaults to cp1252, which cannot encode the box-drawing characters
+    this harness renders — and a harness that crashes while REPORTING a failure
+    hides the failure it just found. Replace rather than raise.
+
+    Extracted from ``main`` so it can be tested. That is the whole of defect
+    43's rendering half: inline, it was unreachable under pytest, because pytest
+    replaces ``sys.stdout`` with a capture object that is not a
+    ``TextIOWrapper``, so the branch never ran and nothing asserted it.
+
+    Returns:
+        True if stdout was reconfigured; False if it is not a stream that can be.
+    """
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        return True
+    return False
+
+
 def main() -> int:
     """Run the cold-clone verification.
 
     Returns:
         A process exit status.
     """
-    # A stage's failure detail is arbitrary tool output and may carry any byte.
-    # The Windows console defaults to cp1252, which cannot encode much of it, and
-    # a harness that crashes while REPORTING a failure hides the failure it just
-    # found. Replace rather than raise.
-    if isinstance(sys.stdout, io.TextIOWrapper):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    force_utf8_stdout()
 
     parser = argparse.ArgumentParser(description="Cold-clone verification harness.")
     parser.add_argument("--cache", choices=("warm", "cold"), default="warm")

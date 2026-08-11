@@ -109,6 +109,26 @@ class Component:
         }
 
 
+def _named(path: Path) -> str:
+    """Render a path for a message, tolerating one outside the repository.
+
+    ``relative_to`` RAISES for a path outside the base rather than falling back,
+    and a check that crashes while REPORTING a finding replaces the finding with
+    a traceback. Same fallback as ``check_doc_integrity._named``; M-GATE.6
+    mechanised the class after its fourth occurrence.
+
+    Args:
+        path: The file.
+
+    Returns:
+        A repository-relative path where possible, else the bare name.
+    """
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 def _read_lock(path: Path) -> dict[str, Any]:
     """Parse a TOML lockfile.
 
@@ -125,11 +145,21 @@ def _read_lock(path: Path) -> dict[str, Any]:
     """
     if not path.exists():
         raise FileNotFoundError(
-            f"{path.relative_to(REPO_ROOT).as_posix()} is missing. Refusing to "
+            f"{_named(path)} is missing. Refusing to "
             f"emit an SBOM that silently omits an entire dependency tree."
         )
-    with path.open("rb") as handle:
-        return tomllib.load(handle)
+    try:
+        with path.open("rb") as handle:
+            return tomllib.load(handle)
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
+        # A lockfile that exists but will not parse is the same failure as a
+        # missing one -- there is no dependency set -- and must reach main()'s
+        # handler rather than escaping as a traceback.
+        raise FileNotFoundError(
+            f"{_named(path)} exists but is not readable TOML "
+            f"({type(error).__name__}: {error}). Refusing to emit an SBOM "
+            f"that silently omits an entire dependency tree."
+        ) from error
 
 
 def python_components() -> list[Component]:
@@ -259,7 +289,7 @@ def main() -> int:
     if arguments.check:
         if not SBOM_PATH.exists():
             sys.stderr.write(
-                f"generate_sbom: {SBOM_PATH.relative_to(REPO_ROOT).as_posix()} "
+                f"generate_sbom: {_named(SBOM_PATH)} "
                 f"does not exist. Run without --check to create it.\n"
             )
             return 1
@@ -281,8 +311,7 @@ def main() -> int:
     SBOM_PATH.write_text(rendered, encoding="utf-8")
     total = len(build_sbom()["components"])
     sys.stdout.write(
-        f"generate_sbom: wrote {SBOM_PATH.relative_to(REPO_ROOT).as_posix()} "
-        f"with {total} components\n"
+        f"generate_sbom: wrote {_named(SBOM_PATH)} with {total} components\n"
     )
     return 0
 

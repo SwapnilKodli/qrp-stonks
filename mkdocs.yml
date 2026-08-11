@@ -89,6 +89,7 @@ nav:
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md
   - Gate coverage completeness: gate_coverage.md
+  - Failure-path hardening: failure_paths.md
   - Performance budgets: performance.md
   - The dormant guards: dormant_guards.md
   - The defect regression map: defect_regression_map.md

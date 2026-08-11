@@ -66,9 +66,14 @@ def _module_id(path: Path) -> str:
         path: Absolute path to a module under ``qrp/core``.
 
     Returns:
-        The path relative to the repository root.
+        The path relative to the repository root, or the bare filename if it
+        lies outside — ``relative_to`` raises rather than falling back, and a
+        crash while building a TEST ID takes the whole collection with it.
     """
-    return str(path.relative_to(CORE_DIR.parents[1]))
+    try:
+        return str(path.relative_to(CORE_DIR.parents[1]))
+    except ValueError:
+        return path.name
 
 
 @pytest.mark.parametrize("module_path", CORE_MODULES, ids=_module_id)

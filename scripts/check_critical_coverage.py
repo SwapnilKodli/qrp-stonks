@@ -311,7 +311,7 @@ CRITICAL_PATHS = (
     # the plumbing gets honest tests; never lower it (GOVERNANCE.md 8.10).
     CriticalPath(
         "scripts/check_tier_gating.py",
-        74.0,
+        75.0,
         "M-GATE.1: the ADR tier and reversal-cost parser, header-scoped",
         measured_under=COVERAGE_INVOCATION,
     ),
@@ -322,7 +322,7 @@ CRITICAL_PATHS = (
     # misparsed into zero findings looks exactly like a clean tree.
     CriticalPath(
         "scripts/generate_sbom.py",
-        61.0,
+        75.0,
         "M-SEC.1: deterministic SBOM generation from the two lockfiles",
         measured_under=COVERAGE_INVOCATION,
     ),
@@ -359,7 +359,7 @@ CRITICAL_PATHS = (
     # comparable. Both are the "green while measuring nothing" class.
     CriticalPath(
         "scripts/check_performance_budgets.py",
-        74.0,
+        78.0,
         "M-PERF.1: variance derivation and the environment-mismatch refusal",
         measured_under=COVERAGE_INVOCATION,
     ),
@@ -369,7 +369,7 @@ CRITICAL_PATHS = (
     # briefly reported OK while extracting zero commands from CLAUDE.md.
     CriticalPath(
         "scripts/check_doc_integrity.py",
-        74.0,
+        75.0,
         "M-DOC.1: orphan, dead-reference, cross-link and status audits; "
         "M-GATE.4 raised this from 72.0 when the inline-link audit closed the "
         "reach gap that let a broken ADR link through",
@@ -385,6 +385,17 @@ CRITICAL_PATHS = (
         "M-GATE.4: claim-surface enumeration and the uncovered-element refusals",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-GATE.6. The floors check reads a coverage report it did not write, so a
+    # truncated or half-written one is a real state -- a pytest run killed
+    # mid-write leaves exactly that. What is pinned is the refusal path: an
+    # unparseable report must exit 2 with a message, not a JSONDecodeError
+    # traceback that CI reads as a broken tool and retries.
+    CriticalPath(
+        "scripts/check_critical_coverage.py",
+        57.0,
+        "M-GATE.6: the unreadable-report refusal and the invocation-mismatch gate",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # M-GATE.5. The semantic diff and the ORDERING inside main(): cross-validation
     # runs before --update writes, so re-pinning cannot launder a contract file
     # that has drifted from ARCHITECTURE.md 3.2. A pin taken over a drifted file
@@ -392,7 +403,7 @@ CRITICAL_PATHS = (
     # the exact trap this gate exists to avoid.
     CriticalPath(
         "scripts/check_contract_pin.py",
-        85.0,
+        87.0,
         "M-GATE.5: canonical semantic diff, cross-validation, and the "
         "refuse-before-update ordering",
         measured_under=COVERAGE_INVOCATION,
@@ -562,7 +573,28 @@ def main() -> int:
         )
         return 2
 
-    measured = load_report(report)
+    # A report that EXISTS but cannot be parsed is not the same as a missing one,
+    # and both are failures. An empty or truncated coverage.json -- a pytest run
+    # killed mid-write, a bad merge -- otherwise escaped as a bare
+    # JSONDecodeError traceback, which in CI reads as a broken tool rather than
+    # as a finding. UnicodeDecodeError and JSONDecodeError are named exactly;
+    # broadening the handler would let a real defect through as a clean refusal
+    # (M-GATE.6 §0.3).
+    try:
+        measured = load_report(report)
+    except (json.JSONDecodeError, UnicodeDecodeError, KeyError) as error:
+        sys.stderr.write(
+            f"check_critical_coverage: THE COVERAGE REPORT IS UNREADABLE.\n\n"
+            f"  {report}\n"
+            f"  {type(error).__name__}: {error}\n\n"
+            "  The file exists but is not a coverage report this can parse -- "
+            "empty,\n  truncated, or written by a run that did not finish. "
+            "Regenerate it:\n\n"
+            "    uv run pytest --cov=qrp --cov=scripts --cov-branch "
+            "--cov-report=json:coverage.json\n"
+        )
+        return 2
+
     failures, unmatched = evaluate(measured)
 
     if unmatched:

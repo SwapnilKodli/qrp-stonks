@@ -303,14 +303,28 @@ def read_medians(report: Path) -> dict[str, float]:
         Benchmark name to median in microseconds.
 
     Raises:
-        FileNotFoundError: If the report is absent.
+        FileNotFoundError: If the report is absent, or present but unparseable.
+            Both are the same failure to the caller -- there is no usable
+            report -- and both must reach main()'s handler rather than escaping
+            as a JSONDecodeError traceback. The two named exceptions are the
+            only ones converted; broadening would hide a real defect behind a
+            clean refusal (M-GATE.6 §0.3).
     """
     if not report.exists():
         raise FileNotFoundError(
             f"{report} does not exist. Produce it with:\n"
             f"    {BENCHMARK_INVOCATION} --benchmark-json={report.name}"
         )
-    document: dict[str, Any] = json.loads(report.read_text(encoding="utf-8"))
+    try:
+        text = report.read_text(encoding="utf-8")
+        document: dict[str, Any] = json.loads(text)
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise FileNotFoundError(
+            f"{report} exists but is not a readable benchmark report "
+            f"({type(error).__name__}: {error}). It is empty, truncated, or "
+            f"written by a run that did not finish. Regenerate it with:\n"
+            f"    {BENCHMARK_INVOCATION} --benchmark-json={report.name}"
+        ) from error
     return {
         entry["name"]: float(entry["stats"]["median"]) * 1e6
         for entry in document.get("benchmarks", [])

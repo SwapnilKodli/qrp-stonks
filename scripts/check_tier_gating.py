@@ -463,6 +463,26 @@ def tier3_plus_adrs() -> list[Path]:
     return found
 
 
+def _named(path: Path) -> str:
+    """Render a path for a message, tolerating one outside the repository.
+
+    ``relative_to`` RAISES for a path outside the base rather than falling back,
+    and a check that crashes while REPORTING a finding replaces the finding with
+    a traceback. Same fallback as ``check_doc_integrity._named``; M-GATE.6
+    mechanised the class after its fourth occurrence.
+
+    Args:
+        path: The file.
+
+    Returns:
+        A repository-relative path where possible, else the bare name.
+    """
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 def main() -> int:
     """Run the tier-gating check.
 
@@ -509,7 +529,7 @@ def main() -> int:
     # both DISCUSS this field at length, and a prose example of the required form
     # would otherwise satisfy the check for a record that never declared one.
     cost_failures = [
-        f"  {path.relative_to(REPO_ROOT).as_posix()}: {problem}"
+        f"  {_named(path)}: {problem}"
         for path in tier3_plus_adrs()
         if (
             problem := validate_reversal_cost(

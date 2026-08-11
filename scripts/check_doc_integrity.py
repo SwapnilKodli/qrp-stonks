@@ -136,7 +136,7 @@ def _read(path: Path) -> str:
         FileNotFoundError: If absent.
     """
     if not path.exists():
-        raise FileNotFoundError(f"{path.relative_to(REPO_ROOT).as_posix()} is missing")
+        raise FileNotFoundError(f"{_named(path)} is missing")
     return path.read_text(encoding="utf-8")
 
 
@@ -191,7 +191,7 @@ def referenced_paths() -> dict[str, set[str]]:
         if not source.exists():
             continue
         for match in _PATH_IN_CODE_SPAN.findall(source.read_text(encoding="utf-8")):
-            found.setdefault(match, set()).add(source.relative_to(REPO_ROOT).as_posix())
+            found.setdefault(match, set()).add(_named(source))
     return found
 
 
@@ -265,7 +265,11 @@ def markdown_links() -> list[tuple[Path, str]]:
     """
     found: list[tuple[Path, str]] = []
     for source in markdown_link_sources():
-        text = _without_code(source.read_text(encoding="utf-8"))
+        # A document that will not decode is a finding, not a crash. Reading it
+        # with errors="replace" keeps the scan running and the bad bytes are
+        # reported by _undecodable_documents() below, so one broken file cannot
+        # hide every link problem in the tree behind a traceback.
+        text = _without_code(source.read_text(encoding="utf-8", errors="replace"))
         for target in _MARKDOWN_LINK.findall(text):
             if target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
@@ -273,6 +277,26 @@ def markdown_links() -> list[tuple[Path, str]]:
             if cleaned:
                 found.append((source, cleaned))
     return found
+
+
+def undecodable_documents() -> list[str]:
+    """Find documents that are not valid UTF-8.
+
+    Every document in this repository is UTF-8, and a file that is not is a
+    defect in its own right — it will render as mojibake in the built site and
+    silently corrupt any check that reads it. Reported rather than crashed on:
+    a traceback here would hide every other finding in the run.
+
+    Returns:
+        One message per undecodable document.
+    """
+    broken: list[str] = []
+    for source in markdown_link_sources():
+        try:
+            source.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            broken.append(f"{_named(source)} ({error.reason} at byte {error.start})")
+    return broken
 
 
 def dead_markdown_links() -> list[str]:
@@ -417,6 +441,7 @@ def main() -> int:
         unlisted, dangling = orphaned_docs()
         dead = dead_references()
         dead_links = dead_markdown_links()
+        undecodable = undecodable_documents()
         adrs = adr_problems()
         statuses = status_disagreements()
         checked = len(referenced_paths())
@@ -440,6 +465,7 @@ def main() -> int:
         ("nav entries pointing at files that do not exist", dangling),
         ("referenced paths that do not exist", dead),
         ("inline Markdown links whose target does not exist", dead_links),
+        ("documents that are not valid UTF-8", undecodable),
         ("ADR cross-link and index problems", adrs),
         ("status disagreements (the ADR wins)", statuses),
     )

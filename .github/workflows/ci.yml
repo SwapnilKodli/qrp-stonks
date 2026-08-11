@@ -155,6 +155,11 @@ jobs:
       # This guards the state, on every run.
       - name: Assert the contract semantics match the validated pin
         run: uv run python scripts/check_contract_pin.py
+      # A gate that crashes is indistinguishable from a broken tool, and gets
+      # retried rather than read. These exercise the reporting paths against
+      # hostile input, and forbid an unguarded repo-relative path computation.
+      - name: Assert every gate reports rather than crashes
+        run: uv run pytest tests/architecture/test_failure_paths.py tests/architecture/test_relative_path_fallbacks.py -q
 
   test:
     name: 5. pytest
