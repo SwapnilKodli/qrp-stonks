@@ -429,7 +429,7 @@ def test_every_ordered_pair_is_pin_protected() -> None:
 
     accounting = coverage_accounting()
 
-    assert accounting["total"] == 172
+    assert accounting["total"] == 173
     assert accounting["firing_and_pin"] + accounting["pin_only"] == accounting["total"]
     assert accounting["neither"] == 0
     assert accounting["firing_only"] == 0, (

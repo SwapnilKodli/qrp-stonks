@@ -28,12 +28,12 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from qrp.core.exceptions import LeakageError
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
 from qrp.features.parity import ExecutionContext, execute, propagate_available_ts
 from qrp.features.registry import FeatureDefinition
 from qrp.features.store import FeatureStore
 from qrp.features.transforms.bars import BarKind, build_bars
 from qrp.features.transforms.fracdiff import frac_diff, weights
+from qrp.knowability import AVAILABLE_TS_COLUMN
 from tests.features.conftest import (
     EPOCH,
     make_instrument,
@@ -100,7 +100,7 @@ def test_the_store_reuses_the_shared_guard_rather_than_its_own() -> None:
 
     for module in (parity_module, store_module):
         source = inspect.getsource(module)
-        assert "qrp.data.validation.leakage" in source, (
+        assert "qrp.knowability" in source, (
             f"{module.__name__} does not import the shared leakage guard"
         )
         assert "def filter_to_knowable" not in source, (

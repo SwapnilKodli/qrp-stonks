@@ -47,7 +47,7 @@ docstrings, which discuss `datetime.now()` precisely in order to forbid it.
 
 A recorded stream is materialised as a Polars frame and passed through
 `require_knowable_at_write` and `filter_to_knowable` from
-`qrp/data/validation/leakage.py` — the same functions the historical store and
+`qrp/knowability/guard.py` — the same functions the historical store and
 the cleaning pipeline call. Streaming is the guard's **third consumer**, not a
 fourth implementation. `test_replay.py` asserts this by identity, because a
 second leakage check that agreed with the first today would drift from it

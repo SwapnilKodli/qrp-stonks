@@ -33,14 +33,14 @@ import polars as pl
 
 from qrp.core.event import Timestamp
 from qrp.core.exceptions import InvariantViolationError, LeakageError
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN, filter_to_knowable
+from qrp.knowability import AVAILABLE_TS_COLUMN, filter_to_knowable
 
 #: When the fact became true in the world.
 EVENT_TS: Final = "event_ts"
 
 #: When the platform could first have known it. The leakage guard reads this.
 #:
-#: Imported from :mod:`qrp.data.validation.leakage` rather than declared again:
+#: Imported from :mod:`qrp.knowability` rather than declared again:
 #: Milestone 2.2 made that module the single owner of the knowability guard, so
 #: the column it filters on is defined once. Two definitions of this name is how
 #: a store and a validation gate end up disagreeing about which column matters.
@@ -184,7 +184,7 @@ def filter_knowable(frame: pl.DataFrame, asof: Timestamp) -> pl.DataFrame:
     """Drop every row the platform could not have known at ``asof``.
 
     **This is the leakage guard**, and since Milestone 2.2 it delegates to the
-    platform-wide implementation in :mod:`qrp.data.validation.leakage` rather than
+    platform-wide implementation in :mod:`qrp.knowability` rather than
     carrying its own copy. Storage was the first consumer; intelligence (P3) and
     features (P4) are the next, and a second implementation would eventually
     disagree with the first about an edge case nobody re-tested.

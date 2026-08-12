@@ -35,8 +35,8 @@ import polars as pl
 
 from qrp.core.event import Timestamp
 from qrp.core.exceptions import InvariantViolationError
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN, assert_knowable_at
 from qrp.features.registry import FeatureDefinition
+from qrp.knowability import AVAILABLE_TS_COLUMN, assert_knowable_at
 
 #: Column carrying the computed feature's value.
 VALUE_COLUMN: Final = "value"
@@ -91,7 +91,7 @@ def execute(
     _require_inputs(definition, frame)
 
     # Fail-closed at the boundary: a gate ASSERTS where a store filters
-    # (ADR-0013; qrp.data.validation.leakage). A frame that reached the feature
+    # (ADR-0013; qrp.knowability). A frame that reached the feature
     # layer carrying unknowable rows is an upstream defect, not something to
     # quietly trim.
     assert_knowable_at(frame, asof)

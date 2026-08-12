@@ -19,8 +19,8 @@ from typing import Final
 import polars as pl
 
 from qrp.core.event import Timestamp
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
 from qrp.data.validation.result import Severity, ValidationResult, Violation
+from qrp.knowability import AVAILABLE_TS_COLUMN
 
 #: Price columns whose ordering `core.Bar` constrains.
 OHLC_COLUMNS: Final = ("open", "high", "low", "close")
@@ -318,7 +318,7 @@ def validate_structure(
 
     ``asof`` is accepted so this shares the port's signature shape and so a
     future check can be as-of dependent; the leakage checks themselves live in
-    :mod:`qrp.data.validation.leakage`.
+    :mod:`qrp.knowability`.
 
     Args:
         frame: The frame to validate.

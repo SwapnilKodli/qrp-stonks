@@ -26,7 +26,7 @@ from qrp.data.cleaning.annotations import (
 )
 from qrp.data.cleaning.rules import CleaningRule
 from qrp.data.historical.audit import Lineage
-from qrp.data.validation.leakage import require_knowable_at_write
+from qrp.knowability import require_knowable_at_write
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -24,11 +24,11 @@ from qrp.core.logging import LoggerPort, LogLevel, LogRecord
 from qrp.data.cleaning.annotations import CleaningAnnotation, annotations_to_frame
 from qrp.data.historical.arctic_store import ArcticHistoricalStore
 from qrp.data.historical.audit import Lineage
-from qrp.data.validation.leakage import require_knowable_at_write
 from qrp.intelligence.news.client import NewsClient
 from qrp.intelligence.news.dedup import ClusterCandidate, annotate_clusters, cluster
 from qrp.intelligence.news.knowability import annotate as annotate_knowability
 from qrp.intelligence.news.parsing import NewsParseResult, Story
+from qrp.knowability import require_knowable_at_write
 
 #: Library holding story artifacts in the bitemporal store.
 NEWS_LIBRARY: Final = "news"

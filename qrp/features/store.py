@@ -25,7 +25,6 @@ import polars as pl
 from qrp.core.clock import Clock
 from qrp.core.event import Timestamp, require_utc
 from qrp.core.instrument import Instrument
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN, filter_to_knowable
 from qrp.features.cache import CacheKey, FeatureCache, NullFeatureCache
 from qrp.features.parity import (
     FEATURE_COLUMN,
@@ -34,6 +33,7 @@ from qrp.features.parity import (
     execute,
 )
 from qrp.features.registry import FeatureDefinition, FeatureRegistry
+from qrp.knowability import AVAILABLE_TS_COLUMN, filter_to_knowable
 
 #: Column naming the instrument a feature row was computed for.
 INSTRUMENT_COLUMN = "instrument_id"

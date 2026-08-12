@@ -136,7 +136,7 @@ def test_a_frame_without_a_knowability_column_is_refused() -> None:
 def test_the_knowability_column_name_has_no_default() -> None:
     """It is a parameter, not a redeclared constant.
 
-    ``AVAILABLE_TS_COLUMN`` is owned by ``qrp.data.validation.leakage`` and this
+    ``AVAILABLE_TS_COLUMN`` is owned by ``qrp.knowability`` and this
     package may not import it (contract 4). A default here would be a second copy
     of that name, free to drift — the failure ADR-0013 exists to prevent, in
     miniature.

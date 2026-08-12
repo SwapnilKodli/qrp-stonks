@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import polars as pl
 
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
+from qrp.knowability import AVAILABLE_TS_COLUMN
 from qrp.strategies.lifecycle import RetirementCriteria
 from qrp.strategies.registry import StrategyDefinition
 from qrp.strategies.signals import FEATURE_COLUMN, VALUE_COLUMN

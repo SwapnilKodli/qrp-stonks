@@ -111,7 +111,18 @@ CRITICAL_PATHS = (
     CriticalPath(
         "qrp/data/validation/",
         100.0,
-        "docs/data_cleaning.md: the leakage guard",
+        "docs/data_cleaning.md: schema, range, freshness and the validation gate",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # The floor FOLLOWS the guard. It moved out of qrp/data/validation at
+    # ROADMAP.md P2.5 (ratified ADR-0013 Option B), and a prefix floor left
+    # behind would still report 100% -- of the modules that stayed. The guard is
+    # the platform's single structural defence against look-ahead, so it keeps
+    # the 100% it was measured at, at its new path.
+    CriticalPath(
+        "qrp/knowability/",
+        100.0,
+        "docs/data_cleaning.md: the knowability guard, moved by ADR-0013 Option B",
         measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(

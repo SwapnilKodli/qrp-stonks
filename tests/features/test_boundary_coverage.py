@@ -17,7 +17,6 @@ import polars as pl
 import pytest
 
 from qrp.core.exceptions import InvariantViolationError
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
 from qrp.features.parity import ExecutionContext, execute
 from qrp.features.registry import FeatureDefinition
 from qrp.features.transforms.fracdiff import (
@@ -28,6 +27,7 @@ from qrp.features.transforms.fracdiff import (
     select_order,
     weights,
 )
+from qrp.knowability import AVAILABLE_TS_COLUMN
 from tests.features.conftest import EPOCH, mean_close_definition
 
 CAUSALITY = (

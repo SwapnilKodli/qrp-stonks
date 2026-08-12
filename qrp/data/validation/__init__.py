@@ -3,11 +3,14 @@
 The Validation / Leakage Guard stage of the canonical pipeline
 (ARCHITECTURE.md §5): Market Data → Cleaning → **Validation** → Storage.
 
-:mod:`qrp.data.validation.leakage` is the platform-wide guard. It is written once
-here and consumed by every producer of timestamped data — the historical store
-(P2.1), intelligence artifacts (P3), features (P4) — rather than re-implemented
-per package, because seven implementations of a knowability check are seven
-chances to get it silently wrong.
+The knowability guard **used to live here** and moved to :mod:`qrp.knowability`
+at ROADMAP.md P2.5, implementing ratified ADR-0013 Option B: contract 9 made it
+unreachable from the learning plane while it sat inside ``qrp.data``.
+
+**It is deliberately not re-exported from this package.** One guard, one import
+path. Seven implementations of a knowability check are seven chances to get it
+silently wrong, and two import paths for one function is how the second one
+arrives.
 
 Validation **reports**; it does not decide. Every check appends a
 :class:`~qrp.data.validation.result.Violation` and the caller chooses whether to
@@ -23,12 +26,6 @@ import polars as pl
 
 from qrp.core.event import Timestamp
 from qrp.data.validation.freshness import check_freshness
-from qrp.data.validation.leakage import (
-    AVAILABLE_TS_COLUMN,
-    assert_knowable_at,
-    filter_to_knowable,
-    require_knowable_at_write,
-)
 from qrp.data.validation.result import Severity, ValidationResult, Violation
 from qrp.data.validation.schema import (
     OHLC_COLUMNS,
@@ -43,6 +40,13 @@ from qrp.data.validation.schema import (
     check_volume_non_negative,
     validate_structure,
 )
+
+# NOT re-exported. `qrp.knowability` owns the guard and is the ONLY importable
+# home for it; this module imports the column name because its own
+# `_leakage_violations` reports on that column. Re-exporting the guard here would
+# give one function two import paths, which is how a second implementation
+# eventually appears -- the failure ADR-0013 exists to prevent.
+from qrp.knowability import AVAILABLE_TS_COLUMN
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -87,7 +91,7 @@ class FrameValidator:
 
         Reported rather than raised so one pass returns the whole picture; a
         caller that wants a hard stop calls
-        :func:`~qrp.data.validation.leakage.assert_knowable_at` directly.
+        :func:`~qrp.knowability.assert_knowable_at` directly.
 
         Args:
             frame: The frame to check.
@@ -117,14 +121,12 @@ class FrameValidator:
 
 
 __all__ = [
-    "AVAILABLE_TS_COLUMN",
     "OHLC_COLUMNS",
     "DataContract",
     "FrameValidator",
     "Severity",
     "ValidationResult",
     "Violation",
-    "assert_knowable_at",
     "bars_contract",
     "check_duplicate_events",
     "check_event_time_monotonic",
@@ -134,7 +136,5 @@ __all__ = [
     "check_required_columns",
     "check_temporal_columns_are_utc",
     "check_volume_non_negative",
-    "filter_to_knowable",
-    "require_knowable_at_write",
     "validate_structure",
 ]

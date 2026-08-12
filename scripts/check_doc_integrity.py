@@ -110,6 +110,15 @@ DECLARED_ABSENT: Final[dict[str, str]] = {
     "learning/ports.py": _NOT_YET_BUILT,
     "intelligence/ports.py": _NOT_YET_BUILT,
     "knowledge/ports.py": _NOT_YET_BUILT,
+    "qrp/data/validation/leakage.py": (
+        "The knowability guard moved to qrp/knowability at ROADMAP.md P2.5, "
+        "implementing ratified ADR-0013 Option B. ADR-0013, ADR-0029 and the "
+        "ratification brief still name the OLD path because that is what they "
+        "argued about, and GOVERNANCE.md 7.6 keeps a record's account intact. "
+        "Rewriting them to the new path would corrupt the history; declaring "
+        "the absence is the honest alternative. LIVING documentation was "
+        "updated -- only historical records may name it."
+    ),
     ".github/pull_request_template.md": _PROMISED_BY_CONTRIBUTING,
     "examples/model_card.md": _PROMISED_BY_CONTRIBUTING,
     "examples/preregistration.md": _PROMISED_BY_CONTRIBUTING,

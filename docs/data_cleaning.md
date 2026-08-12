@@ -9,7 +9,7 @@ Three packages, one law each:
 |---|---|
 | `qrp/data/cleaning` | Annotates. Never mutates. |
 | `qrp/data/validation` | Reports. Never decides. |
-| `qrp/data/validation/leakage` | Filters or fails. Never guesses. |
+| `qrp/knowability` | Filters or fails. Never guesses. |
 
 ---
 
@@ -109,7 +109,7 @@ earlier verdict, and rows before the window fills are never flagged.
 
 ## 2. The reusable leakage guard
 
-`qrp/data/validation/leakage.py`. Milestone 2.1 enforced `available_ts <= asof`
+`qrp/knowability/guard.py`. Milestone 2.1 enforced `available_ts <= asof`
 inside the historical store. Necessary, but not sufficient: **every** producer of
 timestamped data must pass the same guard — intelligence artifacts at P3,
 features at P4, and everything after. Seven slightly-different implementations of

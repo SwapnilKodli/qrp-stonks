@@ -45,6 +45,58 @@ layer order, and the `.importlinter` amendment it requires. Those belong to the
 milestone that performs the move. **No implementation is authorised by this
 ratification.**
 
+## Implementation note — 2026-08-12, ROADMAP.md P2.5
+
+**Implemented as ratified.** No new record was authored: this is a ratified
+decision being carried out, the same posture M3.0 took with ADR-0012 and
+ADR-0017.
+
+| What | Value |
+|---|---|
+| Package | **`qrp/knowability`**, a regular package with `__init__.py` |
+| Guard module | `qrp/knowability/guard.py` |
+| Layer position | **immediately above `qrp.core`**, below everything else |
+| Contracts amended | 1 (forbidden list), 2 and 5 (layer order) |
+| Production consumer sites migrated | **12**, re-measured by AST |
+| Test sites migrated | 4 |
+| Old path | `qrp/data/validation/leakage.py` — **deleted**, no shim |
+
+**The name is `knowability`, not `leakage`.** This record wrote *"`qrp.leakage`,
+say"* — explicitly tentative. The module's own vocabulary is knowability
+(`require_knowable_at_write`, `filter_to_knowable`, `assert_knowable_at`,
+`AVAILABLE_TS_COLUMN`), and `CLAUDE.md` forbids inventing a synonym beside an
+existing term. *Leakage* names the failure prevented; *knowability* names the
+guarantee provided.
+
+**`qrp/data/validation/` was NOT removed** — it still holds `freshness.py`,
+`result.py`, `schema.py` and the `FrameValidator`. What was removed is its
+re-export of the four guard names, because two import paths for one guard is how
+a second implementation eventually arrives.
+
+**What was proved, rather than assumed:**
+
+- A module inside `qrp.learning` importing `qrp.knowability` leaves
+  `lint-imports` at **9 kept, 0 broken** — run as a subprocess against the real
+  tool, not inferred from reading the contract.
+- **Contract 9 is unchanged.** `evaluation`, `learning` and `research_memory`
+  still may not import `qrp.data`. The guard simply is not in `qrp.data` any more.
+- `qrp.knowability` importing `qrp.data` **breaks contracts 2 and 5**, each with
+  its own mutation case proved in both directions.
+- Every guard name has **exactly one definition site**, asserted by AST walk with
+  a negative control that plants a duplicate and requires the scan to find it.
+
+**Nothing below this note has been altered.** The Consequences still say the
+learning plane cannot use the guard. That was true when written and is now
+historical rather than current; `governance.md` §7.6 keeps the record's account
+intact and this note is where the change is recorded.
+
+**A vocabulary collision, reported not resolved:** `qrp.intelligence.news.knowability`
+already existed and is a *different* thing — the model deriving when a news story
+became knowable, not a guard. The dotted paths are distinct so there is no import
+ambiguity, and the single-definition test proves there is no duplicated logic.
+Whether two modules should share the term is a naming question this milestone
+records rather than settles.
+
 ## Context
 
 `ROADMAP.md` P2.1 enforced `available_ts <= asof` inside `ArcticHistoricalStore`.

@@ -158,7 +158,7 @@ def signal_available_ts(
         asof: The decision instant, returned when the frame is empty.
         knowability_column: Name of the column carrying feature knowability.
             **Required, not defaulted**: the constant has exactly one owner
-            (``qrp.data.validation.leakage.AVAILABLE_TS_COLUMN``) and this module
+            (``qrp.knowability.AVAILABLE_TS_COLUMN``) and this module
             may not import it — see the note above. A default here would be a
             second copy of that name, free to drift.
 

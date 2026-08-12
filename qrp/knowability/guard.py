@@ -1,4 +1,4 @@
-"""The reusable leakage guard.
+"""The reusable knowability guard.
 
 Milestone 2.1 enforced ``available_ts <= asof`` inside the historical store. That
 was necessary but not sufficient: **every** producer of timestamped data must pass
@@ -22,6 +22,29 @@ the subset that was knowable. Storage filters; a validation gate asserts.
 **Fail-closed throughout.** If knowability cannot be determined, the row is
 rejected rather than admitted. A guard that waves through what it cannot classify
 is not a guard.
+
+Where this lives, and why it moved
+----------------------------------
+
+It lived in ``qrp.data.validation.leakage`` until ROADMAP.md P2.5. Contract 9
+forbids ``evaluation``, ``learning`` and ``research_memory`` from importing
+``qrp.data``, so the platform's single defence against look-ahead was
+**unreachable from the learning plane** — and it cannot move to ``qrp.core``,
+which is stdlib-only by contract 1 and by an AST purity scan, because this is a
+Polars frame operation.
+
+[ADR-0013](../../docs/adr/0013-leakage-guard-placement.md) recorded that wall and
+rejected a shared package as premature, on the stated ground that no second
+consumer outside ``qrp.data`` existed. Three then did — ``strategies`` (M5.1),
+``portfolio`` (M6.1a) and P8's validation package — and each worked around the
+unreachability the same unblessed way. The Founder ratified **Option B** on that
+evidence, and this package is it.
+
+**This package imports ``qrp.core`` and third-party only.** It must never reach
+``qrp.data`` or any domain package: ADR-0013's Consequences require that
+*validation knows nothing about storage*, and an import in that direction would
+recreate the coupling the move exists to remove. Contracts 2 and 5 enforce it,
+with mutation cases proving they fire.
 """
 
 from __future__ import annotations
@@ -34,8 +57,9 @@ from qrp.core.event import Timestamp, require_utc
 from qrp.core.exceptions import InvariantViolationError, LeakageError
 
 #: The column every timestamped artifact carries, naming when the platform could
-#: first have known the row. Defined here because this module owns the guard;
-#: ``qrp.data.historical`` imports it rather than declaring its own.
+#: first have known the row. **Defined here and nowhere else** -- every consumer
+#: imports it rather than declaring its own, and
+#: tests/architecture/test_single_knowability_guard.py asserts that mechanically.
 AVAILABLE_TS_COLUMN: Final = "available_ts"
 
 

@@ -23,7 +23,6 @@ import polars as pl
 import pytest
 
 from qrp.data.validation import (
-    AVAILABLE_TS_COLUMN,
     FrameValidator,
     Severity,
     ValidationResult,
@@ -41,6 +40,7 @@ from qrp.data.validation.schema import (
     check_duplicate_events,
     check_event_time_monotonic,
 )
+from qrp.knowability import AVAILABLE_TS_COLUMN
 from tests.data.conftest import at, quality_frame, quality_row
 
 #: Generous enough that only tests aiming at freshness trip it.

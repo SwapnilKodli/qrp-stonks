@@ -223,7 +223,7 @@ def test_replaying_as_of_a_past_instant_excludes_later_arrivals(
 
     Two batches received five seconds apart. A replay as of the first instant
     returns only the first batch — not because the streaming code says so, but
-    because :func:`~qrp.data.validation.leakage.filter_to_knowable` does.
+    because :func:`~qrp.knowability.filter_to_knowable` does.
 
     The consumer reads **forward** from the offset it left off at, which is what a
     real one does and what makes the receipt instants differ. Re-reading from
@@ -276,7 +276,7 @@ def test_the_guard_is_p22s_and_not_a_second_implementation() -> None:
     that runs fine and is wrong (ADR-0013).
     """
     import qrp.data.realtime.replay as replay
-    from qrp.data.validation import filter_to_knowable, require_knowable_at_write
+    from qrp.knowability import filter_to_knowable, require_knowable_at_write
 
     # `vars()` rather than attribute access: the names are imported for use, not
     # re-exported, and `mypy --strict` is right to refuse the attribute form.

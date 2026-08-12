@@ -48,7 +48,7 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 EXPECTED_CONTRACTS: Final = 9
 EXPECTED_GROUPS: Final = 6
 EXPECTED_ARCHITECTURE_EDGES: Final = 5
-EXPECTED_PAIRS: Final = 172
+EXPECTED_PAIRS: Final = 173
 
 
 # --- the surface is enumerated, and from the right places --------------------

@@ -34,7 +34,7 @@ from hypothesis import strategies as st
 
 from qrp.data.cleaning import FLAG_COLUMN, CleaningPipeline, apply_annotations
 from qrp.data.cleaning.annotations import annotations_to_frame
-from qrp.data.validation import filter_to_knowable
+from qrp.knowability import filter_to_knowable
 from tests.conftest import REPO_ROOT, CapturingLogger, FakeClock
 from tests.data.conftest import (
     QUALITY_EPOCH,

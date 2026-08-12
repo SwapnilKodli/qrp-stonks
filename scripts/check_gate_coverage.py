@@ -71,10 +71,14 @@ from tests.architecture.test_contract_mutations import MUTATION_CASES
 #: which is 144s added to every CI run for a mechanism the group-level and
 #: contract-level checks above already exercise. Pinned so the number cannot
 #: quietly fall; raising it is welcome, lowering it is a weakening.
-PAIR_COVERAGE_FLOOR: Final = 28
+#:
+#: RATCHETED 28 -> 29 and 172 -> 173 at ROADMAP.md P2.5, when ratified ADR-0013
+#: added qrp.knowability to contract 1's forbidden list. The new pair carries a
+#: firing proof (case core-imports-knowability), so both numbers moved together.
+PAIR_COVERAGE_FLOOR: Final = 29
 
 #: Total ordered pairs the nine contracts express, at the same measurement.
-PAIR_SURFACE: Final = 172
+PAIR_SURFACE: Final = 173
 
 
 def _case_index() -> dict[tuple[str, str], list[MutationCase]]:

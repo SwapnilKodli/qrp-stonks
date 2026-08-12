@@ -17,8 +17,8 @@ from datetime import timedelta
 import polars as pl
 
 from qrp.core.event import Timestamp, require_utc
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
 from qrp.data.validation.result import Severity, ValidationResult, Violation
+from qrp.knowability import AVAILABLE_TS_COLUMN
 
 
 def check_freshness(

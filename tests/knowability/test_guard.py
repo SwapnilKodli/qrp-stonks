@@ -31,7 +31,7 @@ import polars as pl
 import pytest
 
 from qrp.core.exceptions import InvariantViolationError, LeakageError
-from qrp.data.validation import (
+from qrp.knowability import (
     AVAILABLE_TS_COLUMN,
     assert_knowable_at,
     filter_to_knowable,

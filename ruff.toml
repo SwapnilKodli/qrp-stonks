@@ -210,3 +210,12 @@ max-complexity = 10
 # a crash while rendering them. RUF001 reads them as typos for a hyphen.
 # Replacing them with hyphens would delete the test's subject.
 "tests/architecture/test_failure_paths.py" = ["RUF001"]
+# The learning-plane proof runs the REAL `lint-imports` in a subprocess against a
+# module it writes into qrp/learning. Asserting that contract 9 permits the
+# import by reading the contract would be checking the summary rather than the
+# source (GOVERNANCE.md 8.7), which is the whole point of the test. The
+# executable is resolved from the running interpreter's own environment by
+# tests/architecture/_mutation.py::_lint_imports_executable, never from
+# untrusted input, so S603's concern does not apply. Same rationale as
+# tests/architecture/test_gate_integrity.py above.
+"tests/architecture/test_learning_plane_reaches_the_guard.py" = ["S603"]

@@ -72,7 +72,7 @@ def test_an_all_null_knowability_column_is_refused() -> None:
 
     ``max()`` over all-null returns ``None``, not a timestamp. Fail-closed: a
     frame whose knowability cannot be determined is refused rather than treated
-    as knowable, which is the same posture ``qrp.data.validation.leakage`` takes
+    as knowable, which is the same posture ``qrp.knowability`` takes
     at its own boundary.
     """
     frame = pl.DataFrame(

@@ -273,6 +273,41 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
         contract_id=CONTRACT_NO_CYCLES,
         summary="strategies-imports-portfolio",
     ),
+    # --- The knowability package (ROADMAP.md P2.5, ratified ADR-0013 Option B) --
+    #
+    # The guard moved out of qrp.data so the learning plane could reach it
+    # without contract 9 being weakened. The move is only safe while the
+    # DIRECTION holds: qrp.knowability imports core and third-party ONLY.
+    #
+    # ADR-0013's Consequences put it as "validation knows nothing about storage".
+    # An import back into qrp.data would recreate exactly the coupling the move
+    # exists to remove, and it would do so silently -- nothing about a
+    # knowability module importing a storage module looks wrong from the outside.
+    #
+    # knowability sits immediately above core, so the edge is UPWARD and breaks
+    # both layers contracts. Each is named separately: M-AUDIT.1's finding was
+    # that a case naming one contract says nothing about another.
+    MutationCase(
+        rule=2,
+        edges=(("knowability", "qrp.data"),),
+        contract_id=CONTRACT_INWARD,
+        summary="knowability-imports-data",
+    ),
+    MutationCase(
+        rule=5,
+        edges=(("knowability", "qrp.data"),),
+        contract_id=CONTRACT_NO_CYCLES,
+        summary="knowability-imports-data-cycle",
+    ),
+    # The kernel must not reach the guard either. qrp.knowability was added to
+    # contract 1's forbidden list by the same amendment, and an entry with no
+    # case is an entry nothing has ever observed enforcing (M-GATE.4).
+    MutationCase(
+        rule=1,
+        edges=(("core", "qrp.knowability"),),
+        contract_id=CONTRACT_CORE_PURE,
+        summary="core-imports-knowability",
+    ),
     # --- Composition-layer cases ----------------------------------------------
     # ROADMAP.md P1.2 added qrp.config, the first package holding real adapters
     # (the OTel logger, the DI container). These edges became expressible with it.

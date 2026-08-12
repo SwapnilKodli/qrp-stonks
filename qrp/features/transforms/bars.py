@@ -36,7 +36,7 @@ from typing import Final
 import polars as pl
 
 from qrp.core.exceptions import InvariantViolationError
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
+from qrp.knowability import AVAILABLE_TS_COLUMN
 
 #: Columns an emitted bar carries.
 BAR_COLUMNS: Final = (

@@ -19,8 +19,8 @@ rather than conventional:
 
 This module is also where **2.2's leakage guard is reused rather than
 reimplemented**. A recorded stream is materialised as a Polars frame and passed
-through :func:`~qrp.data.validation.leakage.require_knowable_at_write` and
-:func:`~qrp.data.validation.leakage.filter_to_knowable` — the same functions the
+through :func:`~qrp.knowability.require_knowable_at_write` and
+:func:`~qrp.knowability.filter_to_knowable` — the same functions the
 historical store and the cleaning pipeline call. There is one guard in this
 platform, and streaming is its third consumer, not a fourth implementation.
 """
@@ -34,7 +34,7 @@ import polars as pl
 
 from qrp.core.bar import Bar
 from qrp.core.event import Event, Timestamp
-from qrp.data.validation.leakage import (
+from qrp.knowability import (
     filter_to_knowable,
     require_knowable_at_write,
 )
@@ -133,7 +133,7 @@ def _empty_frame() -> pl.DataFrame:
 def knowable_at(frame: pl.DataFrame, asof: Timestamp) -> pl.DataFrame:
     """Narrow a recorded stream to what was knowable at a decision instant.
 
-    Delegates to :func:`~qrp.data.validation.leakage.filter_to_knowable`. Streaming
+    Delegates to :func:`~qrp.knowability.filter_to_knowable`. Streaming
     gets no exemption from the point-in-time law merely because its data is
     recent: replaying a stream as of a past instant must return exactly what had
     arrived by then, and no more.

@@ -192,6 +192,15 @@ def _aliases(tree: ast.AST) -> dict[str, str]:
             and isinstance(node.targets[0], ast.Name)
         ):
             bound[node.targets[0].id] = ast.unparse(node.value)
+        # `NAME: Final = expr` is an AnnAssign, not an Assign, and this house
+        # annotates every module constant that way. Missing it meant every
+        # repo-rooted constant looked opaque to the scanner.
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.value is not None
+        ):
+            bound[node.target.id] = ast.unparse(node.value)
     return bound
 
 
@@ -286,14 +295,22 @@ def scan(path: Path) -> list[Finding]:
         if not node.args:
             continue
 
-        # Scoped to the ENCLOSING FUNCTION, not the module. A module-wide map
+        # `constructive` is scoped to the ENCLOSING FUNCTION. A module-wide map
         # let a safe `for path in X.glob(...)` in one function mark every other
         # function's `path` safe, and that silently hid a real finding in
         # check_tier_gating.main. A checker that under-reports is worse than one
         # that over-reports: nobody goes looking for what it did not say.
+        #
+        # `aliases` is deliberately NOT scoped the same way. A module-level
+        # constant IS in scope inside every function, and scoping it out produced
+        # a false positive on the first module written after M-GATE.6:
+        # `PRODUCTION = REPO_ROOT / "qrp"` at module level, then
+        # `path.relative_to(REPO_ROOT)` over `PRODUCTION.rglob(...)` inside a
+        # function. That is safe by construction and the scanner could not see
+        # it. The leak this scoping prevents is loop TARGETS, not constants.
         scope = _scope(tree, node)
         constructive = _constructive_bases(scope)
-        aliases = _aliases(scope)
+        aliases = _aliases(tree) | _aliases(scope)
 
         receiver = ast.unparse(node.func.value)
         base = ast.unparse(node.args[0])

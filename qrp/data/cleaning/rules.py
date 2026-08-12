@@ -25,8 +25,8 @@ import polars as pl
 
 from qrp.core.event import Timestamp
 from qrp.data.cleaning.annotations import CleaningAnnotation
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
 from qrp.data.validation.result import Severity
+from qrp.knowability import AVAILABLE_TS_COLUMN
 
 #: Symbol column every rule scopes its work by.
 SYMBOL_COLUMN: Final = "symbol"

@@ -20,11 +20,11 @@ import pytest
 
 from qrp.core.instrument import AssetClass, Instrument, InstrumentId
 from qrp.core.money import Currency
-from qrp.data.validation.leakage import AVAILABLE_TS_COLUMN
 from qrp.features.cache import FeatureCache, NullFeatureCache
 from qrp.features.registry import FeatureDefinition, FeatureRegistry
 from qrp.features.store import FeatureStore, HistorySource
 from qrp.features.transforms.rolling import log_return, rolling_mean
+from qrp.knowability import AVAILABLE_TS_COLUMN
 
 #: A fixed origin. Nothing in this suite reads a wall clock.
 EPOCH = datetime(2026, 1, 5, 14, 30, tzinfo=UTC)
