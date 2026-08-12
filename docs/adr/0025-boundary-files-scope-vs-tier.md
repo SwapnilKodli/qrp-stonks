@@ -1,6 +1,6 @@
 # ADR-0025: `BOUNDARY_FILES` gates whole files, but the tier model gates changes
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Resolved by ruling G1 — 2026-08-12, Founder (S. Kodli)
 - **Tier:** 3 (`GOVERNANCE.md` §4.2 — it changes what the boundary gate governs)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
   unmade, so there is nothing to measure.** No option has been implemented and
@@ -15,6 +15,28 @@
 - **Decision requested:** *Decide whether `BOUNDARY_FILES` should continue to
   treat every edit to a constitution as a Tier 3 boundary change, or be narrowed
   to the parts of those files that actually define a boundary.*
+
+## Resolution — 2026-08-12
+
+**Resolved, not accepted or rejected.** Founder (S. Kodli) did not choose between this
+record's options; the collision it identified was dissolved by a general ruling.
+
+**Ruling G1** (`governance.md` §4.2.1) states the precedence this record found
+missing: §4.2 subject matter decides the tier for anything that weakens or
+alters enforcement; §8.10's asymmetry keeps weakening at Tier 4; and a change
+that **strictly strengthens a gate, or corrects a constitution's statement of
+fact to match measured reality, is Tier 2 and self-accepts on demonstration.**
+`BOUNDARY_FILES` remains the mechanism that *detects* a boundary edit; it is not
+what decides its tier.
+
+**The live consequence is closed.** `tech_stack.md` §3.9 now names SciPy, which
+this record's Context called out as the concrete cost of the deadlock —
+ADR-0023 was `Accepted`, scipy shipped, and the technology constitution did not
+say so. §3.12 moved with ADR-0021 in the same sitting.
+
+**`BOUNDARY_FILES` was not narrowed.** Narrowing a gate is Tier 4 under §8.10 and
+this record explicitly warned against it. The file list is unchanged; only the
+tier that a *strengthening* edit to those files attracts has changed.
 
 ## Context
 

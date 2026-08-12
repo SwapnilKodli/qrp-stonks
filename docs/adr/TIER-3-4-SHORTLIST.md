@@ -1,39 +1,57 @@
 # Tier 3–4 shortlist — what the Founder still has to decide
 
-The ten `Proposed` ADRs were triaged under the `GOVERNANCE.md §4.2` gating test,
-as [ADR-0018](0018-governance-model.md) directs. **Four self-accepted; seven went
-to the Founder; three have since been ratified.** ADR-0024 was filed later, by
-M6.1a, and is included because it blocks scheduled work. This document is the whole of what
+Triaged under the `GOVERNANCE.md §4.2` gating test, as
+[ADR-0018](0018-governance-model.md) directs. This document is the whole of what
 still needs a human signature.
 
-## Ten records await a signature
+**The M-GOV.1 sitting of 2026-08-12 cleared the backlog from ten to four**, and
+none of the four blocks a scheduled milestone. See
+[ADR-0029](0029-ratification-sitting-m-gov-1.md) for the act itself.
+
+## Four records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
-| [0013](0013-leakage-guard-placement.md) | 3 | **P12** | The leakage guard's home, and accepting that the learning plane is outside its reach. |
-| [0024](0024-sizing-ownership-portfolio-vs-risk.md) | **4** | **M6.1b, half of P7.1** | Who owns fractional Kelly, hard position caps, ATR sizing and volatility targeting — `portfolio` (§4.9) or `risk` (§9.2)? A duplicated safety control that sizes wrong without raising. **`GOVERNANCE.md` §9 non-delegable.** |
-| [0028](0028-no-order-guard-discovery-mechanism.md) | **4** | **P7.1 activating strong rather than weak** | The no-order-bypasses-Risk guard discovers order paths by `if marker in path.read_text()`, so a docstring mentioning `RiskPort` satisfies the risk half. Defect #7's shape, inside a `GOVERNANCE.md` §9 red line. Vacuously safe today because the packages are empty; **that expires the moment P7.1 writes a module.** Sits with 0024, not behind it. |
-| [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled | Amend `ARCHITECTURE.md` §20: the projection is SQL, AGE is an exploration tool. **Filed by the 0012/0017 sitting; §20 and ADR-0017 disagree on the record until this is signed.** |
-| [0025](0025-boundary-files-scope-vs-tier.md) | 3 | nothing scheduled | `BOUNDARY_FILES` treats *any* edit to a constitution as Tier 3, so a Tier 2 dependency addition cannot record itself. **`tech_stack.md` §3.9 does not mention scipy, which the platform now ships.** |
-| [0026](0026-cold-clone-verification-harness.md) | **4** | nothing scheduled | Record discipline 8.5 as Enforced now a cold-clone harness exists? It passes, but reports one real failure and two gates absent from CI. |
-| [0027](0027-network-guard-scope.md) | **4** | nothing scheduled | `GOVERNANCE.md` §8.4 states a bound that is now demonstrably breached: 3 transport-capable packages are locked and a raw socket escapes the fixture. Widen the guard, or amend §8.4. |
-| [0009](0009-value-object-idiom.md) | 3 | nothing | Stdlib dataclasses in `core`, Pydantic at boundaries. Already implemented. |
-| [0008](0008-port-protocol-adapter-split.md) | 3 | nothing | Ports in `core`, implementations in adapters, as the standing pattern. |
-| [0006](0006-configuration-code-data-split.md) | 3 | nothing | `qrp/config/` code vs root `config/` data. Already implemented. |
+| [0003](0003-arcticdb-production-licensing.md) | 3 | nothing scheduled | **Newly filed 2026-08-12** — the reserved trigger fired when [0030](0030-zero-expenditure-until-profitability.md) set the data-infra budget to zero. BSL 1.1's Additional Use Grant and the vendor FAQ do not agree, and which reading binds is a legal question. **Recommends nothing.** |
+| [0026](0026-cold-clone-verification-harness.md) | **4** | nothing scheduled | **Held.** §8.0's 8.5 row moves to *Enforced* only on a green CI run, and **no CI run has ever executed** — the M-GOV.1 push did not complete. A one-line change once it does. |
+| [0027](0027-network-guard-scope.md) | **4** → **2 on demonstration** | nothing scheduled | Widening `refuse_network` is now **delegable under ruling G1**. Awaiting a demonstration — the guard observed to catch a `requests`/socket call, and a negative control proving it does not break loopback. Option (b), narrowing §8.4, stays Tier 4. |
+| [0028](0028-no-order-guard-discovery-mechanism.md) | **4** → **2 on demonstration** | **P7.1 activating strong rather than weak** | Options (a) and (c) are now **delegable under G1**; option (b) needs an `.importlinter` amendment and stays Tier 3. **The deadline is real**: the guard is vacuously safe only while `qrp/risk`, `qrp/execution`, `qrp/live` and `qrp/paper` are empty, and 0024's ratification has unblocked P7.1. |
 
-**Three bear on scheduled work: 0013 (P12), 0024 (M6.1b and P7.1's pre-trade
-sizing row), and 0028 (the shape P7.1's risk guard takes when it activates).**
-The other five block nothing and can wait without cost.
+**Nothing on this list blocks a scheduled milestone.** That is new: before the
+M-GOV.1 sitting, three did.
 
-**0024 and 0028 should be taken together.** 0024 unblocks P7.1; 0028 decides
-whether the red-line guard P7.1 activates checks what it claims to. Signing the
-first without the second lets the guard go live weak, and it does so quietly.
+**M3.3's edge-log split now carries an unwritten prerequisite.** Ratifying
+[0021](0021-architecture-20-sql-projection.md) amended `ARCHITECTURE.md` §20 to a
+SQL projection; it did **not** authorise `edgelog.kg_edge_events`. Under
+`governance.md` §4.2.2 — recorded at the same sitting — a schema named inside a
+ratified architecture section still needs its own Tier 3 record, on the ADR-0012
+precedent that authorised `schema_version` **by name**. That record is
+deliberately **not authored here**: it belongs with the milestone that designs
+the table.
 
-**0024 is the cheapest it will ever be to decide.** M6.1a was split so that no
-sizing code was written either way, which is why its reversal cost is nil today.
-The moment M6.1b or P7.1 lands, the losing module has computed sizes it was not
-entitled to compute — and unwinding that is expensive precisely because nothing
-about it looks wrong from the outside.
+### Ratified 2026-08-12 — the M-GOV.1 sitting
+
+Recorded by [ADR-0029](0029-ratification-sitting-m-gov-1.md). Six records, one
+ruling, one architecture amendment, one standing constraint.
+
+| Record | Outcome |
+|---|---|
+| [0006](0006-configuration-code-data-split.md) | **Accepted as filed** — `qrp/config/` code, root `config/` data. |
+| [0008](0008-port-protocol-adapter-split.md) | **Accepted as filed** — ports in `core`, implementations in adapters. |
+| [0009](0009-value-object-idiom.md) | **Accepted as filed** — stdlib dataclasses in `core`, Pydantic at boundaries. |
+| [0013](0013-leakage-guard-placement.md) | **Accepted by directing the ALTERNATIVE** — the guard moves to a shared package. The record's own test (a second consumer outside `qrp.data`) has been met three times. Its Decision section was **not rewritten**. **Unblocks P12.** |
+| [0021](0021-architecture-20-sql-projection.md) | **Accepted** — §20 is SQL, AGE not load-bearing, `tech_stack.md` §3.12 moved with it. Rider: schema Option B. **Unblocks M3.3.** |
+| [0024](0024-sizing-ownership-portfolio-vs-risk.md) | **Accepted — Option C** — cap invariant a frozen type in `qrp/core`; **the applier is `risk`**. **Unblocks M6.1b and P7.** |
+| [0025](0025-boundary-files-scope-vs-tier.md) | **Resolved by ruling G1**, not decided. `tech_stack.md` §3.9 now names SciPy; `BOUNDARY_FILES` was not narrowed. |
+
+**Ruling G1 — direction governs, not file class** (`governance.md` §4.2.1). A
+change that strictly strengthens a gate, or corrects a constitution's statement
+of fact to match measured reality, is **Tier 2 and self-accepts — on
+demonstration**: observed to fail on the input it newly catches, and observed to
+pass on a negative control. Weakening remains Tier 4.
+
+**No implementation was authorised.** No sizing type, no guard move, no
+`.importlinter` amendment, no edge-log schema. Each is its own session.
 
 ### Ratified 2026-08-04 — ADR-0010
 
@@ -57,24 +75,28 @@ M3.3 and were taken in one sitting.
 | [0012](0012-postgres-driver-and-migrations.md) | **Accepted** — `psycopg` 3; **no** SQL toolkit; versioned SQL scripts + `schema_version`. Decided by *zero `async def` in `qrp/core/ports`*. Rider: psycopg 3's core is LGPL-3.0. |
 | [0017](0017-postgres-age-pgvector-image.md) | **Accepted** — custom PG17 image with AGE and pgvector via PGDG packages; **projection in SQL**, AGE installed but **not load-bearing**. Decided by 0.95 ms recursive-CTE median at 1M edges against AGE's 39.27 ms at 1/100th the scale. Riders: the AGE package is `1.7.0~rc0`; `ARCHITECTURE.md` §20 needs amending, filed as 0021. |
 
-**M3.3 is still not unblocked.** These ratifications unblock `migrations/` and
-the Dockerfile, both of which M3.0 has since delivered. M3.3 additionally needs
-the SQL projection written, which is blocked on [0021](0021-architecture-20-sql-projection.md)
-reconciling `ARCHITECTURE.md` §20 with ratified 0017.
+~~**M3.3 is still not unblocked.**~~ **Superseded 2026-08-12.** These
+ratifications unblocked `migrations/` and the Dockerfile, both delivered by M3.0.
+The remaining blocker — [0021](0021-architecture-20-sql-projection.md)
+reconciling `ARCHITECTURE.md` §20 with ratified 0017 — **was ratified at the
+M-GOV.1 sitting. M3.3 is unblocked**, less the edge-log schema record noted at
+the head of this document.
 
-**`TECH_STACK.md` §3.5 was listed here as unblocked preparatory work. It is
-not** — the claim was wrong when written and M3.0 could not act on it.
-`tech_stack.md` is a **boundary file**, so `check_tier_gating.py` treats *any*
-edit to it as Tier 3, including a clarification that changes no tier and merely
-records an already-ratified decision. Ratifying 0012 and 0017 does not confer
-permission to edit the document that would record them. That collision is
-[0025](0025-boundary-files-scope-vs-tier.md), row one of this table, and it is
-unsigned — so §3.5 stays silent about the Postgres image and psycopg exactly as
-it stays silent about scipy.
+**`TECH_STACK.md` §3.5 was listed here as unblocked preparatory work. It was
+not** — the claim was wrong when written and M3.0 could not act on it, because
+`tech_stack.md` is a boundary file and `check_tier_gating.py` treated *any* edit
+as Tier 3, including a clarification that merely recorded an already-ratified
+decision.
 
-Corrected by M-AUDIT.1. A shortlist that says "unblocked" about blocked work is
-the same failure as the stale summary in §8.7: a reader trusts the summary
-instead of the source, and the source here is `BOUNDARY_FILES`.
+**Closed 2026-08-12 by ruling G1.** A correction of a constitution's statement of
+fact is now Tier 2 on demonstration, so the deadlock is gone. §3.9 names SciPy and
+§3.12 moved with ADR-0021. [0025](0025-boundary-files-scope-vs-tier.md) is
+**Resolved**.
+
+The original correction, by M-AUDIT.1, is kept: a shortlist that says "unblocked"
+about blocked work is the same failure as the stale summary in §8.7 — a reader
+trusts the summary instead of the source. Which is why both notes above were
+rewritten at this sitting rather than left to rot.
 
 ---
 

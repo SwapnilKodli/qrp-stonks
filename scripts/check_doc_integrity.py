@@ -66,7 +66,15 @@ REFERENCE_SOURCES: Final = (
 
 #: ADR numbers reserved for decisions not yet authored. `governance.md` §7.6
 #: forbids deletion and reuse; a reserved number appearing on disk is a collision.
-RESERVED_NUMBERS: Final = ("0003", "0007", "0011", "0014", "0016")
+#:
+#: **0003 was removed from this tuple on 2026-08-12**, and the removal is the
+#: reservation being CONSUMED rather than the gate being narrowed. Its trigger --
+#: "quote exceeds data-infra budget" -- fired when ADR-0030 set that budget to
+#: zero, and ADR-0003 was authored at the M-GOV.1 sitting under Founder
+#: direction. A reserved number stops being reserved at the moment the decision
+#: it was held for is written down; leaving it here would make this check refuse
+#: the very record the reservation existed to anticipate.
+RESERVED_NUMBERS: Final = ("0007", "0011", "0014", "0016")
 
 #: ARCHITECTURE.md's module tree names per-package port modules for packages that
 #: are still empty namespaces. Forward-looking by design, not dead.

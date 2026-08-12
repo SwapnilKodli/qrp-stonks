@@ -1,6 +1,6 @@
 # ADR-0027: `refuse_network`'s stated bound is breached — widen it, or accept it
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Proposed — **delegable under G1 on demonstration** (2026-08-12)
 - **Tier:** 4 (it changes a standing gate's scope and amends `GOVERNANCE.md` §8.4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **nothing has been
   implemented, deliberately.** Widening a standing gate's scope is not a Tier 2
@@ -15,6 +15,30 @@
 - **Decision requested:** *`GOVERNANCE.md` §8.4 states a bound that is now
   demonstrably breached. Widen the guard to cover it, or amend §8.4 to state the
   narrower guarantee it actually provides?*
+
+## Re-tiered by ruling G1 — 2026-08-12
+
+**Not implemented here, and deliberately so.**
+
+Ruling G1 (`governance.md` §4.2.1) makes widening `refuse_network` to cover the
+transports that currently escape it a **strictly strengthening** change — it
+catches strictly more and permits strictly less. Such a change is **Tier 2 and
+self-accepts, on demonstration.** This record no longer needs a Founder signature
+to proceed along option (a).
+
+**It is not demonstrated.** G1's standard is both halves: observed to **fail on
+the input it newly catches** — a `requests` or raw-socket call to a non-loopback
+host — and observed to **pass on a negative control** it must not catch, which
+here is the loopback traffic the MinIO, Redpanda and Postgres suites depend on.
+The negative control is the load-bearing half: a widened guard that breaks a
+legitimate local connection gets disabled, and a disabled guard protects nothing.
+
+**Option (b) — amending §8.4 to state the narrower guarantee — remains Tier 4**
+and Founder-only, because narrowing a stated guarantee is a weakening whatever
+the wording. G1 changes nothing about that direction.
+
+**Status stays Proposed** until the demonstration exists. It is now awaiting
+work, not awaiting a signature.
 
 ## Context
 

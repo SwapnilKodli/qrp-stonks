@@ -1,6 +1,6 @@
 # ADR-0021: Amend `ARCHITECTURE.md` §20 — the projection is SQL, AGE is an exploration tool
 
-- **Status:** Proposed
+- **Status:** Accepted — ratified 2026-08-12 by Founder (S. Kodli)
 - **Tier:** 4 (constitutional — it amends `ARCHITECTURE.md`)
 - **Reversal-Cost:** files=1, lines=UNMEASURED — the amendment touches
   `ARCHITECTURE.md` §20 only, and reverting it is restoring one section's prose.
@@ -19,6 +19,25 @@
 > `Accepted` alongside 0017 would have laundered a constitutional amendment
 > through a Tier 3 ratification, which is precisely the autonomy creep
 > `GOVERNANCE.md` §10 names as the first failure mode of the tier model.
+
+## Ratification — 2026-08-12
+
+**Accepted** by Founder (S. Kodli) at the M-GOV.1 sitting, with two riders.
+
+**The amendment carries.** `architecture.md` §20 now states that the knowledge-graph
+projection is **SQL**, and that Apache AGE is installed as an exploration tool and
+is **not load-bearing**. `tech_stack.md` §3.12 moves with it — a technology
+constitution that still described AGE as the projection would contradict a
+ratified architecture section.
+
+**Rider — schema Option B.** Accepting this amendment does **not** authorise
+`edgelog.kg_edge_events`. A schema specified inside a ratified architecture
+section still requires its own Tier 3 record, on the precedent of ADR-0012, which
+authorised `schema_version` **by name**. Recorded as a clarification in
+`governance.md` §4.2. M3.3 therefore carries an unwritten prerequisite ADR, which
+belongs with the milestone that designs the table.
+
+Recorded as assent to what was filed. Nothing below has been rewritten.
 
 ## Context
 

@@ -246,29 +246,41 @@ def test_the_status_audit_fires_on_a_disagreement(
     import check_doc_integrity
 
     real_index = (REPO_ROOT / "docs" / "adr" / "README.md").read_text(encoding="utf-8")
+    # Repointed at ADR-0026 on 2026-08-12. The fixture previously mutated
+    # ADR-0024's row, which the M-GOV.1 sitting ratified to **Accepted** -- so
+    # the mutation matched nothing and the probe silently stopped probing. The
+    # `mutated != real_index` guard below is what caught that, and it is the
+    # reason this test is repointed rather than deleted. Any record still
+    # `Proposed` in the index works; 0026 is held pending a green CI run.
     mutated = real_index.replace(
-        "[0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position "
-        "sizing — `portfolio` or `risk`? | **4** | **Proposed**",
-        "[0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position "
-        "sizing — `portfolio` or `risk`? | **4** | **Accepted**",
+        "| [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row "
+        "from Partial to Enforced | **4** | **Proposed** — held |",
+        "| [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row "
+        "from Partial to Enforced | **4** | **Accepted** |",
     )
     assert mutated != real_index, "the fixture no longer mutates the index row"
 
     forged = tmp_path / "README.md"
     forged.write_text(mutated, encoding="utf-8")
     monkeypatch.setattr(check_doc_integrity, "ADR_DIR", tmp_path)
-    monkeypatch.setattr(check_doc_integrity, "adr_files", lambda: {"0024": _adr_0024()})
+    monkeypatch.setattr(
+        check_doc_integrity, "adr_files", lambda: {"0026": _held_record()}
+    )
 
     problems = check_doc_integrity.status_disagreements()
 
-    assert any("0024" in entry for entry in problems), problems
+    assert any("0026" in entry for entry in problems), problems
     assert any("The ADR wins" in entry for entry in problems)
 
 
-def _adr_0024() -> Path:
-    """Return ADR-0024's path.
+def _held_record() -> Path:
+    """Return the path of a record still open in the index.
+
+    The mutation forges an index that claims this record is Accepted while its
+    own header says Proposed, so the audit must side with the header. Any
+    still-open record works; ADR-0026 is held pending a green CI run.
 
     Returns:
         The record the status mutation is asserted against.
     """
-    return REPO_ROOT / "docs" / "adr" / "0024-sizing-ownership-portfolio-vs-risk.md"
+    return REPO_ROOT / "docs" / "adr" / "0026-cold-clone-verification-harness.md"

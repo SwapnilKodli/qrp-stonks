@@ -109,7 +109,15 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 
 #### 3.9 Machine Learning Framework & Baselines
 **Requirements:** complex ML only if it beats parsimonious regularized linear baselines under purged CV (`skill.md §6`); no LLM in validation/promotion/sizing/risk-veto (`skill.md`, `ARCHITECTURE.md §22.7`). **Confidence: High.**
-- **Primary:** **PyTorch** + **scikit-learn + XGBoost + LightGBM** as mandatory baselines.
+- **Primary:** **PyTorch** + **scikit-learn + XGBoost + LightGBM** as mandatory
+  baselines.
+- **SciPy** ships as scikit-learn's required substrate and is used directly by
+  `qrp/portfolio` for hierarchical clustering (ADR-0023, Tier 2, Accepted).
+  **Recorded here on 2026-08-12 under ruling G1** (`governance.md` §4.2.1): a
+  correction of a constitution's statement of fact to match measured reality is
+  Tier 2 and self-accepts. The measurement that makes the old text false is
+  `uv.lock`, which has carried scipy since ADR-0023. This is the deadlock
+  ADR-0025 named — a Tier 2 dependency addition that could not record itself.
 - **Approved Alternatives:** **JAX** (Primary for a specific research program needing composable transforms; isolated migration); **CatBoost** for categorical-heavy features.
 - **Rejected:** **TensorFlow/Keras** (declining research mindshare/API churn — *would win* for TPU/TF-Serving shops); **any LLM in validation/promotion/sizing/risk-veto** (**Prohibited** — generative models propose, never dispose).
 
@@ -127,8 +135,22 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 
 #### 3.12 Knowledge Graph Database
 **Requirements:** as-of projection over an append-only event-sourced edge log; **no "latest" method exists**; sub-100ms 2-hop as-of traversal (`ARCHITECTURE.md §20, §6.4`). AGE supports PG 11–18; parent Bitnine → "SKAI Worldwide" pivot (2025) is a cadence risk. **Confidence: High** (fit/license), **Medium** (cadence).
-- **Primary:** **Apache AGE** on PostgreSQL over `edgelog.kg_edge_events` with BRIN indexes.
-- **Approved Alternatives:** **Postgres recursive CTEs over the edge log** (no AGE) — Primary if AGE cadence stalls or PG18+ lags; migration low-moderate (Cypher→WITH RECURSIVE; we own the edge log). **ArcadeDB (Apache-2.0)** if graph analytics outgrow AGE (tripwire: sub-100ms SLO miss under load).
+> **AMENDED 2026-08-12 — ADR-0021, ratified by Founder (S. Kodli), Tier 4.**
+> **The Primary and the Approved Alternative below are SWAPPED.** The as-of
+> projection is **Postgres SQL over the append-only edge log**; **Apache AGE is
+> installed as an exploration tool and is NOT load-bearing.** Measured basis: a
+> 2-hop as-of traversal took **0.95 ms** via recursive CTE at 100k nodes / 1M
+> edges, against AGE's **39.27 ms** at one-hundredth that scale. The §3.12
+> tripwire below — *"2-hop as-of traversal misses sub-100ms SLO"* — is what
+> fired, before AGE was ever load-bearing. Moves with `ARCHITECTURE.md` §20.
+
+- **Primary:** **Postgres recursive CTEs** over the append-only edge log, in the
+  same PostgreSQL 17 instance. Measured 0.95 ms median, 2-hop, 1M edges.
+- **Exploration only, not load-bearing:** **Apache AGE**, installed on the PG17
+  image (`1.7.0~rc0`) for Cypher exploration. **Nothing in the platform may
+  depend on it**, and no AGE Cypher exists anywhere in the tree.
+- **Approved Alternatives:** **Apache AGE** as the projection, should the SQL path
+  ever miss the sub-100 ms SLO (it does not, by two orders of magnitude). **ArcadeDB (Apache-2.0)** if graph analytics outgrow AGE (tripwire: sub-100ms SLO miss under load).
 - **Rejected:** **KuzuDB** (archived 10 Oct 2025 — dead for new work; *would have won* for embedded OLAP graph pre-archival — its fate is why we default to a Postgres extension); **Neo4j** (GPLv3/commercial, JVM, separate ops — *would win* for a graph-first product needing GDS's 500+ algorithms); **Memgraph/ArangoDB** (BSL, not OSI-open — *would win* for in-memory ultra-low-latency or multi-model where BSL is acceptable); **Neptune/TigerGraph** (managed lock-in).
 
 #### 3.13 Vector Database

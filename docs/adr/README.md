@@ -59,31 +59,40 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 |---|---|---|---|---|
 | [0001](0001-architecture-baseline.md) | Architecture baseline | — | Accepted | — |
 | [0002](0002-rust-toolchain-floor.md) | Rust toolchain floor | 2 | Accepted | *self-accepted* — amend `ROADMAP.md` M0.1 to "≥1.83" |
+| [0003](0003-arcticdb-production-licensing.md) | ArcticDB production licensing | 3 | **Proposed** — **trigger fired 2026-08-12** | BSL 1.1 vs the vendor FAQ, recorded as a tension. **Recommends nothing** — the alternatives need a research session |
 | [0004](0004-repository-layout.md) | Repository layout (D2) | 2 | Accepted | *self-accepted* — the flat layout stands |
 | [0005](0005-contract-mutation-gate.md) | Import-contract mutation gate | 2 | Accepted | *self-accepted* — gate is active |
-| [0006](0006-configuration-code-data-split.md) | Configuration code/data split | 3 | **Proposed** | Ratify `qrp/config/` code vs root `config/` data |
-| [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | 3 | **Proposed** | Ratify as the standing pattern for all ports |
-| [0009](0009-value-object-idiom.md) | Value-object idiom | 3 | **Proposed** | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
+| [0006](0006-configuration-code-data-split.md) | Configuration code/data split | 3 | **Accepted** — ratified 2026-08-12 | Ratify `qrp/config/` code vs root `config/` data |
+| [0008](0008-port-protocol-adapter-split.md) | Ports in `core`, implementations in adapters | 3 | **Accepted** — ratified 2026-08-12 | Ratify as the standing pattern for all ports |
+| [0009](0009-value-object-idiom.md) | Value-object idiom | 3 | **Accepted** — ratified 2026-08-12 | Ratify stdlib dataclasses in `core`, Pydantic at boundaries |
 | [0010](0010-order-fsm-missing-edges.md) | Two missing edges in the order FSM | **4** | Accepted | — ratified 2026-08-04: `VETOED` terminal added; partial-fill self-loop deliberately not |
 | [0012](0012-postgres-driver-and-migrations.md) | PostgreSQL driver, toolkit and migrations | 3 | Accepted | — ratified 2026-08-04: psycopg 3, no toolkit, versioned SQL scripts |
-| [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | 3 | **Proposed** | Ratify the placement; accept the learning plane is outside its reach |
+| [0013](0013-leakage-guard-placement.md) | The leakage guard lives in `qrp.data.validation` | 3 | **Accepted** — 2026-08-12 | **Ratified by directing the ALTERNATIVE**: the guard moves to a shared package. The record's own test — a second consumer outside `qrp.data` — has been met three times. **Unblocks P12** |
 | [0015](0015-kafka-client-selection.md) | Python client for the Redpanda / Kafka-API log | 2 | Accepted | *self-accepted* — the **deferral** is accepted, not a client |
 | [0017](0017-postgres-age-pgvector-image.md) | PostgreSQL 17 with both AGE and pgvector | 3 | Accepted | — ratified 2026-08-04: custom image; SQL projection, AGE not load-bearing |
 | [0018](0018-governance-model.md) | Tier-based governance model | **4** | Accepted | — Founder-directed adoption |
 | [0019](0019-governance-cleanup-cross-links.md) | Governance cleanup: cross-links, naming, discipline audit | **4** | Accepted | — Founder-directed; records that 3 of 9 disciplines are only partially enforced |
 | [0020](0020-mechanise-three-disciplines.md) | Mechanise the coverage, network and reversal-cost disciplines | **4** | Accepted | — Founder-directed; closes the three gaps ADR-0019 found |
-| [0021](0021-architecture-20-sql-projection.md) | Amend `ARCHITECTURE.md` §20 — SQL projection, AGE as exploration tool | **4** | **Proposed** | Amend §20; decide whether `TECH_STACK.md` §3.12 moves with it |
+| [0021](0021-architecture-20-sql-projection.md) | Amend `ARCHITECTURE.md` §20 — SQL projection, AGE as exploration tool | **4** | **Accepted** — 2026-08-12 | §20 is SQL; AGE installed but **not load-bearing**; `tech_stack.md` §3.12 moved with it. Rider: **schema Option B**. **Unblocks M3.3** |
 | [0022](0022-ratification-sitting-0012-0017.md) | Record of the 0012 / 0017 ratification sitting | **4** | Accepted | — Founder-directed; records the act, its riders and the dissent declined |
 | [0023](0023-portfolio-numerical-dependencies.md) | scikit-learn and SciPy for portfolio allocation | 2 | Accepted | *self-accepted* — scikit-learn is already `TECH_STACK.md` §3.9 **Primary**; not a selection |
-| [0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position sizing — `portfolio` or `risk`? | **4** | **Proposed** | Name the owner of fractional Kelly, hard caps, ATR sizing and vol targeting. **Blocks M6.1b**; §9 non-delegable |
-| [0025](0025-boundary-files-scope-vs-tier.md) | `BOUNDARY_FILES` gates whole files; the tier model gates changes | 3 | **Proposed** | A Tier 2 dependency addition cannot record itself in `tech_stack.md`. Real consequence: §3.9 does not mention scipy |
-| [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row from Partial to Enforced | **4** | **Proposed** | A cold-clone harness now exists and passes, but reports one real failure and two gates CI does not run |
-| [0027](0027-network-guard-scope.md) | `refuse_network`'s stated bound is breached | **4** | **Proposed** | 3 transport-capable packages are locked and a raw socket escapes the fixture. Widen the guard, or amend §8.4 to state the narrower guarantee |
-| [0028](0028-no-order-guard-discovery-mechanism.md) | The no-order-bypasses-Risk guard discovers order paths by substring | **4** | **Proposed** | A docstring mentioning `RiskPort` satisfies the risk half. Activates at **P7.1**, which ADR-0024 unblocks — decide the mechanism before it goes live |
+| [0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position sizing — `portfolio` or `risk`? | **4** | **Accepted** — 2026-08-12 | **Option C**: the cap invariant is a frozen type in `qrp/core`; **the applier is `risk`**. **Unblocks M6.1b and P7** |
+| [0025](0025-boundary-files-scope-vs-tier.md) | `BOUNDARY_FILES` gates whole files; the tier model gates changes | 3 | **Resolved** by ruling G1 — 2026-08-12 | Dissolved rather than decided. `tech_stack.md` §3.9 now names SciPy; `BOUNDARY_FILES` was **not** narrowed |
+| [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row from Partial to Enforced | **4** | **Proposed** — held | The 8.5 row does **not** move: no CI run has executed. Becomes a one-line change once CI is green |
+| [0027](0027-network-guard-scope.md) | `refuse_network`'s stated bound is breached | **4** | **Proposed** — delegable under G1 | Widening the guard is now **Tier 2 on demonstration**; narrowing §8.4's stated guarantee stays Tier 4 |
+| [0028](0028-no-order-guard-discovery-mechanism.md) | The no-order-bypasses-Risk guard discovers order paths by substring | **4** | **Proposed** — delegable under G1 | Options (a) and (c) are now **Tier 2 on demonstration**; option (b) needs an `.importlinter` amendment. **Deadline: P7.1** |
+| [0029](0029-ratification-sitting-m-gov-1.md) | Record of the M-GOV.1 ratification sitting | **4** | **Accepted** — 2026-08-12 | Six ratifications, ruling G1, schema Option B, and what did not happen: no CI run |
+| [0030](0030-zero-expenditure-until-profitability.md) | Zero monetary expenditure until profitable trading | **4** | **Accepted** — 2026-08-12 | Standing constraint binding every `TECH_STACK.md` §10.1 selection. Fired ADR-0003's reserved trigger |
 
-**Ten records await Founder ratification** (`GOVERNANCE.md` §7.2): 0006, 0008,
-0009, 0013, 0021, 0024, 0025, 0026, 0027, 0028. None was ratified by its author, and no agent may
-ratify a Tier 3–4 record.
+**Four records await the Founder** after the M-GOV.1 sitting (2026-08-12):
+**0003** (ArcticDB licensing, newly filed), **0026** (held pending a green CI
+run), **0027** and **0028** (both now delegable under ruling G1, awaiting a
+demonstration rather than a signature). None blocks a scheduled milestone.
+
+**Six were ratified at that sitting** — 0006, 0008, 0009, 0013, 0021, 0024 —
+and 0025 was **resolved** by ruling G1 rather than decided. See
+[ADR-0029](0029-ratification-sitting-m-gov-1.md). No agent may ratify a
+Tier 3–4 record and none did.
 
 **0028 was carried as a defect-map entry, not a record, until M-AUDIT.2.** It is
 the tenth because an unrecorded obligation is not a smaller one — it is one
@@ -116,9 +125,9 @@ until the Founder signs.
 ### Number allocation
 
 Numbers are allocated from this index, skipping those reserved below for
-`TECH_STACK.md` *Recommendations* Stage 1. **0003, 0007, 0011, 0014 and 0016 are
-reserved and must not be reused** — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0029**.
+`TECH_STACK.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
+reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
+the repository layout, which is 0004. The next free number is **0031**.
 
 ## Open / proposed, not yet authored
 
@@ -132,7 +141,7 @@ All records surfaced through Phase 1 have now been authored; see the index above
 
 | ADR | Subject | Trigger |
 |---|---|---|
-| 0003 | ArcticDB production licensing | Quote exceeds data-infra budget, or upstream cadence stalls > 2 quarters |
+| ~~0003~~ | ArcticDB production licensing — **AUTHORED 2026-08-12** | ~~Quote exceeds data-infra budget~~ — **FIRED.** [ADR-0030](0030-zero-expenditure-until-profitability.md) sets that budget to zero, and a zero budget is exceeded by any quote |
 | 0007 | Dagster → Prefect acquisition (announced 13 Jul 2026) | OSS licence change, forced Dagster+ dependency, or > 2 quarters without a maintenance release |
 | 0011 | SR 11-7 → SR 26-2 citation update | Issued 17 Apr 2026; supersedes SR 11-7 and SR 21-8 |
 | 0014 | Astral (uv/Ruff) vendor risk post-OpenAI | Any licence change or governance signal |

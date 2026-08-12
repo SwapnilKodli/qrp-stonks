@@ -1,6 +1,6 @@
 # ADR-0026: Move `GOVERNANCE.md` §8.0's 8.5 row from Partial to Enforced
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Proposed — **held pending a green CI run** (2026-08-12)
 - **Tier:** 4 (constitutional — it edits `GOVERNANCE.md` §8)
 - **Reversal-Cost:** files=1, lines=2 — **measured** by inspection of the change
   this record requests: one table row in `GOVERNANCE.md` §8.0, being the status
@@ -13,6 +13,26 @@
 - **Decision requested:** *Confirm whether §8.5 may be recorded as Enforced, and
   on what condition — given that the harness now exists but reports one genuine
   failure and two gates that CI does not run.*
+
+## Deferred — 2026-08-12
+
+**Not moved.** Founder (S. Kodli) directed that §8.0's discipline-8.5 row move to *Enforced*
+**only if the cold-clone path were proved end-to-end.** It was not.
+
+**What was measured at M-GOV.1.** The push to the git remote **did not complete**
+— no credential for the target account exists on this machine in a form a
+non-interactive shell can use — so **no CI run has executed, and the count of CI
+runs in this project's history remains zero.** The row therefore stays *Partial*.
+
+**What did change.** The row's *text* was corrected under ruling G1. It previously
+claimed that every CI job running `actions/checkout` + `uv sync --locked` proved
+the fresh-clone property. That described the workflow file, not any execution of
+it. The row now names `scripts/verify_cold_clone.py` as the only thing that has
+ever observed this repository building from cold, and states plainly that no CI
+run has occurred. A correction of fact, demonstrated by the absence itself.
+
+**This record stays open.** It becomes a one-line change the moment CI runs
+green.
 
 ## Context
 

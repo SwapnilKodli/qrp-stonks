@@ -1,11 +1,19 @@
 # ADR-0008: Ports declared in `core`, implementations in adapter packages
 
-- **Status:** Proposed
+- **Status:** Accepted — ratified 2026-08-12 by Founder (S. Kodli)
 - **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — this record adopts a convention binding *future* ports rather than changing existing code, so there is nothing to count until a port is placed against it. Closing it means costing the relocation of one existing port as a representative sample.
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.2
 - **Decision requested:** *Ratify that when `ROADMAP.md` names a file under `qrp/core/`, that file holds the Protocol and value types only, with any implementation living in an adapter package — and adopt this as the general pattern for every future port.*
+
+## Ratification — 2026-08-12
+
+**Accepted as filed** by Founder (S. Kodli) at the M-GOV.1 sitting. Ports are declared in
+`qrp/core`; implementations live in adapters. This is the standing pattern for
+every future port, which is what the record asked for.
+
+Recorded as assent to what was filed. Nothing below has been rewritten.
 
 ## Context
 

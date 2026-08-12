@@ -1224,6 +1224,30 @@ class EntityResolverPort(Protocol):
 
 ## SECTION 20 — Knowledge Graph Engine (Module 4.28)
 
+> **AMENDED 2026-08-12 — ADR-0021, ratified by Founder (S. Kodli), Tier 4.**
+> **The as-of projection is SQL. Apache AGE is installed as an exploration tool
+> and is NOT load-bearing.**
+>
+> Where the text below describes the projection as Apache AGE, read: an indexed
+> **SQL** projection over the append-only edge log, in the same PostgreSQL 17
+> instance. AGE remains installed for Cypher exploration; **nothing in the
+> platform may depend on it.**
+>
+> **The measured basis.** A 2-hop as-of traversal over a recursive CTE took
+> **0.95 ms** median at 100k nodes / 1M edges. Apache AGE took **39.27 ms** at
+> **one-hundredth** that scale — roughly 40× slower on 1/100th the data. The
+> §20 performance target of sub-100 ms 2-hop traversals is met by the SQL path by
+> two orders of magnitude and was not met by AGE at any tested scale.
+>
+> **This amendment does not authorise `edgelog.kg_edge_events`.** Under
+> `governance.md` §4.2.2 a schema named inside a ratified architecture section
+> still requires its own Tier 3 record, on the ADR-0012 precedent. M3.3 carries
+> that prerequisite.
+>
+> The AGE-specific failure mode recorded below — Cypher incompleteness, index
+> bypass, no default indexes — is **why** this amendment exists, and is retained
+> as the evidence rather than deleted.
+
 **Purpose.** Maintain a reusable, bitemporally-versioned property graph of relationships among companies, sectors, commodities, currencies, interest rates, earnings, suppliers, customers, macro indicators, and news events — so that any consumer (features, research, backtest) can query market context **as of a decision date**, never the latest graph. This is the structural defence against look-ahead entering through the graph.
 
 **Responsibilities.**
@@ -1264,7 +1288,7 @@ class EdgeLogPort(Protocol):
 
 ### 20.1 Graph-store selection (2025–2026, decision + tradeoffs)
 
-**Decision: Apache AGE on the existing PostgreSQL 17 as primary, with an append-only edge log as the bitemporal source of truth; Neo4j sanctioned as the escape hatch if graph workload outgrows AGE.** `KnowledgeGraphPort` isolates the choice so migration is a bounded adapter swap.
+**Decision (SUPERSEDED by ADR-0021, 2026-08-12): Apache AGE on the existing PostgreSQL 17 as primary, with an append-only edge log as the bitemporal source of truth; Neo4j sanctioned as the escape hatch if graph workload outgrows AGE.** The append-only edge log and the Neo4j escape hatch stand. **The primary projection is now SQL, not AGE** — see the amendment note at the head of §20 and its measured basis. The original text is retained because the reasoning that was superseded is the evidence for what replaced it. `KnowledgeGraphPort` isolates the choice so migration is a bounded adapter swap.
 
 | Option | 2025–2026 status | Verdict for QRP |
 |--------|------------------|-----------------|

@@ -174,6 +174,74 @@ The thresholds in (2) are **proposed defaults, not derived optima**. They are to
 be tuned against this project's own reversal-cost measurements over the coming
 phases, and the tuning is itself a Tier 4 act on this document.
 
+#### 4.2.1 Direction governs, not file class — ruling G1
+
+**Ratified 2026-08-12 by Founder (S. Kodli) at the M-GOV.1 sitting. Tier 4.**
+
+Three classifications in this document can disagree about the same change: §4.2's
+**subject matter**, §8.10's **direction** asymmetry, and `BOUNDARY_FILES`'
+**file** classification. Until now nothing said which wins, and the answer that
+had been assumed in practice — file class — produced a real deadlock: a Tier 2
+dependency addition could not record itself in `tech_stack.md`, so ADR-0023 was
+`Accepted`, scipy shipped, and §3.9 did not mention it. That is ADR-0025.
+
+**The precedence is:**
+
+1. **§4.2 clauses (1)–(4) and the two standing rules decide the tier** for any
+   change that weakens, widens, or alters what is enforced. A boundary change is
+   never below Tier 3; any schema is Tier 3.
+2. **§8.10's asymmetry then applies in one direction only.** Weakening, skipping
+   or removing a discipline is Tier 4 — that is unchanged and not negotiable.
+3. **A change that strictly *strengthens* a gate, or corrects a constitution's
+   statement of fact to match measured reality, is Tier 2 and self-accepts** —
+   **provided the strengthening is demonstrated.** File class does not escalate
+   it. `BOUNDARY_FILES` remains the mechanism that *detects* a boundary edit; it
+   is not the thing that decides its tier.
+
+**The demonstration standard**, which is the one this repository already uses and
+not a new invention:
+
+> The change is **observed to fail on the input it newly catches**, and
+> **observed to pass on a negative control** that it must not catch.
+
+Both halves are required. A rule with no negative control has twice been shipped
+here and twice produced false positives, and a checker that flags everything gets
+switched off — which strengthens nothing. **An undemonstrated change does not
+qualify under this clause whatever its direction**, and falls back to (1).
+
+A *correction of fact* is demonstrated by citing the measurement that makes the
+old text false — not by asserting that it is.
+
+**Why this amendment is itself permitted.** `governance.md` is a boundary file,
+so under (1) amending it is Tier 3 minimum and under §7.2 no agent may ratify
+that. This amendment is **Founder-directed**: the ruling and its text come from
+the Founder at the M-GOV.1 sitting, and the agent's role was to record it. Ruling
+G1 does not authorise an agent to amend this document on its own authority, and
+nothing here should be read as delegating that. Recorded explicitly because a
+future reader will ask, and because ADR-0025's whole finding was that an
+unstated precedence gets assumed rather than checked.
+
+**Precedent for (3):** ADR-0005 already treats *adding* the mutation gate as
+Tier 2 and *removing* it as Tier 4. G1 generalises that asymmetry rather than
+introducing it.
+
+#### 4.2.2 A ratified architecture section does not authorise its schema
+
+**Ratified 2026-08-12 by Founder (S. Kodli). Clarifies the standing rule above.**
+
+*"Any schema or stored-data migration is Tier 3 regardless of LOC"* means what it
+says even when the schema is **named inside an architecture section that has
+itself been ratified**. Accepting the section accepts the design; it does not
+accept the table.
+
+**The precedent is ADR-0012**, which authorised `schema_version` **by name**.
+`schema_version` is Tier-3-safe for that reason and no other, and M3.0 built the
+migration ledger and no domain schema on exactly that reading.
+
+**Applied consequence:** ratifying ADR-0021 does **not** authorise
+`edgelog.kg_edge_events`. M3.3 carries an unwritten prerequisite record, which
+belongs with the milestone that designs the table.
+
 ### 4.3 The three-lens checklist
 
 Every ADR carries this checklist. It is what survives of the tri-Authority
@@ -352,7 +420,7 @@ Re-audited after ADR-0020, which closed the three gaps the ADR-0019 audit found.
 | 8.2 | Genuine 100% coverage on critical paths | **Enforced** | `scripts/check_critical_coverage.py` — nine per-path floors, every one pinned at a **measured** value, run as a blocking CI step. See the scope note in §8.2. |
 | 8.3 | Verbatim self-verification | **Behavioural** | None possible. No mechanism can compel an agent to report real output rather than a claim. |
 | 8.4 | Zero-network-calls | **Enforced, tree-wide** | `tests/conftest.py` — an `autouse` fixture patching `urllib.request.urlopen`, allowing loopback so local containers still work, lifted only for `@pytest.mark.live`. The real-host literal scan covers the whole `tests/` tree. |
-| 8.5 | Fresh-clone Definition of Done | **Partial** | Every CI job runs `actions/checkout` + `uv sync --locked`, so the suite is proved from a clean checkout with a locked environment. That a given milestone's *DoD* is demonstrable end-to-end is not itself asserted. |
+| 8.5 | Fresh-clone Definition of Done | **Partial** | `scripts/verify_cold_clone.py` clones `HEAD` into a temporary directory and runs every gate in CI order; it is the first thing that has ever *observed* this repository building from cold. The row does **not** move to Enforced: the wording it replaces claimed the CI jobs proved this, and as of 2026-08-12 **no CI run has ever executed** — the workflow file was described, not run. ADR-0026 asks for the move and is held pending a green CI run. |
 | 8.6 | Report conflicts, do not resolve them | **Behavioural** | None. |
 | 8.7 | Verify, do not assume | **Behavioural** | None, though `docs/adr/README.md` is the designated source of truth for number allocation. |
 | 8.8 | Measure, do not estimate | **Partial — form enforced, truth not** | Performance is mechanised (`pytest-benchmark`, `tests/core/test_benchmarks.py`). Reversal cost now requires a structured `Reversal-Cost: files=… lines=…` field on every Tier 3+ ADR, with `UNMEASURED` permitted only alongside a substantive reason. The check **cannot verify a number is true** — only that a countable claim was made instead of a rhetorical one. |

@@ -54,6 +54,7 @@ nav:
       - ADR-0012 decision brief (Apache AGE): adr/0012-DECISION-BRIEF.md
       - ADR-0001 Architecture baseline: adr/0001-architecture-baseline.md
       - ADR-0002 Rust toolchain floor: adr/0002-rust-toolchain-floor.md
+      - ADR-0003 ArcticDB production licensing: adr/0003-arcticdb-production-licensing.md
       - ADR-0004 Repository layout: adr/0004-repository-layout.md
       - ADR-0005 Contract mutation gate: adr/0005-contract-mutation-gate.md
       - ADR-0006 Configuration code/data split: adr/0006-configuration-code-data-split.md
@@ -75,6 +76,8 @@ nav:
       - ADR-0026 Cold-clone verification harness: adr/0026-cold-clone-verification-harness.md
       - ADR-0027 Network guard scope: adr/0027-network-guard-scope.md
       - ADR-0028 No-order guard discovery: adr/0028-no-order-guard-discovery-mechanism.md
+      - ADR-0029 M-GOV.1 ratification sitting: adr/0029-ratification-sitting-m-gov-1.md
+      - ADR-0030 Zero expenditure until profitability: adr/0030-zero-expenditure-until-profitability.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md

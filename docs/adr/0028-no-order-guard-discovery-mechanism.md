@@ -1,6 +1,6 @@
 # ADR-0028: The no-order-bypasses-Risk guard discovers order paths by substring — decide the mechanism before P7.1 activates it
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Proposed — **delegable under G1 on demonstration** (2026-08-12)
 - **Tier:** 4 (it changes what a `GOVERNANCE.md` §9 red-line guard asserts, §4.2 clause 4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the cost depends on
   which option is chosen and none has been implemented.** What is bounded:
@@ -17,6 +17,32 @@
   with a raw substring match over source text, so a module can satisfy the risk
   half by mentioning `RiskPort` in a comment. It activates at P7.1. Which
   discovery mechanism does it use when it does?*
+
+## Re-tiered by ruling G1 — 2026-08-12
+
+**Not implemented here, and deliberately so.**
+
+Ruling G1 (`governance.md` §4.2.1) makes options (a) and (c) **strictly
+strengthening**: both cause the guard to catch strictly more than a raw substring
+match does, and neither permits anything it currently refuses. Both are therefore
+**Tier 2 and self-accept, on demonstration**, and no longer need a signature.
+
+**Neither is demonstrated.** G1's standard applies with unusual force here,
+because this record's own analysis of option (a) says so: a structural rule that
+misses a call shape reports green over a real bypass, and *"under-reporting is
+worse than over-reporting, because nobody looks for what a checker did not say."*
+The demonstration must therefore be **per call shape** — direct call, method
+call, aliased import, injected port held as an attribute — each observed to fail,
+with a negative control that must not be caught.
+
+**Option (b) remains Founder-only.** It requires an `.importlinter` amendment,
+which is a boundary change to what is *enforced* rather than a strengthening of
+an existing gate, so §4.2's standing rule keeps it at Tier 3 minimum.
+
+**The deadline is unchanged.** The guard activates at P7.1, which ratifying
+ADR-0024 has now unblocked. It is vacuously safe only while `qrp/risk`,
+`qrp/execution`, `qrp/live` and `qrp/paper` are empty. **That protection expires
+the moment P7.1 writes a module**, and the demonstration should land before it.
 
 ## Context
 

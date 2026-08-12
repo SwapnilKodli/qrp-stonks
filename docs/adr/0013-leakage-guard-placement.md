@@ -1,8 +1,8 @@
 # ADR-0013: The leakage guard lives in `qrp.data.validation`
 
-**Status: Proposed** · **Tier: 3** (`GOVERNANCE.md` §4.2) — awaiting Founder
-ratification. Not ratified by its author.
-
+- **Status:** Accepted — **the alternative placement was directed** — ratified
+  2026-08-12 by Founder (S. Kodli)
+- **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — the guard's placement
   is ratified or not; moving it is blocked by contract 9 and the `core` purity
   contract, so the reversal is not a refactor but a contract change whose cost is
@@ -14,6 +14,36 @@ ratification. Not ratified by its author.
 > [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).
 
 **Date:** 2026-08-03 · **Milestone:** `ROADMAP.md` P2.2
+
+## Ratification — 2026-08-12
+
+**Accepted by directing the alternative**, by Founder (S. Kodli) at the M-GOV.1
+sitting. §106 offered exactly this: *"or direct an alternative placement before P3
+acquires the first consumer outside `qrp.data`."*
+
+**The guard MOVES to a shared top-level package reachable by every plane.**
+
+**The Founder's reasoning is this record's own test, re-run.** The Decision
+section below rejects a new top-level package as *"an abstraction built for
+later… added before a second consumer outside `qrp.data` exists."* That was
+accurate on 2026-08-03. **Three consumers outside `qrp.data` now exist** —
+`strategies` (M5.1), `portfolio` (M6.1a), and P8's validation package — and each
+of the first two worked around the guard's unreachability by passing the
+knowability column name in as a parameter and enforcing the invariant core-side.
+The same unblessed pattern, twice. The record's stated condition for the
+alternative has been met, so the alternative is directed.
+
+**Nothing below this section has been altered.** The Decision section still argues
+for `qrp/data/validation/leakage.py` and still records why a shared package was
+rejected. That argument was correct when written and is preserved as filed; a
+ratification records assent or direction, and rewriting the reasoning afterwards
+to agree with the outcome would corrupt the record and destroy the evidence that
+the ADR's own test is what decided it.
+
+**Not decided here:** the package's name, its position in contract 5's exhaustive
+layer order, and the `.importlinter` amendment it requires. Those belong to the
+milestone that performs the move. **No implementation is authorised by this
+ratification.**
 
 ## Context
 

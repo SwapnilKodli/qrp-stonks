@@ -1,6 +1,6 @@
 # ADR-0024: Who owns position sizing — `portfolio` or `risk`?
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Accepted — **Option C** — ratified 2026-08-12 by Founder (S. Kodli)
 - **Tier:** 4 (`GOVERNANCE.md` §4.2 clause 4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
   unmade, so there is no change to measure.** Nothing has been built either way:
@@ -17,6 +17,26 @@
 - **Decision requested:** *Name the single module that owns fractional Kelly,
   hard position caps, ATR-based sizing and volatility targeting — and amend the
   losing document section accordingly.*
+
+## Ratification — 2026-08-12
+
+**Accepted — Option C** by Founder (S. Kodli) at the M-GOV.1 sitting.
+
+**The cap invariant becomes a frozen value object in `qrp/core`**, reachable by
+both `portfolio` and `risk` because both already depend inward on `core`. One
+implementation of the constraint, so the two copies that could disagree do not
+exist.
+
+**The applier is `risk`.** `portfolio` may express conviction; it does not size.
+That resolves the §4.9 / §9.2 collision in favour of §9.2's pre-trade row and
+keeps sizing inside the module holding the veto — `governance.md` §9's
+non-delegable red line.
+
+**`SizedIntent` therefore originates in `risk`.** What it contains is an
+implementation question for M6.1b and P7.1, not part of this ratification.
+
+Recorded as assent to what was filed, with the option selected. **Nothing below
+has been rewritten** — including the record's own framing of the three options.
 
 ## Context
 

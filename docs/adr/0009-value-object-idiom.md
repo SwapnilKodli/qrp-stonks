@@ -1,11 +1,18 @@
 # ADR-0009: Value-object idiom in the domain kernel
 
-- **Status:** Proposed
+- **Status:** Accepted — ratified 2026-08-12 by Founder (S. Kodli)
 - **Tier:** 3 (`GOVERNANCE.md` §4.2)
 - **Reversal-Cost:** files=10, lines=UNMEASURED — 10 files carry 12 `@dataclass` sites in `qrp/core`, measured during the ADR-0018 triage. The cost of rewriting them to another idiom was never taken. Closing it means porting one value object to the alternative and extrapolating.
 - **Date:** 2026-08-02
 - **Raised at:** `ROADMAP.md` P1 M1.1
 - **Decision requested:** *Ratify "stdlib frozen slotted dataclasses in `qrp/core`; Pydantic at adapter boundaries", and amend `ROADMAP.md` M1.1's "Pydantic/attrs value objects" accordingly.*
+
+## Ratification — 2026-08-12
+
+**Accepted as filed** by Founder (S. Kodli) at the M-GOV.1 sitting. Stdlib frozen dataclasses
+in `qrp/core`; Pydantic at the boundaries where untrusted input arrives.
+
+Recorded as assent to what was filed. Nothing below has been rewritten.
 
 ## Context
 
