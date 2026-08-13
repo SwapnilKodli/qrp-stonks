@@ -31,6 +31,7 @@ purity scan, and these are ``Decimal`` scalars precisely so they can live here.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Final
@@ -249,4 +250,58 @@ class VolatilityForecast:
                 f"{self.annualised}. Zero volatility makes the inverse-vol scale "
                 f"undefined, and a negative one is not a quantity this expresses."
             )
+        require_utc(self.available_ts, "available_ts")
+
+
+@dataclass(frozen=True, slots=True)
+class RelativeAllocation:
+    """A relative risk allocation that makes **no claim on capital**.
+
+    M6.1a's ``TargetWeights`` lives in ``qrp.portfolio`` and contract 2 makes
+    ``strategies | portfolio | risk`` independent siblings, so ``qrp.risk``
+    cannot reach it. This is the same resolution :class:`VolatilityForecast`
+    uses: the payload crossing that boundary is **kernel-resident**, produced by
+    ``portfolio`` and consumed by ``risk``, and neither imports the other.
+
+    **It is deliberately not a second weight computation.** It carries what
+    M6.1a produced; nothing here recomputes covariance, HRP or weights.
+
+    Attributes:
+        weights: Instrument identifier to relative weight. Each strictly
+            positive; the collection is not required to sum to one, because
+            gross-exposure scaling is the caller's business and normalising here
+            would silently change an allocation the portfolio engine chose.
+        asof: The decision instant the allocation was computed for.
+        available_ts: The maximum over the constituent inputs'.
+
+    Raises:
+        InvariantViolationError: If empty, if any weight is not strictly
+            positive, or if the allocation claims to predate its inputs.
+    """
+
+    weights: Mapping[str, Decimal]
+    asof: Timestamp
+    available_ts: Timestamp
+
+    def __post_init__(self) -> None:
+        """Validate the allocation and its knowability.
+
+        Raises:
+            InvariantViolationError: If the allocation is empty or holds a
+                non-positive weight.
+        """
+        if not self.weights:
+            raise InvariantViolationError(
+                "a relative allocation must name at least one instrument; an "
+                "empty allocation is not a flat book, it is an absent decision."
+            )
+        negative = sorted(k for k, v in self.weights.items() if v <= 0)
+        if negative:
+            raise InvariantViolationError(
+                f"these instruments carry a non-positive relative weight: "
+                f"{negative}. A short is expressed by the signal's side, not by "
+                f"a negative risk weight, and a zero weight is an absent "
+                f"position rather than a sized one."
+            )
+        require_utc(self.asof, "asof")
         require_utc(self.available_ts, "available_ts")

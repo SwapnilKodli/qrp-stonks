@@ -368,18 +368,56 @@ class StrategySettings(_StrictModel):
     name: str
 
 
+class SizingSettings(_StrictModel):
+    """The sizing operating values, every one of them required.
+
+    `skill.md` §14 fixes de-sizing thresholds before deployment, when the
+    operator is calm, so they cannot be softened while a strategy is losing. A
+    silently-defaulted risk parameter is worse than a missing one, so **no field
+    here has a default** and an unconfigured value fails at construction.
+
+    **Why this is safe to put in configuration, when the group's own note warns
+    against exactly that.** ``config/risk/baseline.yaml`` records that position
+    limits in YAML "could be widened by editing a file rather than by passing
+    the Risk Authority's review". That concern is answered structurally rather
+    than by trust: the **ceilings** are not here. ``KellyFraction`` refuses
+    anything above one half and ``PositionCap`` anything above 0.20, both in
+    ``qrp.core.sizing``, so configuration can only choose a value *inside*
+    `skill.md` §9's band. Editing this YAML cannot widen past the ceiling,
+    because the type will not hold the result.
+
+    The P7.1 controls the note is really about — the CVaR/ES budget, drawdown
+    limits, the kill-switch thresholds — are still **not** here.
+
+    Attributes:
+        kelly_fraction: The fraction of the Kelly bet taken. At most 0.5.
+        position_cap: Per-position ceiling as a share of the portfolio. At most
+            0.20.
+        volatility_target: Target annualised portfolio volatility.
+        max_leverage: The bound on inverse-volatility scaling.
+    """
+
+    kelly_fraction: Decimal
+    position_cap: Decimal
+    volatility_target: Decimal
+    max_leverage: Decimal
+
+
 class RiskProfileSettings(_StrictModel):
     """The risk-profile layer.
 
-    A placeholder group. Actual limits, the CVaR budget and the kill-switch
-    thresholds are ROADMAP.md P7.1; declaring them here would be implementing the
-    Risk Engine's policy inside the configuration system.
+    Actual limits, the CVaR budget and the kill-switch thresholds remain
+    ROADMAP.md P7.1; declaring them here would be implementing the Risk Engine's
+    policy inside the configuration system.
 
     Attributes:
         name: Identifier of the risk profile in force.
+        sizing: The P6.1b sizing operating values, structurally bounded by
+            ``qrp.core.sizing`` so configuration cannot exceed `skill.md` §9.
     """
 
     name: str
+    sizing: SizingSettings
 
 
 class QRPSettings(BaseSettings):

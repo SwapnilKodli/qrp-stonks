@@ -13,3 +13,22 @@
 
 risk_profile:
   name: baseline
+
+  # P6.1b sizing, added 2026-08-13 under ratified ADR-0024 Option C.
+  #
+  # These belong here and the note above still stands, because the two are about
+  # different things. The note warns that a LIMIT in YAML could be widened by
+  # editing a file. These four cannot widen anything past skill.md 9: the
+  # CEILINGS live in qrp/core/sizing.py, where KellyFraction refuses anything
+  # above 0.5 and PositionCap anything above 0.20. Configuration chooses a value
+  # INSIDE the band; it cannot leave it, because the type will not hold the
+  # result. Every value is required and none has a default -- an unconfigured
+  # one fails at construction rather than resolving to something.
+  #
+  # The controls the note is really about -- the CVaR/ES budget, drawdown
+  # limits, the kill-switch thresholds -- are still P7.1 and still absent.
+  sizing:
+    kelly_fraction: 0.25
+    position_cap: 0.10
+    volatility_target: 0.15
+    max_leverage: 2.0

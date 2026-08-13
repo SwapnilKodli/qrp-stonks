@@ -25,6 +25,7 @@ from qrp.core.sizing import (
     MAX_POSITION_FRACTION,
     KellyFraction,
     PositionCap,
+    RelativeAllocation,
     VolatilityForecast,
 )
 from tests.core.conftest import IMMUTABILITY_ERRORS, set_attribute
@@ -270,3 +271,64 @@ def test_the_forecast_creates_no_sibling_edge() -> None:
         f"contract 1 and by an AST purity scan, and the forecast type exists "
         f"precisely so risk need not reach portfolio for one."
     )
+
+
+# --- the relative allocation payload -----------------------------------------
+
+
+def test_a_relative_allocation_carries_weights_and_knowability() -> None:
+    """The payload that crosses the sibling boundary without an import."""
+    alloc = RelativeAllocation(
+        weights={"A": Decimal("0.6"), "B": Decimal("0.4")},
+        asof=KNOWN_AT,
+        available_ts=KNOWN_AT,
+    )
+
+    assert alloc.weights["A"] == Decimal("0.6")
+    assert alloc.available_ts == KNOWN_AT
+
+
+def test_an_empty_allocation_is_refused() -> None:
+    """An empty allocation is an absent decision, not a flat book."""
+    with pytest.raises(InvariantViolationError, match="at least one instrument"):
+        RelativeAllocation(weights={}, asof=KNOWN_AT, available_ts=KNOWN_AT)
+
+
+@pytest.mark.parametrize("weight", ["0", "-0.3"])
+def test_a_non_positive_weight_is_refused(weight: str) -> None:
+    """A short is the signal's side, not a negative risk weight.
+
+    Args:
+        weight: A non-positive relative weight.
+    """
+    with pytest.raises(InvariantViolationError, match="non-positive relative weight"):
+        RelativeAllocation(
+            weights={"A": Decimal("0.5"), "B": Decimal(weight)},
+            asof=KNOWN_AT,
+            available_ts=KNOWN_AT,
+        )
+
+
+def test_a_naive_allocation_timestamp_is_refused() -> None:
+    """Both temporal fields are validated, not just one."""
+    with pytest.raises((InvariantViolationError, ValueError)):
+        RelativeAllocation(
+            weights={"A": Decimal("1")},
+            asof=datetime(2026, 1, 1),
+            available_ts=KNOWN_AT,
+        )
+
+
+def test_the_allocation_is_not_required_to_sum_to_one() -> None:
+    """Normalising here would silently change what the portfolio engine chose.
+
+    Gross-exposure scaling is the caller's business — `qrp.risk` applies the
+    volatility target — so this type carries the allocation as produced.
+    """
+    alloc = RelativeAllocation(
+        weights={"A": Decimal("2"), "B": Decimal("3")},
+        asof=KNOWN_AT,
+        available_ts=KNOWN_AT,
+    )
+
+    assert sum(alloc.weights.values()) == Decimal("5")

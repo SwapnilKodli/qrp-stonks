@@ -38,6 +38,37 @@ implementation question for M6.1b and P7.1, not part of this ratification.
 Recorded as assent to what was filed, with the option selected. **Nothing below
 has been rewritten** — including the record's own framing of the three options.
 
+## Implementation note (2) — 2026-08-13, P6.1b COMPLETE
+
+The application half landed. `qrp/risk/sizing.py` applies the invariants:
+`KellyFraction.apply` is **called, not restated**; the cap binds after Kelly and
+after volatility scaling and **records that it bound** on the output; volatility
+targeting is bounded by a required `max_leverage`; `available_ts` is the maximum
+over inputs as a constructor invariant. Operating values are configured in
+`config/risk/baseline.yaml` with **no defaults**.
+
+`RelativeAllocation` joined `qrp/core/sizing.py` for the same reason
+`VolatilityForecast` did: contract 2 makes `strategies | portfolio | risk`
+independent siblings, so the payload crossing that boundary must be
+kernel-resident. **No second estimator was written.**
+
+### A conflict this record's own analysis did not anticipate
+
+**`SignalPort.resolve()` was NOT implemented.** `qrp/core/ports/research.py`
+declares `SignalPort.resolve(...) -> tuple[SizedIntent, ...]` feeding
+`PortfolioConstructorPort.target_weights(intents: Sequence[SizedIntent], …)`, so
+the **declared port ordering sizes BEFORE portfolio construction**. Option C
+makes `risk` the applier, which is **after** it. The two orderings are opposite,
+and `PortfolioConstructorPort`'s docstring still assigns *"volatility targeting,
+and fractional Kelly capped at one half"* to `portfolio` — the §4.9 assignment
+this record overrode.
+
+`governance.md` §8.6: **reported, not resolved.** Reconciling it means amending
+the port signatures or `architecture.md` §4.9, both boundary changes above
+Tier 2. This record's per-option analysis said what `SizedIntent` would *carry*;
+it did not ask **when in the chain** sizing happens, and that is the open
+question.
+
 ## Implementation note — 2026-08-13, ROADMAP.md P6.1b (PARTIAL)
 
 **The `core` half of Option C is built. The `risk` half is not.** Recorded here
