@@ -90,6 +90,7 @@ nav:
   - The strategy framework: strategy_framework.md
   - Portfolio allocation: portfolio.md
   - Position sizing: sizing.md
+  - The Risk Engine: risk.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

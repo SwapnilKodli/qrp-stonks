@@ -125,14 +125,17 @@ CRITICAL_PATHS = (
         "docs/data_cleaning.md: the knowability guard, moved by ADR-0013 Option B",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # P6.1b. GOVERNANCE.md 9 makes sizing non-delegable and skill.md 10 makes
-    # Risk of Ruin the master constraint. This is the ONE place the cap and the
-    # Kelly fraction are applied, so an uncovered branch here is a path on which
-    # a position is sized by code nothing exercised.
+    # P6.1b, extended by P7.1a. GOVERNANCE.md 9 makes sizing AND the risk veto
+    # non-delegable, and skill.md 10 makes Risk of Ruin the master constraint.
+    # This is the ONE place the cap and the Kelly fraction are applied and the
+    # ONE place a position can be refused, so an uncovered branch here is either
+    # a path on which a position is sized by code nothing exercised, or a control
+    # that has never been observed binding. The floor stays at a MEASURED 100.0
+    # across the seven modules P7.1a leaves in the package.
     CriticalPath(
         "qrp/risk/",
         100.0,
-        "ADR-0024 Option C: the sole applier of fractional Kelly and the cap",
+        "ADR-0024 Option C sizing plus the P7.1a control table and veto",
         measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(

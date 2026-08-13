@@ -403,21 +403,99 @@ class SizingSettings(_StrictModel):
     max_leverage: Decimal
 
 
+class ATRSizingSettings(_StrictModel):
+    """Wilder's ATR sizing parameters (ROADMAP.md P7.1 T3, `architecture.md` §9.2).
+
+    Method parameters rather than risk limits, but configured on the same terms:
+    no field has a default, because the stop distance decides the position size.
+
+    Attributes:
+        period: Wilder's ``n``, in bars.
+        multiple: How many ATRs the stop sits away from entry.
+        risk_per_trade: Fraction of equity risked when that stop is hit.
+    """
+
+    period: int
+    multiple: Decimal
+    risk_per_trade: Decimal
+
+
+class TailSettings(_StrictModel):
+    """The EVT tail-estimation parameters (ROADMAP.md P7.1 T2).
+
+    ``fraction`` is the parameter of the threshold-selection *method*, not a risk
+    limit: the method is a fixed upper-tail fraction of the order statistics,
+    whose basis is DuMouchel (1983). The method is chosen in code and documented
+    there; the fraction it takes is chosen here, and has no default.
+
+    Attributes:
+        fraction: Share of the sample treated as the tail region, in ``(0, 1)``.
+    """
+
+    fraction: Decimal
+
+
+class RiskLimitSettings(_StrictModel):
+    """The `architecture.md` §9.2 control-table bounds, none with a default.
+
+    `governance.md` §9 makes the risk veto non-delegable and `skill.md` §14 fixes
+    de-sizing thresholds before deployment, when the operator is calm, so they
+    cannot be softened while a strategy is losing. A silently-defaulted risk
+    limit is worse than a missing one: the missing one fails loudly here, at
+    construction, before anything can be evaluated.
+
+    Unlike ``SizingSettings``, **these are not structurally bounded** — there is
+    no `skill.md` §9 ceiling above them, because they are the ceilings. What
+    stops a limit widening is that ``qrp.risk.limits`` exposes ``tighten()`` and
+    no relax method, so a *live* limit cannot loosen; editing this file to load a
+    looser one is the sanctioned configuration path §14 governs, and is the
+    Founder's to authorise.
+
+    Circuit breakers and the kill-switch thresholds are **not** here: they are
+    ROADMAP.md P7.1b.
+
+    Attributes:
+        position: Largest single position, as a share of equity.
+        gross_exposure: Ceiling on the sum of absolute exposures.
+        net_exposure: Ceiling on absolute net exposure.
+        sector: Ceiling on any one sector's aggregate absolute exposure.
+        correlation: Ceiling on the largest absolute pairwise correlation.
+        volatility: Ceiling on forecast annualised volatility.
+        drawdown: Ceiling on peak-to-trough loss, as a fraction.
+        cvar_budget: The CVaR/ES budget, in loss units.
+        cvar_confidence: Confidence level the budget is measured at.
+    """
+
+    position: Decimal
+    gross_exposure: Decimal
+    net_exposure: Decimal
+    sector: Decimal
+    correlation: Decimal
+    volatility: Decimal
+    drawdown: Decimal
+    cvar_budget: Decimal
+    cvar_confidence: Decimal
+
+
 class RiskProfileSettings(_StrictModel):
     """The risk-profile layer.
 
-    Actual limits, the CVaR budget and the kill-switch thresholds remain
-    ROADMAP.md P7.1; declaring them here would be implementing the Risk Engine's
-    policy inside the configuration system.
+    The kill-switch thresholds and circuit breakers remain ROADMAP.md P7.1b.
 
     Attributes:
         name: Identifier of the risk profile in force.
         sizing: The P6.1b sizing operating values, structurally bounded by
             ``qrp.core.sizing`` so configuration cannot exceed `skill.md` §9.
+        limits: The P7.1a control-table bounds. Every one required.
+        atr: Wilder's ATR sizing parameters.
+        tail: EVT tail-estimation parameters.
     """
 
     name: str
     sizing: SizingSettings
+    limits: RiskLimitSettings
+    atr: ATRSizingSettings
+    tail: TailSettings
 
 
 class QRPSettings(BaseSettings):

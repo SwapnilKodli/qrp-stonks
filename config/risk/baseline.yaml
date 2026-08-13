@@ -32,3 +32,47 @@ risk_profile:
     position_cap: 0.10
     volatility_target: 0.15
     max_leverage: 2.0
+
+  # P7.1a control-table bounds, added 2026-08-13. ARCHITECTURE.md 9.2.
+  #
+  # READ THIS BEFORE TRUSTING A NUMBER BELOW. Unlike the sizing block above,
+  # these are NOT structurally bounded: there is no ceiling above them, because
+  # they ARE the ceilings. GOVERNANCE.md 9 makes the veto non-delegable, so every
+  # one of these is the Founder's to set.
+  #
+  # Only ONE has a documented basis. `position: 0.15` is the lower end of
+  # skill.md 9's 15-20% standard band. Every other value below is a PLACEHOLDER
+  # written so the platform can be exercised end to end; no document in this
+  # repository names them, and they must be replaced before any capital is at
+  # risk. They are recorded here rather than defaulted in code precisely so the
+  # gap is visible in a diff.
+  #
+  # None has a default in qrp/config/settings.py. Delete a key and construction
+  # fails loudly; it does not fall back.
+  limits:
+    position: 0.15          # skill.md 9: lower end of the 15-20% standard band.
+    gross_exposure: 2.0     # PLACEHOLDER - no documented basis.
+    net_exposure: 1.0       # PLACEHOLDER - no documented basis.
+    sector: 0.30            # PLACEHOLDER - no documented basis.
+    correlation: 0.80       # PLACEHOLDER - no documented basis. skill.md 4:
+                            # correlations rise toward 1 in a crisis, so a
+                            # ceiling below 1 is meaningful, but not this one.
+    volatility: 0.35        # PLACEHOLDER - no documented basis.
+    drawdown: 0.20          # PLACEHOLDER - no documented basis. skill.md 10
+                            # observes full-Kelly books routinely exceed 50%;
+                            # that is an observation, not a limit.
+    cvar_budget: 0.05       # PLACEHOLDER - no documented basis.
+    cvar_confidence: 0.975  # PLACEHOLDER - no documented basis.
+
+  # Wilder (1978). Method parameters; the METHOD is chosen in qrp/risk/atr.py
+  # and documented there, these are its inputs. PLACEHOLDERS, as above.
+  atr:
+    period: 14
+    multiple: 2.0
+    risk_per_trade: 0.01
+
+  # EVT threshold selection. The METHOD is a fixed upper-tail fraction of the
+  # order statistics, basis DuMouchel (1983), chosen and cited in qrp/risk/evt.py.
+  # 0.10 is DuMouchel's own recommended upper decile, so this one has a basis.
+  tail:
+    fraction: 0.10

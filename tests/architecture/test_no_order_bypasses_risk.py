@@ -46,9 +46,14 @@ ORDER_SUBMITTING_PACKAGES = ("live", "paper", "backtesting", "execution")
 EXECUTION_SUBMIT_MARKER = "ExecutionPort"
 RISK_EVALUATE_MARKER = "RiskPort"
 
+# P7.1a built qrp/risk, so it is no longer an empty namespace and this reason no
+# longer names it. The gate's scope is ORDER_SUBMITTING_PACKAGES, which does not
+# include risk and all four of which remain empty; the dormancy is unchanged.
+# Correcting a stated fact that stopped being true, per ruling G1.
 ACTIVATION_REASON = (
-    "Activated in ROADMAP P7.1 — target code does not yet exist "
-    "(qrp/risk, qrp/execution, qrp/live and qrp/paper are empty namespaces)"
+    "Activated in ROADMAP P7.1b — no order-submitting code exists yet "
+    "(qrp/execution, qrp/live, qrp/paper and qrp/backtesting are empty "
+    "namespaces; qrp/risk holds the P7.1a veto but submits nothing)"
 )
 
 
@@ -147,7 +152,7 @@ def require_non_vacuous(root: Path = REPO_ROOT) -> None:
     Same refusal as ``check_gate_parity.main()`` makes when an extractor returns
     nothing. Runs only when the guard is ACTIVATED; while skipped it is never
     reached, which is correct — today the scope is legitimately empty because
-    qrp/risk, qrp/execution, qrp/live and qrp/paper hold no code.
+    qrp/execution, qrp/live, qrp/paper and qrp/backtesting hold no code.
 
     Args:
         root: Tree to scan.
