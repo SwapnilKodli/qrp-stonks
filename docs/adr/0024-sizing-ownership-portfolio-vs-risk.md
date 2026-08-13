@@ -38,6 +38,52 @@ implementation question for M6.1b and P7.1, not part of this ratification.
 Recorded as assent to what was filed, with the option selected. **Nothing below
 has been rewritten** — including the record's own framing of the three options.
 
+## Implementation note — 2026-08-13, ROADMAP.md P6.1b (PARTIAL)
+
+**The `core` half of Option C is built. The `risk` half is not.** Recorded here
+rather than in a new record: this is a ratified decision being carried out, the
+M3.0 and M2.5 precedent, and this note is also what carries the `qrp/core/`
+boundary edit through `check_tier_gating.py`.
+
+### Built
+
+`qrp/core/sizing.py`, stdlib only, core purity holding at **133/133**:
+
+| Type | Guarantee |
+|---|---|
+| `KellyFraction` | **Full Kelly is unconstructible.** No `full()` exists and the initialiser refuses anything above ½. Public surface is exactly `{half, quarter, apply, value}`, asserted by inspection. |
+| `PositionCap` | **Tighten-only.** `tighten()` is the sole mutator; there is no relax method to guard. Public surface is exactly `{tighten, binds, fraction}`. Construction above `skill.md` §9's 0.20 ceiling is refused. |
+| `VolatilityForecast` | The value object that lets `portfolio` produce and `risk` consume a forecast **without a sibling edge**. |
+
+`binds()` exists so a capped position is **distinguishable** from one that
+happened to sit below the cap, which T4 needs when it records the binding.
+
+### The sibling constraint, and why the forecast type exists
+
+Contract 2 makes `strategies | portfolio | risk` independent siblings, so
+`qrp.risk` cannot import `qrp.portfolio` — and volatility targeting needs a
+forecast `portfolio` computes from its `Covariance`. The resolution is Option C's
+own shape applied again: a frozen value object in `core` that both reach without
+reaching each other. **No second estimator was written**, and a test asserts
+`qrp.core.sizing` imports neither `polars`, `numpy`, `qrp.portfolio` nor
+`qrp.risk`, by AST walk rather than by source text.
+
+### NOT built, and deliberately
+
+**`qrp/risk` does not exist yet.** The application half — Kelly applied to
+M6.1a's relative weights, the cap binding and being recorded, volatility
+targeting with its bound, the configuration wiring with no defaults, and the
+sizing documentation page — remains. The session that adds it completes P6.1b.
+
+**`SizedIntent` is now determinate** under this record's own per-option analysis:
+Option C with `risk` as applier gives *direction, conviction, weight, plus the
+shared `core` cap value object*, and **no applied fraction**, since the applied
+fraction is present "only if `portfolio` is named as the applier". `SignalPort.resolve()`
+was **not** implemented here because it belongs with the application half.
+
+**Nothing in this note changes the record's argument.** The Context, the three
+options and the Consequences are as filed.
+
 ## Context
 
 **The same safety control is assigned to two different modules.**
