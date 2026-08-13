@@ -14,6 +14,45 @@ They stay skipped. Their existence *before* the code they guard is the point
 (`governance.md` §9.3), and deleting either is a §10 tripwire. P7.1 is
 additionally behind ADR-0024.
 
+## The no-order guard's discovery is now structural
+
+**Closed 2026-08-13 by ADR-0028 option (a), demonstrated under ruling G1 rather
+than signed.**
+
+Discovery used to be `if marker in path.read_text()`. A module satisfied the risk
+half by mentioning `RiskPort` in a **docstring** — defect #7's shape, a check
+keyed on a token's *appearance* rather than on the thing it names, inside a
+`governance.md` §9 red line.
+
+An identifier now counts only as **code**: an `ast.alias`, an `ast.Name`, or an
+`ast.Attribute`'s attribute. Never inside an `ast.Constant`, which is where every
+docstring and string literal lands; comments never reach the AST at all.
+
+| Shape | Old substring rule | Structural rule |
+|---|---|---|
+| direct call | matched | **caught** |
+| method call on an injected port | matched | **caught** |
+| aliased import | matched | **caught** |
+| port held as a declared attribute | matched | **caught** |
+| docstring mention | **matched** | not a reference |
+| comment | **matched** | not a reference |
+| string literal `MARKER = "ExecutionPort"` | **matched** | not a reference |
+
+`tests/architecture/test_structural_port_discovery.py` proves each row. One case
+runs the **old** rule against all three prose forms and requires all three to
+match, so the strengthening is measured rather than claimed; another requires
+every shape the old rule caught to still be caught, because a change that catches
+more but misses something is a weakening.
+
+**A module that will not parse counts as referencing.** A guard that silently
+skips what it cannot read is a guard with a hole.
+
+**The activation is unchanged.** The four packages are still empty,
+`require_non_vacuous` still refuses the zero scope, and the guard stays
+skipped-but-collected until P7.1. What changed is *how* discovery works, not
+*when* the gate fires — so when P7.1 writes its first module, the gate activates
+**strong**.
+
 ## Both currently pass vacuously
 
 This is the milestone's headline finding, and it is not a defect — it is a

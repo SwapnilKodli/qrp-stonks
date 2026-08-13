@@ -4,21 +4,38 @@ Triaged under the `GOVERNANCE.md §4.2` gating test, as
 [ADR-0018](0018-governance-model.md) directs. This document is the whole of what
 still needs a human signature.
 
-**The M-GOV.1 sitting of 2026-08-12 cleared the backlog from ten to four**, and
-none of the four blocks a scheduled milestone. See
-[ADR-0029](0029-ratification-sitting-m-gov-1.md) for the act itself.
+**The M-GOV.1 sitting of 2026-08-12 cleared the backlog from ten to four** — see
+[ADR-0029](0029-ratification-sitting-m-gov-1.md) — **and ADR-0028 closed itself
+on 2026-08-13, taking it to three.** None of the three blocks a scheduled
+milestone.
 
-## Four records await a signature
+## Three records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
 | [0003](0003-arcticdb-production-licensing.md) | 3 | nothing scheduled | **Newly filed 2026-08-12** — the reserved trigger fired when [0030](0030-zero-expenditure-until-profitability.md) set the data-infra budget to zero. BSL 1.1's Additional Use Grant and the vendor FAQ do not agree, and which reading binds is a legal question. **Recommends nothing.** |
 | [0026](0026-cold-clone-verification-harness.md) | **4** | nothing scheduled | **Held.** §8.0's 8.5 row moves to *Enforced* only on a green CI run, and **no CI run has ever executed** — the M-GOV.1 push did not complete. A one-line change once it does. |
 | [0027](0027-network-guard-scope.md) | **4** → **2 on demonstration** | nothing scheduled | Widening `refuse_network` is now **delegable under ruling G1**. Awaiting a demonstration — the guard observed to catch a `requests`/socket call, and a negative control proving it does not break loopback. Option (b), narrowing §8.4, stays Tier 4. |
-| [0028](0028-no-order-guard-discovery-mechanism.md) | **4** → **2 on demonstration** | **P7.1 activating strong rather than weak** | Options (a) and (c) are now **delegable under G1**; option (b) needs an `.importlinter` amendment and stays Tier 3. **The deadline is real**: the guard is vacuously safe only while `qrp/risk`, `qrp/execution`, `qrp/live` and `qrp/paper` are empty, and 0024's ratification has unblocked P7.1. |
 
 **Nothing on this list blocks a scheduled milestone.** That is new: before the
 M-GOV.1 sitting, three did.
+
+### Closed 2026-08-13 by demonstration — ADR-0028
+
+**[0028](0028-no-order-guard-discovery-mechanism.md) left this list without a
+signature**, which is what a record delegated by ruling G1 looks like when the
+work lands instead. Option (a), structural AST discovery, replaced the
+substring match in the no-order-bypasses-Risk guard.
+
+Four call shapes are caught — direct call, method call on an injected port,
+aliased import, port held as a declared attribute. Three prose forms are not —
+docstring, comment, string literal — and **the old rule matched all three**, a
+comparison asserted in a test so the strengthening is measured rather than
+claimed.
+
+`require_non_vacuous` still refuses the empty scope, so **activation is
+unchanged**: the gate stays skipped-but-collected until P7.1, and activates
+**strong** when it fires. Option (b) was not taken and remains Founder-only.
 
 **M3.3's edge-log split now carries an unwritten prerequisite.** Ratifying
 [0021](0021-architecture-20-sql-projection.md) amended `ARCHITECTURE.md` §20 to a

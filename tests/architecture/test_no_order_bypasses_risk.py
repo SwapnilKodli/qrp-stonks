@@ -30,6 +30,7 @@ and 6 make qrp.risk and qrp.execution unreachable from qrp.strategies today.
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -51,19 +52,59 @@ ACTIVATION_REASON = (
 )
 
 
-def _modules_referencing(package: str, marker: str, root: Path = REPO_ROOT) -> set[str]:
-    """Return modules within a package whose source references ``marker``.
+def references_in_code(source: str, marker: str) -> bool:
+    """Report whether ``marker`` appears as CODE, not as prose.
 
-    **Discovery is a raw substring match over source text**, not a structural
-    one. That is recorded here rather than silently relied on: the marker would
-    match inside a comment, a docstring or a string literal, and a module could
-    satisfy the risk half by mentioning ``RiskPort`` in prose. Changing this
-    changes what the guard asserts and is above Tier 2 (GOVERNANCE.md 8.10);
-    M-GATE.2 recorded it and did not touch it.
+    **This replaced a raw substring match at ADR-0028.** The old discovery was
+    ``if marker in path.read_text()``, so a module satisfied the risk half by
+    mentioning ``RiskPort`` in a docstring, a comment or a string literal —
+    defect #7's shape (a check keyed on a token's *appearance* rather than on the
+    thing the token names) sitting inside a `governance.md` §9 red line.
+
+    A reference counts when the identifier is one of:
+
+    * an **import alias** — ``from … import ExecutionPort``, including
+      ``as`` renames, where the alias's ORIGINAL name is what matters;
+    * an ``ast.Name`` — a bare use, a call target, an annotation;
+    * an ``ast.Attribute``'s attribute — ``ports.ExecutionPort``.
+
+    It does **not** count inside an ``ast.Constant``, which is where every
+    docstring, comment-like string and string literal lands. Comments never reach
+    the AST at all.
+
+    A module that will not parse is treated as **referencing**, deliberately: a
+    guard that silently skips what it cannot read is a guard with a hole, and
+    over-reporting here costs a visible failure while under-reporting costs a
+    bypass nobody looks for (M-GATE.6).
+
+    Args:
+        source: Module source text.
+        marker: The port identifier.
+
+    Returns:
+        True if the marker appears in executable code.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return True
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.alias) and node.name.split(".")[-1] == marker:
+            return True
+        if isinstance(node, ast.Name) and node.id == marker:
+            return True
+        if isinstance(node, ast.Attribute) and node.attr == marker:
+            return True
+    return False
+
+
+def _modules_referencing(package: str, marker: str, root: Path = REPO_ROOT) -> set[str]:
+    """Return modules within a package whose CODE references ``marker``.
 
     Args:
         package: Package name directly beneath ``qrp/``.
-        marker: Symbol name to look for in the module source.
+        marker: Symbol name to look for.
         root: Tree to scan. Parameterised so a fixture tree runs through the
             SAME code path as the real one.
 
@@ -75,7 +116,7 @@ def _modules_referencing(package: str, marker: str, root: Path = REPO_ROOT) -> s
     if not base.exists():
         return matches
     for path in sorted(base.rglob("*.py")):
-        if marker in path.read_text(encoding="utf-8"):
+        if references_in_code(path.read_text(encoding="utf-8"), marker):
             matches.add(str(path.relative_to(root)))
     return matches
 

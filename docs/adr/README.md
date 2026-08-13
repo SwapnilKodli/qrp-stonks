@@ -80,14 +80,18 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0025](0025-boundary-files-scope-vs-tier.md) | `BOUNDARY_FILES` gates whole files; the tier model gates changes | 3 | **Resolved** by ruling G1 — 2026-08-12 | Dissolved rather than decided. `tech_stack.md` §3.9 now names SciPy; `BOUNDARY_FILES` was **not** narrowed |
 | [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row from Partial to Enforced | **4** | **Proposed** — held | The 8.5 row does **not** move: no CI run has executed. Becomes a one-line change once CI is green |
 | [0027](0027-network-guard-scope.md) | `refuse_network`'s stated bound is breached | **4** | **Proposed** — delegable under G1 | Widening the guard is now **Tier 2 on demonstration**; narrowing §8.4's stated guarantee stays Tier 4 |
-| [0028](0028-no-order-guard-discovery-mechanism.md) | The no-order-bypasses-Risk guard discovers order paths by substring | **4** | **Proposed** — delegable under G1 | Options (a) and (c) are now **Tier 2 on demonstration**; option (b) needs an `.importlinter` amendment. **Deadline: P7.1** |
+| [0028](0028-no-order-guard-discovery-mechanism.md) | The no-order-bypasses-Risk guard discovers order paths by substring | **4** | **Closed by demonstration** — 2026-08-13 | Option (a), structural AST discovery, implemented under ruling G1. Four call shapes caught, three prose forms not; the old substring rule matched all three. Activation unchanged |
 | [0029](0029-ratification-sitting-m-gov-1.md) | Record of the M-GOV.1 ratification sitting | **4** | **Accepted** — 2026-08-12 | Six ratifications, ruling G1, schema Option B, and what did not happen: no CI run |
 | [0030](0030-zero-expenditure-until-profitability.md) | Zero monetary expenditure until profitable trading | **4** | **Accepted** — 2026-08-12 | Standing constraint binding every `TECH_STACK.md` §10.1 selection. Fired ADR-0003's reserved trigger |
 
-**Four records await the Founder** after the M-GOV.1 sitting (2026-08-12):
-**0003** (ArcticDB licensing, newly filed), **0026** (held pending a green CI
-run), **0027** and **0028** (both now delegable under ruling G1, awaiting a
-demonstration rather than a signature). None blocks a scheduled milestone.
+**Three records await the Founder.** **0003** (ArcticDB licensing), **0026**
+(held pending a green CI run), and **0027** (delegable under ruling G1,
+awaiting a demonstration rather than a signature). None blocks a scheduled
+milestone.
+
+**0028 closed itself on 2026-08-13** — option (a) implemented and demonstrated
+under G1, which is what a delegable record looks like when the work lands
+rather than the signature.
 
 **Six were ratified at that sitting** — 0006, 0008, 0009, 0013, 0021, 0024 —
 and 0025 was **resolved** by ruling G1 rather than decided. See

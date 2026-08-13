@@ -326,15 +326,26 @@ def test_bucket_counts_are_reported() -> None:
     )
 
 
-def test_the_unfixed_defect_is_recorded_as_expensive() -> None:
-    """The no-order guard's substring discovery is known, unfixed, and Tier 4.
+def test_the_red_line_guard_defect_names_how_it_was_closed() -> None:
+    """Defect 38 was the map's one expensive gap. It is now closed.
 
-    It must not be quietly bucketed as covered.
+    This test used to assert the opposite — that 38 stayed ``GAP_EXPENSIVE`` and
+    must not be *quietly* bucketed as covered. That was right while nothing had
+    been done: changing what a red-line guard asserts was above Tier 2 until
+    ruling G1 made a demonstrated strengthening delegable.
+
+    The concern the old assertion protected is unchanged, so it is kept in the
+    only form that still means anything: a COVERED row here must **name the
+    record and the demonstration**, not merely claim the bucket. A row that said
+    "covered" and cited nothing would be exactly the quiet re-bucketing the
+    original test existed to prevent.
     """
     substring = next(d for d in DEFECTS if d.number == 38)
 
-    assert substring.bucket is Bucket.GAP_EXPENSIVE
-    assert "Tier 4" in substring.evidence
+    assert substring.bucket is Bucket.COVERED
+    assert "ADR-0028" in substring.evidence
+    assert "test_structural_port_discovery" in substring.evidence
+    assert "require_non_vacuous still refuses" in substring.evidence
 
 
 def test_gaps_state_why_they_are_gaps() -> None:

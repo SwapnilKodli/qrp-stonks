@@ -488,8 +488,16 @@ DEFECTS: Final[tuple[Defect, ...]] = (
         "the no-order-bypasses-Risk guard discovers by RAW SUBSTRING MATCH over "
         "source text; 'ExecutionPort' in a comment would match",
         "characterising the discovery mechanism (8.7)",
-        Bucket.GAP_EXPENSIVE,
-        "NOT FIXED, and now FILED. Changing how a guard discovers violations "
+        Bucket.COVERED,
+        "CLOSED 2026-08-13 by ADR-0028 option (a), structural AST discovery, "
+        "demonstrated under ruling G1 rather than signed. "
+        "tests/architecture/test_structural_port_discovery.py proves each of the "
+        "four call shapes caught -- direct, injected method, aliased import, "
+        "declared attribute -- and each of three prose forms NOT caught, with a "
+        "case asserting the old substring rule matched all three so the "
+        "strengthening is measured rather than claimed. The gate's activation is "
+        "unchanged: require_non_vacuous still refuses the empty scope. Formerly: "
+        "changing how a guard discovers violations "
         "changes what it asserts, which is Tier 4 under 8.10, so M-AUDIT.2 "
         "authored docs/adr/0028-no-order-guard-discovery-mechanism.md as "
         "Proposed rather than fixing it. Three options are stated with no "

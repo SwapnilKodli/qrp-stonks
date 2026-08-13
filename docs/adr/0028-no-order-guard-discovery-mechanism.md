@@ -1,6 +1,6 @@
 # ADR-0028: The no-order-bypasses-Risk guard discovers order paths by substring — decide the mechanism before P7.1 activates it
 
-- **Status:** Proposed — **delegable under G1 on demonstration** (2026-08-12)
+- **Status:** **Closed by demonstration under ruling G1** — option (a) implemented 2026-08-13
 - **Tier:** 4 (it changes what a `GOVERNANCE.md` §9 red-line guard asserts, §4.2 clause 4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the cost depends on
   which option is chosen and none has been implemented.** What is bounded:
@@ -43,6 +43,75 @@ an existing gate, so §4.2's standing rule keeps it at Tier 3 minimum.
 ADR-0024 has now unblocked. It is vacuously safe only while `qrp/risk`,
 `qrp/execution`, `qrp/live` and `qrp/paper` are empty. **That protection expires
 the moment P7.1 writes a module**, and the demonstration should land before it.
+
+## Closed by demonstration — 2026-08-13
+
+**Option (a), structural AST discovery, is implemented.** No signature was
+required and none was sought: ruling G1 (`governance.md` §4.2.1) makes a strictly
+strengthening change **Tier 2 on demonstration**, and the M-GOV.1 re-tiering note
+below records that options (a) and (c) qualify.
+
+**The tier in this record's header stays 4**, because that is the tier it was
+*filed* at and `governance.md` §7.6 keeps a record's account intact. What was
+Tier 2 is the **act** — the strengthening — not the record.
+
+### The demonstration
+
+`tests/architecture/test_structural_port_discovery.py`, 12 cases.
+
+**Caught — one case per shape this record named:**
+
+| Shape | Caught |
+|---|---|
+| direct call | yes |
+| method call on an injected port | yes |
+| aliased import (`… import ExecutionPort as Port`) | yes |
+| port held as a declared attribute | yes |
+
+**Not caught — the negative controls, and the defect itself:**
+
+| Prose form | Old substring rule | Structural rule |
+|---|---|---|
+| docstring mention | **matched** | not a reference |
+| comment | **matched** | not a reference |
+| string literal `MARKER = "ExecutionPort"` | **matched** | not a reference |
+
+The comparison is asserted rather than described: one case runs the old
+`marker in source` rule against all three prose forms and requires all three to
+match, then requires the structural rule to match none. **That is what makes the
+change measurably strengthening rather than claimed.**
+
+A further case requires that every shape the substring rule caught as real code
+is still caught — a change that catches more but misses something is a weakening,
+not a strengthening, and would have needed a signature.
+
+### What the rule is
+
+An identifier counts when it appears as an `ast.alias`, an `ast.Name`, or an
+`ast.Attribute`'s attribute. It does **not** count inside an `ast.Constant`,
+which is where every docstring and string literal lands; comments never reach the
+AST at all.
+
+**A module that will not parse counts as referencing**, deliberately. A guard
+that silently skips what it cannot read is a guard with a hole, and M-GATE.6's
+conclusion applies: under-reporting is worse than over-reporting, because nobody
+goes looking for what a checker did not say.
+
+### What did not change
+
+**The gate's activation is untouched.** `qrp/risk`, `qrp/execution`, `qrp/live`
+and `qrp/paper` are still empty, `require_non_vacuous` still refuses a zero
+scope, and the guard stays correctly skipped-but-collected until P7.1. A case
+asserts exactly that, so this milestone changed **how** discovery works and not
+**when** the gate fires.
+
+**Option (b) was not taken and remains Founder-only** — it needs an
+`.importlinter` amendment, which §4.2's standing rule keeps at Tier 3 minimum.
+**Option (c) is superseded** by (a) having landed; it was the weaker of the two
+delegable options and accepted a named hole.
+
+**The deadline is met.** The guard now activates strong whenever P7.1 writes its
+first module.
 
 ## Context
 
