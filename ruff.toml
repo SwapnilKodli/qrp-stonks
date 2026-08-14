@@ -205,6 +205,17 @@ max-complexity = 10
 # here is a key, a token or a nonce, it is a deterministic reordering of a text
 # file in tmp_path.
 "tests/architecture/test_contract_pin.py" = ["S311"]
+# The cost model's docstrings quote skill.md 12 and ARCHITECTURE.md 8.2 in the
+# notation those documents use: `I ~ Y*sigma*sqrt(Q/V)` is written with a real
+# sigma, and Almgren-Chriss's permanent-impact coefficient with a real gamma.
+# RUF002 reads them as typos for `o` and `y`. Transliterating the formula would
+# make the citation harder to check against its source, which is the one thing
+# these docstrings exist to enable.
+"qrp/backtesting/impact.py" = ["RUF002"]
+"qrp/backtesting/costs.py" = ["RUF002"]
+"qrp/backtesting/sensitivity.py" = ["RUF002"]
+"tests/architecture/test_impact_is_not_linear.py" = ["RUF002"]
+"tests/backtesting/test_costs.py" = ["RUF002"]
 # The failure-path suite's payload IS non-ASCII text: an en dash and a
 # box-drawing character are exactly what cp1252 cannot encode, and defect 43 was
 # a crash while rendering them. RUF001 reads them as typos for a hyphen.

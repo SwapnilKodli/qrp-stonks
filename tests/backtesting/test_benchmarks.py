@@ -12,11 +12,19 @@ is **not** implemented, and `docs/event_engine.md` records why.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Final
 
 from pytest_benchmark.fixture import BenchmarkFixture
 
 from qrp._event_engine import EventEngine
+from qrp.backtesting.costs import CostModel, CostSchedule, Side, TradeCost
+from qrp.backtesting.impact import (
+    LinearPermanentImpact,
+    SquareRootImpact,
+    TemporaryImpactExponent,
+)
+from qrp.core.money import Currency, Money
 
 #: Timestamps repeat every four events, so the tie-break comparator is exercised
 #: rather than bypassed by a strictly increasing stream.
@@ -66,3 +74,95 @@ def test_submitting_one_event(benchmark: BenchmarkFixture) -> None:
     benchmark(submit)
 
     assert engine.delivered == 0
+
+
+def _cost_model() -> CostModel:
+    """Build the default cost model for benchmarking.
+
+    Returns:
+        The model.
+    """
+    return CostModel(
+        temporary=SquareRootImpact(
+            coefficient=Decimal("1"), exponent=TemporaryImpactExponent.square_root()
+        ),
+        permanent=LinearPermanentImpact(coefficient=Decimal("0.1")),
+        schedule=CostSchedule(
+            half_spread=Decimal("0.0005"),
+            commission_rate=Decimal("0.0002"),
+            exchange_fee_rate=Decimal("0.00003"),
+            regulatory_fee_rate=Decimal("0.0000229"),
+            tax_rate=Decimal("0.005"),
+            tax_on_sells_only=False,
+            financing_rate_annual=Decimal("0.05"),
+            slippage_rate=Decimal("0.0001"),
+        ),
+    )
+
+
+def test_evaluating_one_trades_cost(benchmark: BenchmarkFixture) -> None:
+    """One full nine-component evaluation, the hot replay-path unit.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    model = _cost_model()
+    price = Money.of("100", Currency("USD"))
+
+    def evaluate() -> TradeCost:
+        """Price one trade.
+
+        Returns:
+            The decomposed cost.
+        """
+        return model.evaluate(
+            price=price,
+            quantity=Decimal(10_000),
+            side=Side.BUY,
+            volatility=Decimal("0.02"),
+            market_volume=Decimal(1_000_000),
+            financed_days=Decimal(5),
+        )
+
+    assert benchmark(evaluate).total.amount > 0
+
+
+def test_a_replay_of_ten_thousand_events_with_a_cost_evaluation_each(
+    benchmark: BenchmarkFixture,
+) -> None:
+    """Cost evaluation on the replay path, so §0.6's question is measurable.
+
+    Compared against ``test_submitting_and_draining_ten_thousand_events``, this
+    says how much of a replay the cost model accounts for. **Measured, not
+    optimised**: `skill.md` §17 optimises the measured bottleneck, never on
+    intuition, and porting this to Rust is out of scope for P8.1b.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    model = _cost_model()
+    price = Money.of("100", Currency("USD"))
+
+    def replay() -> int:
+        """Drain the stream, pricing a trade per event.
+
+        Returns:
+            The number of events priced.
+        """
+        engine = EventEngine()
+        for event_ts, available_ts, kind, payload in STREAM:
+            engine.submit(event_ts, available_ts, kind, payload)
+        priced = 0
+        for _ in engine:
+            model.evaluate(
+                price=price,
+                quantity=Decimal(10_000),
+                side=Side.BUY,
+                volatility=Decimal("0.02"),
+                market_volume=Decimal(1_000_000),
+                financed_days=Decimal(5),
+            )
+            priced += 1
+        return priced
+
+    assert benchmark(replay) == len(STREAM)

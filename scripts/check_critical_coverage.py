@@ -138,6 +138,17 @@ CRITICAL_PATHS = (
         "ADR-0024 Option C sizing plus the P7.1a control table and veto",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # P8.1b. skill.md 11 names cost/impact omission the most common way
+    # retail-grade backtests lie, and Core Axiom 1 requires EV net of ALL
+    # frictions. An uncovered branch here is a friction that has never been
+    # observed being charged -- which is how one gets dropped without the shape
+    # of anything changing.
+    CriticalPath(
+        "qrp/backtesting/",
+        100.0,
+        "skill.md 11: cost omission is the most common way a backtest lies",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "qrp/data/cleaning/",
         100.0,
