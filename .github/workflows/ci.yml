@@ -171,6 +171,12 @@ jobs:
       # inside the whole suite is one `-k` away from not running at all.
       - name: Assert no VaR-bound limit is representable
         run: uv run pytest tests/architecture/test_var_cannot_bind_a_limit.py -q
+      # skill.md 11 calls an event-driven architecture the defence that makes
+      # look-ahead STRUCTURALLY impossible. The exposed-surface enumeration and
+      # the wall-clock scan are that structure; running them only inside the
+      # whole suite leaves them one `-k` away from not running.
+      - name: Assert the event engine cannot look ahead
+        run: uv run pytest tests/architecture/test_event_engine_surface.py -q
 
   test:
     name: 5. pytest

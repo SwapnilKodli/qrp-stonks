@@ -211,6 +211,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4n",
+        "the event engine cannot look ahead",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_event_engine_surface.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (

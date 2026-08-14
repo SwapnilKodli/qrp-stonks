@@ -115,6 +115,13 @@ STANDING_GATES = (
     # its own right rather than one assertion inside the suite, where a `-k` or a
     # skip would remove it without removing a CI step. M-GATE.7.
     StandingGate("4m", "no VaR-bound limit is representable", "test_var_cannot_bind"),
+    # skill.md 11's central claim: look-ahead is impossible because the engine
+    # is event-driven, not because a test looks for it. The enumeration of the
+    # PyO3 surface and the wall-clock scan ARE that claim, so they get a CI step
+    # rather than living inside the suite. P8.1a.
+    StandingGate(
+        "4n", "the event engine cannot look ahead", "test_event_engine_surface"
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

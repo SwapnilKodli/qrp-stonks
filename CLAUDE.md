@@ -38,6 +38,7 @@ uv run python scripts/check_contract_pin.py
 uv run pytest tests/architecture/test_failure_paths.py tests/architecture/test_relative_path_fallbacks.py -q
 uv run pytest tests/architecture/test_unfailable_probes.py tests/architecture/test_self_defeating_assertions.py -q
 uv run pytest tests/architecture/test_var_cannot_bind_a_limit.py -q
+uv run pytest tests/architecture/test_event_engine_surface.py -q
 uv run python scripts/generate_sbom.py --check
 uv run mkdocs build --strict
 cd rust && cargo fmt --all --check
