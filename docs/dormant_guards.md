@@ -8,11 +8,64 @@ rather than gates.
 | Guard | Asserts | Activates |
 |---|---|---|
 | **anti-deployment** | No `evaluation` / `learning` / `research_memory` code writes an MLflow registry alias | P12.6 |
-| **no-order-bypasses-Risk** | Every order path traverses the Risk Engine | P7.1 |
+| **no-order-bypasses-Risk** | Every order path traverses the Risk Engine | **P8.1** (corrected from P7.1) |
 
 They stay skipped. Their existence *before* the code they guard is the point
-(`governance.md` §9.3), and deleting either is a §10 tripwire. P7.1 is
-additionally behind ADR-0024.
+(`governance.md` §9.3), and deleting either is a §10 tripwire.
+
+## The activation point was corrected at P7.1b
+
+P7.1b was the milestone that `CLAUDE.md` and `governance.md` §9.3 both named as
+the no-order guard's activation. **It could not honestly activate there**, and
+the determination was made before any other work in that milestone:
+
+```
+scope (ORDER_SUBMITTING_PACKAGES) : ('live', 'paper', 'backtesting', 'execution')
+qrp/live         files=1  modules referencing ExecutionPort: []
+qrp/paper        files=1  modules referencing ExecutionPort: []
+qrp/backtesting  files=1  modules referencing ExecutionPort: []
+qrp/execution    files=1  modules referencing ExecutionPort: []
+candidate_count() over the real tree = 0
+```
+
+Run un-skipped, the guard refuses:
+
+```
+AssertionError: the no-order-bypasses-Risk guard found 0 modules referencing
+ExecutionPort across ('live', 'paper', 'backtesting', 'execution'). … an empty
+submitters set makes it trivially true whatever risk_aware holds -- the guard
+reports green having checked nothing.
+```
+
+**A gate switched on to fail is worse than one honestly dormant**, and widening
+its scope to `qrp/risk` to manufacture candidates would be the inverse of what a
+gate is for — `risk` is not an order-submitting package.
+
+The corrected milestone is **P8.1**, on the roadmap's own words: P8.1 T5 is
+*"reuse the SAME `ExecutionPort`/`Strategy`/`Portfolio`/`Risk` objects as live
+(byte-identical)"*, which puts the first `ExecutionPort`-referencing code inside
+`qrp/backtesting` — a package already in scope. P9.1 and P9.2 then broaden it to
+`qrp/execution`. P8.1 is the earliest point the guard inspects anything.
+
+The negative control, run on a populated fixture tree through the same code
+path:
+
+```
+populated fixture tree candidate_count() = 1
+require_non_vacuous(populated fixture) -> PASSED (no refusal)
+bypassing modules                        = []
+bypassing fixture candidate_count()      = 1
+bypassing modules                        = ['qrp/live/promoter.py']
+```
+
+The refusal fires on the real tree; the guard passes on a compliant populated
+tree and catches a bypassing one. That pair is ruling G1's demonstration, so the
+correction is Tier 2 and self-accepting.
+
+!!! warning "`governance.md` §9.3 still says P7.1"
+    It is a `BOUNDARY_FILES` entry, so correcting it needs a ratified Tier 3+
+    ADR. It is **reported, not edited**. `CLAUDE.md`, this page and the guard
+    module are not boundary files and carry the correction.
 
 ## The no-order guard's discovery is now structural
 
@@ -47,10 +100,10 @@ more but misses something is a weakening.
 **A module that will not parse counts as referencing.** A guard that silently
 skips what it cannot read is a guard with a hole.
 
-**The activation is unchanged.** The four packages are still empty,
+**The activation is unchanged by ADR-0028.** The four packages are still empty,
 `require_non_vacuous` still refuses the zero scope, and the guard stays
-skipped-but-collected until P7.1. What changed is *how* discovery works, not
-*when* the gate fires — so when P7.1 writes its first module, the gate activates
+skipped-but-collected. What ADR-0028 changed is *how* discovery works, not *when*
+the gate fires — so when P8.1 writes its first module, the gate activates
 **strong**.
 
 ## Both currently pass vacuously
@@ -70,7 +123,7 @@ empty *whatever the other set contains*.
 
 **Both are structurally incapable of failing today.** That is legitimate: the
 code they guard does not exist. What is not legitimate is reading their pass as
-evidence, and that is what a reader at P7.1 or P12.6 would naturally do.
+evidence, and that is what a reader at P8.1 or P12.6 would naturally do.
 
 !!! danger "A guard over an empty scope now refuses"
     `require_non_vacuous()` in each module fails loudly when the scope contains
@@ -184,8 +237,8 @@ widening a standing gate's scope is Tier 4.
 
 ## What remains open
 
-- **Neither guard has ever run against real code**, and will not until P12.6 and
-  P7.1. The probes prove the mechanisms fire; they do not prove the guards will
+- **Neither guard has ever run against real code**, and will not until P8.1 and
+  P12.6. The probes prove the mechanisms fire; they do not prove the guards will
   catch a real violation in code nobody has written.
 - **The no-order guard's substring discovery** stands uncorrected. It needs its
   own record.

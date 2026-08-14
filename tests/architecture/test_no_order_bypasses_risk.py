@@ -13,11 +13,30 @@ Governing rules:
       five mandatory, non-negotiable CI gates.
 
 Activating milestone:
-    ROADMAP.md P7.1 T6 ("activate the 'no order path bypasses Risk' CI test from
-    P0"). The gate is authored here in ROADMAP.md P0 M0.1 and skipped only because
-    qrp/risk, qrp/execution, qrp/live and qrp/paper contain no code yet. It must
-    remain COLLECTED — visible in ``pytest --collect-only`` — so the gate exists
-    before the code it guards.
+    **P8.1, corrected from P7.1 at P7.1b on measured evidence.** ROADMAP.md P7.1
+    T6 says "activate the 'no order path bypasses Risk' CI test from P0", and
+    P7.1b is where that was attempted. It cannot honestly happen there: the
+    scope below is ``live | paper | backtesting | execution``, every one of them
+    holds a single docstring-only ``__init__.py``, ``candidate_count()`` returns
+    **0**, and ``require_non_vacuous()`` refuses a zero scope by design.
+    Activating a gate in order to watch it refuse is worse than leaving it
+    honestly dormant.
+
+    ROADMAP.md P8.1 T5 — "reuse the SAME ``ExecutionPort``/``Strategy``/
+    ``Portfolio``/``Risk`` objects as live (byte-identical)" — is the first
+    milestone that puts ``ExecutionPort``-referencing code inside this scope, in
+    ``qrp/backtesting``. P9.1 and P9.2 then broaden it to ``qrp/execution``. So
+    P8.1 is the earliest point at which the guard inspects anything, and is
+    therefore the honest activation milestone.
+
+    GOVERNANCE.md 9.3 also names P7.1 and is a BOUNDARY_FILES entry, so that
+    sentence is REPORTED and left alone; correcting it needs a ratified Tier 3+
+    ADR. This module and CLAUDE.md are not boundary files, so they carry the
+    correction (ruling G1: a correction of fact, self-accepting on
+    demonstration).
+
+    The gate must remain COLLECTED — visible in ``pytest --collect-only`` — so
+    the gate exists before the code it guards.
 
 Scope of this check. This is the structural necessary condition: any module that
 reaches the execution port must also reach the risk port. P7.1 additionally adds
@@ -46,14 +65,12 @@ ORDER_SUBMITTING_PACKAGES = ("live", "paper", "backtesting", "execution")
 EXECUTION_SUBMIT_MARKER = "ExecutionPort"
 RISK_EVALUATE_MARKER = "RiskPort"
 
-# P7.1a built qrp/risk, so it is no longer an empty namespace and this reason no
-# longer names it. The gate's scope is ORDER_SUBMITTING_PACKAGES, which does not
-# include risk and all four of which remain empty; the dormancy is unchanged.
-# Correcting a stated fact that stopped being true, per ruling G1.
 ACTIVATION_REASON = (
-    "Activated in ROADMAP P7.1b — no order-submitting code exists yet "
-    "(qrp/execution, qrp/live, qrp/paper and qrp/backtesting are empty "
-    "namespaces; qrp/risk holds the P7.1a veto but submits nothing)"
+    "Activates in ROADMAP P8.1, corrected from P7.1 at P7.1b on measured "
+    "evidence — candidate_count() is 0 over the real tree because "
+    "qrp/execution, qrp/live, qrp/paper and qrp/backtesting are empty "
+    "namespaces, and P8.1 T5 is the first milestone to put ExecutionPort code "
+    "inside that scope"
 )
 
 

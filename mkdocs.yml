@@ -78,6 +78,7 @@ nav:
       - ADR-0028 No-order guard discovery: adr/0028-no-order-guard-discovery-mechanism.md
       - ADR-0029 M-GOV.1 ratification sitting: adr/0029-ratification-sitting-m-gov-1.md
       - ADR-0030 Zero expenditure until profitability: adr/0030-zero-expenditure-until-profitability.md
+      - ADR-0031 Kill-switch missing escalation edge: adr/0031-kill-switch-missing-escalation-edge.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
@@ -91,6 +92,7 @@ nav:
   - Portfolio allocation: portfolio.md
   - Position sizing: sizing.md
   - The Risk Engine: risk.md
+  - The kill switch: kill_switch.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

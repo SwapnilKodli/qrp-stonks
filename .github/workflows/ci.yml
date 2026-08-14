@@ -164,6 +164,13 @@ jobs:
       # nothing -- and can report a finding that is not there.
       - name: Assert no probe is unfailable
         run: uv run pytest tests/architecture/test_unfailable_probes.py tests/architecture/test_self_defeating_assertions.py -q
+      # skill.md 10 and ARCHITECTURE.md 9.2: VaR is REPORTED and never binding,
+      # because it is not sub-additive. That is a GOVERNANCE.md 9 red line -- the
+      # risk veto -- and the guarantee is structural: no signature in qrp/risk can
+      # express a VaR-bound limit. A structural guarantee that only ever runs
+      # inside the whole suite is one `-k` away from not running at all.
+      - name: Assert no VaR-bound limit is representable
+        run: uv run pytest tests/architecture/test_var_cannot_bind_a_limit.py -q
 
   test:
     name: 5. pytest

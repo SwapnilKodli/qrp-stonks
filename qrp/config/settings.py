@@ -477,10 +477,42 @@ class RiskLimitSettings(_StrictModel):
     cvar_confidence: Decimal
 
 
+class KillSwitchSettings(_StrictModel):
+    """The kill-switch breaker policy (ROADMAP.md P7.1b, `architecture.md` §9.3).
+
+    **No field has a default**, on the same standing as ``RiskLimitSettings``:
+    `skill.md` §14 fixes these before deployment, when the operator is calm, so
+    they cannot be softened while a strategy is losing.
+
+    The classification is what decides whether a breach *degrades* the system or
+    *halts* it, so it is a policy decision rather than a mechanism. A control
+    appearing in both lists is refused at ``BreakerPolicy`` construction.
+
+    Attributes:
+        soft_controls: §9.2 control names whose breach is a soft limit breach —
+            ``NORMAL`` to ``DEGRADED``.
+        hard_controls: Control names whose breach is a hard limit breach —
+            ``DEGRADED`` to ``HALT_NEW``.
+        emergency_controls: Control names whose breach in ``FLATTEN`` reaches
+            ``SHUTDOWN``.
+        degross_factor: The fraction every limit is tightened to on entering
+            ``DEGRADED``. In ``(0, 1)``.
+        consecutive_vetoes_to_trip: Consecutive vetoes in ``HALT_NEW`` before the
+            circuit breaker reaches ``FLATTEN``.
+    """
+
+    soft_controls: tuple[str, ...]
+    hard_controls: tuple[str, ...]
+    emergency_controls: tuple[str, ...]
+    degross_factor: Decimal
+    consecutive_vetoes_to_trip: int
+
+
 class RiskProfileSettings(_StrictModel):
     """The risk-profile layer.
 
-    The kill-switch thresholds and circuit breakers remain ROADMAP.md P7.1b.
+    Complete as of ROADMAP.md P7.1b: sizing, the control table, and the
+    kill-switch breaker policy.
 
     Attributes:
         name: Identifier of the risk profile in force.
@@ -489,6 +521,7 @@ class RiskProfileSettings(_StrictModel):
         limits: The P7.1a control-table bounds. Every one required.
         atr: Wilder's ATR sizing parameters.
         tail: EVT tail-estimation parameters.
+        kill_switch: The P7.1b breaker policy.
     """
 
     name: str
@@ -496,6 +529,7 @@ class RiskProfileSettings(_StrictModel):
     limits: RiskLimitSettings
     atr: ATRSizingSettings
     tail: TailSettings
+    kill_switch: KillSwitchSettings
 
 
 class QRPSettings(BaseSettings):

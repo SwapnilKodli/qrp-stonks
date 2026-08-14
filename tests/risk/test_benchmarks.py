@@ -21,8 +21,15 @@ from qrp.core.sizing import (
     RelativeAllocation,
     VolatilityForecast,
 )
-from qrp.risk.engine import Approval, RiskEngine
+from qrp.risk.engine import Approval, RiskEngine, Veto
 from qrp.risk.evt import TailFraction, fit_generalised_pareto
+from qrp.risk.kill_switch import (
+    BreakerPolicy,
+    KillSwitch,
+    KillSwitchState,
+    TransitionLog,
+    Trigger,
+)
 from qrp.risk.limits import (
     BookState,
     ControlStage,
@@ -31,6 +38,7 @@ from qrp.risk.limits import (
     DrawdownLimit,
     GrossExposureLimit,
     LimitBook,
+    LimitBreach,
     NetExposureLimit,
     PositionLimit,
     SectorLimit,
@@ -150,3 +158,65 @@ def test_fitting_an_evt_tail_on_twenty_thousand_scenarios(
     fitted = benchmark(fit_generalised_pareto, sample, TailFraction(Decimal("0.10")))
 
     assert fitted.excess_count == 2000
+
+
+def test_a_kill_switch_transition(benchmark: BenchmarkFixture) -> None:
+    """One FSM transition, including the hash-chained log append.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    policy = BreakerPolicy(
+        soft_controls=frozenset({"Volatility limit"}),
+        hard_controls=frozenset({"Drawdown control"}),
+        degross_factor=Decimal("0.5"),
+        consecutive_vetoes_to_trip=3,
+        emergency_controls=frozenset({"Drawdown control"}),
+    )
+    veto = Veto(
+        stage=ControlStage.POST_TRADE,
+        breaches=(
+            LimitBreach(
+                control="Volatility limit",
+                stage=ControlStage.POST_TRADE,
+                limit=Decimal("0.1"),
+                observed=Decimal("0.9"),
+                detail="breached",
+            ),
+        ),
+        diagnostics=(),
+        asof=KNOWN_AT,
+        available_ts=KNOWN_AT,
+    )
+
+    def transition() -> KillSwitch:
+        """Run one NORMAL -> DEGRADED transition on a fresh machine.
+
+        Returns:
+            The degraded machine.
+        """
+        return KillSwitch(log=TransitionLog()).observe(veto, policy, KNOWN_AT)
+
+    assert benchmark(transition).state is KillSwitchState.DEGRADED
+
+
+def test_appending_to_the_transition_log(benchmark: BenchmarkFixture) -> None:
+    """One hash-chained log append in isolation.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    log = TransitionLog()
+
+    def append() -> None:
+        """Append one record."""
+        log.append(
+            occurred_at=KNOWN_AT,
+            from_state=KillSwitchState.NORMAL,
+            to_state=KillSwitchState.DEGRADED,
+            trigger=Trigger.SOFT_LIMIT_BREACH,
+        )
+
+    benchmark(append)
+
+    assert len(log) > 0

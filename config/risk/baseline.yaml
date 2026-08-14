@@ -76,3 +76,26 @@ risk_profile:
   # 0.10 is DuMouchel's own recommended upper decile, so this one has a basis.
   tail:
     fraction: 0.10
+
+  # P7.1b kill-switch breaker policy. ARCHITECTURE.md 9.3.
+  #
+  # The classification decides whether a breach DEGRADES the system or HALTS it.
+  # GOVERNANCE.md 9 makes that the Founder's, not the code's. Every value below
+  # is a PLACEHOLDER awaiting the Founder, on the same footing as the limits
+  # above; none has a default in qrp/config/settings.py, so deleting a key fails
+  # loudly at construction rather than falling back.
+  #
+  # skill.md 14's drawdown protocol -- "-X% -> halve size; -Y% -> halt and
+  # review" -- is the shape degross_factor expresses. 0.5 is "halve", which is
+  # the document's own EXAMPLE and not a threshold it sets.
+  kill_switch:
+    # PLACEHOLDER classification - no document assigns these controls to a
+    # severity. The split below is a first reading of ARCHITECTURE.md 9.2, not a
+    # ratified one.
+    soft_controls: ["Volatility limit", "Correlation limit", "Sector limit"]
+    hard_controls:
+      ["Position limit", "Gross exposure limit", "Net exposure limit",
+       "Drawdown control", "CVaR/ES budget"]
+    emergency_controls: ["Drawdown control", "CVaR/ES budget"]
+    degross_factor: 0.5          # skill.md 14's "halve size" example.
+    consecutive_vetoes_to_trip: 3  # PLACEHOLDER - no documented basis.

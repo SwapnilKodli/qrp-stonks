@@ -199,6 +199,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4m",
+        "no VaR-bound limit is representable",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_var_cannot_bind_a_limit.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (

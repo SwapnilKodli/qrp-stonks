@@ -37,6 +37,7 @@ uv run python scripts/check_gate_coverage.py
 uv run python scripts/check_contract_pin.py
 uv run pytest tests/architecture/test_failure_paths.py tests/architecture/test_relative_path_fallbacks.py -q
 uv run pytest tests/architecture/test_unfailable_probes.py tests/architecture/test_self_defeating_assertions.py -q
+uv run pytest tests/architecture/test_var_cannot_bind_a_limit.py -q
 uv run python scripts/generate_sbom.py --check
 uv run mkdocs build --strict
 cd rust && cargo fmt --all --check
@@ -70,7 +71,12 @@ They live in `qrp/core` and are defined in ROADMAP.md P1.1. Do not invent
 3. **Anti-deployment test** — no `evaluation`/`learning`/`research_memory` code
    writes an MLflow registry alias. Skipped-but-collected; activates in P12.6.
 4. **No-order-bypasses-Risk test** — every order path traverses the Risk Engine.
-   Skipped-but-collected; activates in P7.1.
+   Skipped-but-collected; **activates in P8.1**, corrected from P7.1 at P7.1b on
+   measured evidence: the guard's scope is `live | paper | backtesting |
+   execution`, all four are empty, and `require_non_vacuous()` refuses a zero
+   scope by design. `roadmap.md` P8.1 T5 puts the first `ExecutionPort`-referencing
+   code inside that scope. `governance.md` §9.3 still says P7.1 and is a boundary
+   file — reported, not edited.
 5. **Gate-integrity meta-test** (`tests/architecture/test_gate_integrity.py`) —
    asserts every gate still exists, still blocks, and still has a firing probe.
    ACTIVE. A gate it cannot probe is declared in `UNPROBED_GATES` with a reason.

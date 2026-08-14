@@ -51,7 +51,9 @@ MUTATION_HELPER = REPO_ROOT / "tests" / "architecture" / "_mutation.py"
 # GOVERNANCE.md 10 tripwire rather than a cleanup.
 DEFERRED_GUARDS = (
     ("test_anti_deployment.py", "P12.6"),
-    ("test_no_order_bypasses_risk.py", "P7.1"),
+    # P8.1, not P7.1: corrected at P7.1b on measured evidence. See that
+    # module's docstring and docs/dormant_guards.md.
+    ("test_no_order_bypasses_risk.py", "P8.1"),
 )
 
 
@@ -107,6 +109,12 @@ STANDING_GATES = (
     # MANUFACTURED findings at M-GATE.6. Class A covers one sub-case; this
     # covers the phantom patch and the self-substitution.
     StandingGate("4l", "unfailable probes", "tests/architecture/test_unfailable"),
+    # skill.md 10 makes VaR's incoherence a risk fact, and GOVERNANCE.md 9 makes
+    # the veto non-delegable. The P7.1a guarantee -- that no signature in
+    # qrp/risk can express a VaR-bound limit -- is therefore a standing gate in
+    # its own right rather than one assertion inside the suite, where a `-k` or a
+    # skip would remove it without removing a CI step. M-GATE.7.
+    StandingGate("4m", "no VaR-bound limit is representable", "test_var_cannot_bind"),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
