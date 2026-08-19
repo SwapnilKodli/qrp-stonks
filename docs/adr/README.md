@@ -84,11 +84,14 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0029](0029-ratification-sitting-m-gov-1.md) | Record of the M-GOV.1 ratification sitting | **4** | **Accepted** — 2026-08-12 | Six ratifications, ruling G1, schema Option B, and what did not happen: no CI run |
 | [0030](0030-zero-expenditure-until-profitability.md) | Zero monetary expenditure until profitable trading | **4** | **Accepted** — 2026-08-12 | Standing constraint binding every `TECH_STACK.md` §10.1 selection. Fired ADR-0003's reserved trigger |
 | [0031](0031-kill-switch-missing-escalation-edge.md) | `architecture.md` §9.3 draws no `NORMAL → HALT_NEW` edge | **3** | **Proposed** — awaiting Founder | A hard breach from a clean book halts on the second observation, not the first. Reported at P7.1b, not added |
+| [0032](0032-validation-history-trial-count-persistence.md) | `validation_history` — the immutable table a trial count must survive in | **3** | **Proposed** — awaiting Founder | The table does not exist; `migrations/` holds one file. P8.3a built the counter in memory to the interface a store would serve. **Recommends nothing**; four options, columns specified |
 
-**Three records await the Founder.** **0003** (ArcticDB licensing), **0026**
-(held pending a green CI run), and **0027** (delegable under ruling G1,
-awaiting a demonstration rather than a signature). None blocks a scheduled
-milestone.
+**Five records await the Founder.** **0003** (ArcticDB licensing), **0026**
+(held pending a green CI run), **0027** (delegable under ruling G1, awaiting a
+demonstration rather than a signature), **0031** (the kill switch's missing
+escalation edge) and **0032** (`validation_history`). **0032 is the first that
+leaves a `roadmap.md` acceptance criterion unmet** while it waits: M8.3 T7 asks
+for the trial count to be recorded, and until the table exists it is not.
 
 **0028 closed itself on 2026-08-13** — option (a) implemented and demonstrated
 under G1, which is what a delegable record looks like when the work lands
@@ -132,7 +135,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
 reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0032**.
+the repository layout, which is 0004. The next free number is **0033**.
 
 ## Open / proposed, not yet authored
 

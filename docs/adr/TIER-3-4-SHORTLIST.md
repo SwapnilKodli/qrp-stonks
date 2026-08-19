@@ -9,16 +9,20 @@ still needs a human signature.
 on 2026-08-13, taking it to three.** None of the three blocks a scheduled
 milestone.
 
-## Three records await a signature
+## Five records await a signature
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
 | [0003](0003-arcticdb-production-licensing.md) | 3 | nothing scheduled | **Newly filed 2026-08-12** — the reserved trigger fired when [0030](0030-zero-expenditure-until-profitability.md) set the data-infra budget to zero. BSL 1.1's Additional Use Grant and the vendor FAQ do not agree, and which reading binds is a legal question. **Recommends nothing.** |
 | [0026](0026-cold-clone-verification-harness.md) | **4** | nothing scheduled | **Held.** §8.0's 8.5 row moves to *Enforced* only on a green CI run, and **no CI run has ever executed** — the M-GOV.1 push did not complete. A one-line change once it does. |
 | [0027](0027-network-guard-scope.md) | **4** → **2 on demonstration** | nothing scheduled | Widening `refuse_network` is now **delegable under ruling G1**. Awaiting a demonstration — the guard observed to catch a `requests`/socket call, and a negative control proving it does not break loopback. Option (b), narrowing §8.4, stays Tier 4. |
+| [0031](0031-kill-switch-missing-escalation-edge.md) | 3 | nothing scheduled | **Was missing from this list.** Filed at P7.1b and entered in the register, but never added here — found at P8.3a while adding 0032, and corrected rather than reported, since this document is not a boundary file. A hard limit or drawdown breach arriving in `NORMAL` halts on the **second** observation. **Recommends nothing**; three options. |
+| [0032](0032-validation-history-trial-count-persistence.md) | 3 | **`roadmap.md` M8.3 T7** | The immutable `validation_history` table does not exist and `migrations/` holds one file. P8.3a built the trial counter in memory, to the interface a persisted store would serve, and states in the docs that a trial count does not survive its process. **This is the first record on this list that leaves a scheduled acceptance criterion unmet.** **Recommends nothing**; four options, columns specified. |
 
-**Nothing on this list blocks a scheduled milestone.** That is new: before the
-M-GOV.1 sitting, three did.
+**One record now blocks part of a scheduled milestone.** ADR-0032 leaves
+`roadmap.md` M8.3's acceptance criterion partially unmet: the three gates exist
+and carry the trial count, but T7's requirement that the count be *recorded* has
+nowhere to record it. The other four block nothing scheduled.
 
 ### Closed 2026-08-13 by demonstration — ADR-0028
 

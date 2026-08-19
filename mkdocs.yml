@@ -79,6 +79,7 @@ nav:
       - ADR-0029 M-GOV.1 ratification sitting: adr/0029-ratification-sitting-m-gov-1.md
       - ADR-0030 Zero expenditure until profitability: adr/0030-zero-expenditure-until-profitability.md
       - ADR-0031 Kill-switch missing escalation edge: adr/0031-kill-switch-missing-escalation-edge.md
+      - ADR-0032 validation_history trial-count persistence: adr/0032-validation-history-trial-count-persistence.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
@@ -97,6 +98,7 @@ nav:
   - The cost model: cost_model.md
   - Backtest execution and fills: backtesting.md
   - Purged validation and CPCV: validation.md
+  - Go/no-go statistical gates: statistical_gates.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

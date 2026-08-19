@@ -160,6 +160,18 @@ CRITICAL_PATHS = (
         "skill.md 11: purging and embargo, whose failure is silent",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # P8.3a. ARCHITECTURE.md 4.15 makes the trial count a first-class,
+    # non-optional output and names the failure it prevents: SILENT multiple
+    # testing. CONTRIBUTING.md 9 item 6 gives the arithmetic -- omitting the
+    # count inflates the Deflated Sharpe. An uncovered branch here is a path
+    # through a go/no-go gate that nothing exercised, and the gate is the last
+    # thing between a fitted backtest and capital.
+    CriticalPath(
+        "qrp/optimization/",
+        100.0,
+        "ARCHITECTURE.md 4.15: silent multiple testing, and the three go/no-go gates",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "qrp/data/cleaning/",
         100.0,
