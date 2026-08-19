@@ -177,6 +177,12 @@ jobs:
       # whole suite leaves them one `-k` away from not running.
       - name: Assert the event engine cannot look ahead
         run: uv run pytest tests/architecture/test_event_engine_surface.py -q
+      # ARCHITECTURE.md 12.2: a locked reference backtest must reproduce
+      # bit-for-bit and any drift fails CI. Verified in fresh subprocesses under
+      # three PYTHONHASHSEED values, because an in-process repeat runs under
+      # exactly one seed and cannot catch a dict-iteration dependency.
+      - name: Assert the golden master reproduces bit-for-bit
+        run: uv run python scripts/check_golden_master.py
 
   test:
     name: 5. pytest

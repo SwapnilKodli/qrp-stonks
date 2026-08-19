@@ -223,6 +223,12 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4o",
+        "the golden master reproduces bit-for-bit",
+        ("uv", "run", "python", "scripts/check_golden_master.py"),
+        "4d. tier gating",
+    ),
+    Stage(
         "5",
         "pytest with coverage",
         (

@@ -123,6 +123,13 @@ STANDING_GATES = (
     StandingGate(
         "4n", "the event engine cannot look ahead", "test_event_engine_surface"
     ),
+    # ARCHITECTURE.md 12.2 makes golden-master drift a CI failure. The gate
+    # verifies across PROCESSES under three hash seeds -- an in-process repeat
+    # runs under exactly one seed and cannot catch a dict-iteration dependency,
+    # which is how a master that cannot fail gets pinned. P8.1d.
+    StandingGate(
+        "4o", "the golden master reproduces bit-for-bit", "check_golden_master.py"
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

@@ -85,6 +85,17 @@ max-complexity = 10
 # gitleaks precedent, because a pinned binary release is installed wherever the
 # environment puts it rather than at a path this repository can hardcode.
 "scripts/scan_dependencies.py" = ["S603"]
+# The golden master must run in FRESH PROCESSES: CPython randomises str hashing
+# per process, so a reference verified only within one interpreter is verified
+# under exactly one hash seed and cannot catch a set- or dict-iteration
+# dependency. The executable is sys.executable and the program is a literal in
+# this file, so S603's untrusted-input concern does not apply. Same mechanism and
+# rationale as the golden-master and determinism checks in tests/.
+"scripts/check_golden_master.py" = ["S603"]
+# The golden master is verified in FRESH PROCESSES for the reason above: an
+# in-process repeat runs under exactly one hash seed and cannot catch a set- or
+# dict-iteration dependency. argv is sys.executable plus a literal program.
+"tests/backtesting/test_golden_master.py" = ["S603"]
 # The variance study (M-PERF.1) shells out to run the benchmark suite repeatedly:
 # seven whole-SUITE runs in fresh processes, because pytest-benchmark's own
 # stddev describes variation inside one process and a budget must survive
@@ -214,6 +225,7 @@ max-complexity = 10
 "qrp/backtesting/impact.py" = ["RUF002"]
 "qrp/backtesting/costs.py" = ["RUF002"]
 "qrp/backtesting/sensitivity.py" = ["RUF002"]
+"qrp/backtesting/golden.py" = ["RUF002"]
 "tests/architecture/test_impact_is_not_linear.py" = ["RUF002"]
 "tests/backtesting/test_costs.py" = ["RUF002"]
 # The failure-path suite's payload IS non-ASCII text: an en dash and a

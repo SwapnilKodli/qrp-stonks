@@ -1,0 +1,9 @@
+{
+  "digest": "d452388b7ead9ad9c8b0130438de0918c8ee74eb5ea2172537f27f5d26289575",
+  "seeds_verified": [
+    "0",
+    "1",
+    "524287"
+  ],
+  "reason": "P8.1d: initial lock of the M8.1 reference backtest -- Rust event engine, nine-component cost model and fill model over the 40-event committed fixture."
+}

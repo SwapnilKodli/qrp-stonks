@@ -217,3 +217,47 @@ def test_a_replay_of_ten_thousand_events_with_a_fill_each(
         return simulated
 
     assert benchmark(replay) == len(STREAM)
+
+
+def test_the_golden_master_reference_run(benchmark: BenchmarkFixture) -> None:
+    """The reference run's cost, since it executes on every CI run.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    from pathlib import Path
+
+    from qrp.backtesting.golden import load_events, run_reference
+
+    fixture = (
+        Path(__file__).resolve().parents[2]
+        / "tests"
+        / "backtesting"
+        / "fixtures"
+        / "reference_stream.json"
+    )
+    events = load_events(fixture)
+
+    assert benchmark(run_reference, events).events_delivered == 40
+
+
+def test_screening_five_hundred_candidates(benchmark: BenchmarkFixture) -> None:
+    """The triage tier's throughput, against the engine's.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    import polars as pl
+
+    from qrp.backtesting.screen import CoarseCostRate, screen
+
+    frame = pl.DataFrame(
+        {
+            "candidate": [f"cand{index:04d}" for index in range(500)],
+            "gross_edge": [float(index) for index in range(500)],
+            "notional": [10_000.0] * 500,
+        }
+    )
+    rate = CoarseCostRate(Decimal("0.002"))
+
+    assert len(benchmark(screen, frame, rate)) == 500

@@ -241,9 +241,173 @@ model's ~85% of a cost-per-event replay. Both are worst cases: a real replay
 fills and prices only the events a strategy acts on. **Measured, not optimised** —
 `skill.md` §17 optimises the measured bottleneck, and no Rust port was made.
 
+## The two tiers, and why only one decides
+
+`architecture.md` §8.1:
+
+| tier | costs | may decide? |
+|---|---|---|
+| **Vectorized fast screen** (`screen.py`) | one blended rate | **never** |
+| **Event-driven engine** (`golden.py`, `costs.py`, `fills.py`) | nine components | yes — the only tier that feeds DSR/PBO |
+
+The screen's blended rate **omits the square-root impact term**, whose whole
+significance is that it grows super-linearly with size. So the screen is
+*systematically* optimistic about large orders — measured, not asserted: on a
+200,000-share order the full model charges more than the screen does.
+
+That is enough to triage and not enough to decide. `skill.md` §11: confusing the
+two tiers is how a cheap approximation acquires the authority of an expensive
+one — and it never happens by decision. It happens because both tiers produce "a
+number per candidate", someone writes a function taking "the results", and a year
+later nobody remembers which tier fed it.
+
+### The isolation is structural
+
+The gates do not exist yet — P8.3 builds DSR, PBO and the t > 3.0 hurdle. That is
+*why* the guarantee is mechanical now:
+
+1. `ScreenResult` and `ReferenceRun` **share no base**, so neither is
+   substitutable.
+2. **No callable resembling a validation gate accepts a `ScreenResult`** — an AST
+   walk over all of `qrp/`, keyed on names P8.3 has not written yet
+   (`deflated`, `pbo`, `promote`, `gate`, `hurdle`, …).
+3. **No callable accepts both types**, which is the seam where they would get
+   compared as interchangeable.
+
+Each rule is run against a planted consumer. `require_event_driven` is the
+runtime seam every future gate passes through:
+
+```
+InvariantViolationError: a validation gate may only read an event-driven result;
+got ScreenResult. ARCHITECTURE.md 8.1: the vectorized fast screen is NEVER used
+for go/no-go ... reading it as a decision gives a cheap approximation the
+authority of an expensive measurement.
+```
+
+`ScreenResult` names its field `coarse_net_edge`, never `net_expected_value` —
+the cheapest part of keeping the two apart. The screen touches neither the
+execution port nor the risk port: it does not execute, so the now-live no-order
+guard has nothing to say about it.
+
+## The golden master
+
+`architecture.md` §12.2: *a locked reference backtest whose net EV / DSR / PBO
+must reproduce **bit-for-bit**; any drift fails CI.* **No tolerance band** — one
+would make the reference agree with a range of answers.
+
+### What the reference covers
+
+Forty events across five instruments and eight trading days, deliberately listed
+out of time order so the engine's content-derived tie-break is exercised rather
+than bypassed. Each event is submitted to the **Rust event engine**, delivered in
+its own order, **filled** against supplied depth and queue, and **priced**
+through the full nine-component cost model.
+
+The run includes complete fills, partial fills and zero fills, so a change in the
+fill model moves the hash rather than being averaged away. Measured runtime:
+**8.4 ms**, which is what it costs CI.
+
+**What it does not cover:** DSR and PBO, which do not exist — §12.2 names them
+because P8.3 will add them, and the reference will need extending then. Nor a
+change in CPython's `decimal` context defaults, which would move every figure at
+once and is not something this repository can pin.
+
+### Reproduction across *processes*
+
+This is the requirement most easily got wrong, and P8.1a and P8.1c did not meet
+it: both hashed repeated replays **inside one process**.
+
+!!! danger "One process is one hash seed"
+    CPython randomises `str` hashing per process. Any output whose ordering
+    derives from set or dict iteration over string keys is stable within a run
+    and unstable between runs. A master pinned under one `PYTHONHASHSEED` and
+    verified under the same one is a test that **cannot fail**.
+
+So the gate runs the reference in **separate subprocesses under three seeds** —
+`0`, `1` and `524287`. Zero disables randomisation; the other two enable it with
+different tables, so a dependency on hash order shows up as a *disagreement*
+rather than as a stable wrong answer.
+
+```
+PYTHONHASHSEED=0        d452388b7ead9ad9c8b0130438de0918c8ee74eb5ea2172537f27f5d26289575
+PYTHONHASHSEED=1        d452388b7ead9ad9c8b0130438de0918c8ee74eb5ea2172537f27f5d26289575
+PYTHONHASHSEED=524287   d452388b7ead9ad9c8b0130438de0918c8ee74eb5ea2172537f27f5d26289575
+```
+
+**No seed is pinned to achieve this**, and a test asserts none is pinned anywhere
+in `pyproject.toml`, `ruff.toml`, the CI workflow or the pre-commit config.
+Pinning would hide the dependency rather than remove it.
+
+The property that makes it hold: `canonical()` derives every ordering from
+**sorted content** or from an integer sequence, never from iteration order —
+including the cost components, which are emitted `sorted(row.costs)` even though
+they are built from a fixed tuple today.
+
+### What else could make the hash environment-dependent
+
+| source | status |
+|---|---|
+| `str` hash randomisation | **checked** — three seeds, separate processes |
+| libm variation across platforms | **excluded by construction** — P8.1b established the package is `Decimal` throughout and CPython's `decimal` is libmpdec, a software implementation; no `float` literal exists in `qrp/backtesting` |
+| `Decimal.__pow__` inexactness | **excluded by refusal** — see below |
+| the Rust engine's tie-break | **content-derived**, asserted at P8.1a from the struct's fields |
+| fill draws | **content-derived** SHA-256, no RNG, no clock |
+| `decimal` context precision | **not pinned by this repository** — a CPython default change would move every figure at once, and is stated rather than guarded |
+| endianness, word size | **not tested** — no non-Windows/x86-64 machine is available here |
+
+### The exact branch only
+
+`digest()` **refuses** a run whose cost path is marked inexact:
+
+```
+InvariantViolationError: refusing to hash a run whose cost path is not
+golden-master-safe. P8.1b: only the delta = 1/2 branch reaches Decimal.sqrt,
+which the General Decimal Arithmetic specification requires to be correctly
+rounded. Any other temporary-impact exponent reaches Decimal.__pow__, which the
+same specification permits to be one ulp off -- so the number pinned might not
+reproduce, and the drift would be blamed on whatever changed next.
+```
+
+### A no-op must not move it, and a real change must
+
+Both directions, or the master proves nothing.
+
+- **Reordering the fixture** — the engine's tie-break is content-derived, so the
+  file's listing order is presentational. The digest does not move.
+- **Passing the model explicitly** rather than by default — a neutral change at
+  the call site. The digest does not move.
+- **Changing one volatility** from `0.01` to `0.9` — feeds the square-root impact
+  term. The digest **does** move, and the report names the field rather than the
+  hash.
+
+A master that fires on cosmetic change gets regenerated by reflex, and a
+reflexively regenerated master protects nothing — the contract pin's
+presentation-independence lesson.
+
+### Regenerating it is a deliberate act
+
+```bash
+uv run python scripts/check_golden_master.py --update --reason "<why>"
+```
+
+`--update` **requires** `--reason`, and the reason is written into the committed
+file. **There is no auto-update mode**, asserted from the AST: the one function
+that writes the reference is called from exactly one place, and that place is
+behind the `--update` flag.
+
+What justifies a regeneration: a deliberate change to the engine, the cost model
+or the fill model whose effect on the reference has been *read and accepted*; a
+change to the fixture itself; or a change to the canonical form's shape, which
+also bumps `CANONICAL_VERSION` so a reader can tell a shape change from a value
+change. What does not justify one: a red build.
+
+The gate is wired into `ci.yml` and `verify_cold_clone.py` as stage **4o**, with
+`check_gate_parity` reporting 0 undeclared.
+
 ## What is next
 
-**P8.1d** takes the golden master — which may hash **only** δ = 1/2 results — and
-the vectorized fast screen, whose output must be structurally unable to reach a
-validation gate. Both depend on the parity evidence above. **P8.2** then builds
-CPCV on top.
+**M8.1 is complete.** **P8.2** builds purged/embargoed CV and CPCV, where plain
+k-fold must become structurally unavailable — scikit-learn is already in the
+lockfile and is the likely leak. **P8.3** then builds DSR, PBO and the t > 3.0
+hurdle, which are the **first consumers that must never see a screen result**;
+the isolation rules above are in place waiting for them.
