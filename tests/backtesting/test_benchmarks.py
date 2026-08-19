@@ -19,6 +19,7 @@ from pytest_benchmark.fixture import BenchmarkFixture
 
 from qrp._event_engine import EventEngine
 from qrp.backtesting.costs import CostModel, CostSchedule, Side, TradeCost
+from qrp.backtesting.fills import QueuePosition, simulate_fill
 from qrp.backtesting.impact import (
     LinearPermanentImpact,
     SquareRootImpact,
@@ -164,5 +165,55 @@ def test_a_replay_of_ten_thousand_events_with_a_cost_evaluation_each(
             )
             priced += 1
         return priced
+
+    assert benchmark(replay) == len(STREAM)
+
+
+def test_simulating_one_fill(benchmark: BenchmarkFixture) -> None:
+    """One fill decision, including the content-derived draw.
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    from tests.backtesting.test_fills import POLICY, depth, order
+
+    resting = QueuePosition(Decimal(0))
+    subject = order(100)
+    book = depth(1_000)
+
+    assert benchmark(simulate_fill, subject, book, resting, POLICY, 1_000).quantity > 0
+
+
+def test_a_replay_of_ten_thousand_events_with_a_fill_each(
+    benchmark: BenchmarkFixture,
+) -> None:
+    """Fill simulation on the replay path, so its share is measurable.
+
+    Compared against the cost-model figure from P8.1b, this says how much of a
+    replay each layer accounts for. **Measured, not optimised.**
+
+    Args:
+        benchmark: pytest-benchmark fixture.
+    """
+    from tests.backtesting.test_fills import POLICY, depth, order
+
+    resting = QueuePosition(Decimal(0))
+    subject = order(100)
+    book = depth(1_000)
+
+    def replay() -> int:
+        """Drain the stream, simulating a fill per event.
+
+        Returns:
+            The number of fills simulated.
+        """
+        engine = EventEngine()
+        for event_ts, available_ts, kind, payload in STREAM:
+            engine.submit(event_ts, available_ts, kind, payload)
+        simulated = 0
+        for event in engine:
+            simulate_fill(subject, book, resting, POLICY, event.event_ts)
+            simulated += 1
+        return simulated
 
     assert benchmark(replay) == len(STREAM)

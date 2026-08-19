@@ -224,16 +224,26 @@ def test_an_unparseable_module_counts_as_referencing() -> None:
     assert references_in_code("def broken(:\n", PORT)
 
 
-def test_the_real_tree_is_still_vacuous_and_the_refusal_still_holds() -> None:
-    """Nothing about the live guard's disposition changed.
+def test_the_real_tree_now_reaches_both_ports() -> None:
+    """The guard's disposition changed at P8.1c, and the AST rule is why it can.
 
-    The four packages remain empty, so ``require_non_vacuous`` still refuses and
-    the guard stays correctly skipped. This milestone changes **how** discovery
-    works, not **when** the gate activates.
+    ADR-0028 replaced substring discovery with ``references_in_code`` while the
+    four packages were still empty, so the rule had never been exercised against
+    real code. It is now: ``qrp/backtesting/execution.py`` references **both**
+    ports in executable code, and the guard passes on that basis rather than on
+    an empty scope.
+
+    A module that merely *mentioned* ``RiskPort`` in a docstring would satisfy
+    the old substring rule and fail this one — which is the whole reason
+    ADR-0028 exists.
     """
-    for package in ("live", "paper", "backtesting", "execution"):
+    submitters = _modules_referencing("backtesting", PORT)
+    risk_aware = _modules_referencing("backtesting", RISK_EVALUATE_MARKER)
+
+    assert submitters, "the backtest ExecutionPort implementation has gone"
+    assert submitters <= risk_aware
+    for package in ("live", "paper", "execution"):
         assert _modules_referencing(package, PORT) == set()
-        assert _modules_referencing(package, RISK_EVALUATE_MARKER) == set()
 
 
 def test_a_populated_tree_finds_the_submitter(tmp_path: Path) -> None:

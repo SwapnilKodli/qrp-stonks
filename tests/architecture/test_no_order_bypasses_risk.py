@@ -12,31 +12,24 @@ Governing rules:
     - CONTRIBUTING.md 12 and 17: the no-order-bypasses-Risk test is one of the
       five mandatory, non-negotiable CI gates.
 
-Activating milestone:
-    **P8.1, corrected from P7.1 at P7.1b on measured evidence.** ROADMAP.md P7.1
-    T6 says "activate the 'no order path bypasses Risk' CI test from P0", and
-    P7.1b is where that was attempted. It cannot honestly happen there: the
-    scope below is ``live | paper | backtesting | execution``, every one of them
-    holds a single docstring-only ``__init__.py``, ``candidate_count()`` returns
-    **0**, and ``require_non_vacuous()`` refuses a zero scope by design.
-    Activating a gate in order to watch it refuse is worse than leaving it
-    honestly dormant.
+Activation:
+    **ACTIVE since ROADMAP.md P8.1c.** Authored in P0 M0.1 against empty packages
+    and skipped-but-collected for eight milestones. P7.1b corrected the
+    documented activation point from P7.1 to P8.1 on measured evidence, and
+    P8.1c is where ``qrp/backtesting/execution.py`` -- the backtest
+    ``ExecutionPort``, routed through ``RiskPort`` -- finally gave the guard
+    something real to inspect.
 
-    ROADMAP.md P8.1 T5 — "reuse the SAME ``ExecutionPort``/``Strategy``/
-    ``Portfolio``/``Risk`` objects as live (byte-identical)" — is the first
-    milestone that puts ``ExecutionPort``-referencing code inside this scope, in
-    ``qrp/backtesting``. P9.1 and P9.2 then broaden it to ``qrp/execution``. So
-    P8.1 is the earliest point at which the guard inspects anything, and is
-    therefore the honest activation milestone.
+    **The activation was earned in the order GOVERNANCE.md 8.1 requires, not the
+    reverse.** ``candidate_count()`` moved 0 -> 1 on the real tree; the guard was
+    then observed FAILING on a bypassing execution fixture; and only then
+    observed passing on real code. A gate switched on without anyone seeing it
+    fire is a gate nobody knows works, and this one had sat green-because-empty
+    since P0.
 
-    GOVERNANCE.md 9.3 also names P7.1 and is a BOUNDARY_FILES entry, so that
-    sentence is REPORTED and left alone; correcting it needs a ratified Tier 3+
-    ADR. This module and CLAUDE.md are not boundary files, so they carry the
-    correction (ruling G1: a correction of fact, self-accepting on
-    demonstration).
-
-    The gate must remain COLLECTED — visible in ``pytest --collect-only`` — so
-    the gate exists before the code it guards.
+    GOVERNANCE.md 9.3 still names P7.1 and is a BOUNDARY_FILES entry, so that
+    sentence remains REPORTED and untouched; correcting it needs a ratified
+    Tier 3+ ADR.
 
 Scope of this check. This is the structural necessary condition: any module that
 reaches the execution port must also reach the risk port. P7.1 additionally adds
@@ -52,8 +45,6 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # The runtime packages permitted to submit orders at all (ARCHITECTURE.md 5.2/5.3):
@@ -64,14 +55,6 @@ ORDER_SUBMITTING_PACKAGES = ("live", "paper", "backtesting", "execution")
 # names declared as Protocols in qrp/core/ports.py by ROADMAP.md P1.1 T4.
 EXECUTION_SUBMIT_MARKER = "ExecutionPort"
 RISK_EVALUATE_MARKER = "RiskPort"
-
-ACTIVATION_REASON = (
-    "Activates in ROADMAP P8.1, corrected from P7.1 at P7.1b on measured "
-    "evidence — candidate_count() is 0 over the real tree because "
-    "qrp/execution, qrp/live, qrp/paper and qrp/backtesting are empty "
-    "namespaces, and P8.1 T5 is the first milestone to put ExecutionPort code "
-    "inside that scope"
-)
 
 
 def references_in_code(source: str, marker: str) -> bool:
@@ -189,7 +172,6 @@ def require_non_vacuous(root: Path = REPO_ROOT) -> None:
     )
 
 
-@pytest.mark.skip(reason=ACTIVATION_REASON)
 def test_every_order_submitting_module_also_invokes_risk() -> None:
     """No module may reach the execution port without reaching the risk port."""
     require_non_vacuous()

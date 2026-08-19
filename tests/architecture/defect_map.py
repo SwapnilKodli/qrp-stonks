@@ -479,8 +479,9 @@ DEFECTS: Final[tuple[Defect, ...]] = (
         "measuring what each guard examines rather than how many files it opens",
         Bucket.COVERED,
         "tests/architecture/test_dormant_guard_probes.py::"
-        "test_both_guards_are_vacuous_on_the_real_tree_today, plus "
-        "require_non_vacuous() in each guard and its two firing probes",
+        "test_the_anti_deployment_guard_is_vacuous_and_the_no_order_guard_is_not"
+        ", plus require_non_vacuous() in each guard and its two firing "
+        "probes",
         _X,
     ),
     Defect(

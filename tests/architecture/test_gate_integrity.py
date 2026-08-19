@@ -49,12 +49,13 @@ MUTATION_HELPER = REPO_ROOT / "tests" / "architecture" / "_mutation.py"
 # gates", items 3 and 4). They are skipped-but-COLLECTED by design: their
 # existence ahead of the production code is the point, so deleting either is a
 # GOVERNANCE.md 10 tripwire rather than a cleanup.
-DEFERRED_GUARDS = (
-    ("test_anti_deployment.py", "P12.6"),
-    # P8.1, not P7.1: corrected at P7.1b on measured evidence. See that
-    # module's docstring and docs/dormant_guards.md.
-    ("test_no_order_bypasses_risk.py", "P8.1"),
-)
+# ONE entry, not two. The no-order-bypasses-Risk guard was ACTIVATED at P8.1c,
+# having been observed failing on a bypassing fixture and passing on real code,
+# so it is no longer deferred -- it is a live gate carried by `pytest` and by
+# standing gate 5b's collection check. Removing it from this table is therefore
+# a promotion, not a deletion; `tests/architecture/test_dormant_guard_probes.py`
+# asserts it stays un-skipped so it cannot quietly regress into dormancy.
+DEFERRED_GUARDS = (("test_anti_deployment.py", "P12.6"),)
 
 
 @dataclass(frozen=True)

@@ -12,15 +12,25 @@ from __future__ import annotations
 import dataclasses
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Final
+from typing import Final, cast
 
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from qrp.core.exceptions import InvariantViolationError
+from qrp.core.instrument import AssetClass, Instrument, InstrumentId
+from qrp.core.money import Currency
+from qrp.core.order import (
+    ClientOrderId,
+    Order,
+    OrderSide,
+    OrderState,
+    OrderType,
+    TimeInForce,
+)
 from qrp.core.sizing import VolatilityForecast
-from qrp.risk.engine import Approval, RiskEngine, Veto, veto_rate
+from qrp.risk.engine import Approval, RiskEngine, RiskRuling, Veto, veto_rate
 from qrp.risk.limits import (
     BookState,
     ControlStage,
@@ -29,7 +39,13 @@ from qrp.risk.limits import (
     LimitBreach,
     PositionLimit,
 )
-from qrp.risk.measures import ConditionalValueAtRisk, ConfidenceLevel, LossSample
+from qrp.risk.measures import (
+    ConditionalValueAtRisk,
+    ConfidenceLevel,
+    LossSample,
+    ValueAtRisk,
+)
+from qrp.risk.port import RiskEngineGate
 from qrp.risk.sizing import SizedAllocation
 
 KNOWN_AT: Final = datetime(2026, 1, 1, tzinfo=UTC)
@@ -412,3 +428,71 @@ def test_a_veto_states_one_reason_per_breach() -> None:
 
     assert veto.reasons == ("Position limit breached", "Gross exposure limit breached")
     assert veto.binding_controls == ("Position limit", "Gross exposure limit")
+
+
+def test_the_risk_gate_refuses_a_ruling_that_is_neither_approval_nor_veto(
+    limit_book: LimitBook, proposal: SizedAllocation, benign_state: BookState
+) -> None:
+    """The totality guard on the port boundary, exercised.
+
+    ``RiskRuling`` is a two-member sum type, so this branch is unreachable while
+    that holds — which is the point of asserting it. A third member added later
+    must fail loudly here rather than being read as an approval, and the branch
+    is exercised by forcing exactly that shape.
+
+    Args:
+        limit_book: The configured control table.
+        proposal: M6.1b's sized allocation.
+        benign_state: A book inside every bound.
+    """
+
+    class ThirdVerdict:
+        """A ruling the sum type does not admit."""
+
+    class WideningEngine(RiskEngine):
+        """An engine that returns one, standing in for a future third member."""
+
+        def evaluate(
+            self,
+            proposal: SizedAllocation,
+            state: BookState,
+            stage: ControlStage,
+        ) -> RiskRuling:
+            """Return something outside the sum type.
+
+            Args:
+                proposal: Ignored.
+                state: Ignored.
+                stage: Ignored.
+
+            Returns:
+                Never returns a legal ruling.
+            """
+            return cast("RiskRuling", ThirdVerdict())
+
+    gate = RiskEngineGate(
+        engine=WideningEngine(
+            limits=limit_book, diagnostic_var=ValueAtRisk(ConfidenceLevel(LEVEL.value))
+        ),
+        proposal=proposal,
+        stage=ControlStage.PRE_TRADE,
+    )
+    order = Order(
+        client_order_id=ClientOrderId("z" * 64),
+        instrument=Instrument(
+            figi=InstrumentId("BBG000B9XRY4"),
+            symbol="AAPL",
+            asset_class=AssetClass.EQUITY,
+            currency=Currency("USD"),
+            tick_size=Decimal("0.01"),
+            lot_size=Decimal(1),
+        ),
+        side=OrderSide.BUY,
+        quantity=Decimal(100),
+        order_type=OrderType.MARKET,
+        time_in_force=TimeInForce.DAY,
+        state=OrderState.VALIDATED,
+    )
+
+    with pytest.raises(InvariantViolationError, match="neither"):
+        gate.evaluate((order,), benign_state)

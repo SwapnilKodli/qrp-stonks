@@ -29,6 +29,7 @@ under ``tmp_path`` or ``tests/``, and nothing here is importable from ``qrp``.
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -242,23 +243,30 @@ def test_the_guard_scans_every_order_submitting_package(tmp_path: Path) -> None:
 # --- neither may pass vacuously ---------------------------------------------
 
 
-def test_both_guards_are_vacuous_on_the_real_tree_today() -> None:
-    """The finding, pinned as a fact rather than left as a surprise.
+def test_the_anti_deployment_guard_is_vacuous_and_the_no_order_guard_is_not() -> None:
+    """The two guards' dispositions have diverged, and the fact is pinned here.
 
-    Zero candidates each. This is legitimate — the code they guard does not
-    exist — but it means neither has ever been capable of failing, and the
-    activation milestones must not read a pass as evidence.
+    Both were vacuous for eight milestones -- zero candidates each. That was
+    legitimate, because the code they guard did not exist, but it meant neither
+    had ever been capable of failing.
 
-    When P7.1 and P12.6 populate those packages this test starts failing, which
-    is the signal to re-read it rather than a regression.
+    **P8.1c ended that for one of them.** ``qrp/backtesting/execution.py`` is the
+    backtest ``ExecutionPort``, so the no-order guard now inspects real code and
+    is ACTIVE. The anti-deployment guard is unchanged: ``qrp/evaluation``,
+    ``qrp/learning`` and ``qrp/research_memory`` are still empty, so it stays
+    skipped-but-collected until P12.6.
+
+    When P12.6 populates those packages the first assertion starts failing,
+    which is the signal to re-read it rather than a regression.
     """
     assert alias_candidates() == 0, (
         "the research-side packages now contain call expressions; the "
         "anti-deployment guard is no longer vacuous and P12.6 can activate it."
     )
-    assert order_candidates() == 0, (
-        "order-submitting modules now reference the execution port; the "
-        "no-order guard is no longer vacuous and P7.1 can activate it."
+    assert order_candidates() > 0, (
+        "the no-order guard was activated at P8.1c and its scope must stay "
+        "populated. A drop back to zero means it has silently become vacuous "
+        "again -- reporting green while checking nothing."
     )
 
 
@@ -331,15 +339,56 @@ def test_neither_guard_consults_an_exemption_list() -> None:
         )
 
 
-def test_both_guards_remain_skipped_and_collected() -> None:
-    """`governance.md` §9.3: their existence before the code they guard is the point.
+def test_the_anti_deployment_guard_remains_skipped_and_collected() -> None:
+    """`governance.md` §9.3: its existence before the code it guards is the point.
 
-    Deleting either is a §10 tripwire, and activating either early is out of
-    scope — no-order-bypasses-Risk activates at P7.1, which is behind ADR-0024.
+    Deleting it is a §10 tripwire, and activating it early is out of scope: the
+    anti-deployment guard activates at P12.6, when the learning plane exists.
+
+    Its sibling is deliberately **not** asserted skipped any more. The no-order
+    guard was activated at P8.1c, and an assertion demanding it stay skipped
+    would be the thing holding a live gate switched off.
     """
-    for module in ("test_anti_deployment.py", "test_no_order_bypasses_risk.py"):
-        source = (Path(__file__).parent / module).read_text(encoding="utf-8")
-        assert "@pytest.mark.skip(reason=ACTIVATION_REASON)" in source, (
-            f"{module} is no longer skipped. Activation is a milestone act, not "
-            f"a side effect."
+    source = (Path(__file__).parent / "test_anti_deployment.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "@pytest.mark.skip(reason=ACTIVATION_REASON)" in source, (
+        "test_anti_deployment.py is no longer skipped. Activation is a milestone "
+        "act, not a side effect."
+    )
+
+
+def test_the_no_order_guard_is_active_and_carries_no_skip() -> None:
+    """The converse, asserted rather than assumed.
+
+    A gate can be activated and then quietly re-skipped by someone fixing a
+    build. This fails if that happens.
+
+    **Read from the AST, not from the source text.** The first draft of this test
+    asserted a token's absence from a file whose own body contains that token --
+    the sibling assertion above uses it -- so it could only ever have passed by
+    accident. ``tests/architecture/test_self_defeating_assertions.py`` caught it
+    on the first run, which is the fourth time that class has been caught and the
+    reason the checker exists.
+    """
+    tree = ast.parse(
+        (Path(__file__).parent / "test_no_order_bypasses_risk.py").read_text(
+            encoding="utf-8"
         )
+    )
+    skipped = [
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef)
+        for decorator in node.decorator_list
+        for named in ast.walk(decorator)
+        if isinstance(named, ast.Attribute) and named.attr == "skip"
+    ]
+
+    assert not skipped, (
+        f"the no-order-bypasses-Risk guard has been re-skipped: {skipped}. It was "
+        f"activated at P8.1c after being observed failing on a bypassing fixture "
+        f"and passing on real code; skipping it again is a GOVERNANCE.md 10 "
+        f"tripwire, not a build fix."
+    )

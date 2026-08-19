@@ -95,6 +95,7 @@ nav:
   - The kill switch: kill_switch.md
   - The event engine: event_engine.md
   - The cost model: cost_model.md
+  - Backtest execution and fills: backtesting.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

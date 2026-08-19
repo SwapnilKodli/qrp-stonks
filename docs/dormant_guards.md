@@ -8,10 +8,17 @@ rather than gates.
 | Guard | Asserts | Activates |
 |---|---|---|
 | **anti-deployment** | No `evaluation` / `learning` / `research_memory` code writes an MLflow registry alias | P12.6 |
-| **no-order-bypasses-Risk** | Every order path traverses the Risk Engine | **P8.1** (corrected from P7.1) |
+| ~~**no-order-bypasses-Risk**~~ | Every order path traverses the Risk Engine | **ACTIVATED at P8.1c** — see [backtest execution](backtesting.md#the-gate-activation) |
 
-They stay skipped. Their existence *before* the code they guard is the point
-(`governance.md` §9.3), and deleting either is a §10 tripwire.
+**One of the two is no longer dormant.** The no-order-bypasses-Risk guard was
+**activated at P8.1c**, when `qrp/backtesting/execution.py` gave it real code to
+inspect; the evidence is in [backtest execution](backtesting.md#the-gate-activation)
+and the correction history below. The anti-deployment guard stays skipped until
+P12.6.
+
+Their existence *before* the code they guard is the point (`governance.md` §9.3),
+and deleting either is a §10 tripwire — but so is re-skipping the activated one,
+which `test_dormant_guard_probes.py` now asserts against.
 
 ## The activation point was corrected at P7.1b
 
