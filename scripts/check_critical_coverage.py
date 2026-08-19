@@ -149,6 +149,17 @@ CRITICAL_PATHS = (
         "skill.md 11: cost omission is the most common way a backtest lies",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # P8.2. ARCHITECTURE.md 12.2 makes leakage tests a required gate and
+    # CONTRIBUTING.md 9 permits CPCV or purged/embargoed walk-forward only. An
+    # uncovered branch here is a splitting path nothing exercised -- and a
+    # splitter that leaks does so silently, which is exactly why skill.md 11
+    # calls standard k-fold's failure mode the dangerous one.
+    CriticalPath(
+        "qrp/ml/validation/",
+        100.0,
+        "skill.md 11: purging and embargo, whose failure is silent",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "qrp/data/cleaning/",
         100.0,
