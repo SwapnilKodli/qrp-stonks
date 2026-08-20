@@ -177,6 +177,25 @@ jobs:
       # whole suite leaves them one `-k` away from not running.
       - name: Assert the event engine cannot look ahead
         run: uv run pytest tests/architecture/test_event_engine_surface.py -q
+      # skill.md 11: standard k-fold fails in finance because labels overlap in
+      # time, and the leak is SILENT -- the model trains, scores well, and
+      # nothing raises. ARCHITECTURE.md 12.2 makes leakage tests a required gate.
+      # Inside the suite it was one `-k` away from not running. M-GATE.8.
+      - name: Assert purged folds cannot leak
+        run: uv run pytest tests/architecture/test_leakage_gate.py -q
+      # ARCHITECTURE.md 7: standard k-fold is not available in the API. scikit-
+      # learn is in the lockfile, so the hazard is present; the AST walk and the
+      # import-surface enumeration are the structural proof it stays absent.
+      # M-GATE.8.
+      - name: Assert plain k-fold is unreachable
+        run: uv run pytest tests/architecture/test_kfold_is_unavailable.py -q
+      # skill.md 11: report DSR, not raw Sharpe, for anything selected from many
+      # trials -- and ARCHITECTURE.md 8.1: the event-driven engine is the only
+      # one whose results feed a DSR/PBO gate. Both are structural in
+      # qrp/optimization, and a structural guarantee that only runs inside the
+      # whole suite is one skip away from not running. M-GATE.8.
+      - name: Assert raw Sharpe cannot reach a verdict
+        run: uv run pytest tests/architecture/test_raw_sharpe_cannot_decide.py -q
       # ARCHITECTURE.md 12.2: a locked reference backtest must reproduce
       # bit-for-bit and any drift fails CI. Verified in fresh subprocesses under
       # three PYTHONHASHSEED values, because an in-process repeat runs under

@@ -238,3 +238,56 @@ def test_no_iid_resampler_exists_on_the_public_surface() -> None:
 
     assert not surface & forbidden
     assert "BlockBootstrap" in surface
+
+
+def test_the_distinct_resample_count_grows_with_the_number_requested() -> None:
+    """The P8.3b regression: the enumeration was capped at the series length.
+
+    The original affine placement made resample ``r`` a cyclic shift of resample
+    zero whenever ``_RESAMPLE_STRIDE % sample_size == 1``, which holds at 20 and
+    40 among many other lengths. Five hundred resamples over forty observations
+    produced **forty** distinct ones, each repeated twelve or thirteen times --
+    so every figure computed from the bootstrap claimed a resolution it did not
+    have.
+
+    Asking for more must yield more. Without this the defect is invisible: every
+    other property in this module held throughout.
+    """
+    block = BlockLength(
+        bars=4, threshold=THRESHOLD, measured_autocorrelation=Decimal("0.5")
+    )
+
+    for sample in (20, 40, 100):
+        for requested in (50, 200, 500):
+            drawn = BlockBootstrap(block=block, resamples=requested).indices(sample)
+            assert len(set(drawn)) == requested, (
+                f"{requested} resamples over {sample} observations produced only "
+                f"{len(set(drawn))} distinct ones. A p-value or a ruin "
+                f"probability reported at 1/{requested} would actually resolve "
+                f"to 1/{len(set(drawn))}."
+            )
+
+
+def test_no_resample_is_a_rotation_of_another() -> None:
+    """The precise shape of the defect, asserted directly.
+
+    Under the affine placement every resample was ``resample_0`` shifted by its
+    index, so the whole "distribution" explored one block layout viewed from
+    forty starting points.
+    """
+    block = BlockLength(
+        bars=4, threshold=THRESHOLD, measured_autocorrelation=Decimal("0.5")
+    )
+    sample = 40
+    drawn = BlockBootstrap(block=block, resamples=sample).indices(sample)
+
+    layouts = {
+        tuple((index - shift) % sample for index in resample)
+        for shift, resample in enumerate(drawn)
+    }
+
+    assert len(layouts) > 1, (
+        "every resample is a rotation of a single block layout, so the "
+        "enumeration explores one arrangement from n starting points rather than "
+        "the resample space."
+    )

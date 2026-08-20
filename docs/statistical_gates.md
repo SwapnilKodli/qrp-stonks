@@ -274,12 +274,11 @@ makes Tier 3 regardless of line count.
     store would serve — the count derived from rows, the six-field record, the
     no-subset seal — so adding persistence is a backing change, not a redesign.
 
-**White's Reality Check, Hansen's SPA, Monte Carlo and stress scenarios** are
-P8.3b, which consumes this package's trial universe as its multiple-testing input.
-
-**The golden master does not yet cover DSR and PBO.** `architecture.md` §12.2
-requires it to; that extension belongs to P8.3b, once both statistics exist and
-are stable.
+**White's Reality Check, Hansen's SPA, Monte Carlo and stress scenarios** were
+P8.3b and now live beside these gates — see
+[Reality checks, Monte Carlo and stress](reality_checks_and_stress.md). They
+consume this package's trial universe as their multiple-testing input, and
+refuse a return matrix that describes a different search.
 
 **No LLM appears anywhere in this path** — `skill.md` Axiom 6, `tech_stack.md`
 §3.9 Prohibited. Not in the computation, not in the verdict, and not in the
@@ -320,9 +319,19 @@ counting honestly and is paid once per evaluation that was going to happen anywa
 PBO is the one to watch: `C(S, S/2)` grows fast, and sixteen paths is 12,870
 splits.
 
+## The golden master covers these gates
+
+`architecture.md` §12.2 requires the locked reference to cover *net EV / DSR /
+PBO*. P8.3b added the last two, in `qrp.optimization.reference` rather than in
+`qrp/backtesting/golden.py` — contract 2 forbids that module from importing this
+layer. See [the sequel page](reality_checks_and_stress.md#the-golden-master-now-covers-dsr-and-pbo)
+for the old and new digests and why the change was expected.
+
 ## What is next
 
-**P8.3b** adds White's Reality Check, Hansen's SPA, Monte Carlo over M8.2's block
-bootstrap, and stress scenarios — and extends the golden master to cover DSR and
-PBO per `architecture.md` §12.2. Its multiple-testing correction consumes
-`TrialUniverse`, so this milestone's counter is its input.
+**P12.1** starts the learning arc. It inherits the trial ledger as its
+multiple-testing input: `skill.md` §18's anti-pattern — *"counting only the
+trials in the final experiment while ignoring the hundreds the adaptive loop
+silently ran"* — is aimed at exactly that loop, and §18 principle 4 says learning
+does not exempt a candidate from the t ≥ 3.0 hurdle or the trial-count
+accounting.

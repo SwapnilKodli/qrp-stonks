@@ -223,6 +223,36 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4p",
+        "purged folds cannot leak",
+        ("uv", "run", "pytest", "tests/architecture/test_leakage_gate.py", "-q"),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4q",
+        "plain k-fold is unreachable",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_kfold_is_unavailable.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4r",
+        "raw Sharpe cannot reach a verdict",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_raw_sharpe_cannot_decide.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "4o",
         "the golden master reproduces bit-for-bit",
         ("uv", "run", "python", "scripts/check_golden_master.py"),

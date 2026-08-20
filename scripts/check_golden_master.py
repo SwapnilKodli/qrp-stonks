@@ -1,7 +1,9 @@
 """Verify the locked reference backtest reproduces bit-for-bit.
 
 `architecture.md` §12.2: *"a locked reference backtest whose net EV / DSR / PBO
-must reproduce bit-for-bit; any drift fails CI."*
+must reproduce bit-for-bit; any drift fails CI."* **All three are covered as of
+P8.3b**; P8.1d pinned the net-EV half and left DSR and PBO for the milestone that
+built them.
 
 **Across processes, not merely across calls.** CPython randomises ``str`` hashing
 per process, so an output whose ordering derives from set or dict iteration over
@@ -58,11 +60,18 @@ HASH_SEEDS = ("0", "1", "524287")
 
 #: The subprocess that computes one digest. It writes the digest and nothing
 #: else, so the parent parses one value rather than scraping output.
+#:
+#: **P8.3b moved the entry point.** `architecture.md` §12.2 requires the reference
+#: to cover net EV *and* DSR *and* PBO, and contract 2 places ``optimization``
+#: above ``backtesting`` -- so ``golden.py`` cannot compute the last two.
+#: ``qrp.optimization.reference`` composes both halves, and its canonical form
+#: opens with P8.1d's unchanged, so a cost drift and a statistics drift are
+#: distinguishable in the diff.
 _WORKER = (
     "import sys;"
     "from pathlib import Path;"
-    "from qrp.backtesting.golden import digest, load_events, run_reference;"
-    "sys.stdout.write(digest(run_reference(load_events(Path(sys.argv[1])))))"
+    "from qrp.optimization.reference import extended_digest;"
+    "sys.stdout.write(extended_digest(Path(sys.argv[1])))"
 )
 
 #: The same, emitting the canonical form so a drift can be diffed rather than
@@ -70,8 +79,8 @@ _WORKER = (
 _CANONICAL_WORKER = (
     "import sys;"
     "from pathlib import Path;"
-    "from qrp.backtesting.golden import canonical, load_events, run_reference;"
-    "sys.stdout.write(canonical(run_reference(load_events(Path(sys.argv[1])))))"
+    "from qrp.optimization.reference import extended_canonical;"
+    "sys.stdout.write(extended_canonical(Path(sys.argv[1])))"
 )
 
 

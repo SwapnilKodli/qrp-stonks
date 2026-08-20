@@ -31,6 +31,7 @@ from qrp.backtesting.golden import (
     run_reference,
 )
 from qrp.core.exceptions import InvariantViolationError
+from qrp.optimization.reference import extended_canonical, extended_digest
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 FIXTURES: Final = REPO_ROOT / "tests" / "backtesting" / "fixtures"
@@ -66,8 +67,8 @@ def digest_in_subprocess(seed: str) -> str:
             "-c",
             "import sys;"
             "from pathlib import Path;"
-            "from qrp.backtesting.golden import digest, load_events, run_reference;"
-            "sys.stdout.write(digest(run_reference(load_events(Path(sys.argv[1])))))",
+            "from qrp.optimization.reference import extended_digest;"
+            "sys.stdout.write(extended_digest(Path(sys.argv[1])))",
             str(FIXTURE),
         ],
         capture_output=True,
@@ -80,10 +81,18 @@ def digest_in_subprocess(seed: str) -> str:
 
 
 def test_the_reference_matches_the_committed_digest() -> None:
-    """`architecture.md` §12.2: bit-for-bit, no tolerance band."""
+    """`architecture.md` §12.2: bit-for-bit, no tolerance band.
+
+    **P8.3b moved what is pinned.** §12.2 asks for net EV *and* DSR *and* PBO;
+    P8.1d pinned the first only, because the other two did not exist. The
+    committed digest is now over the extended form, whose first 42 lines are
+    :func:`canonical` unchanged. This module keeps testing the run half; the
+    statistics half is ``tests/optimization/test_reference.py``.
+    """
     committed = json.loads(REFERENCE.read_text(encoding="utf-8"))
 
-    assert digest(run_reference(events())) == committed["digest"]
+    assert extended_digest(FIXTURE) == committed["digest"]
+    assert extended_canonical(FIXTURE).startswith(canonical(run_reference(events())))
 
 
 def test_the_committed_reference_records_why_it_was_last_written() -> None:
@@ -193,10 +202,16 @@ def test_the_drift_report_names_the_field_that_changed() -> None:
 
 
 def test_the_stored_canonical_form_matches_the_run() -> None:
-    """The diff has something true to diff against."""
-    assert CANONICAL_FORM.read_text(encoding="utf-8") == canonical(
-        run_reference(events())
-    )
+    """The diff has something true to diff against.
+
+    The stored form is the extended one, and it **opens** with this module's
+    canonical form. Asserting the prefix keeps the run half under test here
+    without duplicating the statistics half.
+    """
+    stored = CANONICAL_FORM.read_text(encoding="utf-8")
+
+    assert stored == extended_canonical(FIXTURE)
+    assert stored.startswith(canonical(run_reference(events())))
 
 
 def test_first_difference_reports_agreement_when_there_is_none() -> None:
@@ -206,12 +221,33 @@ def test_first_difference_reports_agreement_when_there_is_none() -> None:
     assert first_difference(form, form) == "no difference"
 
 
-def test_first_difference_reports_a_row_count_change() -> None:
-    """Rows added or removed is a different finding from a value moving."""
+def test_first_difference_reports_a_line_count_change() -> None:
+    """Lines added or removed is a different finding from a value moving.
+
+    P8.3b widened this. The canonical form now has two sections, so a length
+    change no longer implies an event was added or removed — the report says
+    which lines moved and whether the shared prefix still agrees, instead of
+    naming a cause it cannot know.
+    """
     full = canonical(run_reference(events()))
     truncated = "\n".join(full.splitlines()[:-1]) + "\n"
 
-    assert "row count changed" in first_difference(full, truncated)
+    report = first_difference(full, truncated)
+
+    assert "line count changed" in report
+    assert "the first 41 lines AGREE" in report
+
+
+def test_first_difference_names_the_lines_a_new_section_added() -> None:
+    """The P8.3b case: the run is unchanged and a statistics section appended."""
+    report = first_difference(
+        canonical(run_reference(events())), extended_canonical(FIXTURE)
+    )
+
+    assert "line count changed" in report
+    assert "the first 42 lines AGREE" in report
+    assert "added: deflated_sharpe" in report
+    assert "added: backtest_overfitting" in report
 
 
 def test_hashing_an_inexact_run_is_refused() -> None:
@@ -275,3 +311,23 @@ def test_the_drift_report_suppresses_a_flood_of_differences() -> None:
     report = first_difference(form, mangled)
 
     assert "further differences suppressed" in report
+
+
+def test_first_difference_reports_a_length_change_whose_prefix_also_moved() -> None:
+    """Both at once: lines removed **and** a value changed in what remains.
+
+    The report must not stop at the length, because the interesting finding is
+    the value that moved. It says the prefix does not agree and then diffs it
+    field by field.
+    """
+    full = canonical(run_reference(events()))
+    lines = full.splitlines()
+    position = next(index for index, line in enumerate(lines) if "AAPL" in line)
+    lines[position] = lines[position].replace("AAPL", "MSFT", 1)
+    mangled = "\n".join(lines[:-1]) + "\n"
+
+    report = first_difference(full, mangled)
+
+    assert "line count changed" in report
+    assert "do NOT agree" in report
+    assert "'AAPL' -> 'MSFT'" in report

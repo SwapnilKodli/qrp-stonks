@@ -189,6 +189,23 @@ a uniform random draw from it. For confidence intervals over a few hundred
 resamples the difference is not material; for a claim about the tail of the
 resample distribution itself it would be, and this is the wrong tool for that.
 
+!!! danger "Corrected at P8.3b — the enumeration was capped at the series length"
+    As shipped here, the block starts came from `start = (r·A + p·B) mod n`.
+    That is affine in the resample index, so resample `r` was a **cyclic shift**
+    of resample zero whenever `A mod n == 1` — true for `n = 20` and `n = 40`
+    among many others. **500 resamples over 40 observations produced 40 distinct
+    ones**, each repeated twelve or thirteen times, so every figure computed from
+    the bootstrap claimed a resolution it did not have.
+
+    The placement now runs through a SplitMix64 finalizer: still a pure function
+    of `(r, p)`, still no RNG and no seed, and resample `r` is still the same
+    sequence whenever it is asked for. Two regression tests in
+    `tests/ml/test_resampling.py` assert the distinct count equals the requested
+    count and that the resamples are not rotations of one layout. Every other
+    property in this module held throughout, which is how the defect survived a
+    milestone —
+    [the full account is on the P8.3b page](reality_checks_and_stress.md#a-defect-found-and-corrected-in-m82s-block-bootstrap).
+
 ## The replication debate is live
 
 `skill.md` Register entry 1: Hou, Xue & Zhang find most published factors fail to
@@ -233,7 +250,9 @@ Measured on Windows 10 / Python 3.13.7, this machine. **No budget is pinned.**
 
 ## What is next
 
-**P8.3** builds DSR, PBO and the t > 3.0 hurdle on the CPCV distribution above,
-and is the first consumer that must never see a screen result — the P8.1d
-isolation rules are in place waiting for it. The golden master will need
-extending to cover DSR and PBO there, per `architecture.md` §12.2.
+**P8.3 built** DSR, PBO and the t > 3.0 hurdle on the CPCV distribution above,
+in `qrp/optimization/` — the layer that can see both the event-driven tier and
+this package, which is where the provenance seam recorded above finally closes.
+See [the gates page](statistical_gates.md) and
+[the reality-check page](reality_checks_and_stress.md). The golden master now
+covers DSR and PBO, as `architecture.md` §12.2 requires.

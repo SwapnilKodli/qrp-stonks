@@ -130,6 +130,24 @@ STANDING_GATES = (
     StandingGate(
         "4o", "the golden master reproduces bit-for-bit", "check_golden_master.py"
     ),
+    # skill.md 11: standard k-fold fails in finance because labels overlap in
+    # time, and the leak is SILENT. ARCHITECTURE.md 12.2 makes leakage tests a
+    # required gate; before M-GATE.8 they ran only inside the suite, where one
+    # `-k` removes them without removing a CI step. P8.2 built them, P8.3b
+    # registered them.
+    StandingGate("4p", "purged folds cannot leak", "test_leakage_gate.py"),
+    # ARCHITECTURE.md 7: standard k-fold is not available in the API. The AST
+    # walk and the import-surface enumeration are that guarantee, and
+    # scikit-learn is in the lockfile so the hazard is present rather than
+    # hypothetical. M-GATE.8.
+    StandingGate("4q", "plain k-fold is unreachable", "test_kfold_is_unavailable.py"),
+    # skill.md 11 (report DSR, not raw Sharpe) and ARCHITECTURE.md 8.1 (only the
+    # event-driven tier feeds a DSR/PBO gate). Both are structural in
+    # qrp/optimization; a structural guarantee with no CI step of its own is one
+    # skip away from not running. M-GATE.8.
+    StandingGate(
+        "4r", "raw Sharpe cannot reach a verdict", "test_raw_sharpe_cannot_decide.py"
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

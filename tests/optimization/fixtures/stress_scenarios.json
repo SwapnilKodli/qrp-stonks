@@ -1,0 +1,101 @@
+{
+  "note": "Provenance is 'fixture' on every row. These series are constructed, not historical. See qrp/optimization/stress.py's module docstring and docs/stress_and_reality_checks.md for the data gap this records.",
+  "scenarios": [
+    {
+      "scenario": "black-monday-1987",
+      "returns": [
+        "-0.004",
+        "0.002",
+        "-0.006",
+        "-0.2",
+        "0.05",
+        "-0.03",
+        "0.02",
+        "-0.01",
+        "0.01",
+        "-0.02",
+        "0.03",
+        "-0.015",
+        "0.008",
+        "-0.004",
+        "0.006",
+        "-0.002"
+      ],
+      "provenance": "fixture",
+      "source": "SYNTHETIC FIXTURE -- not market data. Committed so the stress mechanism can be exercised end to end under ADR-0030's zero-expenditure constraint, which is why this repository holds no 1987/1998/2008/2020 price history. The shapes differ from one another (a single gap, a slow grind, a volatile drawdown, a fast crash) so the mechanism is exercised against more than one profile. They are NOT calibrated to the crises they are named after and must never be reported as such: qrp.optimization.stress.require_historical refuses them by construction.",
+      "available_ts": "2026-08-19T00:00:00+00:00"
+    },
+    {
+      "scenario": "ltcm-russia-1998",
+      "returns": [
+        "-0.01",
+        "-0.012",
+        "-0.008",
+        "-0.015",
+        "-0.02",
+        "0.004",
+        "-0.018",
+        "-0.011",
+        "-0.009",
+        "-0.025",
+        "0.006",
+        "-0.013",
+        "-0.017",
+        "-0.007",
+        "-0.021",
+        "0.003"
+      ],
+      "provenance": "fixture",
+      "source": "SYNTHETIC FIXTURE -- not market data. Committed so the stress mechanism can be exercised end to end under ADR-0030's zero-expenditure constraint, which is why this repository holds no 1987/1998/2008/2020 price history. The shapes differ from one another (a single gap, a slow grind, a volatile drawdown, a fast crash) so the mechanism is exercised against more than one profile. They are NOT calibrated to the crises they are named after and must never be reported as such: qrp.optimization.stress.require_historical refuses them by construction.",
+      "available_ts": "2026-08-19T00:00:00+00:00"
+    },
+    {
+      "scenario": "global-financial-crisis-2008",
+      "returns": [
+        "-0.02",
+        "-0.035",
+        "0.018",
+        "-0.045",
+        "-0.028",
+        "0.022",
+        "-0.052",
+        "-0.019",
+        "0.011",
+        "-0.038",
+        "-0.026",
+        "0.015",
+        "-0.041",
+        "-0.017",
+        "0.009",
+        "-0.033"
+      ],
+      "provenance": "fixture",
+      "source": "SYNTHETIC FIXTURE -- not market data. Committed so the stress mechanism can be exercised end to end under ADR-0030's zero-expenditure constraint, which is why this repository holds no 1987/1998/2008/2020 price history. The shapes differ from one another (a single gap, a slow grind, a volatile drawdown, a fast crash) so the mechanism is exercised against more than one profile. They are NOT calibrated to the crises they are named after and must never be reported as such: qrp.optimization.stress.require_historical refuses them by construction.",
+      "available_ts": "2026-08-19T00:00:00+00:00"
+    },
+    {
+      "scenario": "covid-crash-2020",
+      "returns": [
+        "-0.03",
+        "-0.041",
+        "-0.012",
+        "-0.075",
+        "0.048",
+        "-0.096",
+        "-0.021",
+        "0.052",
+        "-0.061",
+        "-0.033",
+        "0.027",
+        "-0.048",
+        "-0.019",
+        "0.036",
+        "-0.024",
+        "0.012"
+      ],
+      "provenance": "fixture",
+      "source": "SYNTHETIC FIXTURE -- not market data. Committed so the stress mechanism can be exercised end to end under ADR-0030's zero-expenditure constraint, which is why this repository holds no 1987/1998/2008/2020 price history. The shapes differ from one another (a single gap, a slow grind, a volatile drawdown, a fast crash) so the mechanism is exercised against more than one profile. They are NOT calibrated to the crises they are named after and must never be reported as such: qrp.optimization.stress.require_historical refuses them by construction.",
+      "available_ts": "2026-08-19T00:00:00+00:00"
+    }
+  ]
+}

@@ -29,11 +29,16 @@ What the hash covers, and what it does not
 cost decomposition, and the fill model including its content-derived draw — so a
 change in any of the three moves the hash.
 
-**Does not cover:** anything downstream that does not exist yet. There is no
-DSR or PBO here; `architecture.md` §12.2 names them because P8.3 will add them,
-and the reference will need extending then. It also does not cover a change in
-CPython's ``decimal`` context defaults, which would move every figure at once and
-is not something this repository can pin.
+**Does not cover, in this module:** the DSR and PBO `architecture.md` §12.2 also
+requires. They are not absent from the reference — P8.3b added them — but they
+**cannot live here**: contract 2 places ``optimization`` above ``backtesting``,
+so this module may not import the layer that owns them. The composed form is
+:func:`qrp.optimization.reference.extended_canonical`, which opens with
+:func:`canonical` unchanged and appends a versioned statistics block, and it is
+what ``scripts/check_golden_master.py`` hashes.
+
+Neither form covers a change in CPython's ``decimal`` context defaults, which
+would move every figure at once and is not something this repository can pin.
 
 δ = 1/2 only
 ------------
@@ -453,13 +458,40 @@ def first_difference(expected: str, actual: str) -> str:
         return "no difference"
     expected_lines = expected.splitlines()
     actual_lines = actual.splitlines()
-    if len(expected_lines) != len(actual_lines):
-        return (
-            f"row count changed: the reference holds {len(expected_lines)} lines "
-            f"and this run produced {len(actual_lines)}. An event was added, "
-            f"removed, or is no longer delivered."
-        )
     report: list[str] = []
+    if len(expected_lines) != len(actual_lines):
+        shared = min(len(expected_lines), len(actual_lines))
+        agree = all(
+            expected_lines[index] == actual_lines[index] for index in range(shared)
+        )
+        report.append(
+            f"  line count changed: the reference holds {len(expected_lines)} "
+            f"lines and this run produced {len(actual_lines)}."
+        )
+        verdict = (
+            "AGREE, so the change is an addition or removal at the end"
+            if agree
+            else "do NOT agree, so this is not only a length change"
+        )
+        report.append(f"  the first {shared} lines {verdict}.")
+        report.append(
+            "  Causes, in order of likelihood: the canonical form gained or lost "
+            "a section (P8.3b appended the DSR/PBO statistics block, whose shape "
+            "is versioned as statistics_version); an event was added, removed or "
+            "is no longer delivered; a cost component was added or dropped."
+        )
+        if agree:
+            longer = (
+                actual_lines
+                if len(actual_lines) > len(expected_lines)
+                else expected_lines
+            )
+            side = "added" if len(actual_lines) > len(expected_lines) else "removed"
+            for line in longer[shared:][:12]:
+                report.append(f"    {side}: {line.replace(_FIELD_SEPARATOR, ' | ')}")
+            return "\n".join(report)
+        expected_lines = expected_lines[:shared]
+        actual_lines = actual_lines[:shared]
     for index, (was, now) in enumerate(zip(expected_lines, actual_lines, strict=True)):
         if was == now:
             continue

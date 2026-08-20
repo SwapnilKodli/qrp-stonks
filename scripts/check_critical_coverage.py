@@ -160,7 +160,11 @@ CRITICAL_PATHS = (
         "skill.md 11: purging and embargo, whose failure is silent",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # P8.3a. ARCHITECTURE.md 4.15 makes the trial count a first-class,
+    # P8.3a, widened by P8.3b to the reality checks, the Monte Carlo, the stress
+    # scenarios and the DSR/PBO half of the golden master -- all measured at
+    # 100.0 under the same invocation.
+    #
+    # ARCHITECTURE.md 4.15 makes the trial count a first-class,
     # non-optional output and names the failure it prevents: SILENT multiple
     # testing. CONTRIBUTING.md 9 item 6 gives the arithmetic -- omitting the
     # count inflates the Deflated Sharpe. An uncovered branch here is a path

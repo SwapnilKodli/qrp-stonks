@@ -46,12 +46,24 @@ No metric in this package can be constructed without a
 :mod:`qrp.optimization.trials` for what its hash chain detects and what it does
 not.
 
-What is not here
+What P8.3b added
 ----------------
 
-**White's Reality Check, Hansen's SPA, Monte Carlo and stress scenarios** are
-`roadmap.md` M8.3's second half and belong to P8.3b, which consumes this
-package's trial universe as its multiple-testing input.
+**White's Reality Check and Hansen's SPA** (:mod:`qrp.optimization.reality`),
+**Monte Carlo with drawdown and ruin as distributions**
+(:mod:`qrp.optimization.montecarlo`), **crisis replay and constructed shocks**
+(:mod:`qrp.optimization.stress`), and the **DSR/PBO half of the golden master**
+(:mod:`qrp.optimization.reference`), which lives here rather than in
+``qrp/backtesting`` because contract 2 forbids that layer from importing this one.
+
+Both reality checks take the **whole** trial universe and refuse a return matrix
+that disagrees with it; drawdown and ruin refuse a single path; the stress
+scenarios are backed by **fixtures, never by history**, and
+:func:`~qrp.optimization.stress.require_historical` is what stops a fixture being
+reported as a replay.
+
+What is still not here
+----------------------
 
 **Persistence.** `roadmap.md` M8.3 T7 requires the trial count to be recorded in
 an immutable ``validation_history`` row. That table does not exist; creating it is
@@ -85,11 +97,39 @@ from qrp.optimization.metrics import (
     expected_maximum_sharpe,
     t_statistic,
 )
+from qrp.optimization.montecarlo import (
+    MIN_SIMULATED_PATHS,
+    DrawdownDistribution,
+    Leverage,
+    MetricPanel,
+    PanelMetric,
+    PeriodsPerYear,
+    RuinDistribution,
+    RuinThreshold,
+    SimulatedPaths,
+    drawdown_distribution,
+    equity_curve,
+    metric_panel,
+    nearest_rank,
+    ruin_distribution,
+    simulate,
+    source_digest,
+    ulcer_index,
+    unsurprising_underwater_bars,
+)
 from qrp.optimization.pbo import (
     MIN_CONFIGURATIONS,
     MIN_CSCV_PATHS,
     BacktestOverfitting,
     probability_of_backtest_overfitting,
+)
+from qrp.optimization.reality import (
+    Benchmark,
+    RealityCheckResult,
+    ReturnMatrix,
+    aligned_returns,
+    reality_check,
+    superior_predictive_ability,
 )
 from qrp.optimization.returns import (
     MIN_OBSERVATIONS,
@@ -97,6 +137,21 @@ from qrp.optimization.returns import (
     SharpeDiagnostic,
     net_of_cost,
     sharpe_ratio,
+)
+from qrp.optimization.stress import (
+    HISTORICAL_CRISES,
+    CrisisWindow,
+    Provenance,
+    ScenarioOutcome,
+    ScenarioReturns,
+    ShockIntensity,
+    StressTolerance,
+    StressVerdict,
+    assess,
+    correlation_shock,
+    load_scenarios,
+    require_historical,
+    scenario_tail,
 )
 from qrp.optimization.trials import (
     GENESIS_DIGEST,
@@ -113,30 +168,67 @@ __all__ = [
     "DEFLATED_SHARPE_GATE",
     "EULER_MASCHERONI",
     "GENESIS_DIGEST",
+    "HISTORICAL_CRISES",
     "MIN_CONFIGURATIONS",
     "MIN_CSCV_PATHS",
     "MIN_OBSERVATIONS",
+    "MIN_SIMULATED_PATHS",
     "MIN_TRIALS",
     "MIN_TRIALS_FOR_VARIANCE",
     "T_STATISTIC_GATE",
     "T_STATISTIC_HURDLE",
     "AcceptanceThresholds",
     "BacktestOverfitting",
+    "Benchmark",
+    "CrisisWindow",
     "DeflatedSharpe",
+    "DrawdownDistribution",
     "GateOutcome",
     "GoNoGo",
+    "Leverage",
+    "MetricPanel",
     "NetReturnSeries",
+    "PanelMetric",
+    "PeriodsPerYear",
+    "Provenance",
+    "RealityCheckResult",
+    "ReturnMatrix",
+    "RuinDistribution",
+    "RuinThreshold",
+    "ScenarioOutcome",
+    "ScenarioReturns",
     "SharpeDiagnostic",
+    "ShockIntensity",
+    "SimulatedPaths",
+    "StressTolerance",
+    "StressVerdict",
     "TStatistic",
     "TrialLedger",
     "TrialRecord",
     "TrialUniverse",
+    "aligned_returns",
+    "assess",
+    "correlation_shock",
     "deflated_sharpe",
+    "drawdown_distribution",
+    "equity_curve",
     "evaluate_gates",
     "expected_maximum_sharpe",
+    "load_scenarios",
+    "metric_panel",
+    "nearest_rank",
     "net_of_cost",
     "probability_of_backtest_overfitting",
+    "reality_check",
+    "require_historical",
+    "ruin_distribution",
+    "scenario_tail",
     "sharpe_ratio",
+    "simulate",
+    "source_digest",
+    "superior_predictive_ability",
     "t_statistic",
     "trial_digest",
+    "ulcer_index",
+    "unsurprising_underwater_bars",
 ]

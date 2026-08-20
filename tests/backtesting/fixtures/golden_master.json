@@ -1,9 +1,9 @@
 {
-  "digest": "d452388b7ead9ad9c8b0130438de0918c8ee74eb5ea2172537f27f5d26289575",
+  "digest": "4993ee190d7d0162cf99c55a4725429a9b3ef70cc40192bea75d4677f0934324",
   "seeds_verified": [
     "0",
     "1",
     "524287"
   ],
-  "reason": "P8.1d: initial lock of the M8.1 reference backtest -- Rust event engine, nine-component cost model and fill model over the 40-event committed fixture."
+  "reason": "P8.3b: the reference now covers DSR and PBO as ARCHITECTURE.md 12.2 requires. The first 42 lines -- the event stream, the fills and the nine-component cost decomposition -- are byte-identical to the P8.1d lock; the 10 appended lines are the versioned statistics block, computed in qrp.optimization.reference because contract 2 forbids qrp.backtesting from importing the layer that owns the deflation."
 }

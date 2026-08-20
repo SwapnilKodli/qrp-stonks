@@ -17,17 +17,35 @@ from typing import Final
 
 from pytest_benchmark.fixture import BenchmarkFixture
 
-from qrp.ml.validation import Embargo, LabelHorizon, PathDistribution
+from qrp.ml.validation import (
+    BlockBootstrap,
+    BlockLength,
+    Embargo,
+    LabelHorizon,
+    PathDistribution,
+)
 from qrp.optimization import (
+    Benchmark,
+    Leverage,
     NetReturnSeries,
+    RuinThreshold,
     TrialLedger,
+    aligned_returns,
     deflated_sharpe,
+    drawdown_distribution,
     probability_of_backtest_overfitting,
+    reality_check,
+    ruin_distribution,
     sharpe_ratio,
+    simulate,
+    superior_predictive_ability,
 )
 
 HORIZON: Final = LabelHorizon(bars=3)
 EMBARGO: Final = Embargo(Decimal("0.02"))
+_BLOCK: Final = BlockLength(
+    bars=5, threshold=Decimal("0.2"), measured_autocorrelation=Decimal("0.5")
+)
 
 #: A deterministic return pattern. No RNG, so a re-run measures the same work.
 PATTERN: Final = (Decimal(2), Decimal(-1), Decimal(3), Decimal(-4), Decimal(0))
@@ -129,3 +147,123 @@ def test_pbo_over_twelve_paths(benchmark: BenchmarkFixture) -> None:
     universe = book.seal()
 
     benchmark(probability_of_backtest_overfitting, distributions, universe)
+
+
+def _stress_series(periods: int, phase: int = 0) -> NetReturnSeries:
+    """Build a volatile deterministic series for the resampling benchmarks.
+
+    The pattern has eight elements while the block length is five, so a resample
+    is not a rotation of a period of the series and its mean actually varies --
+    which the five-element pattern used by the P8.3a benchmarks does not do.
+
+    Args:
+        periods: How many observations.
+        phase: Where in the pattern to start.
+
+    Returns:
+        The series.
+    """
+    shape = (
+        Decimal("0.02"),
+        Decimal("-0.05"),
+        Decimal("0.01"),
+        Decimal("-0.03"),
+        Decimal("0.04"),
+        Decimal("-0.06"),
+        Decimal("0.015"),
+        Decimal("-0.02"),
+    )
+    return NetReturnSeries(
+        values=tuple(
+            shape[(index + phase) % len(shape)] * (Decimal(1) + Decimal(phase) / 20)
+            for index in range(periods)
+        ),
+        cost_drag=Decimal(0),
+        events_delivered=periods,
+    )
+
+
+def _matrix(configurations: int, periods: int) -> tuple[object, object]:
+    """Build a study and its checked return matrix.
+
+    Args:
+        configurations: How many configurations the study evaluated.
+        periods: Observations per series.
+
+    Returns:
+        ``(matrix, universe)``.
+    """
+    book = TrialLedger()
+    series: dict[str, NetReturnSeries] = {}
+    for index in range(configurations):
+        name = f"config-{index}"
+        series[name] = _stress_series(periods, index % 8)
+        book.evaluate(name, series[name])
+    universe = book.seal()
+    benchmark = Benchmark(
+        name="cash (zero return, costlessly held)",
+        returns=tuple(Decimal(0) for _ in range(periods)),
+    )
+    return aligned_returns(series, universe, benchmark), universe
+
+
+def test_the_series_consistency_check(benchmark: BenchmarkFixture) -> None:
+    """Re-scoring twenty configurations against the ledger.
+
+    Args:
+        benchmark: pytest-benchmark's fixture.
+    """
+    benchmark(_matrix, 20, 250)
+
+
+def test_the_reality_check(benchmark: BenchmarkFixture) -> None:
+    """White's test over 20 configurations, 250 periods, 500 resamples.
+
+    Args:
+        benchmark: pytest-benchmark's fixture.
+    """
+    matrix, universe = _matrix(20, 250)
+    bootstrap = BlockBootstrap(block=_BLOCK, resamples=500)
+
+    benchmark(reality_check, matrix, bootstrap, universe)
+
+
+def test_superior_predictive_ability(benchmark: BenchmarkFixture) -> None:
+    """Hansen's test on the same inputs, so the two are comparable.
+
+    Args:
+        benchmark: pytest-benchmark's fixture.
+    """
+    matrix, universe = _matrix(20, 250)
+    bootstrap = BlockBootstrap(block=_BLOCK, resamples=500)
+
+    benchmark(superior_predictive_ability, matrix, bootstrap, universe)
+
+
+def test_the_monte_carlo(benchmark: BenchmarkFixture) -> None:
+    """One thousand simulated paths over 250 observations.
+
+    Args:
+        benchmark: pytest-benchmark's fixture.
+    """
+    series = _stress_series(250)
+    bootstrap = BlockBootstrap(block=_BLOCK, resamples=1000)
+
+    benchmark(simulate, series, bootstrap)
+
+
+def test_the_drawdown_and_ruin_distributions(benchmark: BenchmarkFixture) -> None:
+    """Compounding and measuring one thousand paths.
+
+    Args:
+        benchmark: pytest-benchmark's fixture.
+    """
+    paths = simulate(_stress_series(250), BlockBootstrap(block=_BLOCK, resamples=1000))
+    leverage = Leverage(value=Decimal(2))
+    threshold = RuinThreshold(fraction=Decimal("0.5"))
+
+    def _measure() -> None:
+        drawdown_distribution(paths, leverage)
+        ruin_distribution(paths, threshold, leverage)
+
+    benchmark(_measure)

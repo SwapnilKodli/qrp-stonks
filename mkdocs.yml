@@ -99,6 +99,7 @@ nav:
   - Backtest execution and fills: backtesting.md
   - Purged validation and CPCV: validation.md
   - Go/no-go statistical gates: statistical_gates.md
+  - Reality checks, Monte Carlo and stress: reality_checks_and_stress.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

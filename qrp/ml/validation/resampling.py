@@ -44,11 +44,58 @@ from typing import Final
 
 from qrp.core.exceptions import InvariantViolationError
 
-#: Multipliers of the affine recurrence that places block starts. Two coprime
-#: odd numbers, so successive resamples do not fall into a short cycle and the
-#: enumeration covers the index space rather than a corner of it.
+#: Multipliers separating the resample index from the block position before the
+#: mixing step below. Two coprime odd numbers.
 _RESAMPLE_STRIDE: Final = 2_654_435_761
 _BLOCK_STRIDE: Final = 40_503
+
+#: Constants of a SplitMix64 finalizer (Steele, Lea & Flood 2014), used to place
+#: block starts.
+#:
+#: **This replaces a plain affine placement, and the reason is a measured defect,
+#: not a preference.** The original form took ``start = (r*A + p*B) mod n``.
+#: Because that is affine in ``r``, resample ``r`` was a *cyclic shift* of
+#: resample ``0`` whenever ``A mod n == 1`` — which holds for ``n = 20`` and
+#: ``n = 40`` among many others — so the number of **distinct** resamples was
+#: capped at ``n`` regardless of how many were requested. Measured at P8.3b: 500
+#: requested over 40 observations produced **40** distinct resamples, each
+#: repeated twelve or thirteen times, and every one of them a rotation of a
+#: single block layout.
+#:
+#: That made every figure computed from the bootstrap claim a resolution it did
+#: not have: a p-value reported over 500 resamples rested on 40, and a ruin
+#: probability said to resolve to 1/500 resolved to 1/40. The module's own
+#: comment claimed the enumeration "covers the index space rather than a corner
+#: of it", which measurement contradicted.
+#:
+#: A SplitMix64 finalizer is a bijection on 64 bits with good avalanche, so the
+#: mapping from ``(resample, position)`` to a start is not affine in either and
+#: the distinct-resample count grows with the number requested. It is a pure
+#: function of its argument: **still no RNG, still no seed, and resample r is
+#: still the same sequence whenever it is asked for.**
+_MIX_ADD: Final = 0x9E3779B97F4A7C15
+_MIX_ONE: Final = 0xBF58476D1CE4E5B9
+_MIX_TWO: Final = 0x94D049BB133111EB
+_MASK64: Final = 0xFFFFFFFFFFFFFFFF
+
+
+def _mix(value: int) -> int:
+    """Return a SplitMix64 finalizer of an integer.
+
+    Deterministic, stateless and bijective on 64 bits. See the note on
+    :data:`_MIX_ADD` for the measured defect this exists to remove.
+
+    Args:
+        value: The counter to mix.
+
+    Returns:
+        A well-distributed 64-bit integer.
+    """
+    mixed = (value + _MIX_ADD) & _MASK64
+    mixed = ((mixed ^ (mixed >> 30)) * _MIX_ONE) & _MASK64
+    mixed = ((mixed ^ (mixed >> 27)) * _MIX_TWO) & _MASK64
+    return mixed ^ (mixed >> 31)
+
 
 #: The shortest block that preserves anything. **Two.** A block length of one is
 #: an IID resample wearing a block bootstrap's name, and is refused rather than
@@ -248,9 +295,10 @@ class BlockBootstrap:
     ) -> tuple[int, ...]:
         """Build one resample.
 
-        Block starts come from a fixed affine recurrence in the resample index
+        Block starts come from a fixed, stateless mixing of the resample index
         and the block position — **no RNG, no seed, no call-order dependence**.
-        Resample ``r`` is the same sequence whenever it is asked for.
+        Resample ``r`` is the same sequence whenever it is asked for. See
+        :data:`_MIX_ADD` for why the mixing step is not merely affine.
 
         Args:
             sample_size: Length of the series.
@@ -263,8 +311,9 @@ class BlockBootstrap:
         drawn: list[int] = []
         for position in range(blocks_needed):
             start = (
-                resample_index * _RESAMPLE_STRIDE + position * _BLOCK_STRIDE
-            ) % sample_size
+                _mix(resample_index * _RESAMPLE_STRIDE + position * _BLOCK_STRIDE)
+                % sample_size
+            )
             drawn.extend(
                 (start + offset) % sample_size for offset in range(self.block.bars)
             )
