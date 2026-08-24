@@ -508,3 +508,34 @@ def test_an_empty_scenario_file_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(InvariantViolationError, match="declares no scenarios"):
         load_scenarios(path)
+
+
+def test_a_name_with_no_volatility_of_its_own_is_blended_unscaled() -> None:
+    """There is nothing to preserve, so the rescaling step does not apply.
+
+    A cash line, or an instrument that did not trade in the window, has zero
+    dispersion. Rescaling it to its original volatility would mean multiplying by
+    zero over zero; passing the blend through is the honest answer, and it is the
+    only case where the shocked series does not keep its input dispersion.
+    """
+    book = {
+        "cash": (Decimal(0),) * 8,
+        "equity": tuple(
+            (Decimal("0.03"), Decimal("-0.02"), Decimal("0.01"), Decimal("-0.04"))[
+                index % 4
+            ]
+            for index in range(8)
+        ),
+    }
+
+    shocked = correlation_shock(book, ShockIntensity(value=Decimal("0.5")))
+
+    assert dispersion(book["cash"]) == Decimal(0)
+    assert dispersion(shocked["cash"]) > Decimal(0), (
+        "the constant name took on the common factor's movement, which is what "
+        "a correlation shock does to a line that was previously uncorrelated "
+        "with everything"
+    )
+    assert abs(dispersion(shocked["equity"]) - dispersion(book["equity"])) < Decimal(
+        "1e-20"
+    )

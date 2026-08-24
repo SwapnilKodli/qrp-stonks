@@ -160,6 +160,17 @@ CRITICAL_PATHS = (
         "skill.md 11: purging and embargo, whose failure is silent",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # P9.1. ARCHITECTURE.md 9.1 makes the Risk Engine's veto authority the thing
+    # the runtime invokes around EVERY order, and 10.2 makes idempotency,
+    # reconciliation and crash recovery the reliability contract. An uncovered
+    # branch here is a path through the order runtime nothing exercised -- and
+    # the paths that go wrong here leave real orders at a real venue.
+    CriticalPath(
+        "qrp/execution/",
+        100.0,
+        "ARCHITECTURE.md 9.1 and 10.2: every order path, and the recovery from it",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # P8.3a, widened by P8.3b to the reality checks, the Monte Carlo, the stress
     # scenarios and the DSR/PBO half of the golden master -- all measured at
     # 100.0 under the same invocation.

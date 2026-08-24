@@ -236,13 +236,23 @@ def test_the_real_tree_now_reaches_both_ports() -> None:
     A module that merely *mentioned* ``RiskPort`` in a docstring would satisfy
     the old substring rule and fail this one — which is the whole reason
     ADR-0028 exists.
-    """
-    submitters = _modules_referencing("backtesting", PORT)
-    risk_aware = _modules_referencing("backtesting", RISK_EVALUATE_MARKER)
 
-    assert submitters, "the backtest ExecutionPort implementation has gone"
-    assert submitters <= risk_aware
-    for package in ("live", "paper", "execution"):
+    **P9.1 widened the real scope.** ``qrp/execution`` was empty when this was
+    written and now holds the order runtime, which reaches the execution port and
+    therefore must reach the risk port too. Both packages are asserted the same
+    way rather than one being special-cased; ``live`` and ``paper`` remain empty
+    and are asserted to be, so the scope this guard inspects stays visible.
+    """
+    for package in ("backtesting", "execution"):
+        submitters = _modules_referencing(package, PORT)
+        risk_aware = _modules_referencing(package, RISK_EVALUATE_MARKER)
+
+        assert submitters, f"qrp/{package} no longer reaches the execution port"
+        assert submitters <= risk_aware, (
+            f"these qrp/{package} modules reach {PORT} without reaching "
+            f"{RISK_EVALUATE_MARKER}: {sorted(submitters - risk_aware)}"
+        )
+    for package in ("live", "paper"):
         assert _modules_referencing(package, PORT) == set()
 
 
