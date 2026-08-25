@@ -24,6 +24,11 @@ What is here
   operation cannot be named.
 * :mod:`qrp.execution.algorithms` — TWAP, VWAP, POV and Implementation
   Shortfall schedules, benchmarked against **arrival price**.
+* :mod:`qrp.execution.composition` — the whole decision path as one thing:
+  signal → target weights → sizing → Risk → order. Parameterised by its
+  :class:`~qrp.core.ports.trading.ExecutionPort`, and **structurally** so:
+  contract 2 puts ``execution`` below ``backtesting``, so no backtest type is
+  reachable from here.
 
 What is deliberately not here
 ------------------------------
@@ -66,6 +71,15 @@ from qrp.execution.algorithms import (
     twap_schedule,
     vwap_schedule,
 )
+from qrp.execution.composition import (
+    TRACE_VERSION,
+    CycleRiskPort,
+    DecisionInputs,
+    DecisionOutcome,
+    DecisionPipeline,
+    ReferencePrice,
+    to_relative_allocation,
+)
 from qrp.execution.journal import (
     GENESIS_DIGEST,
     JOURNAL_VERSION,
@@ -99,9 +113,14 @@ from qrp.execution.retry import (
 __all__ = [
     "GENESIS_DIGEST",
     "JOURNAL_VERSION",
+    "TRACE_VERSION",
     "WORKING_STATES",
     "ArrivalPrice",
     "BackoffPolicy",
+    "CycleRiskPort",
+    "DecisionInputs",
+    "DecisionOutcome",
+    "DecisionPipeline",
     "Divergence",
     "DivergenceKind",
     "EventKind",
@@ -119,6 +138,7 @@ __all__ = [
     "Placement",
     "ReconciliationReport",
     "RecoveredBook",
+    "ReferencePrice",
     "RetryableOperation",
     "ScheduleSlice",
     "VolumeProfile",
@@ -132,6 +152,7 @@ __all__ = [
     "reconcile",
     "recover",
     "slippage_against_arrival",
+    "to_relative_allocation",
     "twap_schedule",
     "vwap_schedule",
     "working_orders",

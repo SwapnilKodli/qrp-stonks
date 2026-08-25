@@ -101,6 +101,7 @@ nav:
   - Go/no-go statistical gates: statistical_gates.md
   - Reality checks, Monte Carlo and stress: reality_checks_and_stress.md
   - The order runtime: execution.md
+  - The composed decision path: decision_path.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

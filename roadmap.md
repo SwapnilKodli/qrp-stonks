@@ -306,6 +306,21 @@ graph TD
 
 ### PHASE 10 — Paper Trading
 
+> **SEQUENCING ADJUSTMENT, recorded 2026-08-25 at M-RUNTIME.1.** P10 and P11 are
+> **blocked on external access, not on engineering**: both need a broker account
+> and paid market data, which [ADR-0030](docs/adr/0030-zero-expenditure-until-profitability.md)
+> sets a zero budget for. Everything downstream of P9.1 that needs neither was
+> built first, in dependency order — the composed decision path
+> (`qrp/execution/composition.py`), monitoring (`qrp/monitoring`), reporting
+> (`qrp/reporting`, `qrp/analytics`) and the gates over all three.
+>
+> **P10.1 T1 is already satisfiable.** The composition wires the same
+> `Strategy/Portfolio/Risk/ExecutionPort` objects and is parameterised by the
+> port — structurally, since `.importlinter` contract 2 puts `execution` below
+> `backtesting` and no backtest type is reachable from it. A paper adapter is the
+> only missing piece, and it is the piece ADR-0030 blocks.
+
+
 **Priority:** High · **Effort:** M · **Risk:** Med · **Blocking deps:** P9 · **Deliverable:** the same code path against a paper/sim broker, with monitoring — the mandatory stage before live.
 
 #### Milestone 10.1 — Paper trading harness
