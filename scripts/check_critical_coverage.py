@@ -187,6 +187,17 @@ CRITICAL_PATHS = (
         "ARCHITECTURE.md 4.15: silent multiple testing, and the three go/no-go gates",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-RUNTIME.1 U2. ARCHITECTURE.md 11.1's SLO table and 11.3's escalation.
+    # An uncovered branch here is a threshold comparison nothing exercised, and
+    # what this package decides is whether somebody is woken up -- a monitor
+    # that silently grades every reading HEALTHY is indistinguishable from a
+    # healthy system, which is the failure 11.1 exists to prevent.
+    CriticalPath(
+        "qrp/monitoring/",
+        100.0,
+        "ARCHITECTURE.md 11.1 and 11.3: the SLO thresholds and the breach records",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "qrp/data/cleaning/",
         100.0,
