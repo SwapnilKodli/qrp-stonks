@@ -32,10 +32,18 @@ What this package does not do
 
 **It splits. It does not fit.** No model, no training, no hyperparameter search.
 
-**Sample weighting by uniqueness is not here.** `roadmap.md` M8.2's task list
-(T1 to T7) does not contain it; `roadmap.md` **P12.1 T2** does — *"training
-(triple-barrier labels, uniqueness weights, sequential bootstrap)"* — and
-`architecture.md` §7 places it in the **Training Pipeline**. It belongs to P12.
+**Sample weighting by uniqueness arrived at M12.A**, in
+:mod:`qrp.ml.validation.uniqueness`. M8.2's task list (T1 to T7) does not
+contain it; `roadmap.md` **P12.4 T2** does — *"training (triple-barrier labels,
+uniqueness weights, sequential bootstrap)"* — and `architecture.md` §7 places it
+in the **Training Pipeline**. It sits beside the splitters because it is the
+other half of one correction: purging removes the leak **across** the
+train/test boundary, uniqueness removes the double-counting **within** the
+training set, and a pipeline with one and not the other is half-corrected.
+
+*(M8.2 and P8.2 both cited this task as P12.1 T2. P12.1 T2 is "write a
+prediction record for every signal"; the quoted text is P12.4 T2's. Corrected at
+M12.A under `governance.md` §4.2.1 ruling G1 — a correction of fact.)*
 
 **The scores are supplied, not computed.** Contract 2 makes ``ml`` a *lower*
 layer than ``backtesting``, so this package cannot import
@@ -80,10 +88,21 @@ from qrp.ml.validation.splitters import (
     WalkForward,
     WalkForwardMode,
 )
+from qrp.ml.validation.uniqueness import (
+    MIN_DRAWS,
+    NORMALISATION_TOLERANCE,
+    SampleWeights,
+    SequentialBootstrap,
+    average_uniqueness,
+    concurrency,
+    sample_weights,
+)
 
 __all__ = [
     "MIN_BLOCK_LENGTH",
+    "MIN_DRAWS",
     "MIN_PATHS",
+    "NORMALISATION_TOLERANCE",
     "BlockBootstrap",
     "BlockLength",
     "CombinatorialPurgedCV",
@@ -92,9 +111,14 @@ __all__ = [
     "LabelHorizon",
     "PathDistribution",
     "PurgedKFold",
+    "SampleWeights",
+    "SequentialBootstrap",
     "Split",
     "WalkForward",
     "WalkForwardMode",
     "autocorrelation",
+    "average_uniqueness",
     "block_length_from_autocorrelation",
+    "concurrency",
+    "sample_weights",
 ]

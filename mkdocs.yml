@@ -98,6 +98,7 @@ nav:
   - The cost model: cost_model.md
   - Backtest execution and fills: backtesting.md
   - Purged validation and CPCV: validation.md
+  - Labelling and sample weighting: labelling.md
   - Go/no-go statistical gates: statistical_gates.md
   - Reality checks, Monte Carlo and stress: reality_checks_and_stress.md
   - The order runtime: execution.md

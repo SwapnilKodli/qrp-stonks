@@ -149,6 +149,17 @@ CRITICAL_PATHS = (
         "skill.md 11: cost omission is the most common way a backtest lies",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M12.A U1. roadmap.md P12.4 T2's labelling. An uncovered branch here is a
+    # barrier path nothing exercised, and the one that matters most is the
+    # knowability rule: a label timestamped before its barrier was touched is
+    # look-ahead by construction, and look-ahead in a TRAINING set is silent --
+    # the model simply scores well.
+    CriticalPath(
+        "qrp/ml/labelling.py",
+        100.0,
+        "roadmap.md P12.4 T2: the barriers, and a label knowable only at its touch",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # P8.2. ARCHITECTURE.md 12.2 makes leakage tests a required gate and
     # CONTRIBUTING.md 9 permits CPCV or purged/embargoed walk-forward only. An
     # uncovered branch here is a splitting path nothing exercised -- and a

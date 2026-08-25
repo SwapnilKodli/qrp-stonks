@@ -222,7 +222,7 @@ machinery that catches them.
 ## What is not here
 
 **Sample weighting by uniqueness is P12's, not this milestone's.** `roadmap.md`
-M8.2's task list (T1–T7) does not contain it; **P12.1 T2** does — *"training
+M8.2's task list (T1–T7) does not contain it; **P12.4 T2** does — *"training
 (triple-barrier labels, uniqueness weights, sequential bootstrap)"* — and
 `architecture.md` §7 places it in the **Training Pipeline**. Determined rather
 than assumed, and not built.
