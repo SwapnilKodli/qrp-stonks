@@ -42,6 +42,12 @@ uv run pytest tests/architecture/test_event_engine_surface.py -q
 uv run pytest tests/architecture/test_leakage_gate.py -q
 uv run pytest tests/architecture/test_kfold_is_unavailable.py -q
 uv run pytest tests/architecture/test_raw_sharpe_cannot_decide.py -q
+uv run pytest tests/architecture/test_order_fsm_matches_the_diagram.py -q
+uv run pytest tests/execution/test_reconciliation.py -q
+uv run pytest tests/execution/test_algorithms.py -q
+uv run pytest tests/architecture/test_composition_is_port_parameterised.py -q
+uv run pytest tests/architecture/test_reporting_computes_nothing.py -q
+uv run pytest tests/monitoring/test_slo.py -q
 uv run python scripts/check_golden_master.py
 uv run python scripts/generate_sbom.py --check
 uv run mkdocs build --strict

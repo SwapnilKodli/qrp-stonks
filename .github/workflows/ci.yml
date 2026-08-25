@@ -196,6 +196,44 @@ jobs:
       # whole suite is one skip away from not running. M-GATE.8.
       - name: Assert raw Sharpe cannot reach a verdict
         run: uv run pytest tests/architecture/test_raw_sharpe_cannot_decide.py -q
+      # ADR-0010 is a ratified Tier 4 record and its Mermaid diagram is the
+      # authority on the order lifecycle. The gate PARSES that diagram and
+      # compares it against the code's transition table, so a transcription is
+      # never trusted; an edge added to either side without the other fails.
+      # M-GATE.9.
+      - name: Assert the order FSM matches the ratified diagram
+        run: uv run pytest tests/architecture/test_order_fsm_matches_the_diagram.py -q
+      # ARCHITECTURE.md 10.2: reconciliation REPORTS a divergence and never
+      # resolves one. Neither side is authoritative -- our book can be stale and
+      # the broker's can be wrong -- so an automatic resolution would silently
+      # pick a winner. The guarantee is structural (no resolver exists, the
+      # report has no writable surface) and needs a step of its own. M-GATE.9.
+      - name: Assert reconciliation reports and never resolves
+        run: uv run pytest tests/execution/test_reconciliation.py -q
+      # skill.md 12: benchmark execution against the ARRIVAL price. VWAP as a
+      # benchmark rewards trading when everyone else does, which is the behaviour
+      # it should be measuring. The walk enumerates the module's benchmarking
+      # surface and asserts arrival price is the ONLY one. M-GATE.9.
+      - name: Assert arrival price is the only execution benchmark
+        run: uv run pytest tests/execution/test_algorithms.py -q
+      # skill.md 16: one execution abstraction, byte-identical across backtest,
+      # paper and live. Contract 2 makes the backtest types unreachable from the
+      # composition, but it cannot fire on a rename; the AST walk covers the
+      # shapes a layer contract does not see. M-RUNTIME.1 U1, M-GATE.9.
+      - name: Assert the composition is parameterised by its port
+        run: uv run pytest tests/architecture/test_composition_is_port_parameterised.py -q
+      # A statistic computed in qrp/reporting is a second implementation of one
+      # that already exists upstream, and the copy a READER sees would be the one
+      # that went stale. The AST walk refuses arithmetic, aggregation, ordering
+      # comparisons and the numeric libraries. M-RUNTIME.1 U3, M-GATE.9.
+      - name: Assert the reporting package computes nothing
+        run: uv run pytest tests/architecture/test_reporting_computes_nothing.py -q
+      # ARCHITECTURE.md 11.1's SLO table is PARSED and compared against
+      # SERVICE_LEVELS cell for cell, in both directions. A row added to the
+      # document and not implemented fails, and so does the reverse -- which is
+      # what stops a monitoring package covering the easy half. M-GATE.9.
+      - name: Assert the SLO table matches ARCHITECTURE.md 11.1
+        run: uv run pytest tests/monitoring/test_slo.py -q
       # ARCHITECTURE.md 12.2: a locked reference backtest must reproduce
       # bit-for-bit and any drift fails CI. Verified in fresh subprocesses under
       # three PYTHONHASHSEED values, because an in-process repeat runs under

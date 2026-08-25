@@ -319,6 +319,17 @@ graph TD
 > port — structurally, since `.importlinter` contract 2 puts `execution` below
 > `backtesting` and no backtest type is reachable from it. A paper adapter is the
 > only missing piece, and it is the piece ADR-0030 blocks.
+>
+> **P10.1 T2 is partly satisfied.** `qrp/monitoring` implements every rule in
+> `ARCHITECTURE.md §11.1` and records per row whether anything here **produces**
+> the observation: three do, five do not, and two of those five are findings
+> rather than gaps — see [monitoring](docs/monitoring.md). Performance and
+> portfolio reporting is `qrp/reporting`; attribution is `qrp/analytics`.
+>
+> **M-RUNTIME.1 shipped four units**, each independently green: U1 the composed
+> decision path, U2 monitoring, U3 reporting and attribution, U4 six new standing
+> gates (M-GATE.9). The standing-gate count went **28 → 34**; none was removed,
+> widened or weakened.
 
 
 **Priority:** High · **Effort:** M · **Risk:** Med · **Blocking deps:** P9 · **Deliverable:** the same code path against a paper/sim broker, with monitoring — the mandatory stage before live.

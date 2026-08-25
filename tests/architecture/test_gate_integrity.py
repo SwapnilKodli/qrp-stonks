@@ -148,6 +148,61 @@ STANDING_GATES = (
     StandingGate(
         "4r", "raw Sharpe cannot reach a verdict", "test_raw_sharpe_cannot_decide.py"
     ),
+    # ADR-0010 is a ratified Tier 4 record and its Mermaid diagram is the
+    # authority on the order lifecycle. The gate PARSES the diagram and compares
+    # it against the code's transition table rather than trusting a
+    # transcription -- the P7.1b idiom, which is how ADR-0031's missing edge was
+    # found. M-GATE.9.
+    StandingGate(
+        "4s",
+        "the order FSM matches the ratified diagram",
+        "test_order_fsm_matches_the_diagram.py",
+    ),
+    # ARCHITECTURE.md 10.2: reconciliation REPORTS and never resolves. Neither
+    # side is authoritative -- our book can be stale and the broker's can be
+    # wrong -- so an automatic resolution silently picks a winner over real
+    # positions at a real venue. M-GATE.9.
+    StandingGate(
+        "4t",
+        "reconciliation reports and never resolves",
+        "tests/execution/test_reconciliation.py",
+    ),
+    # skill.md 12: benchmark against the ARRIVAL price. VWAP as a benchmark
+    # rewards trading when everyone else does, which is the behaviour it should
+    # be measuring. The walk enumerates the benchmarking surface and asserts
+    # arrival price is the only member. M-GATE.9.
+    StandingGate(
+        "4u",
+        "arrival price is the only execution benchmark",
+        "tests/execution/test_algorithms.py",
+    ),
+    # skill.md 16: one execution abstraction across backtest, paper and live.
+    # Contract 2 makes the backtest types unreachable from the composition but
+    # cannot fire on a rename; the AST walk covers the shapes a layer contract
+    # does not see. M-RUNTIME.1 U1, M-GATE.9.
+    StandingGate(
+        "4v",
+        "the composition is parameterised by its port",
+        "test_composition_is_port_parameterised.py",
+    ),
+    # A statistic computed in qrp/reporting is a second implementation of one
+    # that already exists upstream, and the copy a READER sees is the one that
+    # goes stale -- so the disagreement reaches a person as a number in a report
+    # rather than reaching CI as a failing test. M-RUNTIME.1 U3, M-GATE.9.
+    StandingGate(
+        "4w",
+        "the reporting package computes nothing",
+        "test_reporting_computes_nothing.py",
+    ),
+    # ARCHITECTURE.md 11.1's table is PARSED and compared cell for cell in both
+    # directions. The reverse direction is the load-bearing one: it is what stops
+    # a monitoring package implementing the easy half of the table and reading as
+    # though it covered all of it. M-GATE.9.
+    StandingGate(
+        "4x",
+        "the SLO table matches ARCHITECTURE.md 11.1",
+        "tests/monitoring/test_slo.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
