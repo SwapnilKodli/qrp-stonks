@@ -103,6 +103,7 @@ nav:
   - The order runtime: execution.md
   - The composed decision path: decision_path.md
   - Monitoring and SLOs: monitoring.md
+  - Reporting and attribution: reporting.md
   - Cold-clone verification: cold_verification.md
   - Supply chain (SBOM and scanning): supply_chain.md
   - Gate invocation parity: gate_parity.md

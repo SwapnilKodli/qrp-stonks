@@ -187,6 +187,30 @@ CRITICAL_PATHS = (
         "ARCHITECTURE.md 4.15: silent multiple testing, and the three go/no-go gates",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M-RUNTIME.1 U3. skill.md 19.3's performance attribution. Both
+    # decompositions refuse rather than approximate -- Brinson when the weights
+    # do not sum to one, the factor split when an exposure was estimated after
+    # the period it explains -- and an uncovered branch here is one of those
+    # refusals never exercised. The second is a leakage guard: an in-sample
+    # exposure makes the residual absorb the fit and a drawdown then reads as
+    # "factor" rather than "alpha decay", which is a reason to keep a book
+    # running.
+    CriticalPath(
+        "qrp/analytics/",
+        100.0,
+        "skill.md 19.3: the attribution identities, and the in-sample refusal",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # M-RUNTIME.1 U3. skill.md 13's panel, rendered. The package computes
+    # nothing -- tests/architecture/test_reporting_computes_nothing.py walks its
+    # AST -- so every branch here is a rendering branch, and an unexercised one
+    # is a section a reader sees that nothing produced in a test.
+    CriticalPath(
+        "qrp/reporting/",
+        100.0,
+        "skill.md 13: every figure rendered with its trial count and blind spot",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # M-RUNTIME.1 U2. ARCHITECTURE.md 11.1's SLO table and 11.3's escalation.
     # An uncovered branch here is a threshold comparison nothing exercised, and
     # what this package decides is whether somebody is woken up -- a monitor
