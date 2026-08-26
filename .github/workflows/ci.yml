@@ -234,6 +234,34 @@ jobs:
       # what stops a monitoring package covering the easy half. M-GATE.9.
       - name: Assert the SLO table matches ARCHITECTURE.md 11.1
         run: uv run pytest tests/monitoring/test_slo.py -q
+      # CLAUDE.md gate 3 and a GOVERNANCE.md 9 red line, ACTIVATED at M12.A U3
+      # after eight milestones skipped-but-collected. It ran only inside the
+      # whole suite, where a single `-k` removes a red-line gate without
+      # removing a CI step. M-GATE.10.
+      - name: Assert no research-side package writes a registry alias
+        run: uv run pytest tests/architecture/test_anti_deployment.py -q
+      # ARCHITECTURE.md 18.1: the Learning plane may not write a model or a
+      # registry alias, place an order, or touch live capital. Contract 9 orders
+      # packages and says nothing about what one does inside its own layer, so
+      # the AST walk is the only thing that sees a disposing callable. M-GATE.10.
+      - name: Assert the evaluation plane proposes and never disposes
+        run: uv run pytest tests/architecture/test_evaluation_proposes_never_disposes.py -q
+      # skill.md Core Axiom 6 and TECH_STACK.md 3.9. The learning plane is where
+      # a language model feels most natural and is most dangerous: a summariser
+      # that ranks strategies is a promotion decision wearing prose. M-GATE.10.
+      - name: Assert no LLM in the learning plane or the training pipeline
+        run: uv run pytest tests/architecture/test_no_llm_in_the_learning_plane.py -q
+      # ADR-0013 Option B moved the knowability guard so the learning plane --
+      # cut off from qrp.data by contract 9 -- could reach it. This is its first
+      # use, and it is what stops a retirement being justified by a figure that
+      # surfaced after the assessment. M-GATE.10.
+      - name: Assert the learning plane reads only what was knowable
+        run: uv run pytest tests/evaluation/test_retirement.py -q
+      # A triple-barrier label timestamped at its event bar is look-ahead by
+      # construction, and look-ahead in a TRAINING set is silent: the model
+      # simply scores well. M-GATE.10.
+      - name: Assert a label is knowable only at its touch
+        run: uv run pytest tests/ml/test_labelling.py -q
       # ARCHITECTURE.md 12.2: a locked reference backtest must reproduce
       # bit-for-bit and any drift fails CI. Verified in fresh subprocesses under
       # three PYTHONHASHSEED values, because an in-process repeat runs under

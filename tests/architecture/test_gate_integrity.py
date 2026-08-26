@@ -212,6 +212,48 @@ STANDING_GATES = (
         "the SLO table matches ARCHITECTURE.md 11.1",
         "tests/monitoring/test_slo.py",
     ),
+    # CLAUDE.md gate 3 and a GOVERNANCE.md 9 red line, ACTIVATED at M12.A U3
+    # after eight milestones skipped-but-collected. Carried only by `pytest`
+    # until M-GATE.10, where one `-k` would have removed a red-line gate without
+    # removing a CI step.
+    StandingGate(
+        "4y",
+        "no research-side package writes a registry alias",
+        "tests/architecture/test_anti_deployment.py",
+    ),
+    # ARCHITECTURE.md 18.1: the Learning plane may not write a model or a
+    # registry alias. Contract 9 orders packages and cannot see a disposing
+    # callable INSIDE one, which is where the failure would live. M-GATE.10.
+    StandingGate(
+        "4z",
+        "the evaluation plane proposes and never disposes",
+        "test_evaluation_proposes_never_disposes.py",
+    ),
+    # skill.md Core Axiom 6 and TECH_STACK.md 3.9. A summariser that ranks
+    # strategies is a promotion decision wearing prose, and there is no
+    # exception for "just the analysis". M-GATE.10.
+    StandingGate(
+        "4aa",
+        "no LLM in the learning plane or the training pipeline",
+        "test_no_llm_in_the_learning_plane.py",
+    ),
+    # ADR-0013 Option B's whole purpose: a plane cut off from qrp.data can still
+    # reach the knowability guard. Assessing a strategy on a figure that
+    # surfaced afterwards is how a retirement gets justified after the fact.
+    # M-GATE.10.
+    StandingGate(
+        "4ab",
+        "the learning plane reads only what was knowable",
+        "tests/evaluation/test_retirement.py",
+    ),
+    # A triple-barrier label timestamped at its event bar is look-ahead by
+    # construction, and look-ahead in a TRAINING set is silent -- the model
+    # simply scores well. M-GATE.10.
+    StandingGate(
+        "4ac",
+        "a label is knowable only at its touch",
+        "tests/ml/test_labelling.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
