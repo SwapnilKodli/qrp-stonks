@@ -351,6 +351,19 @@ STANDING_GATES = (
         "no historical read resolves without an asof",
         "tests/architecture/test_no_latest_read.py",
     ),
+    # P12.C U1. The append-only rule on edgelog.kg_edge_events is the Tier 4 half
+    # of ADR-0041 and carries architecture.md 20's look-ahead surface. Migration
+    # 0006 shipped it as a BEFORE UPDATE OR DELETE trigger and was MEASURED
+    # losing the entire log to a TRUNCATE, which a row-level trigger does not
+    # fire on. 0007 closed it. Until P12.C no migration test had a standing-gate
+    # row at all, so nothing asserted these still exist and still block.
+    StandingGate(
+    #
+    # Renumbered 4aj -> 4an at P12.C U4.5: P12.4 merged first and holds 4aj.
+        "4an",
+        "the ratified schemas hold at the database level",
+        "tests/database/test_schema_p12c.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
