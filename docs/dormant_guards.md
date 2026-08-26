@@ -113,15 +113,21 @@ skipped-but-collected. What ADR-0028 changed is *how* discovery works, not *when
 the gate fires — so when P8.1 writes its first module, the gate activates
 **strong**.
 
-## Both currently pass vacuously
+## Both passed vacuously at M-GATE.2 — and neither does now
 
-This is the milestone's headline finding, and it is not a defect — it is a
+This was the milestone's headline finding, and it was not a defect — it was a
 property nobody had measured.
 
-| Guard | Files scanned | **What it actually examines** |
-|---|---|---|
-| anti-deployment | 12 | **0 `ast.Call` nodes** |
-| no-order-bypasses-Risk | 4 | **0 modules referencing `ExecutionPort`** |
+| Guard | Files scanned | **What it examined at M-GATE.2** | **Today** |
+|---|---|---|---|
+| anti-deployment | 12 | **0 `ast.Call` nodes** | **63** — `qrp/evaluation` holds real code as of M12.A U2 |
+| no-order-bypasses-Risk | 4 | **0 modules referencing `ExecutionPort`** | populated since P8.1c |
+
+The rest of this section records the state as measured at M-GATE.2. The
+anti-deployment guard's scope stopped being empty at **M12.A U2**, when
+`qrp/evaluation/retirement.py` became the first real code in the learning plane.
+`test_dormant_guard_probes.py` pins the new disposition, and whether the guard
+can honestly *activate* is M12.A U3's determination.
 
 The research-side packages hold twelve docstring-only `__init__.py` files, so the
 AST walk inspects **zero call expressions**. The no-order guard's assertion is

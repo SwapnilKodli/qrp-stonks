@@ -149,6 +149,17 @@ CRITICAL_PATHS = (
         "skill.md 11: cost omission is the most common way a backtest lies",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M12.A U2. skill.md 14's retirement criteria, evaluated for the first
+    # time. An uncovered branch here is a comparison nothing exercised, and the
+    # two that matter most are the refusals: an observation knowable only AFTER
+    # the assessment instant, and a proposal that outruns its own evidence.
+    # Both are how a retirement gets justified by something nobody checked.
+    CriticalPath(
+        "qrp/evaluation/",
+        100.0,
+        "skill.md 14: the pre-committed criteria, assessed and never acted on",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # M12.A U1. roadmap.md P12.4 T2's labelling. An uncovered branch here is a
     # barrier path nothing exercised, and the one that matters most is the
     # knowability rule: a label timestamped before its barrier was touched is

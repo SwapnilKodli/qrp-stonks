@@ -243,25 +243,29 @@ def test_the_guard_scans_every_order_submitting_package(tmp_path: Path) -> None:
 # --- neither may pass vacuously ---------------------------------------------
 
 
-def test_the_anti_deployment_guard_is_vacuous_and_the_no_order_guard_is_not() -> None:
-    """The two guards' dispositions have diverged, and the fact is pinned here.
+def test_neither_guard_is_vacuous_any_longer() -> None:
+    """Both guards' scopes are populated, and the fact is pinned here.
 
     Both were vacuous for eight milestones -- zero candidates each. That was
     legitimate, because the code they guard did not exist, but it meant neither
     had ever been capable of failing.
 
-    **P8.1c ended that for one of them.** ``qrp/backtesting/execution.py`` is the
-    backtest ``ExecutionPort``, so the no-order guard now inspects real code and
-    is ACTIVE. The anti-deployment guard is unchanged: ``qrp/evaluation``,
-    ``qrp/learning`` and ``qrp/research_memory`` are still empty, so it stays
-    skipped-but-collected until P12.6.
+    **P8.1c ended that for the no-order guard**:
+    ``qrp/backtesting/execution.py`` is the backtest ``ExecutionPort``.
 
-    When P12.6 populates those packages the first assertion starts failing,
-    which is the signal to re-read it rather than a regression.
+    **M12.A U2 ended it for the anti-deployment guard**: ``qrp/evaluation``
+    holds real code for the first time, so the guard now inspects real call
+    expressions instead of twelve docstring-only ``__init__.py`` files. This
+    assertion previously read ``alias_candidates() == 0`` and its own docstring
+    said that a failure would be *"the signal to re-read it rather than a
+    regression"*. That signal fired at M12.A U2 and was acted on; the
+    disposition is now pinned the other way, and a drop back to zero would mean
+    the guard had silently become vacuous again.
     """
-    assert alias_candidates() == 0, (
-        "the research-side packages now contain call expressions; the "
-        "anti-deployment guard is no longer vacuous and P12.6 can activate it."
+    assert alias_candidates() > 0, (
+        "the anti-deployment guard's scope is empty again. A guard over zero "
+        "call expressions reports green having checked nothing, which is "
+        "indistinguishable from success -- GOVERNANCE.md 8.1."
     )
     assert order_candidates() > 0, (
         "the no-order guard was activated at P8.1c and its scope must stay "
