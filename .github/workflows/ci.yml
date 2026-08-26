@@ -411,6 +411,43 @@ jobs:
       - name: Apply the migrations
         run: uv run python scripts/migrate.py
 
+  # M-INFRA.1. The second store's migration substrate. Container-dependent for
+  # the same reason job 10 is, and the tests skip loudly when
+  # QRP_CLICKHOUSE_URL is unset.
+  #
+  # No driver: the runner talks to ClickHouse's HTTP interface with stdlib
+  # urllib, which adds no dependency AND keeps it inside the refuse_network
+  # chokepoint that a client library's own transport would have evaded.
+  clickhouse-migrations:
+    name: 11. clickhouse migrations
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:24.8
+        ports:
+          - 8123:8123
+        env:
+          CLICKHOUSE_USER: qrp_ci
+          CLICKHOUSE_PASSWORD: qrp_ci
+          CLICKHOUSE_DB: qrp
+    env:
+      CLICKHOUSE_USER: qrp_ci
+      CLICKHOUSE_PASSWORD: qrp_ci
+      CLICKHOUSE_DB: qrp
+      QRP_CLICKHOUSE_URL: http://localhost:8123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Apply the ClickHouse migrations
+        run: uv run python scripts/migrate_clickhouse.py
+      - name: Assert the runner is idempotent, gap-refusing and partial-refusing
+        run: uv run pytest tests/database/test_clickhouse_migrations.py -q
+
   rust:
     name: 6. cargo fmt + clippy + test
     runs-on: ubuntu-latest

@@ -72,6 +72,8 @@ uv run python scripts/verify_cold_clone.py --cache cold
 uv run pre-commit install                           # ruff + mypy + lint-imports + gitleaks
 uv run maturin develop
 docker compose up -d          # Postgres 17, ClickHouse, Valkey, Redpanda, NATS, MinIO
+uv run python scripts/migrate.py             # PostgreSQL, needs a container
+uv run python scripts/migrate_clickhouse.py  # ClickHouse, needs a container
 ```
 
 ## Ubiquitous language (DDD — use these terms verbatim, never a synonym)

@@ -19,20 +19,13 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
 from pathlib import Path
 
 import psycopg
 import pytest
-from migrate import (
-    LEDGER,
-    MIGRATIONS_DIR,
-    Migration,
-    MigrationError,
-    applied_versions,
-    discover,
-    run,
-    verify_unchanged,
-)
+from _migrations import Migration, MigrationError, discover, verify_unchanged
+from migrate import LEDGER, MIGRATIONS_DIR, applied_versions, main, run
 
 #: Set by the container-dependent CI stage and the cold-clone harness. Absent
 #: locally unless a developer exports it, which is why these tests skip rather
@@ -89,8 +82,13 @@ def test_a_missing_migrations_directory_is_refused(tmp_path: Path) -> None:
 
 
 def test_the_real_migration_set_is_not_empty() -> None:
-    """The control. A refusal that fires on everything blocks every run."""
-    found = discover()
+    """The control. A refusal that fires on everything blocks every run.
+
+    ``discover`` takes its directory explicitly since M-INFRA.1 moved it into
+    ``scripts/_migrations.py``: the shared core serves two stores, and a default
+    pointing at either one's directory would be wrong for the other.
+    """
+    found = discover(MIGRATIONS_DIR)
 
     assert found
     assert found[0].version == "0001"
@@ -366,3 +364,87 @@ def test_the_ledger_records_a_checksum_and_a_timestamp() -> None:
         assert len(str(checksum)) == 64
         assert applied_at is not None
         assert str(version).isdigit()
+
+
+# --- main(), offline ----------------------------------------------------------
+#
+# M-INFRA.1 moved discovery, the gap check, the vacuity refusal and the checksum
+# rule into scripts/_migrations.py, so this module is now the PostgreSQL half
+# only: the ledger read, the apply step and main(). These cover main()'s refusal
+# paths, which need no container -- the floor must not depend on whether a
+# daemon happened to be running.
+
+
+def test_main_refuses_without_a_dsn(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A migration run against the wrong database is not undone by re-running it.
+
+    Args:
+        monkeypatch: Clears the environment and the argv.
+        capsys: Captures the refusal.
+    """
+    monkeypatch.delenv(DSN_ENVIRONMENT, raising=False)
+    monkeypatch.setattr(sys, "argv", ["migrate.py"])
+
+    status = main()
+
+    assert status == 2
+    assert "Refusing to guess a connection string" in capsys.readouterr().err
+
+
+def test_main_reports_an_unreachable_database_as_status_two(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Exit 2 exists so an outage is not read as a refusal.
+
+    Args:
+        monkeypatch: Sets the argv.
+        capsys: Captures the message.
+    """
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "migrate.py",
+            "--dsn",
+            # connect_timeout is not decoration: without it a black-holed port
+            # makes this test take minutes, and a slow test gets skipped.
+            "postgresql://nobody@127.0.0.1:1/nothing?connect_timeout=1",
+        ],
+    )
+
+    status = main()
+
+    assert status == 2
+    assert "could not reach the database" in capsys.readouterr().err
+
+
+def test_main_reports_a_refused_guard_as_status_one(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    """Exit 1 is a guard refusing, which is a different thing from an outage.
+
+    Args:
+        monkeypatch: Points the runner at an empty directory.
+        capsys: Captures the refusal.
+        tmp_path: The empty directory.
+    """
+    monkeypatch.setattr("migrate.MIGRATIONS_DIR", tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["migrate.py", "--dsn", "postgresql://nobody@127.0.0.1:1/nothing"],
+    )
+
+    status = main()
+
+    # One read: capsys drains its buffer, so a second call returns nothing and
+    # a second assertion against it would pass vacuously.
+    stderr = capsys.readouterr().err
+
+    assert status == 1
+    assert "REFUSED" in stderr
+    assert "no migrations found" in stderr

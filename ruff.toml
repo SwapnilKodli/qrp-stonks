@@ -70,6 +70,28 @@ max-complexity = 10
 # not carved out: `git` is resolved from PATH deliberately, as CI and local
 # developer environments install it in different places.
 "scripts/check_tier_gating.py" = ["S603", "S607"]
+# M-INFRA.1's ClickHouse runner. Two rules, both scoped here as configuration
+# rather than an inline `# noqa`, which CONTRIBUTING.md 13 forbids.
+#
+# S310 (urlopen scheme audit) — the concern is real and is ANSWERED rather than
+# suppressed: Endpoint.__post_init__ refuses any URL whose scheme is not http or
+# https, with the reason stated (urlopen will open `file:` and a runner that did
+# would report success having applied nothing). Ruff cannot see a check that
+# lives in a different method from the call.
+#
+# S608 (SQL built by string construction) — the interpolated value is the module
+# constant LEDGER, a table NAME. No SQL dialect parameterises an identifier, so
+# there is no binding form to move to. Every value that is data — version,
+# checksum, phase — IS bound, through ClickHouse's `{name:Type}` query
+# parameters, which is what makes the remaining interpolation an identifier and
+# nothing else.
+"scripts/migrate_clickhouse.py" = ["S310", "S608"]
+# The migration suites build SQL by interpolating LEDGER, a module constant
+# holding a table NAME. Same reason as the runner's own carve-out above: no SQL
+# dialect parameterises an identifier, so there is no binding form to move to.
+# These are tests against a container they create and drop, with no external
+# input anywhere in reach.
+"tests/database/*" = ["S608"]
 # The cold-clone harness (M-CI.1) shells out by design: it clones with `git`,
 # builds with `uv`, and runs `cargo` and `docker`. Every executable is a literal
 # in the STAGES table and every argument vector is constructed there, so S603's

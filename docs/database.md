@@ -12,6 +12,15 @@ uv run python scripts/migrate.py                               # apply
 uv run python scripts/migrate.py --dry-run                     # report only
 ```
 
+!!! note "The second store has its own runner"
+    M-INFRA.1 built the same substrate for ClickHouse — see
+    [ClickHouse migrations](clickhouse_migrations.md). Discovery, the vacuity
+    refusal, the gap check and the checksum rule are **shared code**, in
+    `scripts/_migrations.py`; what differs is that **ClickHouse DDL is not
+    transactional**, so that runner records intent before applying and refuses a
+    partial application rather than offering a rollback it cannot honour.
+
+
 ## The image (ADR-0017)
 
 ADR-0017 dissolved a three-way collision: no published PG17 image carries both

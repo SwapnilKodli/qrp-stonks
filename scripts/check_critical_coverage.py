@@ -554,6 +554,34 @@ CRITICAL_PATHS = (
     # covered on every run. The uncovered remainder is the apply path and main(),
     # which need a live Postgres; those tests skip when Docker is down, and
     # pinning them would make the floor depend on whether a daemon was running.
+    # M-INFRA.1. The store-agnostic half of both runners: discovery, the vacuity
+    # refusal, the gap check and the checksum rule. Pure, offline, and exercised
+    # by BOTH suites -- so it is pinned where a shared core should be, at 100.
+    #
+    # This is where M3.0's guarantee now lives. The scripts/migrate.py floor
+    # below still reads 55.0 because the PostgreSQL half was re-covered by
+    # offline main() tests rather than by moving the number: no floor was
+    # lowered, which GOVERNANCE.md 8.10 would make a Tier 4 act.
+    CriticalPath(
+        "scripts/_migrations.py",
+        100.0,
+        "M-INFRA.1: the discovery, gap, vacuity and checksum guards both runners share",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # M-INFRA.1. ClickHouse DDL is not transactional, so the partial-application
+    # refusal is the only thing standing between a half-applied migration and a
+    # runner that reports success. An uncovered branch here is a refusal nothing
+    # exercised, on the one store that cannot roll back.
+    #
+    # The uncovered remainder is the HTTP error-translation arm and main()'s
+    # argparse tail. The live tests skip when Docker is down, which is why this
+    # is pinned at what the CONTAINER-DEPENDENT run measures and CI runs job 11.
+    CriticalPath(
+        "scripts/migrate_clickhouse.py",
+        97.0,
+        "M-INFRA.1: intent before apply, and the partial-application refusal",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "scripts/migrate.py",
         55.0,

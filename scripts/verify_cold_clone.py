@@ -415,6 +415,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "11",
+        "the ClickHouse migration substrate",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/database/test_clickhouse_migrations.py",
+            "-q",
+        ),
+        "11. clickhouse migrations",
+    ),
+    Stage(
         "4o",
         "the golden master reproduces bit-for-bit",
         ("uv", "run", "python", "scripts/check_golden_master.py"),
