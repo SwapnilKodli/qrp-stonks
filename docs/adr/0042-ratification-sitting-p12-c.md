@@ -47,8 +47,27 @@ the record.
 
 ## Decisions
 
-**Ratified as filed. No option was offered on any of the six, and none was
-chosen.**
+**Ratified as filed.**
+
+Each of the six offers options — four or five apiece — and **none was selected.**
+*As filed* is therefore read as the base specification each record carries: the
+table `architecture.md` §6.4 specifies, without any of the variants the records
+raise. Named explicitly, because the variants are not cosmetic:
+
+- [0038](0038-research-queue-schema.md) option (b) would have **split the `state`
+  column**, separating queue states from promotion states so that no single
+  `UPDATE` moves a row from one to the other. **Not taken** — `state` is one
+  column, as §6.4 specifies.
+- [0041](0041-knowledge-graph-edge-log-schema.md) option (c) would have **routed
+  the `available_ts` write through `qrp/knowability`**, making the look-ahead
+  surface share the guard the rest of the platform uses. **Not taken** — the
+  column carries the guarantee by being `NOT NULL` with no default, and §20's
+  correctness remains a convention at the write site rather than a mechanism.
+- [0039](0039-event-impact-database-schema.md) option (a) would have raised it to
+  Tier 4. **Not taken**; it stands at Tier 3.
+
+If any of those variants was intended, it is a further decision and not one this
+record can infer from *as filed*.
 
 | ADR | Tier | Schema | Store |
 |---|---|---|---|
