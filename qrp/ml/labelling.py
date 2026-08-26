@@ -304,6 +304,19 @@ class TripleBarrierLabel:
                 f"(ARCHITECTURE.md 5.2, asof is the decision instant)."
             )
 
+    @property
+    def bars_to_touch(self) -> int:
+        """Return how many bars elapsed between the event and the touch.
+
+        Zero means the barrier was touched on the event bar itself, which the
+        vertical barrier's :data:`MIN_VERTICAL_BARS` floor makes impossible for
+        a time barrier but not for a price one.
+
+        Returns:
+            ``span.end - span.start``.
+        """
+        return self.span.end - self.span.start
+
 
 #: What each barrier means as a label. One mapping, read off in one place, so a
 #: conditional cannot drift from the enum -- the ``qrp.core.order`` precedent.

@@ -1,4 +1,4 @@
-"""The evaluation plane observes and proposes. It never disposes. M12.A U2.4.
+"""The learning plane observes and proposes. It never disposes. M12.A U2.4.
 
 `skill.md` Core Axiom 6, `governance.md` §9.2 and `architecture.md` §18.1's
 plane-rights matrix: the Learning plane **may not** write to any model or
@@ -6,6 +6,15 @@ registry alias, place an order, or touch live capital. A function here that
 changed a strategy's disposition is the failure the whole import isolation
 exists to prevent — and it would be *inside* the isolation, where contract 9
 cannot see it.
+
+**Scope: all three learning-plane packages.** It started at ``qrp/evaluation``
+because that was the only one with code. M12.B U2 put a decay detector in
+``qrp/learning``, and §21.2 describes that package as the thing which *"launches
+research automatically"* — so ``launch``, ``enqueue`` and ``schedule`` join the
+verb list. Enqueuing is P12.6's ``ResearchSchedulerPort``, it needs the
+``research_queue`` schema, and that schema is an unratified record.
+``qrp/research_memory`` is in scope while empty, which costs nothing and makes
+the first module to arrive there arrive under the gate.
 
 Contract 9 orders packages. It says nothing about what a package does within its
 own layer, and nothing at all about a direct ``mlflow`` call that bypasses the
@@ -41,7 +50,7 @@ from typing import Final
 import pytest
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[2]
-EVALUATION: Final = REPO_ROOT / "qrp" / "evaluation"
+LEARNING_PLANE: Final = ("evaluation", "learning", "research_memory")
 
 #: Verbs that name a change to a strategy's disposition. Substring-matched, so
 #: ``retire``, ``auto_retire`` and ``retire_now`` are all caught.
@@ -59,6 +68,9 @@ _DISPOSAL_VERBS: Final = frozenset(
         "veto",
         "transition",
         "rollback",
+        "launch",
+        "enqueue",
+        "schedule",
         "approve",
         "alias",
         "flatten",
@@ -83,13 +95,17 @@ _PRODUCTION_MUTATORS: Final = frozenset(
 )
 
 
-def evaluation_sources() -> tuple[Path, ...]:
-    """Return every Python module in the evaluation package.
+def learning_plane_sources() -> tuple[Path, ...]:
+    """Return every Python module in the three learning-plane packages.
 
     Returns:
-        The module paths, sorted.
+        The module paths, sorted within each package.
     """
-    return tuple(sorted(EVALUATION.rglob("*.py")))
+    return tuple(
+        path
+        for package in LEARNING_PLANE
+        for path in sorted((REPO_ROOT / "qrp" / package).rglob("*.py"))
+    )
 
 
 def _names_a_disposal(name: str) -> bool:
@@ -199,11 +215,11 @@ def test_the_walk_has_something_to_walk() -> None:
     This is the shape M-GATE.2 found in the anti-deployment guard: twelve files
     and zero call expressions, green forever, measuring nothing.
     """
-    sources = evaluation_sources()
+    sources = learning_plane_sources()
     substantive = [path for path in sources if path.name != "__init__.py"]
 
     assert substantive, (
-        f"qrp/evaluation holds only package initialisers: "
+        f"the learning plane holds only package initialisers: "
         f"{[p.name for p in sources]}. A walk over those inspects no behaviour "
         f"and reports green having checked nothing."
     )
@@ -216,9 +232,9 @@ def test_the_walk_has_something_to_walk() -> None:
     assert calls > 0, "no call expressions in scope; this gate cannot fail."
 
 
-def test_the_evaluation_plane_disposes_of_nothing() -> None:
-    """The whole package, module by module."""
-    for path in evaluation_sources():
+def test_the_learning_plane_disposes_of_nothing() -> None:
+    """All three packages, module by module."""
+    for path in learning_plane_sources():
         tree = ast.parse(path.read_text(encoding="utf-8"))
         findings = dispositions_in(tree)
 
@@ -250,6 +266,16 @@ PLANTED: Final = (
         "disposal-call-bare",
         "def observe(key):\n    return deploy(key)\n",
         "calls deploy()",
+    ),
+    (
+        "research-launch",
+        "def launch_experiment(key):\n    return key\n",
+        "defines launch_experiment()",
+    ),
+    (
+        "queue-enqueue",
+        "def observe(key):\n    return queue.enqueue(key)\n",
+        "calls enqueue()",
     ),
     (
         "effectful-callable",

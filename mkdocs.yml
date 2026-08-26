@@ -101,6 +101,7 @@ nav:
   - Labelling and sample weighting: labelling.md
   - The evaluation plane: evaluation_plane.md
   - Calibration: calibration.md
+  - Attribution and decay: attribution_and_decay.md
   - Go/no-go statistical gates: statistical_gates.md
   - Reality checks, Monte Carlo and stress: reality_checks_and_stress.md
   - The order runtime: execution.md

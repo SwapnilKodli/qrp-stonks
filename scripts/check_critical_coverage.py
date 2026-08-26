@@ -149,6 +149,17 @@ CRITICAL_PATHS = (
         "skill.md 11: cost omission is the most common way a backtest lies",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # M12.B U2. ARCHITECTURE.md 21.2's decay detection against a threshold
+    # committed before deployment. An uncovered branch here is a crossing rule
+    # nothing exercised -- and the one that matters most is UNDECIDED, which
+    # exists so a detector cannot report "within criteria" over a sample too
+    # small to say either way (skill.md 19.5).
+    CriticalPath(
+        "qrp/learning/",
+        100.0,
+        "ARCHITECTURE.md 21.2: a pre-committed threshold, and undecided is not healthy",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     # M12.A U2. skill.md 14's retirement criteria, evaluated for the first
     # time. An uncovered branch here is a comparison nothing exercised, and the
     # two that matter most are the refusals: an observation knowable only AFTER

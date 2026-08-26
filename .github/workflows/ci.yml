@@ -243,8 +243,11 @@ jobs:
       # ARCHITECTURE.md 18.1: the Learning plane may not write a model or a
       # registry alias, place an order, or touch live capital. Contract 9 orders
       # packages and says nothing about what one does inside its own layer, so
-      # the AST walk is the only thing that sees a disposing callable. M-GATE.10.
-      - name: Assert the evaluation plane proposes and never disposes
+      # the AST walk is the only thing that sees a disposing callable. Widened
+      # at M12.B U2 to all three learning-plane packages, and to 21.2's own
+      # verb: this plane LAUNCHES research, and launching is P12.6's.
+      # M-GATE.10.
+      - name: Assert the learning plane proposes and never disposes
         run: uv run pytest tests/architecture/test_evaluation_proposes_never_disposes.py -q
       # skill.md Core Axiom 6 and TECH_STACK.md 3.9. The learning plane is where
       # a language model feels most natural and is most dangerous: a summariser

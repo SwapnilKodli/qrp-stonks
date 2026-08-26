@@ -226,7 +226,7 @@ STANDING_GATES = (
     # callable INSIDE one, which is where the failure would live. M-GATE.10.
     StandingGate(
         "4z",
-        "the evaluation plane proposes and never disposes",
+        "the learning plane proposes and never disposes",
         "test_evaluation_proposes_never_disposes.py",
     ),
     # skill.md Core Axiom 6 and TECH_STACK.md 3.9. A summariser that ranks

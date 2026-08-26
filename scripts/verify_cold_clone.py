@@ -320,7 +320,7 @@ STAGES: Final[tuple[Stage, ...]] = (
     ),
     Stage(
         "4z",
-        "the evaluation plane disposes of nothing",
+        "the learning plane disposes of nothing",
         (
             "uv",
             "run",
