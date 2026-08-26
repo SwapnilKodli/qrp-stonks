@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:86d802ee-39fd-f766-02c1-38d490a849df",
+  "serialNumber": "urn:uuid:7739e7c0-ba0e-43c4-1662-df4b7ba83cc0",
   "version": 1,
   "metadata": {
     "component": {
@@ -121,6 +121,12 @@
     },
     {
       "type": "library",
+      "name": "annotated-doc",
+      "version": "0.0.5",
+      "purl": "pkg:pypi/annotated-doc@0.0.5"
+    },
+    {
+      "type": "library",
       "name": "annotated-types",
       "version": "0.8.0",
       "purl": "pkg:pypi/annotated-types@0.8.0"
@@ -130,6 +136,12 @@
       "name": "antlr4-python3-runtime",
       "version": "4.9.3",
       "purl": "pkg:pypi/antlr4-python3-runtime@4.9.3"
+    },
+    {
+      "type": "library",
+      "name": "anyio",
+      "version": "4.14.2",
+      "purl": "pkg:pypi/anyio@4.14.2"
     },
     {
       "type": "library",
@@ -157,9 +169,21 @@
     },
     {
       "type": "library",
+      "name": "cachetools",
+      "version": "5.5.2",
+      "purl": "pkg:pypi/cachetools@5.5.2"
+    },
+    {
+      "type": "library",
       "name": "certifi",
       "version": "2026.7.22",
       "purl": "pkg:pypi/certifi@2026.7.22"
+    },
+    {
+      "type": "library",
+      "name": "cffi",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/cffi@2.1.1"
     },
     {
       "type": "library",
@@ -181,6 +205,12 @@
     },
     {
       "type": "library",
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "purl": "pkg:pypi/cloudpickle@3.1.2"
+    },
+    {
+      "type": "library",
       "name": "colorama",
       "version": "0.4.6",
       "purl": "pkg:pypi/colorama@0.4.6"
@@ -193,9 +223,27 @@
     },
     {
       "type": "library",
+      "name": "cryptography",
+      "version": "50.0.1",
+      "purl": "pkg:pypi/cryptography@50.0.1"
+    },
+    {
+      "type": "library",
+      "name": "databricks-sdk",
+      "version": "0.133.0",
+      "purl": "pkg:pypi/databricks-sdk@0.133.0"
+    },
+    {
+      "type": "library",
       "name": "distlib",
       "version": "0.4.3",
       "purl": "pkg:pypi/distlib@0.4.3"
+    },
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.141.1",
+      "purl": "pkg:pypi/fastapi@0.141.1"
     },
     {
       "type": "library",
@@ -211,9 +259,33 @@
     },
     {
       "type": "library",
+      "name": "gitdb",
+      "version": "4.0.12",
+      "purl": "pkg:pypi/gitdb@4.0.12"
+    },
+    {
+      "type": "library",
+      "name": "gitpython",
+      "version": "3.1.60",
+      "purl": "pkg:pypi/gitpython@3.1.60"
+    },
+    {
+      "type": "library",
+      "name": "google-auth",
+      "version": "2.57.0",
+      "purl": "pkg:pypi/google-auth@2.57.0"
+    },
+    {
+      "type": "library",
       "name": "grimp",
       "version": "3.15",
       "purl": "pkg:pypi/grimp@3.15"
+    },
+    {
+      "type": "library",
+      "name": "h11",
+      "version": "0.16.0",
+      "purl": "pkg:pypi/h11@0.16.0"
     },
     {
       "type": "library",
@@ -244,6 +316,12 @@
       "name": "import-linter",
       "version": "2.13",
       "purl": "pkg:pypi/import-linter@2.13"
+    },
+    {
+      "type": "library",
+      "name": "importlib-metadata",
+      "version": "8.9.0",
+      "purl": "pkg:pypi/importlib-metadata@8.9.0"
     },
     {
       "type": "library",
@@ -319,6 +397,12 @@
     },
     {
       "type": "library",
+      "name": "mlflow-skinny",
+      "version": "2.22.5",
+      "purl": "pkg:pypi/mlflow-skinny@2.22.5"
+    },
+    {
+      "type": "library",
       "name": "msgpack",
       "version": "1.2.1",
       "purl": "pkg:pypi/msgpack@1.2.1"
@@ -380,8 +464,8 @@
     {
       "type": "library",
       "name": "packaging",
-      "version": "26.2",
-      "purl": "pkg:pypi/packaging@26.2"
+      "version": "24.2",
+      "purl": "pkg:pypi/packaging@24.2"
     },
     {
       "type": "library",
@@ -460,6 +544,24 @@
       "name": "pyarrow",
       "version": "25.0.0",
       "purl": "pkg:pypi/pyarrow@25.0.0"
+    },
+    {
+      "type": "library",
+      "name": "pyasn1",
+      "version": "0.6.4",
+      "purl": "pkg:pypi/pyasn1@0.6.4"
+    },
+    {
+      "type": "library",
+      "name": "pyasn1-modules",
+      "version": "0.4.2",
+      "purl": "pkg:pypi/pyasn1-modules@0.4.2"
+    },
+    {
+      "type": "library",
+      "name": "pycparser",
+      "version": "3.0",
+      "purl": "pkg:pypi/pycparser@3.0"
     },
     {
       "type": "library",
@@ -589,9 +691,27 @@
     },
     {
       "type": "library",
+      "name": "smmap",
+      "version": "5.0.3",
+      "purl": "pkg:pypi/smmap@5.0.3"
+    },
+    {
+      "type": "library",
       "name": "sortedcontainers",
       "version": "2.4.0",
       "purl": "pkg:pypi/sortedcontainers@2.4.0"
+    },
+    {
+      "type": "library",
+      "name": "sqlparse",
+      "version": "0.6.0",
+      "purl": "pkg:pypi/sqlparse@0.6.0"
+    },
+    {
+      "type": "library",
+      "name": "starlette",
+      "version": "1.6.0",
+      "purl": "pkg:pypi/starlette@1.6.0"
     },
     {
       "type": "library",
@@ -625,6 +745,12 @@
     },
     {
       "type": "library",
+      "name": "uvicorn",
+      "version": "0.52.4",
+      "purl": "pkg:pypi/uvicorn@0.52.4"
+    },
+    {
+      "type": "library",
       "name": "virtualenv",
       "version": "21.7.1",
       "purl": "pkg:pypi/virtualenv@21.7.1"
@@ -634,6 +760,12 @@
       "name": "watchdog",
       "version": "6.0.0",
       "purl": "pkg:pypi/watchdog@6.0.0"
+    },
+    {
+      "type": "library",
+      "name": "zipp",
+      "version": "4.1.0",
+      "purl": "pkg:pypi/zipp@4.1.0"
     }
   ]
 }

@@ -241,6 +241,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4ah",
+        "no tracking endpoint points outside loopback",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_tracking_endpoints_are_loopback.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "4r",
         "raw Sharpe cannot reach a verdict",
         (
@@ -425,6 +437,18 @@ STAGES: Final[tuple[Stage, ...]] = (
             "-q",
         ),
         "11. clickhouse migrations",
+    ),
+    Stage(
+        "12",
+        "the MLflow tracking client and its lineage rules",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/experiment_tracking",
+            "-q",
+        ),
+        "12. mlflow tracking client",
     ),
     Stage(
         "4o",

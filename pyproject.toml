@@ -55,6 +55,19 @@ dependencies = [
     # libpq, not a different driver. No pool extra: ADR-0012 rejected a toolkit
     # and one test's connection is not a pool.
     "psycopg[binary]>=3.2",
+    # ROADMAP.md P12.4 T5 - the MLflow client. TECH_STACK.md 3 already ratifies
+    # self-hosted MLflow as Primary and Production Approved, so this implements a
+    # decision rather than taking one; no ADR is authored for it.
+    #
+    # SKINNY, not full mlflow. The server runs in docker-compose from the official
+    # image; the only thing needed in this environment is the client. The full
+    # package would add Flask, SQLAlchemy, Alembic and Gunicorn to the closure to
+    # ship a server we do not run here.
+    #
+    # HELD TO THE SERVER'S 2.22 LINE. A client and server that drift across a
+    # major version disagree about the registry protocol, and the failure is a
+    # silent 4xx rather than an import error.
+    "mlflow-skinny>=2.22,<3",
 ]
 
 [dependency-groups]

@@ -292,6 +292,16 @@ STANDING_GATES = (
         "a vertical close is not a wrong prediction",
         "tests/evaluation/test_attribution.py",
     ),
+    # P12.4 U1.4 measured the MLflow client making a full round trip with ZERO
+    # interceptions at refuse_network's chokepoint: it uses `requests`, which the
+    # fixture does not patch. Widening the fixture is ADR-0027 (Tier 4, Proposed).
+    # This closes the exposure from the other side instead, and it only holds if
+    # it runs -- inside the suite it would be one `-k` away from not running.
+    StandingGate(
+        "4ah",
+        "no tracking endpoint points outside loopback",
+        "tests/architecture/test_tracking_endpoints_are_loopback.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

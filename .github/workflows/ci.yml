@@ -189,6 +189,13 @@ jobs:
       # M-GATE.8.
       - name: Assert plain k-fold is unreachable
         run: uv run pytest tests/architecture/test_kfold_is_unavailable.py -q
+      # P12.4 U1.4: the MLflow client uses `requests`, so tests/conftest.py's
+      # refuse_network guard -- which patches urllib.request.urlopen -- does not
+      # observe it. Measured, zero interceptions across a full round trip.
+      # Widening the fixture is ADR-0027 (Tier 4, Proposed) and was not taken;
+      # this makes a non-loopback tracking endpoint unrepresentable instead.
+      - name: Assert no tracking endpoint points outside loopback
+        run: uv run pytest tests/architecture/test_tracking_endpoints_are_loopback.py -q
       # skill.md 11: report DSR, not raw Sharpe, for anything selected from many
       # trials -- and ARCHITECTURE.md 8.1: the event-driven engine is the only
       # one whose results feed a DSR/PBO gate. Both are structural in
@@ -447,6 +454,43 @@ jobs:
         run: uv run python scripts/migrate_clickhouse.py
       - name: Assert the runner is idempotent, gap-refusing and partial-refusing
         run: uv run pytest tests/database/test_clickhouse_migrations.py -q
+
+  # ROADMAP.md P12.4 U1. The MLflow client's live surface, which job 5 cannot
+  # reach: job 5 runs no containers, so every test marked `live` there skips.
+  #
+  # BROUGHT UP BY COMPOSE, not by a `services:` block. Two reasons, and the
+  # second is the load-bearing one:
+  #
+  #   1. A `services:` entry cannot pass a command -- only `--entrypoint` -- and
+  #      `mlflow` with no arguments prints help and exits. The server needs its
+  #      --backend-store-uri and --serve-artifacts flags.
+  #   2. A second definition of the same service would drift from the one in
+  #      docker-compose.yml, and the two would differ in exactly the way that is
+  #      hardest to notice: CI green against a server configured unlike the one
+  #      developers run. Reusing the compose service is the same principle
+  #      M-INFRA.1 applied to the two migration runners.
+  mlflow:
+    name: 12. mlflow tracking client
+    runs-on: ubuntu-latest
+    needs: contract-mutations
+    env:
+      QRP_MLFLOW_URL: http://localhost:5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      # The compose file's `:?` guards fail loudly on a missing variable rather
+      # than defaulting to a well-known password, so CI must supply them exactly
+      # as a developer's .env does.
+      - name: Provision .env for the compose stack
+        run: cp .env.example .env
+      - name: Start Postgres and MLflow
+        run: docker compose up -d --wait postgres mlflow
+      - name: Assert every run carries its trial count and config hash
+        run: uv run pytest tests/experiment_tracking -q
 
   rust:
     name: 6. cargo fmt + clippy + test

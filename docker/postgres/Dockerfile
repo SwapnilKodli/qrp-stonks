@@ -24,3 +24,8 @@ RUN apt-get update \
         "postgresql-17-age=${AGE_VERSION}" \
         "postgresql-17-pgvector=${PGVECTOR_VERSION}" \
     && rm -rf /var/lib/apt/lists/*
+
+# ROADMAP.md P12.4 T5: the MLflow registry's own database, created on a fresh
+# volume only. See docker/postgres/initdb/01-mlflow-database.sql for why it is a
+# separate database rather than a schema in `qrp`.
+COPY initdb/ /docker-entrypoint-initdb.d/

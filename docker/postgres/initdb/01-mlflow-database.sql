@@ -1,0 +1,17 @@
+-- The MLflow registry's own database — ROADMAP.md P12.4 T5.
+--
+-- TECH_STACK.md 3 puts the MLflow registry "on our Postgres". It does NOT put it
+-- in the system-of-record SCHEMA, and the distinction is load-bearing: MLflow
+-- manages its own tables with Alembic, on its own release cadence, and it would
+-- be creating and migrating them beside `schema_version` -- the ledger
+-- scripts/migrate.py owns.
+--
+-- Two runners migrating one schema is the condition under which neither can be
+-- reasoned about. A separate database on the same server keeps the ratified
+-- placement and removes the collision.
+--
+-- initdb runs this ONCE, on an empty data directory. An existing volume needs the
+-- one-liner in docs/experiment_tracking.md; there is no IF NOT EXISTS form of
+-- CREATE DATABASE in PostgreSQL, and a script that silently did nothing on a
+-- populated volume would be worse than one an operator has to run knowingly.
+CREATE DATABASE mlflow;

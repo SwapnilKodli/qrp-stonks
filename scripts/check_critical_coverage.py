@@ -582,6 +582,49 @@ CRITICAL_PATHS = (
         "M-INFRA.1: intent before apply, and the partial-application refusal",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # ROADMAP.md P12.4 U1. Pinned at what CI job 5 MEASURES -- the run with no
+    # containers -- not at what this machine measures with MLflow up.
+    #
+    # That distinction is the whole reason these five are split the way they
+    # are. The lineage rules, the scheme refusals and the canonical ordering are
+    # pure functions of their inputs and reach 100% with no server, so they are
+    # pinned there. `client.py` is the thin shell that genuinely needs one; its
+    # remaining lines are exercised by the live tests in the MLflow CI job, and
+    # pinning it at the container-dependent number would make this check fail in
+    # the job that runs it.
+    CriticalPath(
+        "qrp/experiment_tracking/tags.py",
+        100.0,
+        "P12.4: lineage encodes, decodes, and refuses to invent what is absent",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/experiment_tracking/provenance.py",
+        100.0,
+        "P12.4: skill.md 15's four required fields, and the trial-count floor",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/experiment_tracking/endpoint.py",
+        100.0,
+        "P12.4: the scheme refusals that make a Databricks endpoint unbuildable",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/experiment_tracking/runs.py",
+        100.0,
+        "P12.4: canonical ordering, so an identical run is not recorded as new",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # Low deliberately, and honest about why: everything testable without a
+    # server was moved OUT of this module into tags.py. What remains is the
+    # network shell. Same posture as scripts/migrate.py below.
+    CriticalPath(
+        "qrp/experiment_tracking/client.py",
+        40.0,
+        "P12.4: the MLflow shell; its logic lives in tags.py at 100%",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "scripts/migrate.py",
         55.0,

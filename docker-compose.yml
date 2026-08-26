@@ -103,6 +103,51 @@ services:
     volumes:
       - minio-data:/data
 
+  # Experiment tracking and the model registry (ROADMAP.md P12.4 T5).
+  #
+  # TECH_STACK.md 3 ratifies self-hosted MLflow with @champion/@challenger
+  # aliases, registry on our Postgres. Stages are deprecated since MLflow 2.9.0;
+  # this platform uses aliases only.
+  #
+  # The backend store is a SEPARATE DATABASE on the same server, not a schema in
+  # `qrp`: MLflow migrates its own tables with Alembic, and two runners over one
+  # schema is the condition under which neither can be reasoned about. See
+  # docker/postgres/initdb/01-mlflow-database.sql.
+  mlflow:
+    build:
+      context: docker/mlflow
+    image: qrp-mlflow:2.22.1-psycopg2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      # Interpolated by compose from .env, exactly like every other credential
+      # here. The `:?` form fails loudly at `up` rather than starting a server
+      # that silently falls back to a local SQLite file -- a registry that
+      # accepted writes into a file nobody reads is worse than one that refuses
+      # to start.
+      - --backend-store-uri=postgresql://${POSTGRES_USER:?POSTGRES_USER is required; copy .env.example to .env}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required; copy .env.example to .env}@postgres:5432/${MLFLOW_DB:-mlflow}
+      # PROXIED artifacts, not a shared path. The server is in a container and
+      # the client is on the host, so a filesystem artifact root would resolve to
+      # a directory the client cannot see. `--serve-artifacts` makes the server
+      # the only thing that touches the volume and hands the client an
+      # `mlflow-artifacts:` URI it fetches over the same HTTP endpoint.
+      - --serve-artifacts
+      - --artifacts-destination=/mlflow/artifacts
+    ports:
+      - "${MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - mlflow-artifacts:/mlflow/artifacts
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:5000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres-data:
   clickhouse-data:
@@ -110,3 +155,4 @@ volumes:
   redpanda-data:
   nats-data:
   minio-data:
+  mlflow-artifacts:
