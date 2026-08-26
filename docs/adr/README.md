@@ -96,6 +96,7 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0041](0041-knowledge-graph-edge-log-schema.md) | `edgelog.kg_edge_events` — the bitemporal source of truth, and where look-ahead enters the graph | **4** | **Accepted** — 2026-08-27 | §20 states the failure in its own words: *"otherwise look-ahead enters through the graph."* A wrong `available_ts` is silent in every backtest reading the projection. §4.3's *unsure* escalates it. **Recommends nothing**; five options, one of them routing the write through `qrp/knowability` |
 | [0042](0042-ratification-sitting-p12-c.md) | Record of the P12.C ratification sitting | **4** | **Accepted** — 2026-08-27 | Six PostgreSQL schemas ratified as filed; 0033–0036 (ClickHouse) untouched and still open. Releases M8.3 T7, M3.3, P12.3 and P12.6 |
 | [0043](0043-validation-history-name-collision.md) | `validation_history` names two different tables | 3 | **Proposed** — awaiting Founder | ADR-0032's eight columns are one row per *trial*; `architecture.md` §6.4's thirteen are one row per *validation*. **No column overlap.** Surfaced writing the migration 0032 authorises. **Recommends nothing**; four options |
+| [0044](0044-enqueue-is-a-disposal-verb.md) | `enqueue` is on a standing gate's disposal-verb list, and P12.6 requires it | **4** | **Proposed** — awaiting Founder | The gate added `enqueue`/`launch`/`schedule` because `research_queue` was unratified; it was ratified 2026-08-27. Narrowing a gate is Tier 4 regardless. **Recommends nothing**; four options |
 
 **Fourteen records await the Founder**, and **ten of them are one decision with
 ten parts.** **0003** (ArcticDB licensing), **0026** (held pending a green CI
@@ -155,7 +156,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
 reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0044**.
+the repository layout, which is 0004. The next free number is **0045**.
 
 ## Open / proposed, not yet authored
 

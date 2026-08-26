@@ -92,6 +92,15 @@ max-complexity = 10
 # These are tests against a container they create and drop, with no external
 # input anywhere in reach.
 "tests/database/*" = ["S608"]
+# S608 again, and the same shape a third time: the interpolated value is
+# _RECALL_COLUMNS, a module constant holding COLUMN NAMES. No SQL dialect
+# parameterises an identifier. Every value that is data -- the subject and the
+# asof -- IS bound, through psycopg's %s placeholders, which is what keeps the
+# remaining interpolation an identifier list and nothing else. Interpolating the
+# column list rather than repeating it is what stops the SELECT and the row
+# unpacking in _to_finding from drifting out of order, which would mis-assign
+# every field silently.
+"qrp/research_memory/store/postgres.py" = ["S608"]
 # The cold-clone harness (M-CI.1) shells out by design: it clones with `git`,
 # builds with `uv`, and runs `cargo` and `docker`. Every executable is a literal
 # in the STAGES table and every argument vector is constructed there, so S603's

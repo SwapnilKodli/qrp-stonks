@@ -215,6 +215,12 @@ jobs:
       # the place one is introduced; the refusal fires before any network call.
       - name: Assert a non-advancing verdict cannot be registered
         run: uv run pytest tests/ml/test_registry_client.py -q
+      # P12.C U2. CLAUDE.md: no "latest" read exists -- every historical read
+      # takes an asof, and asof is identical to decision_ts. A read of the
+      # CURRENT state judges a past decision against knowledge it could not have
+      # had, and the damage is silent (skill.md 17).
+      - name: Assert no historical read resolves without an asof
+        run: uv run pytest tests/architecture/test_no_latest_read.py -q
       # skill.md 11: report DSR, not raw Sharpe, for anything selected from many
       # trials -- and ARCHITECTURE.md 8.1: the event-driven engine is the only
       # one whose results feed a DSR/PBO gate. Both are structural in

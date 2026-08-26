@@ -339,6 +339,18 @@ STANDING_GATES = (
         "a non-advancing verdict cannot be registered",
         "tests/ml/test_registry_client.py",
     ),
+    # P12.C U2 gave the learning plane a durable store, and CLAUDE.md's
+    # no-latest-read invariant is easy to hold while writing one module and easy
+    # to lose in the next. A DEFAULTED asof is the specific hazard: a missing
+    # parameter fails loudly, a defaulted one silently answers a different
+    # question. Inside the suite it would be one `-k` away from not running.
+    #
+    # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
+    StandingGate(
+        "4am",
+        "no historical read resolves without an asof",
+        "tests/architecture/test_no_latest_read.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

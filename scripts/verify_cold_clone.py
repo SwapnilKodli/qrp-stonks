@@ -264,6 +264,19 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
         "4d. tier gating",
     ),
+    # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
+    Stage(
+        "4am",
+        "no historical read resolves without an asof",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_no_latest_read.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
     Stage(
         "4aj",
         "a G1 claim is bounded to a correction of fact",
@@ -296,6 +309,7 @@ STAGES: Final[tuple[Stage, ...]] = (
             "run",
             "pytest",
             "tests/ml/test_registry_client.py",
+            "tests/architecture/test_no_latest_read.py",
             "-q",
         ),
         "4d. tier gating",

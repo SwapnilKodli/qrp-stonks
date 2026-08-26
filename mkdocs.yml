@@ -91,6 +91,7 @@ nav:
       - ADR-0041 knowledge-graph edge-log schema: adr/0041-knowledge-graph-edge-log-schema.md
       - ADR-0042 P12.C ratification sitting: adr/0042-ratification-sitting-p12-c.md
       - ADR-0043 validation_history name collision: adr/0043-validation-history-name-collision.md
+      - ADR-0044 enqueue is a disposal verb: adr/0044-enqueue-is-a-disposal-verb.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
@@ -135,5 +136,6 @@ nav:
   - Experiment tracking: experiment_tracking.md
   - The model registry: model_registry.md
   - Stored schemas: stored_schemas.md
+  - Research memory: research_memory.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

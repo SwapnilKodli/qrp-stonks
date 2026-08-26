@@ -46,6 +46,7 @@ uv run pytest tests/architecture/test_champion_is_unwritable.py -q
 uv run pytest tests/architecture/test_g1_claims.py -q
 uv run pytest tests/architecture/test_activation_points_are_factual.py -q
 uv run pytest tests/ml/test_registry_client.py -q
+uv run pytest tests/architecture/test_no_latest_read.py -q
 uv run pytest tests/architecture/test_raw_sharpe_cannot_decide.py -q
 uv run pytest tests/architecture/test_order_fsm_matches_the_diagram.py -q
 uv run pytest tests/execution/test_reconciliation.py -q
