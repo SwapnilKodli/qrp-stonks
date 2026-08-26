@@ -134,5 +134,6 @@ nav:
   - G1-0001 governance 9.3 activation points: g1/0001-governance-9-3-activation-points.md
   - Experiment tracking: experiment_tracking.md
   - The model registry: model_registry.md
+  - Stored schemas: stored_schemas.md
   - The execution contract: execution_contract.md
   - EDGAR point-in-time ingestion: edgar_ingestion.md

@@ -475,6 +475,19 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "10",
+        "the ratified PostgreSQL schemas hold at the database level",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/database/test_migrations.py",
+            "tests/database/test_schema_p12c.py",
+            "-q",
+        ),
+        "10. postgres migrations",
+    ),
+    Stage(
         "11",
         "the ClickHouse migration substrate",
         (

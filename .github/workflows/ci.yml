@@ -434,8 +434,28 @@ jobs:
       - run: uv sync --locked --no-install-project
       - name: Build the PG17 image with AGE and pgvector
         run: docker build -t qrp-postgres:17.2-age-pgvector docker/postgres
+      # The compose file's `:?` guards fail loudly on a missing variable rather
+      # than defaulting to a well-known password, so CI supplies them exactly as
+      # a developer's .env does.
+      - name: Provision .env for the compose stack
+        run: cp .env.example .env
+      # Started through compose rather than a `services:` entry so the container
+      # is the one developers run -- same image, same initdb, same MLflow
+      # database. A second definition would drift in exactly the way that is
+      # hardest to notice.
+      - name: Start Postgres
+        run: docker compose up -d --wait postgres
       - name: Apply the migrations
         run: uv run python scripts/migrate.py
+      # P12.C U1. Applying the migrations proves they parse; it does NOT prove
+      # the append-only rule holds, that available_ts has no default, or that a
+      # retired strategy cannot be stored without its reason. Those are the
+      # guarantees the six ratified records were signed for, and a test that
+      # skips in CI enforces none of them.
+      - name: Assert the ratified schemas hold at the database level
+        env:
+          QRP_POSTGRES_DSN: postgresql://qrp_local_dev:CHANGE_ME_LOCAL_DEV_ONLY@localhost:5432/qrp
+        run: uv run pytest tests/database/test_migrations.py tests/database/test_schema_p12c.py -q
 
   # M-INFRA.1. The second store's migration substrate. Container-dependent for
   # the same reason job 10 is, and the tests skip loudly when

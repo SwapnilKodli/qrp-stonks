@@ -25,12 +25,16 @@ from pathlib import Path
 import psycopg
 import pytest
 from _migrations import Migration, MigrationError, discover, verify_unchanged
+from check_tier_gating import parse_status
 from migrate import LEDGER, MIGRATIONS_DIR, applied_versions, main, run
 
 #: Set by the container-dependent CI stage and the cold-clone harness. Absent
 #: locally unless a developer exports it, which is why these tests skip rather
 #: than fail — the same posture as the MinIO and Redpanda suites.
 DSN_ENVIRONMENT = "QRP_POSTGRES_DSN"
+
+#: Where ratifying records live.
+ADR_DIR = Path(__file__).resolve().parents[2] / "docs" / "adr"
 
 
 def _write(directory: Path, name: str, body: str = "SELECT 1;\n") -> Path:
@@ -234,31 +238,129 @@ def test_migration_0001_creates_the_ledger_and_both_extensions() -> None:
     assert any("AGE" in s for s in creates)
 
 
-def test_no_migration_creates_a_domain_table() -> None:
-    """M3.0 ships the mechanism and the ledger. No domain schema.
+#: Every table any migration may create, mapped to the ADR that ratifies it.
+#: ``schema_version`` is Tier-3-safe because ADR-0012 named it; the six added at
+#: P12.C U1 are safe because ADR-0042 recorded the Founder ratifying them.
+#:
+#: This map is the whole guard. A migration creating a table absent from it fails,
+#: and so does one whose ADR is not actually `Accepted` -- read from the record's
+#: header by the SAME parser scripts/check_tier_gating.py uses, so the two cannot
+#: disagree about what ratified means.
+RATIFYING_ADRS = {
+    "SCHEMA_VERSION": "0012-postgres-driver-and-migrations.md",
+    "RESEARCH_MEMORY": "0037-research-memory-schema.md",
+    "RESEARCH_QUEUE": "0038-research-queue-schema.md",
+    "EVENT_IMPACT_DATABASE": "0039-event-impact-database-schema.md",
+    "KNOWLEDGE_GRAPH_NODES": "0040-knowledge-graph-nodes-schema.md",
+    "EDGELOG.KG_EDGE_EVENTS": "0041-knowledge-graph-edge-log-schema.md",
+}
 
-    `governance.md` §4.2 makes any stored-data schema Tier 3, and
-    ``schema_version`` is Tier-3-safe only because ADR-0012 ratified it BY NAME.
-    ``edgelog.kg_edge_events`` in particular is named in no ratified ADR, and
-    `architecture.md` §20 still describes an AGE projection that ratified
-    ADR-0017 replaced with SQL.
+#: The four ClickHouse schemas of the M12.B U3 batch. Filed, NOT ratified -- the
+#: P12.C sitting decided the PostgreSQL half only. Named here so a migration
+#: creating one fails on the name rather than on the map lookup, with a message
+#: that says which record is still open.
+UNRATIFIED_TABLES = (
+    "PREDICTION_HISTORY",
+    "PREDICTION_OUTCOMES",
+    "FEATURE_IMPORTANCE_HISTORY",
+    "MODEL_DRIFT_HISTORY",
+)
+
+
+def created_tables() -> list[str]:
+    """Return every table name the migration set creates, upper-cased.
+
+    Returns:
+        Names in file order, schema-qualified where the SQL qualifies them.
     """
-    created: list[str] = []
+    names: list[str] = []
     for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
         for line in path.read_text(encoding="utf-8").splitlines():
-            stripped = line.strip().upper()
-            if stripped.startswith("CREATE TABLE"):
-                created.append(stripped)
+            stripped = " ".join(line.strip().upper().split())
+            if not stripped.startswith("CREATE TABLE"):
+                continue
+            remainder = stripped[len("CREATE TABLE") :].strip()
+            for prefix in ("IF NOT EXISTS",):
+                if remainder.startswith(prefix):
+                    remainder = remainder[len(prefix) :].strip()
+            names.append(remainder.split("(")[0].strip())
+    return names
 
-    assert len(created) == 1, f"more than the ledger is created: {created}"
-    assert "SCHEMA_VERSION" in created[0]
+
+def test_every_table_a_migration_creates_is_named_in_a_ratified_adr() -> None:
+    """`governance.md` §4.2: any stored-data schema is Tier 3, regardless of LOC.
+
+    Until P12.C this asserted that NO domain table existed, because none was
+    named in a ratified record. Six now are — ADR-0042 records the Founder
+    ratifying 0032 and 0037 to 0041 on 2026-08-27 — so the guard is not that no
+    table exists but that **no table exists without a signature**.
+
+    That is strictly more than the old assertion checked: it now verifies the
+    ratifying record is present AND its header actually reads ``Accepted``, so a
+    table cannot be added beside a `Proposed` record, and a record that regressed
+    to `Proposed` would fail here rather than pass silently.
+    """
+    created = created_tables()
+
+    assert created, (
+        "no CREATE TABLE found in any migration. A guard over an empty scope "
+        "passes vacuously — it reports green having checked nothing."
+    )
+
+    unmapped = [name for name in created if name not in RATIFYING_ADRS]
+    assert not unmapped, (
+        f"these migrations create tables named in no ratified ADR: {unmapped}. "
+        f"GOVERNANCE.md 4.2 makes any stored-data schema Tier 3 regardless of "
+        f"line count, because durable data is the one-way door. Add the record, "
+        f"get it ratified, then add it to RATIFYING_ADRS — in that order."
+    )
+
+    unratified = []
+    for name in created:
+        record = ADR_DIR / RATIFYING_ADRS[name]
+        if not record.exists():
+            unratified.append(f"{name}: {record.name} is not on disk")
+            continue
+        status = parse_status(record.read_text(encoding="utf-8"))
+        if status != "accepted":
+            unratified.append(f"{name}: {record.name} reads {status!r}, not 'accepted'")
+
+    assert not unratified, (
+        f"a migration creates a table whose record is not ratified: {unratified}. "
+        f"GOVERNANCE.md 7.2: a Tier 3-4 record requires Founder ratification "
+        f"BEFORE code depends on it. Landing the table beside a Proposed record "
+        f"would make the ratification retroactive."
+    )
 
 
-def test_no_migration_mentions_the_unratified_graph_schema() -> None:
-    """``kg_edge_events`` is out of scope until ADR-0021 is signed."""
+def test_no_migration_creates_an_unratified_clickhouse_table() -> None:
+    """The four schemas the P12.C sitting did NOT decide.
+
+    ADRs 0033 to 0036 remain `Proposed`. This is the negative half of the guard
+    above: it names them explicitly, so a migration that created one fails with
+    the record number rather than with a generic map miss.
+    """
     for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
         upper = path.read_text(encoding="utf-8").upper()
-        assert "KG_EDGE_EVENTS" not in upper, path.name
+        for table in UNRATIFIED_TABLES:
+            assert f"CREATE TABLE IF NOT EXISTS {table}" not in upper, (
+                f"{path.name} creates {table}, whose record (one of ADR-0033 to "
+                f"ADR-0036) is still Proposed."
+            )
+
+
+def test_the_guard_rejects_a_table_with_no_ratified_record() -> None:
+    """Observe it firing, rather than trusting that it would.
+
+    The check is the set difference in
+    :func:`test_every_table_a_migration_creates_is_named_in_a_ratified_adr`;
+    this exercises that same expression against a planted name.
+    """
+    planted = [*created_tables(), "SOME_UNRATIFIED_TABLE"]
+
+    assert [name for name in planted if name not in RATIFYING_ADRS] == [
+        "SOME_UNRATIFIED_TABLE"
+    ]
 
 
 def test_the_runner_uses_no_sql_toolkit() -> None:
