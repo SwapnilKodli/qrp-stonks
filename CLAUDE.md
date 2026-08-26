@@ -80,14 +80,19 @@ They live in `qrp/core` and are defined in ROADMAP.md P1.1. Do not invent
    **named** contract breaks. ACTIVE. Adding a contract without a mutation case
    leaves it unverified.
 3. **Anti-deployment test** — no `evaluation`/`learning`/`research_memory` code
-   writes an MLflow registry alias. Skipped-but-collected; activates in P12.6.
+   writes an MLflow registry alias. **ACTIVE, activated at M12.A U3**, corrected
+   from P12.6 on measured evidence: the scope was 12 docstring-only files and
+   **zero call expressions** until M12.A U2 put real code in `qrp/evaluation`,
+   taking `candidate_count()` from **0 to 63**. It was then observed *failing* on
+   a learning-plane module calling `set_registered_model_alias` and *passing* on
+   the real tree. `governance.md` §9.3 still says P12.6 and is a boundary file —
+   reported, not edited.
 4. **No-order-bypasses-Risk test** — every order path traverses the Risk Engine.
-   Skipped-but-collected; **activates in P8.1**, corrected from P7.1 at P7.1b on
-   measured evidence: the guard's scope is `live | paper | backtesting |
-   execution`, all four are empty, and `require_non_vacuous()` refuses a zero
-   scope by design. `roadmap.md` P8.1 T5 puts the first `ExecutionPort`-referencing
-   code inside that scope. `governance.md` §9.3 still says P7.1 and is a boundary
-   file — reported, not edited.
+   **ACTIVE, activated at P8.1c**, corrected from P7.1 at P7.1b on measured
+   evidence: the guard's scope is `live | paper | backtesting | execution`, and
+   `qrp/backtesting/execution.py` was the first `ExecutionPort`-referencing code
+   inside it. `governance.md` §9.3 still says P7.1 and is a boundary file —
+   reported, not edited.
 5. **Gate-integrity meta-test** (`tests/architecture/test_gate_integrity.py`) —
    asserts every gate still exists, still blocks, and still has a firing probe.
    ACTIVE. A gate it cannot probe is declared in `UNPROBED_GATES` with a reason.
@@ -98,8 +103,11 @@ They live in `qrp/core` and are defined in ROADMAP.md P1.1. Do not invent
 8. **Gate invocation parity** (`scripts/check_gate_parity.py`) — every gate must
    be invoked identically in CI, the cold-clone harness and this file. ACTIVE.
 
-Gates 3 and 4 must stay **collected**. Do not delete them for "doing nothing yet";
-their existence before the code they guard is the point.
+Gates 3 and 4 were authored before the code they guard and stayed
+**skipped-but-collected** for eight milestones, which was the point. Both are now
+**live**. Deleting either is a `governance.md` §10 tripwire — and so is
+re-skipping one, which `test_gate_integrity.py::test_activated_guard_is_present_and_carries_no_skip`
+now asserts against.
 
 ## Governance
 

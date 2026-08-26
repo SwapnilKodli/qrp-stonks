@@ -343,23 +343,40 @@ def test_neither_guard_consults_an_exemption_list() -> None:
         )
 
 
-def test_the_anti_deployment_guard_remains_skipped_and_collected() -> None:
-    """`governance.md` §9.3: its existence before the code it guards is the point.
+def test_the_anti_deployment_guard_is_active_and_carries_no_skip() -> None:
+    """`governance.md` §9.3: its existence before the code it guards was the point.
 
-    Deleting it is a §10 tripwire, and activating it early is out of scope: the
-    anti-deployment guard activates at P12.6, when the learning plane exists.
+    It no longer waits. **Activated at M12.A U3**, after
+    :func:`candidate_count` was measured going 0 to 63 and the guard was
+    observed failing on a planted alias write and passing on the real tree.
 
-    Its sibling is deliberately **not** asserted skipped any more. The no-order
-    guard was activated at P8.1c, and an assertion demanding it stay skipped
-    would be the thing holding a live gate switched off.
+    This assertion used to demand the opposite — that the skip marker was still
+    present. Reversing it is the whole act, and it is asserted rather than
+    assumed because a gate can be activated and then quietly re-skipped by
+    somebody fixing a build.
+
+    **Read from the AST, not from the source text.** The sibling assertion below
+    records why: a test asserting a token's absence from a file whose own body
+    contains that token can only pass by accident, and
+    ``test_self_defeating_assertions.py`` exists because that shipped.
     """
-    source = (Path(__file__).parent / "test_anti_deployment.py").read_text(
-        encoding="utf-8"
+    tree = ast.parse(
+        (Path(__file__).parent / "test_anti_deployment.py").read_text(encoding="utf-8")
     )
+    skipped = [
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef)
+        for decorator in node.decorator_list
+        for named in ast.walk(decorator)
+        if isinstance(named, ast.Attribute) and named.attr == "skip"
+    ]
 
-    assert "@pytest.mark.skip(reason=ACTIVATION_REASON)" in source, (
-        "test_anti_deployment.py is no longer skipped. Activation is a milestone "
-        "act, not a side effect."
+    assert not skipped, (
+        f"the anti-deployment guard has been re-skipped: {skipped}. It was "
+        f"activated at M12.A U3 after being observed failing on a learning-plane "
+        f"module that writes a registry alias and passing on real code; skipping "
+        f"it again is a GOVERNANCE.md 10 tripwire, not a build fix."
     )
 
 

@@ -27,6 +27,7 @@ report coverage this module does not have.
 
 from __future__ import annotations
 
+import ast
 import re
 import shutil
 import subprocess
@@ -46,16 +47,24 @@ MUTATION_TEST = REPO_ROOT / "tests" / "architecture" / "test_contract_mutations.
 MUTATION_HELPER = REPO_ROOT / "tests" / "architecture" / "_mutation.py"
 
 # The two gates authored before the code they guard (CLAUDE.md, "The enforcement
-# gates", items 3 and 4). They are skipped-but-COLLECTED by design: their
-# existence ahead of the production code is the point, so deleting either is a
-# GOVERNANCE.md 10 tripwire rather than a cleanup.
-# ONE entry, not two. The no-order-bypasses-Risk guard was ACTIVATED at P8.1c,
-# having been observed failing on a bypassing fixture and passing on real code,
-# so it is no longer deferred -- it is a live gate carried by `pytest` and by
-# standing gate 5b's collection check. Removing it from this table is therefore
-# a promotion, not a deletion; `tests/architecture/test_dormant_guard_probes.py`
-# asserts it stays un-skipped so it cannot quietly regress into dormancy.
-DEFERRED_GUARDS = (("test_anti_deployment.py", "P12.6"),)
+# gates", items 3 and 4). Both were skipped-but-COLLECTED by design: their
+# existence ahead of the production code was the point.
+#
+# **NEITHER IS DEFERRED ANY LONGER.** The no-order-bypasses-Risk guard was
+# ACTIVATED at P8.1c, and the anti-deployment guard at M12.A U3, each after
+# being observed failing on a violating fixture and passing on real code. The
+# table is empty rather than deleted: an empty table is a recorded state that a
+# test asserts, where a deleted one is a guarantee that quietly stopped.
+DEFERRED_GUARDS: tuple[tuple[str, str], ...] = ()
+
+# The two that WERE deferred, with the milestone each activated at. They must
+# now exist, carry NO skip, and still hold a test -- the successor guarantee to
+# "stays collected", and the one that catches a live gate being switched off by
+# somebody fixing a build.
+ACTIVATED_GUARDS = (
+    ("test_anti_deployment.py", "M12.A U3"),
+    ("test_no_order_bypasses_risk.py", "P8.1c"),
+)
 
 
 @dataclass(frozen=True)
@@ -389,34 +398,67 @@ def test_every_import_contract_has_a_mutation_case() -> None:
     )
 
 
-@pytest.mark.parametrize(("filename", "milestone"), DEFERRED_GUARDS)
-def test_deferred_guard_is_present_and_collected(filename: str, milestone: str) -> None:
-    """The two pre-authored guards still exist and are still collected.
+def test_no_guard_is_deferred_any_longer() -> None:
+    """The table is empty, and its emptiness is a recorded fact.
 
-    They are skipped, not deleted: a gate that exists before the code it guards
-    cannot be forgotten when that code arrives. ``pytest.mark.skip`` keeps them
-    in the collected set; deletion, or a conditional that silently drops them
-    from collection, does not.
+    A parametrised test over an empty table collects zero cases and disappears
+    from the run without failing -- the vacuous shape this repository keeps
+    finding. So the emptiness is asserted directly, and the guards that used to
+    be in it are asserted present and live below.
+    """
+    assert DEFERRED_GUARDS == (), (
+        f"a guard has been deferred again: {DEFERRED_GUARDS}. Both red-line "
+        f"guards were activated on measured evidence; re-deferring one is a "
+        f"GOVERNANCE.md 10 tripwire, not a build fix."
+    )
+    assert ACTIVATED_GUARDS, (
+        "ACTIVATED_GUARDS is empty as well, so this module now records nothing "
+        "about either red-line guard. The deferred table did not simply become "
+        "empty -- its entries moved."
+    )
+
+
+@pytest.mark.parametrize(("filename", "milestone"), ACTIVATED_GUARDS)
+def test_activated_guard_is_present_and_carries_no_skip(
+    filename: str, milestone: str
+) -> None:
+    """A former deferred guard still exists, still holds a test, and still runs.
+
+    ``pytest.mark.skip`` kept them collected while they waited. Now that they do
+    not wait, the marker's ABSENCE is the guarantee: a gate can be activated and
+    then quietly re-skipped by somebody unblocking a build, and that would be
+    indistinguishable from a green run.
 
     Args:
         filename: Guard module under ``tests/architecture/``.
-        milestone: The ROADMAP milestone that activates it.
+        milestone: The milestone it was activated at.
     """
     path = REPO_ROOT / "tests" / "architecture" / filename
     assert path.exists(), (
-        f"{filename} has been deleted. It activates in {milestone}; its "
-        f"existence before the code it guards is the point (CLAUDE.md, 'The "
-        f"enforcement gates'). Deleting it for 'doing nothing yet' is a "
-        f"forbidden shortcut and a GOVERNANCE.md 10 tripwire."
+        f"{filename} has been deleted. It was activated at {milestone} after "
+        f"being observed failing on a violating fixture; deleting it is a "
+        f"GOVERNANCE.md 10 tripwire and a forbidden shortcut."
     )
 
-    source = path.read_text(encoding="utf-8")
-    assert "pytest.mark.skip" in source, (
-        f"{filename} no longer carries an explicit skip marker. It must remain "
-        f"COLLECTED and visibly deferred, not silently absent from the run."
-    )
-    assert re.search(r"^def test_", source, flags=re.MULTILINE), (
-        f"{filename} contains no test function; the guard is now an empty shell."
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tests = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+    ]
+    assert tests, f"{filename} contains no test function; the guard is a shell."
+
+    skipped = [
+        node.name
+        for node in tests
+        for decorator in node.decorator_list
+        for named in ast.walk(decorator)
+        if isinstance(named, ast.Attribute) and named.attr == "skip"
+    ]
+    assert not skipped, (
+        f"{filename} carries a skip marker again on {skipped}. It was activated "
+        f"at {milestone}; re-skipping it switches off a GOVERNANCE.md 9 red-line "
+        f"gate while leaving the build green."
     )
 
 

@@ -1,24 +1,91 @@
-# The dormant guards
+# The dormant guards — **neither is dormant any longer**
 
-Two gates enforce `governance.md` §9's non-delegable red lines. Both have been
+Two gates enforce `governance.md` §9's non-delegable red lines. Both were
 **collected and skipped since Phase 0**, and until M-GATE.2 **neither had ever
 been observed to fail** — which by §8.1's own definition made them assertions
 rather than gates.
 
-| Guard | Asserts | Activates |
+| Guard | Asserts | Activated |
 |---|---|---|
-| **anti-deployment** | No `evaluation` / `learning` / `research_memory` code writes an MLflow registry alias | P12.6 |
-| ~~**no-order-bypasses-Risk**~~ | Every order path traverses the Risk Engine | **ACTIVATED at P8.1c** — see [backtest execution](backtesting.md#the-gate-activation) |
+| ~~**anti-deployment**~~ | No `evaluation` / `learning` / `research_memory` code writes an MLflow registry alias | **M12.A U3** — see [the activation](#the-anti-deployment-activation-m12a-u3) |
+| ~~**no-order-bypasses-Risk**~~ | Every order path traverses the Risk Engine | **P8.1c** — see [backtest execution](backtesting.md#the-gate-activation) |
 
-**One of the two is no longer dormant.** The no-order-bypasses-Risk guard was
-**activated at P8.1c**, when `qrp/backtesting/execution.py` gave it real code to
-inspect; the evidence is in [backtest execution](backtesting.md#the-gate-activation)
-and the correction history below. The anti-deployment guard stays skipped until
-P12.6.
+Both are now live. Deleting either is a §10 tripwire — and so is re-skipping
+one, which `test_gate_integrity.py::test_activated_guard_is_present_and_carries_no_skip`
+and `test_dormant_guard_probes.py` both assert against, reading the decorator
+list from the **AST** rather than the source text.
 
-Their existence *before* the code they guard is the point (`governance.md` §9.3),
-and deleting either is a §10 tripwire — but so is re-skipping the activated one,
-which `test_dormant_guard_probes.py` now asserts against.
+This page keeps its name because what it records is the discipline, not the
+state: a gate authored before the code it guards, held skipped-but-collected,
+and activated only after being *observed failing*.
+
+## The anti-deployment activation (M12.A U3)
+
+The sequence, in this order and no other.
+
+**1 — the scope, and what the guard actually examines.**
+
+```
+RESEARCH_SIDE_PACKAGES = ('evaluation', 'learning', 'research_memory')
+ALIAS_WRITING_CALLS    = ['delete_registered_model_alias',
+                          'set_registered_model_alias',
+                          'transition_model_version_stage']
+
+candidate_count()  BEFORE M12.A (main @ ce76df7):  0
+candidate_count()  AFTER  M12.A U1+U2:            63
+```
+
+M-GATE.2 measured the *before* figure: twelve docstring-only `__init__.py` files
+and **zero `ast.Call` nodes**. `require_non_vacuous()` refuses a zero-candidate
+scope by design, so the guard could not honestly have activated at any point in
+those eight milestones.
+
+**2 — still vacuous?** No. M12.A U2's `qrp/evaluation/retirement.py` is the first
+real code in the learning plane.
+
+**3 — observed failing, then passing.** Both through the guard's own
+`_scan_package(package, root)`, which has been parameterised on `root` since
+M-GATE.2 for exactly this: *a probe against a reimplementation would prove
+something about the reimplementation.*
+
+Against a fixture whose learning-plane module promotes a model:
+
+```
+AssertionError: research-side packages must never write an MLflow registry
+alias, but found: {'qrp/learning/deploy.py': ['set_registered_model_alias']}.
+Promotion is legal only via the ARCHITECTURE.md 18.2 path: immutable
+validation_history row -> Governance Gate with an independent reviewer and
+four-eyes -> @challenger -> shadow -> canary -> @champion, with armed rollback.
+See skill.md Core Axiom 6.
+```
+
+Against the real tree:
+
+```
+require_non_vacuous(real tree) -> PASSED (63 call expressions)
+_scan_package over qrp/ -> {}  (empty: True)
+```
+
+**4 — only then was the skip removed.**
+
+| | before | after |
+|---|---|---|
+| suite skips | 8 | **7** |
+| departed skip | `test_anti_deployment.py:154` — *"Activated in ROADMAP P12.6 — target code does not yet exist"* | — |
+| deferred guards | **1** | **0** |
+
+!!! danger "`governance.md` §9.3 still says P12.6, and it is a boundary file"
+    §9.3 names both activation points and both are now wrong: *"activates in
+    P12.6"* for this guard and *"activates in P7.1"* for its sibling, which in
+    fact activated at P8.1c.
+
+    `governance.md` is a **boundary file**, so correcting it needs a ratified
+    Tier 3+ ADR — and a Tier 2 correction cannot record itself there. **This is
+    the second instance of the gap [ADR-0025](adr/0025-boundary-files-scope-vs-tier.md)
+    was opened for**, the first being P7.1b's correction of the sibling guard.
+    Reported, not edited.
+
+    `CLAUDE.md` is not a boundary file and has been corrected.
 
 ## The activation point was corrected at P7.1b
 

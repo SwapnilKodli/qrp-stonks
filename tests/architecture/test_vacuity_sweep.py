@@ -141,8 +141,9 @@ GATES: Final[tuple[Gate, ...]] = (
         refuses=True,
         evidence="require_non_vacuous() in tests/architecture/"
         "test_anti_deployment.py, probed by test_dormant_guard_probes.py::"
-        "test_the_anti_deployment_vacuity_refusal_fires. CURRENTLY ZERO on the "
-        "real tree, which is legitimate and asserted.",
+        "test_the_anti_deployment_vacuity_refusal_fires. NO LONGER ZERO: M12.A "
+        "U2 put real code in qrp/evaluation and the count went 0 -> 63, which "
+        "is what allowed the guard to activate at M12.A U3.",
     ),
     Gate(
         "no-order-bypasses-Risk guard",

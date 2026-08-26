@@ -10,13 +10,26 @@ Governing rules:
     - CONTRIBUTING.md 12 and 17: the anti-deployment test is one of the five
       mandatory, non-negotiable CI gates.
 
-Activating milestone:
-    ROADMAP.md P12.6 T7 ("activate the anti-deployment CI test"). The gate is
-    authored here in ROADMAP.md P0 M0.1 and skipped only because qrp/evaluation,
-    qrp/learning and qrp/research_memory contain no code yet. It must remain
-    COLLECTED — visible in ``pytest --collect-only`` — so the gate exists before
-    the code it guards, exactly as ROADMAP.md 3 requires. Deleting it because it
-    "does nothing yet" is a forbidden shortcut.
+Activation:
+    **ACTIVATED at M12.A U3**, corrected from ROADMAP.md P12.6 T7 on measured
+    evidence. The gate was authored in ROADMAP.md P0 M0.1 and skipped because
+    qrp/evaluation, qrp/learning and qrp/research_memory held nothing but
+    docstrings — twelve files and, as M-GATE.2 measured, **zero call
+    expressions**. :func:`require_non_vacuous` refuses a zero-candidate scope by
+    design, so the gate could not honestly have activated earlier.
+
+    M12.A U2 put the first real code in the learning plane.
+    :func:`candidate_count` went **0 to 63**, and the gate was then observed
+    FAILING on a fixture whose learning-plane module calls
+    ``set_registered_model_alias``, and PASSING on the real tree — both through
+    this module's own :func:`_scan_package`, which is parameterised on ``root``
+    for exactly that purpose. Only then was the skip removed.
+
+    P12.6 T7 remains the milestone that closes the loop this guard protects;
+    what changed is that the guard itself no longer waits for it. The correction
+    is Tier 2 under GOVERNANCE.md 4.2.1 ruling G1 — a strictly strengthening
+    change, demonstrated. **GOVERNANCE.md 9.3 still says P12.6 and is a boundary
+    file: reported, not edited.**
 
 Note that the import-graph half of this guarantee is already ACTIVE: ``.importlinter``
 contract 9 forbids qrp.evaluation, qrp.learning and qrp.research_memory from
@@ -29,8 +42,6 @@ from __future__ import annotations
 
 import ast
 from pathlib import Path
-
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -45,11 +56,6 @@ ALIAS_WRITING_CALLS = frozenset(
         "delete_registered_model_alias",
         "transition_model_version_stage",
     }
-)
-
-ACTIVATION_REASON = (
-    "Activated in ROADMAP P12.6 — target code does not yet exist "
-    "(qrp/evaluation, qrp/learning and qrp/research_memory are empty namespaces)"
 )
 
 
@@ -151,7 +157,6 @@ def require_non_vacuous(root: Path = REPO_ROOT) -> None:
     )
 
 
-@pytest.mark.skip(reason=ACTIVATION_REASON)
 def test_no_research_side_package_writes_a_registry_alias() -> None:
     """The learning plane observes production; it never promotes a model."""
     require_non_vacuous()
