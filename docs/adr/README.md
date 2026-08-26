@@ -85,13 +85,31 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0030](0030-zero-expenditure-until-profitability.md) | Zero monetary expenditure until profitable trading | **4** | **Accepted** — 2026-08-12 | Standing constraint binding every `TECH_STACK.md` §10.1 selection. Fired ADR-0003's reserved trigger |
 | [0031](0031-kill-switch-missing-escalation-edge.md) | `architecture.md` §9.3 draws no `NORMAL → HALT_NEW` edge | **3** | **Proposed** — awaiting Founder | A hard breach from a clean book halts on the second observation, not the first. Reported at P7.1b, not added |
 | [0032](0032-validation-history-trial-count-persistence.md) | `validation_history` — the immutable table a trial count must survive in | **3** | **Proposed** — awaiting Founder | The table does not exist; `migrations/` holds one file. P8.3a built the counter in memory to the interface a store would serve. **Recommends nothing**; four options, columns specified |
+| [0033](0033-prediction-history-schema.md) | `prediction_history` — the emit-time record every later evaluation reads back | 3 | **Proposed** — awaiting Founder | M12.B U1 built calibration to the interface a store would serve; the record that a prediction was ever made does not survive its process. **ClickHouse, and there is no ClickHouse migration mechanism.** **Recommends nothing**; four options |
+| [0034](0034-prediction-outcomes-schema.md) | `prediction_outcomes` — the delayed-label partner, where a revision is a new row | 3 | **Proposed** — awaiting Founder | `skill.md` §19.1's delayed-label problem is structural; an in-memory resolution cannot be delayed. §21.1's `revised_flag` has nowhere to live. **Recommends nothing**; four options |
+| [0035](0035-feature-importance-history-schema.md) | `feature_importance_history` — attribution vectors, and the caveat that must travel with them | 3 | **Proposed** — awaiting Founder | §21.1 requires the SHAP correlated-feature caveat *per vector*; §6.4's six columns do not carry one. **Tier 4 if the Founder reads the missing column as part of this decision** — escalation stated, not applied. **Recommends nothing**; four options |
+| [0036](0036-model-drift-history-schema.md) | `model_drift_history` — detector output that must stay early-warning, in a column | 3 | **Proposed** — awaiting Founder | M-RUNTIME.1 U2 built PSI; nothing accumulates it. `is_early_warning` is what keeps §21.2's rule attached to the row. §11.4's nine research SLOs have nothing to read. **Recommends nothing**; four options |
+| [0037](0037-research-memory-schema.md) | `research_memory` — the anti-forgetting store, where a negative result is the point | 3 | **Proposed** — awaiting Founder | M12.A U2 computes retirement reasons and drops them. **The only record in the batch whose deferral has a running cost**: every falsified hypothesis not recorded can be paid for twice. **Recommends nothing**; four options |
+| [0038](0038-research-queue-schema.md) | `research_queue` — the pre-committed trial budget, and the queue nothing may bypass | 3 | **Proposed** — awaiting Founder | M12.B U2's decay detector stops one step short of §21.2's automatic launch because this table does not exist. §6.4's `state` enum spans research **and promotion** states in one column. **Tier 4 on option (b)** — escalation stated. **Recommends nothing**; four options |
+| [0039](0039-event-impact-database-schema.md) | `event_impact_database` — curated event impacts, read as-of and never as latest | 3 | **Proposed** — awaiting Founder | §21.1 names it an input and requires an event overlay on every outcome. Read by the feature path as well as the research path, which is what makes its `asof` semantics load-bearing. **Tier 4 on option (a)** — escalation stated. **Recommends nothing**; four options |
+| [0040](0040-knowledge-graph-nodes-schema.md) | `knowledge_graph_nodes` — the entities the as-of projection resolves against | 3 | **Proposed** — awaiting Founder | The smaller half of a pair with 0041, filed separately because 0041's tier is different and bundling would raise this one to meet it. **Recommends nothing**; four options |
+| [0041](0041-knowledge-graph-edge-log-schema.md) | `edgelog.kg_edge_events` — the bitemporal source of truth, and where look-ahead enters the graph | **4** | **Proposed** — awaiting Founder | §20 states the failure in its own words: *"otherwise look-ahead enters through the graph."* A wrong `available_ts` is silent in every backtest reading the projection. §4.3's *unsure* escalates it. **Recommends nothing**; five options, one of them routing the write through `qrp/knowability` |
 
-**Five records await the Founder.** **0003** (ArcticDB licensing), **0026**
-(held pending a green CI run), **0027** (delegable under ruling G1, awaiting a
-demonstration rather than a signature), **0031** (the kill switch's missing
-escalation edge) and **0032** (`validation_history`). **0032 is the first that
-leaves a `roadmap.md` acceptance criterion unmet** while it waits: M8.3 T7 asks
-for the trial count to be recorded, and until the table exists it is not.
+**Fourteen records await the Founder**, and **ten of them are one decision with
+ten parts.** **0003** (ArcticDB licensing), **0026** (held pending a green CI
+run), **0027** (delegable under ruling G1, awaiting a demonstration rather than a
+signature) and **0031** (the kill switch's missing escalation edge) stand alone.
+
+**0032 and 0033–0041 are the stored-data schema batch** — the complete set
+`architecture.md` §6.4 specifies, filed together at M12.B U3 so the remaining
+persistence decision is one sitting rather than ten. They are separate records
+because they are separable decisions; bundling would force an all-or-nothing
+vote. The [Tier 3–4 shortlist](TIER-3-4-SHORTLIST.md) opens with an index naming
+which milestone each one releases.
+
+**0032 remains the only one leaving a `roadmap.md` acceptance criterion unmet**
+while it waits: M8.3 T7 asks for the trial count to be recorded, and until the
+table exists it is not. The other nine block milestones that have not started.
 
 **0028 closed itself on 2026-08-13** — option (a) implemented and demonstrated
 under G1, which is what a delegable record looks like when the work lands
@@ -135,7 +153,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `TECH_STACK.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
 reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0033**.
+the repository layout, which is 0004. The next free number is **0042**.
 
 ## Open / proposed, not yet authored
 

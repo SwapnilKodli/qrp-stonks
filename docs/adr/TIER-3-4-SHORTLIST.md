@@ -6,10 +6,86 @@ still needs a human signature.
 
 **The M-GOV.1 sitting of 2026-08-12 cleared the backlog from ten to four** — see
 [ADR-0029](0029-ratification-sitting-m-gov-1.md) — **and ADR-0028 closed itself
-on 2026-08-13, taking it to three.** None of the three blocks a scheduled
-milestone.
+on 2026-08-13, taking it to three.**
 
-## Five records await a signature
+**M12.B U3 filed nine more on 2026-08-26**, taking the list to fourteen. Ten of
+those fourteen are one decision with ten parts — the stored-data schema batch
+below — and the four that are not are listed after it.
+
+## The persistence batch — one decision, ten parts
+
+**Filed together at M12.B U3 on 2026-08-26.** Ten records, one per stored-data
+schema `architecture.md` §6.4 specifies. Nine are new; [0032](0032-validation-history-trial-count-persistence.md)
+has been open since P8.3a.
+
+They are **separate records because they are separable decisions**. Bundling them
+into one ADR would force an all-or-nothing vote on ten independent tables, and
+four of them block milestones that have not started.
+
+**None of them recommends anything.** `governance.md` §5.1 makes any stored-data
+schema Tier 3 and §4.2 makes it so regardless of line count, because durable data
+is the one-way door.
+
+| Record | Table | Store | Tier | Releases | Cost of waiting |
+|---|---|---|---|---|---|
+| [0032](0032-validation-history-trial-count-persistence.md) | `validation_history` | PostgreSQL | 3 | **M8.3 T7** (already due) | **An acceptance criterion is unmet now** |
+| [0033](0033-prediction-history-schema.md) | `prediction_history` | ClickHouse | 3 | P12.1 | Calibration cannot answer *"drifted since when"* |
+| [0034](0034-prediction-outcomes-schema.md) | `prediction_outcomes` | ClickHouse | 3 | P12.2 | A revised label has nowhere to go |
+| [0035](0035-feature-importance-history-schema.md) | `feature_importance_history` | ClickHouse | 3 → **4** if the caveat column is in scope | P12.2 T2 | `skill.md` §21's *"which features failed"* has no answer |
+| [0036](0036-model-drift-history-schema.md) | `model_drift_history` | ClickHouse | 3 | P12.5, **§11.4's nine SLOs** | Detector false-alarm rate is unmeasurable |
+| [0037](0037-research-memory-schema.md) | `research_memory` | PostgreSQL + pgvector | 3 | P12.3, P12.6 | **Running cost** — every retirement reason computed is lost |
+| [0038](0038-research-queue-schema.md) | `research_queue` | PostgreSQL | 3 → **4** on option (b) | P12.3 T4, **P12.6 T1** | M12.B U2's decay detector stops one step short |
+| [0039](0039-event-impact-database-schema.md) | `event_impact_database` | PostgreSQL | 3 → **4** on option (a) | P12.2 | Event attribution is unbuildable |
+| [0040](0040-knowledge-graph-nodes-schema.md) | `knowledge_graph_nodes` | PostgreSQL / AGE | 3 | M3.3 T3 | Nothing in progress |
+| [0041](0041-knowledge-graph-edge-log-schema.md) | `edgelog.kg_edge_events` | PostgreSQL | **4** | M3.3 T1 | Nothing in progress |
+
+### Three things worth reading before the sitting
+
+**One record is Tier 4 outright.** [0041](0041-knowledge-graph-edge-log-schema.md)
+carries a leakage guard, and §20 names the failure in its own words: *"Backtests
+query the AGE projection materialized `asof available_ts <= decision_ts`;
+**otherwise look-ahead enters through the graph**."* A wrong `available_ts` on
+that table is silent in every backtest that reads the projection, and no later
+check can distinguish a wrong row from a right one. §4.3's *unsure* on the
+Scientific-guarantee lens escalates it mechanically.
+
+Three more carry a **stated escalation rather than an applied one** — 0035, 0038
+and 0039. In each the *unsure* is about an option rather than about the table
+§6.4 specifies, so the record is filed at Tier 3 and says precisely which reading
+makes it Tier 4. That reading is the Founder's.
+
+**Four of the ten are ClickHouse, and there is no ClickHouse migration
+mechanism.** `scripts/migrate.py` applies `migrations/NNNN_*.sql` to PostgreSQL
+and nothing else. Adopting 0033, 0034, 0035 or 0036 means building one first —
+measured into each of those four reversal costs, and the reason their `files=`
+counts exceed the PostgreSQL records'.
+
+**One deferral has a running cost.** [0037](0037-research-memory-schema.md)'s
+`research_memory` is the anti-forgetting store. M12.A U2 computes retirement
+reasons today and drops them; every falsified hypothesis not recorded is one that
+can be paid for twice. The other nine cost a blocked milestone, which is a
+one-off.
+
+### A gap found while deriving the set, reported and not resolved
+
+`architecture.md` §21.2 and §18.1 both name a **Learning Queue** and a
+**Retraining Queue** as distinct artifacts — *"the Learning Queue holds
+drift/decay signals awaiting triage; the Retraining Queue holds approved research
+jobs"* — and §11.4 gives the Learning Queue **two SLOs**, depth and oldest-item
+age, with Warn and Page levels.
+
+**§6.4 defines no table for either.** It specifies `research_queue` and nothing
+else queue-shaped. Either `research_queue` is meant to serve all three roles
+through its `state` column, or two schemas are missing from §6.4.
+
+`architecture.md` is a **boundary file**, so this is reported rather than
+resolved and **no record is authored for it**. It is noted here because a
+Founder reading [0038](0038-research-queue-schema.md) will otherwise have to
+work out on their own whether that one table is meant to be three.
+
+---
+
+## The four standalone records
 
 | Record | Tier | Blocks | In one line |
 |---|---|---|---|
@@ -19,10 +95,11 @@ milestone.
 | [0031](0031-kill-switch-missing-escalation-edge.md) | 3 | nothing scheduled | **Was missing from this list.** Filed at P7.1b and entered in the register, but never added here — found at P8.3a while adding 0032, and corrected rather than reported, since this document is not a boundary file. A hard limit or drawdown breach arriving in `NORMAL` halts on the **second** observation. **Recommends nothing**; three options. |
 | [0032](0032-validation-history-trial-count-persistence.md) | 3 | **`roadmap.md` M8.3 T7** | The immutable `validation_history` table does not exist and `migrations/` holds one file. P8.3a built the trial counter in memory, to the interface a persisted store would serve, and states in the docs that a trial count does not survive its process. **This is the first record on this list that leaves a scheduled acceptance criterion unmet.** **Recommends nothing**; four options, columns specified. |
 
-**One record now blocks part of a scheduled milestone.** ADR-0032 leaves
+**One record blocks part of a scheduled milestone.** ADR-0032 leaves
 `roadmap.md` M8.3's acceptance criterion partially unmet: the three gates exist
 and carry the trial count, but T7's requirement that the count be *recorded* has
-nowhere to record it. The other four block nothing scheduled.
+nowhere to record it. Of the rest, the persistence batch blocks P12 and M3.3 —
+neither started — and the four standalone records block nothing scheduled.
 
 ### Closed 2026-08-13 by demonstration — ADR-0028
 

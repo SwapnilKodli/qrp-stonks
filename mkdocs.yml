@@ -80,6 +80,15 @@ nav:
       - ADR-0030 Zero expenditure until profitability: adr/0030-zero-expenditure-until-profitability.md
       - ADR-0031 Kill-switch missing escalation edge: adr/0031-kill-switch-missing-escalation-edge.md
       - ADR-0032 validation_history trial-count persistence: adr/0032-validation-history-trial-count-persistence.md
+      - ADR-0033 prediction_history schema: adr/0033-prediction-history-schema.md
+      - ADR-0034 prediction_outcomes schema: adr/0034-prediction-outcomes-schema.md
+      - ADR-0035 feature_importance_history schema: adr/0035-feature-importance-history-schema.md
+      - ADR-0036 model_drift_history schema: adr/0036-model-drift-history-schema.md
+      - ADR-0037 research_memory schema: adr/0037-research-memory-schema.md
+      - ADR-0038 research_queue schema: adr/0038-research-queue-schema.md
+      - ADR-0039 event_impact_database schema: adr/0039-event-impact-database-schema.md
+      - ADR-0040 knowledge_graph_nodes schema: adr/0040-knowledge-graph-nodes-schema.md
+      - ADR-0041 knowledge-graph edge-log schema: adr/0041-knowledge-graph-edge-log-schema.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
