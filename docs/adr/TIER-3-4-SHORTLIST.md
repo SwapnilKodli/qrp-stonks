@@ -12,6 +12,12 @@ on 2026-08-13, taking it to three.**
 those fourteen are one decision with ten parts — the stored-data schema batch
 below — and the four that are not are listed after it.
 
+**The P12.C sitting of 2026-08-27 ratified six of the batch** — the PostgreSQL
+half — see [ADR-0042](0042-ratification-sitting-p12-c.md). **Seven records
+remain open: the four ClickHouse schemas (0033–0036) and the three standalone
+records (0003, 0026, 0027, 0031 less those already closed).** The count is given
+exactly in *Ratified 2026-08-27* below.
+
 ## The persistence batch — one decision, ten parts
 
 **Filed together at M12.B U3 on 2026-08-26.** Ten records, one per stored-data
@@ -162,6 +168,34 @@ deliberately **not** added — successive fills change accumulated quantity, whi
 is data, not state — with the reasoning recorded for P9.1. Measured reversal
 cost: 3 files, 148 lines, dominated by the 81→100 test matrix rather than by the
 change itself.
+
+## Ratified 2026-08-27
+
+Recorded by [ADR-0042](0042-ratification-sitting-p12-c.md). Six records, the
+PostgreSQL half of the persistence batch, **ratified as filed** — no option was
+offered on any of them and none was chosen.
+
+| Record | Tier | Outcome | Releases |
+|---|---|---|---|
+| [0032](0032-validation-history-trial-count-persistence.md) | 3 | **Accepted as filed** — the eight-column trial ledger | `roadmap.md` M8.3 T7, open since P8.3a |
+| [0037](0037-research-memory-schema.md) | 3 | **Accepted as filed** — PostgreSQL + pgvector, HNSW on `embedding` | P12.3; ends the running cost |
+| [0038](0038-research-queue-schema.md) | 3 | **Accepted as filed** — option (b)'s state split **not** taken | P12.3 T4, P12.6 T1 |
+| [0039](0039-event-impact-database-schema.md) | 3 | **Accepted as filed** | P12.2 T1 only — P12.2 also needs 0034 and 0035 |
+| [0040](0040-knowledge-graph-nodes-schema.md) | 3 | **Accepted as filed** | M3.3 T3 |
+| [0041](0041-knowledge-graph-edge-log-schema.md) | **4** | **Accepted as filed** — `available_ts` mandatory and distinct from `event_ts` | M3.3 T1 |
+
+**M8.3 T7, M3.3, P12.3 and P12.6 are released. P12.1, P12.2 and P12.5 are not** —
+each needs at least one of the four ClickHouse records still open.
+
+**A collision surfaced during implementation and is NOT resolved by this
+sitting.** ADR-0032 specifies `validation_history` with eight columns at one row
+per *trial*; `architecture.md` §6.4 specifies a table of the same name with
+thirteen columns at one row per *validation*. There is no column overlap and the
+grains differ. ADR-0032 cites §18 but never §6.4, so the two were never
+reconciled in the record that was accepted. Filed as
+[ADR-0043](0043-validation-history-name-collision.md); **P12.6's loop is blocked
+on it**, because the table a trial count must survive in cannot be written until
+the name resolves.
 
 ## Ratified 2026-08-04
 

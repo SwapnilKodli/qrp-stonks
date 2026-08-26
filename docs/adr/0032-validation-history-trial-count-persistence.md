@@ -1,6 +1,6 @@
 # ADR-0032: `validation_history` — the immutable table a trial count must survive in
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Accepted — ratified 2026-08-27 by Founder (S. Kodli)
 - **Tier:** 3
 - **Reversal-Cost:** files=4, lines=180 — MEASURED against the working tree at
   P8.3a. Adopting requires `migrations/0002_validation_history.sql` (the table,
