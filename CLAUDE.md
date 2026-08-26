@@ -53,6 +53,10 @@ uv run pytest tests/architecture/test_evaluation_proposes_never_disposes.py -q
 uv run pytest tests/architecture/test_no_llm_in_the_learning_plane.py -q
 uv run pytest tests/evaluation/test_retirement.py -q
 uv run pytest tests/ml/test_labelling.py -q
+uv run pytest tests/evaluation/test_prediction_records.py -q
+uv run pytest tests/learning/test_decay.py -q
+uv run pytest tests/evaluation/test_calibration.py -q
+uv run pytest tests/evaluation/test_attribution.py -q
 uv run python scripts/check_golden_master.py
 uv run python scripts/generate_sbom.py --check
 uv run mkdocs build --strict

@@ -265,6 +265,37 @@ jobs:
       # simply scores well. M-GATE.10.
       - name: Assert a label is knowable only at its touch
         run: uv run pytest tests/ml/test_labelling.py -q
+      # skill.md 19.1's delayed-label problem is structural in finance: an
+      # outcome surfaces days to weeks after the prediction. A resolution
+      # written back against the prediction's own timestamp reads perfectly and
+      # is look-ahead, and every calibration figure computed from it inherits
+      # the error silently. M-GATE.11.
+      - name: Assert the learning plane reads only outcomes that had surfaced
+        run: uv run pytest tests/evaluation/test_prediction_records.py -q
+      # skill.md 14: the moment a human wants to move a threshold is the moment
+      # it is about to trigger. The threshold is frozen and tighten-only, and
+      # below its committed sample floor the verdict is UNDECIDED with NO
+      # comparison made -- a detector reporting "within criteria" over four
+      # events would be trusted for a claim it never made (skill.md 19.5).
+      # M-GATE.11.
+      - name: Assert a decay threshold cannot be loosened, and undecided is not healthy
+        run: uv run pytest tests/learning/test_decay.py -q
+      # skill.md 19.4 makes calibration a first-class gate metric because Kelly
+      # consumes probabilities: an overconfident model over-bets. The binning is
+      # configured with no default because it moves every figure, and the Murphy
+      # decomposition is what separates a well-calibrated useless forecaster
+      # from a poorly-calibrated informative one -- two cases with the identical
+      # Brier score and opposite responses. M-GATE.11.
+      - name: Assert calibration is binned by decision, and the decomposition separates
+        run: uv run pytest tests/evaluation/test_calibration.py -q
+      # M12.A U1's labelling exists because "up or down after N bars" is the
+      # wrong question. Scoring a vertical close as an error grades a forecaster
+      # on noise. The check also holds the cross-plane seam together: contract 9
+      # puts TripleBarrierLabel out of reach, so the agreement between
+      # `label == 0` and BarrierTouched.VERTICAL is asserted from outside both.
+      # M-GATE.11.
+      - name: Assert a vertical close is not a wrong prediction
+        run: uv run pytest tests/evaluation/test_attribution.py -q
       # ARCHITECTURE.md 12.2: a locked reference backtest must reproduce
       # bit-for-bit and any drift fails CI. Verified in fresh subprocesses under
       # three PYTHONHASHSEED values, because an in-process repeat runs under

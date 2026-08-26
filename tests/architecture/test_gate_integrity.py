@@ -254,6 +254,44 @@ STANDING_GATES = (
         "a label is knowable only at its touch",
         "tests/ml/test_labelling.py",
     ),
+    # skill.md 19.1's delayed-label problem: an outcome surfaces days to weeks
+    # after the prediction it resolves. A resolution written back against the
+    # prediction's own timestamp reads perfectly and is look-ahead, and every
+    # figure computed from it inherits the error silently. M-GATE.11.
+    StandingGate(
+        "4ad",
+        "the learning plane reads only outcomes that had surfaced",
+        "tests/evaluation/test_prediction_records.py",
+    ),
+    # skill.md 14's affordance rule applied to ARCHITECTURE.md 21.2's
+    # pre-committed threshold, plus 19.5's sample floor: below it the verdict is
+    # UNDECIDED and no comparison is made, because a detector reporting "within
+    # criteria" over four events is trusted for a claim it never made.
+    # M-GATE.11.
+    StandingGate(
+        "4ae",
+        "a decay threshold cannot be loosened, and undecided is not healthy",
+        "tests/learning/test_decay.py",
+    ),
+    # skill.md 19.4: Kelly consumes probabilities, so an overconfident model
+    # over-bets -- 9's whole case for fractional Kelly. The binning is configured
+    # with no default because it moves every figure, and the Murphy
+    # decomposition separates two forecasters a single Brier score cannot.
+    # M-GATE.11.
+    StandingGate(
+        "4af",
+        "calibration is binned by decision, and the decomposition separates",
+        "tests/evaluation/test_calibration.py",
+    ),
+    # Scoring an absent event as an error grades a forecaster on noise. The
+    # check also holds the cross-plane seam: contract 9 puts TripleBarrierLabel
+    # out of reach of qrp.evaluation, so the agreement between `label == 0` and
+    # BarrierTouched.VERTICAL is asserted from outside both planes. M-GATE.11.
+    StandingGate(
+        "4ag",
+        "a vertical close is not a wrong prediction",
+        "tests/evaluation/test_attribution.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),
