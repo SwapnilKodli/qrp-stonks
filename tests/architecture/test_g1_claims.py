@@ -21,6 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Final
 
+import check_tier_gating
 import pytest
 from _g1_claims import (
     Claim,
@@ -273,3 +274,85 @@ def test_an_exactly_declared_diff_is_accepted() -> None:
     claim = invariant("old text", "new text")
 
     require_diff_is_declared(claim, ["old text"], ["new text"])
+
+
+# --- the gate's own phase 3, against the real repository ----------------------
+
+
+def test_boundary_diff_reads_the_real_correction() -> None:
+    """The diff reader, exercised on the change that actually happened.
+
+    ``check_tier_gating`` compares a claim against the diff, so a diff reader
+    that returned nothing would make diff exactness vacuous -- every claim would
+    pass, having been checked against an empty change.
+    """
+    removed, added = check_tier_gating.boundary_diff("main", "governance.md")
+
+    assert len(removed) == len(added) == 4, (
+        f"expected the 9.3 correction's four-for-four diff, got "
+        f"{len(removed)} removed and {len(added)} added. If governance.md has "
+        f"moved on, repoint this test rather than deleting it."
+    )
+    assert any("activates in P12.6" in line for line in removed)
+    assert any("activated at M12.A U3" in line for line in added)
+
+
+def test_boundary_diff_of_an_untouched_file_is_empty() -> None:
+    """The negative control for the diff reader.
+
+    One that reported changes everywhere would make every claim fail rather than
+    every claim pass -- the opposite failure, equally invisible.
+    """
+    removed, added = check_tier_gating.boundary_diff("main", "skill.md")
+
+    assert (removed, added) == ([], [])
+
+
+def test_the_real_claim_is_discovered_among_changed_paths() -> None:
+    """Only files under docs/g1/ matching the filename rule are claims."""
+    found = check_tier_gating.g1_claims([REAL_CLAIM, "governance.md", "README.md"])
+
+    assert [claim.path for claim in found] == [REAL_CLAIM]
+
+
+def test_a_path_that_looks_like_a_claim_but_is_absent_is_skipped() -> None:
+    """A deleted claim cannot authorise anything, and must not crash the gate.
+
+    A check that raised while REPORTING would replace the finding with a
+    traceback -- the failure-path class ``CLAUDE.md`` records at four
+    occurrences.
+    """
+    assert check_tier_gating.g1_claims(["docs/g1/9999-not-here.md"]) == []
+
+
+def test_the_real_claim_authorises_the_real_boundary_change() -> None:
+    """End to end, against the repository as it stands."""
+    authorised = check_tier_gating.claims_authorise(
+        "main", ["governance.md"], [REAL_CLAIM, "governance.md"]
+    )
+
+    assert authorised == [REAL_CLAIM]
+
+
+def test_no_claim_at_all_falls_through_rather_than_authorising() -> None:
+    """Absence of a claim is not a refusal here; it is the ADR path's job.
+
+    Returning an empty list lets ``main`` fall through to its existing message,
+    which names the ADR requirement. Raising would replace that guidance with a
+    G1 message for a change that never mentioned G1.
+    """
+    assert check_tier_gating.claims_authorise("main", ["governance.md"], []) == []
+
+
+def test_a_claim_does_not_extend_to_a_second_boundary_file() -> None:
+    """One claim, one file.
+
+    Otherwise a correction to one constitution would carry an unrelated edit to
+    another, on the strength of a measurement that says nothing about it.
+    """
+    with pytest.raises(ClaimError, match="carry none"):
+        check_tier_gating.claims_authorise(
+            "main",
+            ["governance.md", "skill.md"],
+            [REAL_CLAIM, "governance.md", "skill.md"],
+        )
