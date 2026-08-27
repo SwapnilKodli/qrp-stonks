@@ -85,6 +85,12 @@ max-complexity = 10
 # rationale as the carve-outs above: a literal executable, arguments constructed
 # here, git resolved from PATH deliberately.
 "tests/architecture/test_citations_resolve_case_sensitively.py" = ["S603", "S607"]
+
+# M-GATE.12 U1. The tier-gate scope tests build a real temporary git repository
+# so the diff, the base resolution and the header parsing are the ones the gate
+# uses in anger. Same rationale as the carve-outs above: a literal executable,
+# arguments constructed here, git resolved from PATH deliberately.
+"tests/architecture/test_tier_gate_scope.py" = ["S603", "S607"]
 # M-INFRA.1's ClickHouse runner. Two rules, both scoped here as configuration
 # rather than an inline `# noqa`, which contributing.md 13 forbids.
 #

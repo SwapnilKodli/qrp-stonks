@@ -276,6 +276,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
         "4d. tier gating",
     ),
+    Stage(
+        "4ap",
+        "a carrying ADR declares the boundary it carries",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_tier_gate_scope.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
     # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
     Stage(
         "4am",
@@ -690,7 +702,20 @@ _RUST_STAGES: Final = frozenset({"6a", "6b", "6c", "7"})
 #: CI jobs with no local equivalent, with the reason. `wheels` is the only one:
 #: it runs inside PyO3/maturin-action on manylinux, which is a container image
 #: this harness deliberately does not pull.
-_CI_JOBS_WITHOUT_A_LOCAL_STAGE: Final[dict[str, str]] = {}
+_CI_JOBS_WITHOUT_A_LOCAL_STAGE: Final[dict[str, str]] = {
+    # M-GATE.12 U3. A seven-repeat variance study, dispatch-only, whose whole
+    # purpose is to measure THE RUNNER. Reproducing it in the cold-clone harness
+    # would measure the developer's machine instead -- which the harness already
+    # does whenever someone runs `--study 7` locally, and which is why
+    # CLAUDE.md lists it under "on demand, not in the default chain".
+    #
+    # Mirroring it here would also add several minutes to every cold run for a
+    # number that changes only when the environment does.
+    "13. performance study (dispatch only)": (
+        "measures the CI runner by design; a local stage would measure the "
+        "developer's machine and answer a different question"
+    ),
+}
 
 
 @dataclass(slots=True)

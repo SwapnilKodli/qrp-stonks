@@ -374,6 +374,17 @@ STANDING_GATES = (
         "every citation resolves case-sensitively",
         "tests/architecture/test_citations_resolve_case_sensitively.py",
     ),
+    # M-GATE.12 U1. Phase 2 of the tier gate accepted any ratified Tier 3+ ADR
+    # present in the diff, so M-CI.2's citation sweep -- which touched 22 of
+    # them -- made a change to five constitutions look "carried". Eighth instance
+    # of green-while-measuring-nothing, in the gate guarding the constitutions.
+    # A carrying record must now DECLARE the path, and that declaration is what
+    # this probes, both directions, against a real temporary repository.
+    StandingGate(
+        "4ap",
+        "a carrying ADR declares the boundary it carries",
+        "tests/architecture/test_tier_gate_scope.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

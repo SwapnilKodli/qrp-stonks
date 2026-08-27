@@ -32,6 +32,7 @@ from check_performance_budgets import (
     coefficient_of_variation,
     derive_ceiling,
     environment_fingerprint,
+    main,
     percentile,
 )
 
@@ -283,3 +284,99 @@ def test_ci_invocation_matches_the_one_budgets_were_measured_under() -> None:
     assert live == BENCHMARK_INVOCATION, (
         f"CI runs {live!r} but the budgets were measured under {BENCHMARK_INVOCATION!r}"
     )
+
+
+# --- M-GATE.12 U3: several environments, each answering for itself -----------
+
+
+def _budget(name: str, ceiling: float, environment: str) -> PerformanceBudget:
+    """Build a budget for a named environment.
+
+    Args:
+        name: The benchmark.
+        ceiling: Its ceiling in microseconds.
+        environment: The fingerprint it was measured on.
+
+    Returns:
+        The budget.
+    """
+    return PerformanceBudget(
+        benchmark=name,
+        ceiling_us=ceiling,
+        rationale="a fixture budget for the multi-environment selection",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=environment,
+    )
+
+
+def test_budgets_for_another_environment_are_not_compared(tmp_path: Path) -> None:
+    """The guarantee, unchanged: a median from another machine is not evidence.
+
+    M-PERF.1 expressed it by refusing when ANY budget carried a foreign
+    fingerprint. That was right while one machine existed and became a permanent
+    red the moment CI ran. The rule is now a SELECTION, and this asserts the
+    selection is empty rather than lenient.
+    """
+    report = _report(tmp_path / "r.json", {"test_bar_construction_baseline": 1.0})
+
+    status = check(
+        report, (_budget("test_bar_construction_baseline", 5.0, "Elsewhere"),)
+    )
+
+    assert status == 2
+
+
+def test_only_this_machine_s_budgets_are_applied(tmp_path: Path) -> None:
+    """Two environments in one file, and the foreign ceiling is not consulted.
+
+    The foreign budget's ceiling is deliberately one the report would BREACH. If
+    selection leaked, this would fail — which is what makes it a measurement of
+    the selection rather than of the happy path.
+    """
+    report = _report(tmp_path / "r.json", {"test_bar_construction_baseline": 4.0})
+
+    status = check(
+        report,
+        (
+            _budget("test_bar_construction_baseline", 1.0, "Elsewhere"),
+            _budget("test_bar_construction_baseline", 9.0, MEASURED_ON),
+        ),
+    )
+
+    assert status == 0
+
+
+def test_a_breach_on_this_machine_is_still_caught_beside_a_foreign_budget(
+    tmp_path: Path,
+) -> None:
+    """The control. Selection must not become a way to pass by adding entries."""
+    report = _report(tmp_path / "r.json", {"test_bar_construction_baseline": 40.0})
+
+    status = check(
+        report,
+        (
+            _budget("test_bar_construction_baseline", 100.0, "Elsewhere"),
+            _budget("test_bar_construction_baseline", 9.0, MEASURED_ON),
+        ),
+    )
+
+    assert status == 1
+
+
+def test_the_environment_flag_prints_the_fingerprint_and_its_parts(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Job 13 prints this before a study so the log carries the fingerprint.
+
+    A derived budget pasted under the wrong environment is the cross-machine
+    comparison this gate exists to refuse, arriving by transcription instead.
+    """
+    monkeypatch.setattr("sys.argv", ["check_performance_budgets.py", "--environment"])
+
+    status = main()
+    printed = capsys.readouterr().out
+
+    assert status == 0
+    assert f"fingerprint: {MEASURED_ON}" in printed
+    assert "python:" in printed
+    assert "system:" in printed

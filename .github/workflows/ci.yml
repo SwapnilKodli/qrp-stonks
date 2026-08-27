@@ -278,6 +278,10 @@ jobs:
       # next one rather than on the first CI run after it.
       - name: Assert every citation resolves case-sensitively
         run: uv run pytest tests/architecture/test_citations_resolve_case_sensitively.py -q
+      # M-GATE.12 U1. Being edited in the same commit is not authorisation. A
+      # carrying record must declare the boundary path in its header.
+      - name: Assert a carrying ADR declares the boundary it carries
+        run: uv run pytest tests/architecture/test_tier_gate_scope.py -q
       # governance.md 4.2.1 clause 3 lets a correction of FACT change a
       # constitution without an ADR. That is only defensible while the route
       # stays narrow, so its four bounds are checked on every run.
@@ -692,6 +696,39 @@ jobs:
         run: docker compose up -d --wait postgres mlflow
       - name: Assert every run carries its trial count and config hash
         run: uv run pytest tests/experiment_tracking -q
+
+  # M-GATE.12 U3. Derive performance budgets ON THE RUNNER.
+  #
+  # Job 9 has been permanently red since the first CI run, and correctly so: the
+  # budgets carried a Windows10-3.13.7 fingerprint and the runner is Linux. The
+  # gate refuses to compare across environments, which is the guarantee, not a
+  # bug.
+  #
+  # DISPATCH ONLY, and deliberately. A variance study runs the benchmark suite
+  # seven times; making that part of every push would trade several minutes of
+  # every run for a number that changes only when the environment does. The
+  # output is read from the log and pinned by hand, so a budget still arrives
+  # through a human decision rather than a job that rewrites the file.
+  #
+  # It is `continue-on-error`-free and blocking like every other job: if the
+  # study cannot run, that is a finding.
+  performance-study:
+    name: 13. performance study (dispatch only)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      - name: Report this runner's fingerprint
+        run: uv run python scripts/check_performance_budgets.py --environment
+      - name: Derive budgets from a seven-repeat variance study
+        run: uv run python scripts/check_performance_budgets.py --study 7
 
   rust:
     name: 6. cargo fmt + clippy + test

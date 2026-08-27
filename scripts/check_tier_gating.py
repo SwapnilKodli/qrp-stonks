@@ -149,6 +149,38 @@ _TIER_FIELD = re.compile(r"\*{0,2}Tier\*{0,2}\s*:\s*\*{0,2}\s*(\d)")
 #: A declared `Status:` field, in either form.
 _STATUS_FIELD = re.compile(r"\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*(\w+)")
 
+# --- the declared boundary scope (M-GATE.12 U1) ------------------------------
+#
+# WHY A NEW FIELD RATHER THAN READING THE RECORD'S PROSE.
+#
+# Phase 2 used to accept ANY ratified Tier 3+ ADR present in the diff. M-CI.2's
+# citation sweep touched 22 of them, and the gate reported a boundary change to
+# five constitutions as "carried by" records that say nothing about it. That is
+# green-while-measuring-nothing -- the project's most-repeated defect -- in the
+# gate that guards the constitutions.
+#
+# Prose cannot be the test. EVERY ADR cites a constitution: ADR-0021 amends
+# architecture.md and names it, but ADR-0030 forbids spending and names
+# tech_stack.md just as often. A rule keyed on "mentions the path" would be
+# satisfied by almost every record in the register, which is the situation it is
+# meant to fix.
+#
+# So the record must DECLARE its scope. `Boundary:` lists the exact paths the
+# ADR authorises a change to, and it cannot be satisfied incidentally because:
+#
+#   - it is read only from the HEADER block, like `Tier:` -- prose is not a
+#     declaration;
+#   - it names exact paths, so an author types the path being changed;
+#   - no mechanical sweep -- a citation fix, a reformat, a rename -- adds a
+#     header field to a record;
+#   - the ADR must also be ratified, so declaring a boundary is a
+#     Founder-visible act rather than an author's.
+#
+# No existing record carries the field. That is deliberate: the strengthening
+# takes effect immediately and no boundary change rides on a record that never
+# claimed to authorise one.
+_BOUNDARY_FIELD = re.compile(r"\*{0,2}Boundary\*{0,2}\s*:\s*\*{0,2}\s*([^\n]+)")
+
 #: ADRs that legitimately declare no tier, with the reason. ADR-0001 predates the
 #: tier model entirely -- it is the P0 architecture baseline, and tiers arrived
 #: with ADR-0018. Assigning it one retroactively would be a governance act, not a
@@ -356,8 +388,52 @@ def boundary_paths(paths: list[str]) -> list[str]:
     ]
 
 
+def parse_boundary(text: str) -> frozenset[str]:
+    """Return the boundary paths an ADR declares it authorises.
+
+    Read from the header block only. A path mentioned in the argument is a
+    citation; a path in the header is a claim of scope.
+
+    Args:
+        text: Full ADR source.
+
+    Returns:
+        The declared paths, stripped of markdown emphasis and backticks. Empty
+        when the record declares none, which is every record written before
+        M-GATE.12 and every record that does not authorise a boundary change.
+    """
+    match = _BOUNDARY_FIELD.search(adr_header(text))
+    if match is None:
+        return frozenset()
+    return frozenset(
+        cleaned
+        for entry in match.group(1).split(",")
+        if (cleaned := entry.strip().strip("`*").strip())
+    )
+
+
+def authorises(declared: frozenset[str], path: str) -> bool:
+    """Return whether a declared scope covers one boundary path.
+
+    A declaration ending in ``/`` is a directory prefix, which is how a record
+    authorises a change spanning a package -- ``BOUNDARY_PREFIXES`` names
+    directories, so a scope that could only name files could not carry them.
+
+    Args:
+        declared: The paths an ADR declares.
+        path: The boundary path under test.
+
+    Returns:
+        Whether the scope covers it.
+    """
+    return any(
+        path == entry or (entry.endswith("/") and path.startswith(entry))
+        for entry in declared
+    )
+
+
 def ratified_tier3_adrs(paths: list[str]) -> list[str]:
-    """Select changed ADRs that are Tier 3+ and already ratified.
+    """Select changed ADRs that are Tier 3+, ratified, and declare a scope.
 
     Args:
         paths: Repository-relative changed paths.
@@ -603,22 +679,66 @@ def claims_authorise(base: str, boundaries: list[str], paths: list[str]) -> list
     by_target: dict[str, Claim] = {}
     for claim in sorted(claims, key=lambda entry: entry.path):
         by_target[claim.target] = claim
-    uncovered = [path for path in boundaries if path not in by_target]
+
+    # A claim's `File:` may name a DIRECTORY PREFIX, and this is the half
+    # M-CI.2 found missing. `BOUNDARY_PREFIXES` makes every edit under
+    # `qrp/core/` a boundary change; a claim that could only name a file could
+    # carry none of them, and the citation sweep touched nineteen such modules.
+    #
+    # Widening the form to a prefix is CONFORMANCE, not a weakening -- the same
+    # argument P12.4 U3 made for the route itself. Ruling G1 already makes a
+    # correction of fact Tier 2 "regardless of file class"; the form implemented
+    # only the file half, so it could not express what the ruling permits. The
+    # bounds are untouched: every changed line is still quoted, and every pair is
+    # still normative-invariant.
+    #
+    # The longest matching prefix wins, so `qrp/core/ports/` beats `qrp/core/`
+    # and a claim can be scoped as narrowly as its author wants.
+    def carrier(path: str) -> Claim | None:
+        exact = by_target.get(path)
+        if exact is not None:
+            return exact
+        prefixes = [
+            target
+            for target in by_target
+            if target.endswith("/") and path.startswith(target)
+        ]
+        if not prefixes:
+            return None
+        return by_target[max(prefixes, key=len)]
+
+    carried = {path: carrier(path) for path in boundaries}
+    uncovered = [path for path, found in carried.items() if found is None]
     if uncovered:
         raise ClaimError(
             f"G1 claim(s) present but {uncovered} carry none. A claim authorises "
-            f"the file it names; it does not extend to a second boundary file "
-            f"edited in the same change."
+            f"the file it names, or the directory it names when the `File:` ends "
+            f"in a slash; it does not extend to an unrelated boundary path edited "
+            f"in the same change."
         )
 
-    for path in boundaries:
-        claim = by_target[path]
+    # Diff exactness is checked ONCE PER CLAIM over the union of the paths it
+    # carries, not once per path. A prefix claim's corrections span many files,
+    # and checking it against one file at a time would report every correction
+    # belonging to a sibling as "declared but the diff does not make it".
+    grouped: dict[str, list[str]] = {}
+    for path, carrying in carried.items():
+        if carrying is not None:
+            grouped.setdefault(carrying.path, []).append(path)
+
+    for claim_path, covered in grouped.items():
+        claim = next(entry for entry in claims if entry.path == claim_path)
         require_reversion_test(claim)
         require_normative_invariance(claim)
-        removed, added = boundary_diff(base, path)
+        removed: list[str] = []
+        added: list[str] = []
+        for path in sorted(covered):
+            file_removed, file_added = boundary_diff(base, path)
+            removed.extend(file_removed)
+            added.extend(file_added)
         require_diff_is_declared(claim, removed, added)
 
-    return sorted(by_target[path].path for path in boundaries)
+    return sorted(grouped)
 
 
 def main() -> int:
@@ -691,13 +811,46 @@ def main() -> int:
         sys.stdout.write(f"check_tier_gating: no boundary path touched vs {base}. OK\n")
         return 0
 
+    # Phase 2: a ratified Tier 3+ ADR that DECLARES the path it carries.
+    #
+    # Presence in the diff is not enough and never was. M-CI.2's citation sweep
+    # touched 22 ratified records and this gate reported a change to five
+    # constitutions as carried by all of them -- green while measuring nothing,
+    # in the gate that guards the constitutions. See `_BOUNDARY_FIELD` for why
+    # the record must declare its scope and why prose cannot be the test.
     ratified = ratified_tier3_adrs(paths)
-    if ratified:
+    carrying = {
+        path: sorted(
+            adr
+            for adr in ratified
+            if authorises(
+                parse_boundary((REPO_ROOT / adr).read_text(encoding="utf-8")), path
+            )
+        )
+        for path in boundaries
+    }
+    if all(carrying.values()):
         sys.stdout.write(
             f"check_tier_gating: boundary change to {boundaries} is carried by "
-            f"{ratified}. OK\n"
+            f"declared-scope ADR(s) "
+            f"{sorted({adr for found in carrying.values() for adr in found})}. OK\n"
         )
         return 0
+    undeclared = sorted(path for path, found in carrying.items() if not found)
+    if ratified:
+        sys.stderr.write(
+            "check_tier_gating: RATIFIED ADR PRESENT BUT IT DECLARES NO SCOPE "
+            "FOR THIS CHANGE.\n\n"
+            f"  boundary paths with no declaring record: {undeclared}\n"
+            f"  ratified Tier 3+ ADRs in the change:     {ratified}\n\n"
+            "An ADR carries a boundary change only when its header declares the "
+            "path:\n\n"
+            "  - **Boundary:** architecture.md, qrp/core/\n\n"
+            "Being edited in the same commit is not authorisation. A mechanical "
+            "sweep\ntouches records that say nothing about the change, and "
+            "before M-GATE.12 this\ngate accepted exactly that.\n"
+        )
+        return 1
 
     # Phase 3: governance.md 4.2.1 clause 3. A correction of a constitution's
     # statement of FACT is Tier 2 and self-accepts, and file class does not

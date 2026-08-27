@@ -415,26 +415,39 @@ def check(report: Path, budgets: tuple[PerformanceBudget, ...]) -> int:
     Returns:
         A process exit status.
     """
+    # SELECTED by fingerprint, not refused when any differs.
+    #
+    # M-PERF.1 wrote this to refuse the moment ANY budget carried another
+    # machine's fingerprint, which was right while one machine existed. The
+    # first CI run made that a permanent red: budgets measured on Windows can
+    # never match a Linux runner, and the gate had no way to hold both.
+    #
+    # The guarantee is unchanged and is the reason this is a selection rather
+    # than a relaxation: a budget is still compared ONLY against a report from
+    # the environment it was measured on. What changed is that the file may hold
+    # several such environments, each answering for itself. An environment with
+    # no budgets still refuses — silence is not a pass.
     current = environment_fingerprint()
-    mismatched = {b.environment for b in budgets} - {current}
-    if mismatched:
-        recorded = sorted(mismatched)[0]
-        differing = _differing_fields(recorded)
+    applicable = tuple(budget for budget in budgets if budget.environment == current)
+    if not applicable:
+        recorded = sorted({budget.environment for budget in budgets})
+        differing = _differing_fields(recorded[0])
         sys.stderr.write(
-            "check_performance_budgets: ENVIRONMENT MISMATCH - REFUSING TO "
-            "COMPARE.\n\n"
-            f"  budgets were measured on: {recorded}\n"
+            "check_performance_budgets: NO BUDGETS FOR THIS ENVIRONMENT - "
+            "REFUSING TO COMPARE.\n\n"
+            f"  budgets are recorded for: {recorded}\n"
             f"  this machine is:          {current}\n"
-            f"  differing fields:         {differing}\n\n"
+            f"  differing from the first: {differing}\n\n"
             "  A median measured on another machine is not a measurement of "
             "this one.\n  Comparing across them would produce a pass or a fail "
             "that means nothing,\n  so the check refuses rather than misleads "
             "(governance.md 8.3).\n\n"
-            "  Re-run the variance study here if you want budgets for this "
-            "machine:\n"
+            "  Derive budgets for this machine and add them ALONGSIDE the "
+            "existing ones:\n"
             "    uv run python scripts/check_performance_budgets.py --study 7\n"
         )
         return 2
+    budgets = applicable
 
     try:
         medians = read_medians(report)
@@ -724,7 +737,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--study", type=int, default=0, help="whole-suite repeats")
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument(
+        "--environment",
+        action="store_true",
+        help="print this machine's fingerprint and its parts, then exit",
+    )
     arguments = parser.parse_args()
+
+    if arguments.environment:
+        # Printed before a study so the log carries the fingerprint the numbers
+        # belong to. A derived budget pasted under the wrong environment is the
+        # cross-machine comparison this whole gate exists to refuse, arriving by
+        # transcription instead.
+        parts = describe_environment()
+        sys.stdout.write(f"fingerprint: {environment_fingerprint()}\n")
+        for name in sorted(parts):
+            sys.stdout.write(f"  {name}: {parts[name]}\n")
+        return 0
 
     if arguments.study:
         collected = run_study(arguments.study)
