@@ -40,6 +40,35 @@ leakage, overfitting and cost-blind backtesting structurally impossible.
 - **[ADR-0001: Architecture baseline](adr/0001-architecture-baseline.md)** — the
   decisions taken at commit #1.
 
+## Operational history
+
+Facts about how the repository came to be in its current state that are not
+recoverable from the code, the ADRs or a commit message alone.
+
+- **Commit `57147c6`** ("chore(gates): register the registry and G1 gates —
+  P12.4 U4") carried P12.4 U4's registration edits to `ci.yml`, `CLAUDE.md`,
+  `scripts/verify_cold_clone.py` and `tests/architecture/test_gate_integrity.py`,
+  and was **authored by a concurrent session working in the same tree** rather
+  than by the session that wrote units U1–U3; the resulting end state — 48
+  standing gates, parity 0 undeclared — was verified on HEAD afterwards, and
+  P12.4 was fast-forwarded onto `main` unsquashed so the split remains visible.
+
+!!! warning "Milestones do not run concurrently in one working tree"
+    Every milestone's registration unit edits those same four files, so parallel
+    branches collide there **by construction**. That collision produced the
+    commit above, a branch checkout under a running test suite, and a merge
+    performed mid-milestone. Confirm sole occupancy of the working tree before
+    starting a milestone.
+
+    It also produced a defect worth naming, because it is invisible until a
+    merge: P12.4 U4 wrote tests that diffed `governance.md` against **`main`**.
+    They passed while `main` sat behind the branch carrying the §9.3 correction,
+    and began failing the moment `main` caught up — the diff became empty and the
+    claim appeared to declare corrections the diff did not make. **A test whose
+    meaning changes as a branch pointer moves is not measuring a fixed
+    property.** `tests/architecture/test_g1_claims.py::correction_base` now finds
+    the base by content (`git log -S`) rather than by branch name.
+
 ## The constitutions
 
 Four immutable documents govern this repository. Amending any of them requires an
