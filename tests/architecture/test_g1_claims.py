@@ -47,6 +47,10 @@ REAL_CLAIM: Final = "docs/g1/0001-governance-9-3-activation-points.md"
 #: measuring the same thing as history moves.
 FALSE_TEXT: Final = "activates in P12.6"
 
+#: The claim whose addition marks the citation-case correction. Used to find
+#: that change by content rather than by a branch pointer.
+CITATION_CLAIM: Final = "docs/g1/0004-governance-citation-case.md"
+
 DEFAULT_CORRECTIONS: Final = (
     "- **Was:** `activates in P12.6`\n- **Now:** `activated at M12.A`\n"
 )
@@ -378,28 +382,68 @@ def test_a_path_that_looks_like_a_claim_but_is_absent_is_skipped() -> None:
     assert check_tier_gating.g1_claims(["docs/g1/9999-not-here.md"]) == []
 
 
-def test_the_real_claim_authorises_the_real_boundary_change() -> None:
-    """End to end, against the repository as it stands.
+def citation_claim_base() -> str:
+    """Return the commit before the citation-case claims were added.
 
-    Two things this test learned the hard way, both worth keeping.
+    **Derived by content, and merge-independent.** The obvious version of this
+    test diffed the working tree against ``main`` — which works exactly until the
+    change is merged, at which point there is no change and the test asserts over
+    nothing. M-CI.2's second CI run failed on precisely that: green locally on an
+    unmerged branch, red the moment ``main`` contained it.
+
+    That is the same class as diffing against a branch pointer, one step removed.
+    So the base is found by asking git which commit ADDED the claim, then taking
+    its parent — an answer that does not change when history moves.
+
+    Returns:
+        A resolvable git ref.
+
+    Raises:
+        AssertionError: If the claim cannot be located in history.
+    """
+    found = subprocess.run(
+        [
+            "git",
+            "log",
+            "--diff-filter=A",
+            "--format=%H",
+            "--",
+            CITATION_CLAIM,
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    ).stdout.split()
+
+    assert found, (
+        f"no commit in history adds {CITATION_CLAIM}. The G1 route's end-to-end "
+        f"subject cannot be located, so this suite cannot show a claim "
+        f"authorising anything."
+    )
+    return f"{found[0]}^"
+
+
+def test_the_real_claim_authorises_the_real_boundary_change() -> None:
+    """End to end, against the change the citation-case claims were written for.
+
+    Three things this test learned the hard way.
 
     **The claims are discovered, not named.** A boundary file may be corrected
-    more than once by different claims in different milestones — `governance.md`
-    carries 0001 for the §9.3 activation points and 0004 for the citation case.
-    Naming one asserted that a claim already merged into ``main`` authorises a
-    change it says nothing about.
+    more than once — ``governance.md`` carries 0001 for the §9.3 activation
+    points and 0004 for the citation case — so naming one asserted that a claim
+    already merged authorises a change it says nothing about.
 
-    **The base is ``main``, not the correction's base.** Diffing from before an
-    already-merged correction shows that correction's lines too, and no claim
-    written for the *current* change declares them. ``main`` is what the gate
-    itself diffs against, so it is what this must.
+    **The base is derived by content**, per :func:`citation_claim_base`.
 
-    Scoped to boundary FILES: ``BOUNDARY_PREFIXES`` also makes every edit under
-    ``qrp/core/`` a boundary change, and a claim declares a single ``File:``, so
-    the route cannot express one over a directory. That gap is real and recorded
-    in ``docs/g1_claims.md``.
+    **Scoped to boundary FILES.** ``BOUNDARY_PREFIXES`` also makes every edit
+    under ``qrp/core/`` a boundary change, and a claim declares a single
+    ``File:``, so the route cannot express one over a directory. That gap is real
+    and recorded in ``docs/g1_claims.md``.
     """
-    changed = check_tier_gating.changed_files("main")
+    base = citation_claim_base()
+    changed = check_tier_gating.changed_files(base)
     claims = [path for path in changed if path.startswith("docs/g1/")]
     assert claims, "no G1 claim in the change; this test has no subject."
 
@@ -412,7 +456,7 @@ def test_the_real_claim_authorises_the_real_boundary_change() -> None:
     )
     assert "governance.md" in targeted
 
-    authorised = check_tier_gating.claims_authorise("main", targeted, changed)
+    authorised = check_tier_gating.claims_authorise(base, targeted, changed)
 
     assert authorised, "the G1 route refused a change it should carry."
     assert authorised == sorted(authorised)

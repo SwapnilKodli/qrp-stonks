@@ -62,6 +62,22 @@ CONSTITUTIONS: Final = (
 #: path constructions, and it was the latter that raised ``FileNotFoundError``.
 SCANNED_SUFFIXES: Final = frozenset({".md", ".py", ".yml", ".yaml", ".toml", ".ini"})
 
+#: The one exempt directory, and the reason is structural rather than convenient.
+#:
+#: A G1 claim under ``governance.md`` §4.2.1 quotes **the exact line it corrects**,
+#: before and after. For the citation-case claims that means every ``Was:`` field
+#: holds a miscased spelling on purpose — it is the evidence that the correction
+#: happened, and `scripts/_g1_claims.py` compares it against the diff character
+#: for character. Rewriting it would destroy the record and break the check that
+#: authorises the correction.
+#:
+#: So a claim is not a citation. It is a **quotation of one**, and the two are
+#: opposites: the quotation exists so the citation does not.
+#:
+#: Scoped to this directory and no other. ``test_the_exemption_does_not_extend
+#: _beyond_claims`` asserts a miscitation one directory away still fires.
+EXEMPT_DIRECTORIES: Final = ("docs/g1/",)
+
 #: Any spelling of a constitution's name, in any case.
 #:
 #: The dot may be **regex-escaped**. A citation inside a ``pytest.raises(match=)``
@@ -97,7 +113,9 @@ def tracked_files(root: Path = REPO_ROOT) -> list[Path]:
     return sorted(
         path
         for name in listed
-        if (path := root / name).suffix in SCANNED_SUFFIXES and path.exists()
+        if (path := root / name).suffix in SCANNED_SUFFIXES
+        and path.exists()
+        and not name.startswith(EXEMPT_DIRECTORIES)
     )
 
 
@@ -266,3 +284,46 @@ def test_path_exists_is_not_what_this_gate_asks(tmp_path: Path) -> None:
 
     assert resolves_case_sensitively("governance.md", tmp_path) is True
     assert resolves_case_sensitively(miscased, tmp_path) is False
+
+
+def test_the_exemption_does_not_extend_beyond_claims(tmp_path: Path) -> None:
+    """``docs/g1/`` is exempt; one directory away is not.
+
+    An exemption nobody bounds becomes the hole the gate was built to close. The
+    fixture below places the same miscitation in both places and asserts exactly
+    one of them is reported.
+    """
+    (tmp_path / "governance.md").write_text("real", encoding="utf-8")
+    miscased = "governance.md".upper()
+    for directory in ("docs/g1", "docs/adr"):
+        target = tmp_path / directory
+        target.mkdir(parents=True)
+        (target / "record.md").write_text(
+            f"- **Was:** `{miscased}`\n", encoding="utf-8"
+        )
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+
+    assert scan(tmp_path) == {"docs/adr/record.md": [miscased]}
+
+
+def test_a_claim_may_quote_the_spelling_it_corrects(tmp_path: Path) -> None:
+    """The reason the exemption exists, asserted rather than asserted-about.
+
+    A claim's ``Was:`` field holds the miscased line **on purpose**, and
+    ``scripts/_g1_claims.py`` compares it against the diff character for
+    character. If this gate rewrote it, the claim would stop authorising the
+    correction it exists to authorise.
+    """
+    (tmp_path / "governance.md").write_text("real", encoding="utf-8")
+    claims = tmp_path / "docs" / "g1"
+    claims.mkdir(parents=True)
+    (claims / "0001-x.md").write_text(
+        f"- **Was:** `see {'governance.md'.upper()} 9`\n"
+        "- **Now:** `see governance.md 9`\n",
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+
+    assert scan(tmp_path) == {}
