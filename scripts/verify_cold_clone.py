@@ -312,6 +312,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
         "4d. tier gating",
     ),
+    Stage(
+        "4as",
+        "no untyped numeric reaches a public surface",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_untyped_numerics_stay_off_surfaces.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
     # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
     Stage(
         "4am",

@@ -221,12 +221,42 @@ def test_selection_uses_the_purged_splitter_it_was_given() -> None:
     assert len(chosen.scores) == grid.candidates * chosen.folds
 
 
+#: Every domain type ``qrp/ml/baselines.py`` constructs, exhaustively.
+#:
+#: A split type is absent from this set BY NOT BEING IN IT. That is the whole
+#: point of stating it positively: the check this replaced read
+#: ``assert "Split" not in constructed``, which holds just as well when
+#: ``constructed`` is empty — a renamed module, a moved file or a walk that
+#: stopped matching would all have kept it green while it measured nothing.
+#: Ninth instance of that failure mode in this repository, and the reason the
+#: assertion is an equality rather than a membership test.
+CONSTRUCTED_TYPES: Final = frozenset(
+    {
+        "Decimal",
+        "ElasticNet",
+        "FittedBaseline",
+        "FoldScore",
+        "InvariantViolationError",
+        "Lasso",
+        "Ridge",
+        "Selection",
+        "UncountedSearch",
+    }
+)
+
+
 def test_the_baseline_module_never_builds_its_own_split() -> None:
     """M8.2's splitters are reused, not reimplemented.
 
     A selection loop that cut its own folds would be a second splitter with the
     same job and different bugs — and the one that skipped purging would be
     indistinguishable from the one that did not.
+
+    Asserted in two positive halves: the module constructs exactly
+    :data:`CONSTRUCTED_TYPES` and nothing else, and it calls ``.split`` on
+    something it was handed. Adding a hand-built split breaks the first; losing
+    the injected splitter breaks the second. Neither can be satisfied by a walk
+    that found nothing.
     """
     source = REPO_ROOT / "qrp" / "ml" / "baselines.py"
     tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
@@ -236,11 +266,23 @@ def test_the_baseline_module_never_builds_its_own_split() -> None:
         for node in ast.walk(tree)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
+    invoked = {
+        node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    }
 
-    assert "Split" not in constructed, (
-        "qrp/ml/baselines.py constructs its own Split. The splits must come from "
-        "M8.2's splitters, which purge and embargo as constructor invariants; a "
-        "hand-built one can declare a horizon it did not apply."
+    assert {name for name in constructed if name[:1].isupper()} == CONSTRUCTED_TYPES, (
+        "the set of types qrp/ml/baselines.py constructs has changed. If a split "
+        "type is now among them, the module is cutting its own folds: M8.2's "
+        "splitters purge and embargo as constructor invariants, and a hand-built "
+        "split can declare a horizon it never applied. If the change is benign, "
+        "add the name to CONSTRUCTED_TYPES deliberately."
+    )
+    assert "split" in invoked, (
+        "qrp/ml/baselines.py no longer calls .split on anything, so its folds "
+        "are not arriving from the injected PurgedSplitter. This is the half "
+        "that keeps the assertion above from passing on an empty walk."
     )
 
 

@@ -407,6 +407,19 @@ STANDING_GATES = (
         "a model result carries its baseline comparison",
         "tests/architecture/test_baseline_comparison_is_required.py",
     ),
+    # M-BASELINE.1 U1 (close-out). mypy.ini exempts SciPy and scikit-learn from
+    # --strict on a containment claim that named ONE package. qrp/ml made it
+    # false and the containment gate fired, correctly. The Founder widened the
+    # scope; a widened containment claim is a weaker one, so the invariant it
+    # was always standing in for is now mechanical rather than prose. Catches
+    # annotations, postponed string annotations, dataclass fields and public
+    # aliases, and is observed NOT firing on in-body use -- the usage the
+    # exemption exists to permit.
+    StandingGate(
+        "4as",
+        "no untyped numeric reaches a public surface",
+        "tests/architecture/test_untyped_numerics_stay_off_surfaces.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

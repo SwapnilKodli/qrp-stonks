@@ -60,6 +60,19 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: uv sync --locked
         run: uv sync --locked --no-install-project
+      # M-BASELINE.1 U2. The first CI run ever executed used 3.12.3 while every
+      # local run used 3.13.7. Nothing in the repository recorded that, and no
+      # gate would have caught it -- it surfaced only because the run printed a
+      # traceback. `.python-version` is now the single pin, uv discovers it with
+      # no workflow input at all, and this step reports what actually resolved
+      # and FAILS if it is not what the file asks for. A pin nothing checks is a
+      # preference.
+      - name: Report and confirm the interpreter version
+        run: |
+          pinned="$(tr -d '[:space:]' < .python-version)"
+          actual="$(uv run python -c 'import platform; print(platform.python_version())')"
+          echo "pinned=${pinned}  resolved=${actual}"
+          test "${pinned}" = "${actual}"
       - name: ruff check
         run: uv run ruff check .
       - name: ruff format --check
@@ -293,6 +306,12 @@ jobs:
       # condition was never applied to.
       - name: Assert a model result carries its baseline comparison
         run: uv run pytest tests/architecture/test_baseline_comparison_is_required.py -q
+      # M-BASELINE.1 U1 (close-out). mypy.ini waives --strict for SciPy and
+      # scikit-learn because neither ships py.typed. That waiver held on a
+      # containment claim naming one package; qrp/ml made it false. The scope
+      # widened, so the invariant the claim proxied is now checked directly.
+      - name: Assert no untyped numeric reaches a public surface
+        run: uv run pytest tests/architecture/test_untyped_numerics_stay_off_surfaces.py -q
       # governance.md 4.2.1 clause 3 lets a correction of FACT change a
       # constitution without an ADR. That is only defensible while the route
       # stays narrow, so its four bounds are checked on every run.
@@ -430,6 +449,24 @@ jobs:
     name: 5. pytest
     runs-on: ubuntu-latest
     needs: contract-mutations
+    # M-BASELINE.1 U4. Job 5 ran with NO services for three CI runs, so 49 tests
+    # skipped and two coverage floors could never be met:
+    # qrp/experiment_tracking/client.py measured 31.48% against a 40% floor and
+    # qrp/ml/registry/client.py 64.29% against 71%. Both floors were pinned at
+    # values measured on a machine where MLflow was reachable -- 98% and 98%,
+    # verified again at M-BASELINE.1 -- so the numbers were right and the job
+    # enforcing them was measuring something else.
+    #
+    # The floors are NOT lowered. `governance.md` 8.10 makes that a Tier 4 act,
+    # and a floor lowered to match a misconfigured runner records nothing. CI is
+    # given the environment the floor was measured under instead.
+    #
+    # QRP_POSTGRES_DSN stays deliberately UNSET here. The Postgres-gated tests
+    # need a migrated schema, which is job 10's work and needs the custom
+    # age+pgvector image; running them here without migrating would fail rather
+    # than skip. Their coverage is not what these two floors measure.
+    env:
+      QRP_MLFLOW_URL: http://localhost:5000
     steps:
       # M-CI.2 U1. Full history, not the default depth-1 clone. Two jobs read
       # git HISTORY rather than the working tree -- 4d's tier gate diffs against
@@ -449,6 +486,14 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - run: uv sync --locked --no-install-project
+      # The compose file's `:?` guards fail loudly on a missing variable rather
+      # than defaulting to a well-known password, so CI must supply them exactly
+      # as a developer's .env does. Postgres is MLflow's backing store, not a
+      # target of the tests this job runs.
+      - name: Provision .env for the compose stack
+        run: cp .env.example .env
+      - name: Start MLflow and its Postgres backend
+        run: docker compose up -d --wait postgres mlflow
       - name: pytest
         # `--cov=scripts` is not decoration. The standing gates live there, and
         # scripts/check_critical_coverage.py pins floors on them. Without it the
@@ -798,9 +843,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # M-BASELINE.1 U2. Reads `.python-version` rather than naming a version
+      # here. A second place to state the interpreter is a second place for it
+      # to drift, which is how CI came to run 3.12.3 against a tree developed
+      # entirely on 3.13.7 without anything recording the divergence.
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}

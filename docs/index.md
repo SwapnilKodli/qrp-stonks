@@ -53,6 +53,19 @@ recoverable from the code, the ADRs or a commit message alone.
   standing gates, parity 0 undeclared — was verified on HEAD afterwards, and
   P12.4 was fast-forwarded onto `main` unsquashed so the split remains visible.
 
+- **The interpreter was unpinned until M-BASELINE.1.** `pyproject.toml` declared
+  `requires-python = ">=3.12"`, which is a floor rather than a pin, and no
+  `.python-version` existed. Every local run therefore used **3.13.7** and the
+  first CI run ever executed used **3.12.3** — a divergence nothing in the
+  repository recorded and no gate could have caught, because there was nothing
+  to compare against. It surfaced only because that run printed a traceback.
+  `.python-version` now holds `3.13.7`; uv discovers it with no workflow input,
+  the one place that named a version instead reads the file, and a CI step
+  reports the resolved version and **fails if it is not the pinned one**. The
+  floor in `pyproject.toml` is deliberately left as a floor: it states what the
+  package supports, while `.python-version` states what this repository is
+  developed and tested on. They answer different questions.
+
 !!! warning "Milestones do not run concurrently in one working tree"
     Every milestone's registration unit edits those same four files, so parallel
     branches collide there **by construction**. That collision produced the

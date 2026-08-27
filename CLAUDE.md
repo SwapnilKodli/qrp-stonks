@@ -47,6 +47,7 @@ uv run pytest tests/architecture/test_citations_resolve_case_sensitively.py -q
 uv run pytest tests/architecture/test_tier_gate_scope.py -q
 uv run pytest tests/architecture/test_baseline_search_is_marked_uncounted.py -q
 uv run pytest tests/architecture/test_baseline_comparison_is_required.py -q
+uv run pytest tests/architecture/test_untyped_numerics_stay_off_surfaces.py -q
 uv run pytest tests/architecture/test_g1_claims.py -q
 uv run pytest tests/architecture/test_activation_points_are_factual.py -q
 uv run pytest tests/ml/test_registry_client.py -q

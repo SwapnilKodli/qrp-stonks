@@ -42,6 +42,35 @@ Determinism is therefore *within a machine*. Two runs on the same host with the
 same data give byte-identical coefficients; a different BLAS could differ in the
 last places, the same bound `docs/performance.md` records for budgets.
 
+### The typing boundary, and what widening it cost
+
+`mypy.ini` waives `--strict` for SciPy and scikit-learn because neither ships a
+`py.typed` marker. That waiver rested on a containment claim naming exactly one
+package — *"confined to `qrp/portfolio`"* — and this module made it false. The
+containment gate fired on the import, which is the gate doing its job.
+
+The Founder widened the scope to name both packages. A widened containment claim
+is a weaker one, so the invariant the claim was always standing in for is now
+stated and checked directly rather than inferred from a package count:
+
+> **No untyped numerical type reaches a public surface.**
+
+That is the property callers actually depend on. An estimator is constructed,
+fitted, read and discarded inside a function body; `FittedBaseline` carries
+`Decimal`, `str`, `int` and `bool` and nothing else. Nobody outside this module
+ever holds an object mypy could not analyse, so `--strict` stays meaningful along
+every call path that reaches here — which is what the containment claim was for.
+
+Two gates hold it and neither subsumes the other.
+`tests/portfolio/test_boundary_coverage.py` bounds **which** packages may import
+the untyped stack. `tests/architecture/test_untyped_numerics_stay_off_surfaces.py`
+bounds **what may escape one**, across parameter and return annotations,
+postponed string annotations, dataclass fields, aliased module imports, and
+public aliases such as `Estimator = Ridge` — the last of which would otherwise
+let a package annotate against an untyped type while importing nothing confined
+itself. It is observed firing on each, and observed *not* firing on in-body use,
+which is the usage the waiver exists to permit.
+
 ## The searches are UNCOUNTED. Here is what that costs.
 
 `roadmap.md` P12.4 U1.3 required every fit to increment P8.3a's trial ledger.
