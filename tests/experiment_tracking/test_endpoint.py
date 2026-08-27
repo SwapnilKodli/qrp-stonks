@@ -1,7 +1,7 @@
 """The schemes a tracking endpoint refuses, and why each refusal is not cosmetic.
 
 Two of the three refused schemes are silent-success failures and the third is a
-vendor outside ``TECH_STACK.md``. All three are refused by construction, so the
+vendor outside ``tech_stack.md``. All three are refused by construction, so the
 guarantee is a property of the type rather than a rule somebody follows.
 """
 

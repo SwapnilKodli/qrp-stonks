@@ -3,7 +3,7 @@
 **Prepared:** 2026-08-03 · **Repository state:** `5f607ba`, Phase 2 closed ·
 **Open decisions:** 10 · **Tests standing on them:** 780
 
-`CONTRIBUTING.md` §2.4 requires tri-Authority sign-off — Architecture, Research
+`contributing.md` §2.4 requires tri-Authority sign-off — Architecture, Research
 and Engineering — for every decision below. That is only practical if the
 decisions are presented together, so this brief exists to let the three
 Authorities clear the whole backlog in one sitting without opening ten files or
@@ -40,7 +40,7 @@ Ranked by when a decision is needed, not by how interesting it is.
 | **0004** | Flat `qrp/` vs `src/qrp/` layout | Nothing — but gates 0006, and the mutation gate must move with it | **Window narrowing** |
 | **0005** addendum | May `dashboard` import `reporting`? | Nothing now; P13.1 dashboard design | Cheap now, costly at P13 |
 | **0006** | Ratify `qrp/config/` code vs root `config/` data | Nothing | After 0004 |
-| **0002** | Amend `ROADMAP.md` Rust floor ≥1.64 → ≥1.83 | Nothing — prose only | Any time |
+| **0002** | Amend `roadmap.md` Rust floor ≥1.64 → ≥1.83 | Nothing — prose only | Any time |
 | **0008** | Ports in `core`, implementations in adapters, as the standing pattern | Nothing | Any time |
 | **0009** | Stdlib frozen slotted dataclasses in `core`; Pydantic at boundaries | Nothing | Any time |
 
@@ -172,9 +172,9 @@ Ordered by the agenda of §1.
 ### 4.1 — ADR-0012 · PostgreSQL driver, SQL toolkit, migration tool
 
 **Decision:** select a driver, a SQL toolkit (or none), and a migration tool, and
-record them in `TECH_STACK.md` §3.5.
+record them in `tech_stack.md` §3.5.
 
-`TECH_STACK.md` §3.5 approves **PostgreSQL 17 the database** and evaluates it
+`tech_stack.md` §3.5 approves **PostgreSQL 17 the database** and evaluates it
 against MySQL, CockroachDB and Oracle — but names no driver, no toolkit and no
 migration tool. §10 forbids importing anything unlisted. M2.1 therefore had a
 choice between inventing three unapproved dependencies and deferring the
@@ -182,14 +182,14 @@ catalogue; it deferred, and **no Postgres dependency exists in the lockfile**. T
 store, the port and the leakage guarantees were built on ArcticDB and MinIO alone.
 
 The options are narrow and well understood. **Driver:** `psycopg` (v3) or
-`asyncpg` — `ARCHITECTURE.md` §2.2's async-first FastAPI surface pulls one way,
+`asyncpg` — `architecture.md` §2.2's async-first FastAPI surface pulls one way,
 while the research and validation planes are batch, where sync is simpler.
 **Toolkit:** SQLAlchemy Core gives composable dialect-aware SQL without the ORM
 that §3.3 rejected Django REST for; plain SQL is also defensible for a schema this
 stable and keeps the bitemporal predicates readable. **Migrations:** Alembic is
 conventional with SQLAlchemy; sqitch and dbmate are toolkit-independent. Whichever
 is chosen must support append-only, correction-by-new-row discipline
-(`ARCHITECTURE.md` §6.3) — a migration that rewrites history in place would break
+(`architecture.md` §6.3) — a migration that rewrites history in place would break
 the audit guarantee outright.
 
 **Reversal cost: zero.** Nothing was built. The cost is entirely forward: four
@@ -201,7 +201,7 @@ per-milestone answer is how a codebase ends up with two drivers.*
 
 ### 4.2 — ADR-0010 · Two missing edges in the order lifecycle FSM
 
-**Decision:** choose a resolution for each gap, and amend `ARCHITECTURE.md` §10.1
+**Decision:** choose a resolution for each gap, and amend `architecture.md` §10.1
 — or confirm the diagram is correct and both gaps are handled outside the FSM.
 
 **Gap 1 is a genuine hole and it blocks P7.1.** §10.1 reaches `REJECTED` only from
@@ -271,10 +271,10 @@ that genuinely needs the guard inside the learning plane.*
 
 ### 4.4 — ADR-0015 · Kafka client for the Redpanda log
 
-**Decision:** select the Kafka-API client for `TECH_STACK.md` §3.15, or direct
+**Decision:** select the Kafka-API client for `tech_stack.md` §3.15, or direct
 that the selection wait for P13's measured volumes.
 
-`TECH_STACK.md` §3.15 selects Redpanda "for operational simplicity and Kafka-API
+`tech_stack.md` §3.15 selects Redpanda "for operational simplicity and Kafka-API
 reversibility, **not** latency claims", and names the Kafka wire protocol as the
 streaming seam — but names no Python client. P2.3 therefore built the transport as
 an adapter behind a deliberately narrow four-method Protocol (`publish`,
@@ -299,14 +299,14 @@ it.*
 
 ### 4.5 — ADR-0004 · Repository layout (decision D2)
 
-**Decision:** ratify the as-built flat layout and amend `ARCHITECTURE.md` §3.1's
+**Decision:** ratify the as-built flat layout and amend `architecture.md` §3.1's
 indentation to match — or direct a move to `src/qrp/`.
 
-`ARCHITECTURE.md` §3.1 draws one tree rooted at `qrp/` containing both the Python
+`architecture.md` §3.1 draws one tree rooted at `qrp/` containing both the Python
 packages *and* `rust/`, `docs/`, `tests/`, `config/`. That cannot be read
 literally — no Python package contains a Cargo workspace — so the only coherent
 reading is that `qrp/` in the diagram denotes *the repository*. M0.1 built the
-flat layout because `ROADMAP.md` M0.1's own task list enumerates those directories
+flat layout because `roadmap.md` M0.1's own task list enumerates those directories
 without the `qrp/` prefix. The ambiguity has been carried since.
 
 **The dissent is substantive.** With a flat layout, `import qrp` from the
@@ -349,20 +349,20 @@ for the subprocess invocation, recorded as configuration rather than an inline
 `# noqa`.
 
 **The addendum is a separate vote and should not be nodded through.**
-`ARCHITECTURE.md` §3.2 places `dashboard`, `reporting` and `monitoring` in one
+`architecture.md` §3.2 places `dashboard`, `reporting` and `monitoring` in one
 layer and says nothing about whether they may import one another; contract 5
 currently uses `|`, forbidding it, and a mutation case asserts that. But a P13.1
 dashboard rendering a tearsheet almost certainly wants what `reporting` already
 produces, and under the strict reading it would have to duplicate that logic or
 route it through `live`/`paper`. *Recommendation (a recommendation, not a
 decision): ratify the gate; and on the addendum, **relax that one layer to `:`** —
-duplicated knowledge is the anti-pattern `CONTRIBUTING.md` §23 names first, and
+duplicated knowledge is the anti-pattern `contributing.md` §23 names first, and
 the change is 2 lines today versus a written dashboard at P13.*
 
 ### 4.7 — ADR-0006 · Configuration code/data split
 
 **Decision:** ratify `qrp/config/` as configuration **code** and root `config/` as
-Hydra YAML **data** with no `__init__.py`, and amend `ARCHITECTURE.md` §3.1's
+Hydra YAML **data** with no `__init__.py`, and amend `architecture.md` §3.1's
 single `config/` entry to name both.
 
 §3.1 lists one directory described as "Hydra configs, Pydantic settings, risk
@@ -374,7 +374,7 @@ That absence is load-bearing. An `__init__.py` there would invite
 `from config.env.live import datastores` — reading a settings value directly,
 bypassing both Hydra composition and the `config_hash` that binds a run to its
 configuration. The result would be a run whose behaviour depended on a value never
-included in its hash, silently breaking `ARCHITECTURE.md` §13's reproducibility
+included in its hash, silently breaking `architecture.md` §13's reproducibility
 guarantee. The cost is two directories named `config`, mitigated by a one-line
 rule: root is data, `qrp/` is code.
 
@@ -383,10 +383,10 @@ ratify, immediately after 0004 in the same sitting (§2.1).*
 
 ### 4.8 — ADR-0002 · Rust toolchain floor
 
-**Decision:** amend `ROADMAP.md` P0 M0.1 *Failure Modes* from "pin Rust ≥1.64" to
+**Decision:** amend `roadmap.md` P0 M0.1 *Failure Modes* from "pin Rust ≥1.64" to
 "≥1.83".
 
-Two constitutions disagree: `ROADMAP.md` M0.1 says ≥1.64, `TECH_STACK.md` §3.1
+Two constitutions disagree: `roadmap.md` M0.1 says ≥1.64, `tech_stack.md` §3.1
 says PyO3 0.29+ requires ≥1.83, and §9 restates it as a load-bearing chain. They
 cannot both be satisfied — a 1.64 toolchain cannot compile PyO3 0.29. This is now
 **verified rather than assumed**: at Phase 1 closeout the workspace built for the
@@ -401,7 +401,7 @@ removes a direct contradiction between two immutable documents.*
 
 ### 4.9 — ADR-0008 · Ports in `core`, implementations in adapters
 
-**Decision:** ratify that a `ROADMAP.md` file listing under `qrp/core/` denotes
+**Decision:** ratify that a `roadmap.md` file listing under `qrp/core/` denotes
 the **port**, not the adapter — and adopt it as the standing pattern.
 
 M1.2 listed `qrp/core/di.py` and `qrp/core/logging.py` alongside "OTel
@@ -416,7 +416,7 @@ split, with ports in `core` and adapters in `qrp/config/`.
 **Reversal is architecturally excluded rather than expensive:** merging the 54
 Protocol declarations back into adapters would break contract 1 and the
 130-assertion purity scan. The real cost of ratifying is a reader following
-`ROADMAP.md` literally finding less in `qrp/core/di.py` than the text implies,
+`roadmap.md` literally finding less in `qrp/core/di.py` than the text implies,
 and having to follow a docstring pointer.
 
 *Recommendation (a recommendation, not a decision): ratify. It generalises to
@@ -427,10 +427,10 @@ this first also fixes the constraint ADR-0013 must satisfy.*
 ### 4.10 — ADR-0009 · Value-object idiom in the domain kernel
 
 **Decision:** ratify "stdlib frozen slotted dataclasses in `qrp/core`; Pydantic at
-adapter boundaries", and amend `ROADMAP.md` M1.1's "Pydantic/attrs value objects".
+adapter boundaries", and amend `roadmap.md` M1.1's "Pydantic/attrs value objects".
 
 Neither option in M1.1's text was available as written. **`attrs` appears nowhere
-in `TECH_STACK.md`**, so §10 forbids it without its own ADR. **Pydantic is
+in `tech_stack.md`**, so §10 forbids it without its own ADR. **Pydantic is
 approved but scoped** to §3.3's Backend & API category — the adapter boundary
 where untrusted external input arrives — not the domain kernel. M1.1 used
 `@dataclass(frozen=True, slots=True)` with invariants in `__post_init__`, giving
@@ -474,7 +474,7 @@ handling: correct it in whatever commit ratifies 0005, since amending a ratified
 record afterwards is worse.*
 
 **5.4 — Reserved numbers confirmed intact.** 0003, 0007, 0011, 0014 and 0016 have
-no file on disk and remain reserved for `TECH_STACK.md` *Recommendations* Stage 1
+no file on disk and remain reserved for `tech_stack.md` *Recommendations* Stage 1
 triggers. Next free number is **0017**.
 
 **5.5 — ADR-0003 remains open and unauthored.** ArcticDB production licensing.
@@ -499,7 +499,7 @@ Eleven votes across ten ADRs (0005 carries two).
 | 7 | 0006 | Ratify the code/data split | **Ratify** (after vote 6) |
 | 8 | 0005 gate | Ratify as a sixth mandatory CI gate | **Ratify** |
 | 9 | 0005 addendum | `dashboard → reporting`: forbid / permit | **Permit** (relax to `:`) |
-| 10 | 0002 | Amend `ROADMAP.md` to ≥1.83 | **Amend** |
+| 10 | 0002 | Amend `roadmap.md` to ≥1.83 | **Amend** |
 | 11 | 0008 | Ratify ports-in-`core` as the standing pattern | **Ratify** |
 | 12 | 0009 | Ratify stdlib dataclasses in `core` | **Ratify** |
 
@@ -509,24 +509,24 @@ sitting is short, votes 1, 2 and 4 are the ones that unblock scheduled work.
 ### Constitutional amendments implied
 
 Six of these require editing an immutable document, which is itself a
-tri-Authority act under `CONTRIBUTING.md` §2.4:
+tri-Authority act under `contributing.md` §2.4:
 
 | Vote | Document | Change |
 |---|---|---|
-| 2 | `ARCHITECTURE.md` §10.1 | Add the veto edge(s) / `VETOED` state |
-| 6 | `ARCHITECTURE.md` §3.1 | Distinguish repository root from the `qrp/` package |
-| 7 | `ARCHITECTURE.md` §3.1 | Name both `config/` locations |
-| 8 | `ARCHITECTURE.md` §12 | Add a sixth mandatory gate (ADR-0005 does not edit it) |
-| 10 | `ROADMAP.md` P0 M0.1 | Rust floor ≥1.64 → ≥1.83 |
-| 12 | `ROADMAP.md` P1 M1.1 | "Pydantic/attrs value objects" → stdlib dataclasses |
-| 1, 5 | `TECH_STACK.md` §3.5, §3.15 | Record the selected tooling |
+| 2 | `architecture.md` §10.1 | Add the veto edge(s) / `VETOED` state |
+| 6 | `architecture.md` §3.1 | Distinguish repository root from the `qrp/` package |
+| 7 | `architecture.md` §3.1 | Name both `config/` locations |
+| 8 | `architecture.md` §12 | Add a sixth mandatory gate (ADR-0005 does not edit it) |
+| 10 | `roadmap.md` P0 M0.1 | Rust floor ≥1.64 → ≥1.83 |
+| 12 | `roadmap.md` P1 M1.1 | "Pydantic/attrs value objects" → stdlib dataclasses |
+| 1, 5 | `tech_stack.md` §3.5, §3.15 | Record the selected tooling |
 
 ---
 
 ## References
 
-- `CONTRIBUTING.md` §2.2, §2.3, §2.4, §13, §17, §23
-- `ARCHITECTURE.md` §3.1, §3.2, §6.3, §6.4, §9, §10.1, §12, §13, §18
+- `contributing.md` §2.2, §2.3, §2.4, §13, §17, §23
+- `architecture.md` §3.1, §3.2, §6.3, §6.4, §9, §10.1, §12, §13, §18
 - `skill.md` §8, §15, §16, Core Axiom 6
-- `TECH_STACK.md` §3.1, §3.3, §3.5, §3.15, §9, §10
+- `tech_stack.md` §3.1, §3.3, §3.5, §3.15, §9, §10
 - [ADR index](README.md) — statuses and reserved numbers

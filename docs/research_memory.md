@@ -1,6 +1,6 @@
 # Research memory
 
-`ROADMAP.md` P12.C U2. The anti-forgetting store, and the wiring that finally
+`roadmap.md` P12.C U2. The anti-forgetting store, and the wiring that finally
 fills it.
 
 ## What was being thrown away

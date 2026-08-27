@@ -1,6 +1,6 @@
 # News and macro ingestion
 
-`ROADMAP.md` P3.2. Two sources, two knowability problems that are mirror images
+`roadmap.md` P3.2. Two sources, two knowability problems that are mirror images
 of each other, and one shared access layer.
 
 | | Anchor | Guarantee |
@@ -154,7 +154,7 @@ point-in-time trap.
 | `event_ts` | The period the observation covers |
 | `available_ts` | **The vintage date** — when that value was first published |
 
-A revision is a **new version, never an overwrite** (`ARCHITECTURE.md` §6.3), the
+A revision is a **new version, never an overwrite** (`architecture.md` §6.3), the
 same discipline M3.1 applies to a 10-K/A.
 
 ### Worked example — a revision
@@ -201,7 +201,7 @@ parse.
 ## 5. Access compliance
 
 Rate limits and terms of use are **conditions of access**, not tuning knobs
-(`ARCHITECTURE.md` §19).
+(`architecture.md` §19).
 
 - **One rate limiter.** M3.1's token bucket, reused. A second limiter is a second
   way to breach a ceiling, and the two would diverge the first time one was tuned.
@@ -221,7 +221,7 @@ Rate limits and terms of use are **conditions of access**, not tuning knobs
 
 **GDELT or committed fixtures only.** Commercial vendors — RavenPack/Bigdata,
 LSEG, Benzinga, Dow Jones — are out of scope: licensing is unresolved and
-`TECH_STACK.md` §3.23 isolates them behind adapters for a later milestone.
+`tech_stack.md` §3.23 isolates them behind adapters for a later milestone.
 
 ---
 

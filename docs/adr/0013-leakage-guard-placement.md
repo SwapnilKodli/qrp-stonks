@@ -2,7 +2,7 @@
 
 - **Status:** Accepted — **the alternative placement was directed** — ratified
   2026-08-12 by Founder (S. Kodli)
-- **Tier:** 3 (`GOVERNANCE.md` §4.2)
+- **Tier:** 3 (`governance.md` §4.2)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — the guard's placement
   is ratified or not; moving it is blocked by contract 9 and the `core` purity
   contract, so the reversal is not a refactor but a contract change whose cost is
@@ -13,7 +13,7 @@
 > a `skill.md` scientific guarantee. See
 > [TIER-3-4-SHORTLIST.md](TIER-3-4-SHORTLIST.md).
 
-**Date:** 2026-08-03 · **Milestone:** `ROADMAP.md` P2.2
+**Date:** 2026-08-03 · **Milestone:** `roadmap.md` P2.2
 
 ## Ratification — 2026-08-12
 
@@ -45,7 +45,7 @@ layer order, and the `.importlinter` amendment it requires. Those belong to the
 milestone that performs the move. **No implementation is authorised by this
 ratification.**
 
-## Implementation note — 2026-08-12, ROADMAP.md P2.5
+## Implementation note — 2026-08-12, roadmap.md P2.5
 
 **Implemented as ratified.** No new record was authored: this is a ratified
 decision being carried out, the same posture M3.0 took with ADR-0012 and
@@ -99,10 +99,10 @@ records rather than settles.
 
 ## Context
 
-`ROADMAP.md` P2.1 enforced `available_ts <= asof` inside `ArcticHistoricalStore`.
+`roadmap.md` P2.1 enforced `available_ts <= asof` inside `ArcticHistoricalStore`.
 That was correct for the milestone and insufficient for the platform. The
 knowability filter is not a storage concern; it is the platform's single
-structural defence against look-ahead (`skill.md` §8, `ARCHITECTURE.md` §8.3), and
+structural defence against look-ahead (`skill.md` §8, `architecture.md` §8.3), and
 **every** producer of timestamped data has to pass it:
 
 | Milestone | Producer | Timestamped artifact |

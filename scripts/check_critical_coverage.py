@@ -1,4 +1,4 @@
-"""Enforce branch-coverage floors on the paths GOVERNANCE.md §8.2 names critical.
+"""Enforce branch-coverage floors on the paths governance.md §8.2 names critical.
 
 §8.2 claims "genuine 100% coverage on critical paths". Until this script existed
 that claim was convention, not enforcement: ``pytest-cov`` was installed but no
@@ -9,7 +9,7 @@ the gap; this closes it.
 **Why per-path floors and not a repository-wide number.** A blanket
 ``fail_under=100`` produces coverage theatre: it pressures contributors toward
 assertion-free tests that execute lines without checking anything, and it makes
-the number the goal rather than the protection. `CONTRIBUTING.md` §17 already
+the number the goal rather than the protection. `contributing.md` §17 already
 takes the position that coverage is a floor and a gap-finder, never a KPI —
 Inozemtseva & Holmes (ICSE 2014) found coverage only weakly predicts suite
 effectiveness once suite size is controlled for. So the floors here are narrow
@@ -17,7 +17,7 @@ and each one is justified by a prior commitment in the project record.
 
 **Every floor below is a MEASURED value, pinned where it was found.** None was
 lowered to make this pass, and none was raised to force work — both would be
-`GOVERNANCE.md` §8.8 violations committed by the very script meant to enforce it.
+`governance.md` §8.8 violations committed by the very script meant to enforce it.
 
 Usage:
     uv run pytest --cov=qrp --cov=scripts --cov-branch --cov-report=json:coverage.json
@@ -87,7 +87,7 @@ class CriticalPath:
             raise ValueError(
                 f"{self.prefix}: a floor must record the invocation it was "
                 f"measured under. A percentage without its command is not a "
-                f"measurement of the thing being enforced (GOVERNANCE.md 8.8)."
+                f"measurement of the thing being enforced (governance.md 8.8)."
             )
 
 
@@ -99,7 +99,7 @@ class CriticalPath:
 #                                and qrp/data/cleaning"
 #   governance-review §7        "money arithmetic, enum branches, comparison/
 #                                division paths"
-# plus the four knowability-critical modules GOVERNANCE.md §8.2 governs by name:
+# plus the four knowability-critical modules governance.md §8.2 governs by name:
 # rate limiting, dissemination derivation, vintage resolution, knowability.
 CRITICAL_PATHS = (
     CriticalPath(
@@ -115,7 +115,7 @@ CRITICAL_PATHS = (
         measured_under=COVERAGE_INVOCATION,
     ),
     # The floor FOLLOWS the guard. It moved out of qrp/data/validation at
-    # ROADMAP.md P2.5 (ratified ADR-0013 Option B), and a prefix floor left
+    # roadmap.md P2.5 (ratified ADR-0013 Option B), and a prefix floor left
     # behind would still report 100% -- of the modules that stayed. The guard is
     # the platform's single structural defence against look-ahead, so it keeps
     # the 100% it was measured at, at its new path.
@@ -125,7 +125,7 @@ CRITICAL_PATHS = (
         "docs/data_cleaning.md: the knowability guard, moved by ADR-0013 Option B",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # P6.1b, extended by P7.1a. GOVERNANCE.md 9 makes sizing AND the risk veto
+    # P6.1b, extended by P7.1a. governance.md 9 makes sizing AND the risk veto
     # non-delegable, and skill.md 10 makes Risk of Ruin the master constraint.
     # This is the ONE place the cap and the Kelly fraction are applied and the
     # ONE place a position can be refused, so an uncovered branch here is either
@@ -149,7 +149,7 @@ CRITICAL_PATHS = (
         "skill.md 11: cost omission is the most common way a backtest lies",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # M12.B U2. ARCHITECTURE.md 21.2's decay detection against a threshold
+    # M12.B U2. architecture.md 21.2's decay detection against a threshold
     # committed before deployment. An uncovered branch here is a crossing rule
     # nothing exercised -- and the one that matters most is UNDECIDED, which
     # exists so a detector cannot report "within criteria" over a sample too
@@ -157,7 +157,7 @@ CRITICAL_PATHS = (
     CriticalPath(
         "qrp/learning/",
         100.0,
-        "ARCHITECTURE.md 21.2: a pre-committed threshold, and undecided is not healthy",
+        "architecture.md 21.2: a pre-committed threshold, and undecided is not healthy",
         measured_under=COVERAGE_INVOCATION,
     ),
     # M12.A U2. skill.md 14's retirement criteria, evaluated for the first
@@ -182,8 +182,8 @@ CRITICAL_PATHS = (
         "roadmap.md P12.4 T2: the barriers, and a label knowable only at its touch",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # P8.2. ARCHITECTURE.md 12.2 makes leakage tests a required gate and
-    # CONTRIBUTING.md 9 permits CPCV or purged/embargoed walk-forward only. An
+    # P8.2. architecture.md 12.2 makes leakage tests a required gate and
+    # contributing.md 9 permits CPCV or purged/embargoed walk-forward only. An
     # uncovered branch here is a splitting path nothing exercised -- and a
     # splitter that leaks does so silently, which is exactly why skill.md 11
     # calls standard k-fold's failure mode the dangerous one.
@@ -193,7 +193,7 @@ CRITICAL_PATHS = (
         "skill.md 11: purging and embargo, whose failure is silent",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # P9.1. ARCHITECTURE.md 9.1 makes the Risk Engine's veto authority the thing
+    # P9.1. architecture.md 9.1 makes the Risk Engine's veto authority the thing
     # the runtime invokes around EVERY order, and 10.2 makes idempotency,
     # reconciliation and crash recovery the reliability contract. An uncovered
     # branch here is a path through the order runtime nothing exercised -- and
@@ -201,23 +201,23 @@ CRITICAL_PATHS = (
     CriticalPath(
         "qrp/execution/",
         100.0,
-        "ARCHITECTURE.md 9.1 and 10.2: every order path, and the recovery from it",
+        "architecture.md 9.1 and 10.2: every order path, and the recovery from it",
         measured_under=COVERAGE_INVOCATION,
     ),
     # P8.3a, widened by P8.3b to the reality checks, the Monte Carlo, the stress
     # scenarios and the DSR/PBO half of the golden master -- all measured at
     # 100.0 under the same invocation.
     #
-    # ARCHITECTURE.md 4.15 makes the trial count a first-class,
+    # architecture.md 4.15 makes the trial count a first-class,
     # non-optional output and names the failure it prevents: SILENT multiple
-    # testing. CONTRIBUTING.md 9 item 6 gives the arithmetic -- omitting the
+    # testing. contributing.md 9 item 6 gives the arithmetic -- omitting the
     # count inflates the Deflated Sharpe. An uncovered branch here is a path
     # through a go/no-go gate that nothing exercised, and the gate is the last
     # thing between a fitted backtest and capital.
     CriticalPath(
         "qrp/optimization/",
         100.0,
-        "ARCHITECTURE.md 4.15: silent multiple testing, and the three go/no-go gates",
+        "architecture.md 4.15: silent multiple testing, and the three go/no-go gates",
         measured_under=COVERAGE_INVOCATION,
     ),
     # M-RUNTIME.1 U3. skill.md 19.3's performance attribution. Both
@@ -244,7 +244,7 @@ CRITICAL_PATHS = (
         "skill.md 13: every figure rendered with its trial count and blind spot",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # M-RUNTIME.1 U2. ARCHITECTURE.md 11.1's SLO table and 11.3's escalation.
+    # M-RUNTIME.1 U2. architecture.md 11.1's SLO table and 11.3's escalation.
     # An uncovered branch here is a threshold comparison nothing exercised, and
     # what this package decides is whether somebody is woken up -- a monitor
     # that silently grades every reading HEALTHY is indistinguishable from a
@@ -252,7 +252,7 @@ CRITICAL_PATHS = (
     CriticalPath(
         "qrp/monitoring/",
         100.0,
-        "ARCHITECTURE.md 11.1 and 11.3: the SLO thresholds and the breach records",
+        "architecture.md 11.1 and 11.3: the SLO thresholds and the breach records",
         measured_under=COVERAGE_INVOCATION,
     ),
     CriticalPath(
@@ -305,7 +305,7 @@ CRITICAL_PATHS = (
         "the knowability model",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # ROADMAP.md P4.1 requires these two at 100%, and the reason is that both
+    # roadmap.md P4.1 requires these two at 100%, and the reason is that both
     # fail SILENTLY. parity.py is the feature layer's leakage boundary — the last
     # place `asof` can leak before every upstream guarantee is void — so an
     # uncovered branch there is a path on which the look-ahead check does not
@@ -329,7 +329,7 @@ CRITICAL_PATHS = (
     # which happens to be 100, not at an aspiration. The first draft of this
     # table pinned several at rounded display figures (90 against a true 89.52),
     # and the gate rejected them: a floor read off a rounded report is an
-    # estimate, and GOVERNANCE.md 8.8 does not accept estimates here either.
+    # estimate, and governance.md 8.8 does not accept estimates here either.
     CriticalPath(
         "qrp/features/store.py",
         100.0,
@@ -366,7 +366,7 @@ CRITICAL_PATHS = (
         "P4.1: causal rolling statistics",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # ROADMAP.md P5.1 pins the registration validator and the lifecycle mapping,
+    # roadmap.md P5.1 pins the registration validator and the lifecycle mapping,
     # for the reason that governed M4.1's leakage boundary: both DECIDE whether
     # something may proceed, so an uncovered branch is a path on which the
     # decision is not made. A validator with an unreached branch has never run on
@@ -393,7 +393,7 @@ CRITICAL_PATHS = (
         "P5.1: signal causality and available_ts propagation",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # ROADMAP.md P6.1 M6.1a. Same reasoning as the P5.1 block above: each of
+    # roadmap.md P6.1 M6.1a. Same reasoning as the P5.1 block above: each of
     # these DECIDES whether something may proceed, so an uncovered branch is a
     # path on which the decision has never been made. The covariance validator
     # is the sharpest case -- it is the only thing standing between a raw sample
@@ -449,7 +449,7 @@ CRITICAL_PATHS = (
     # git was wrong: they needed no fake, only to be called.
     #
     # The floor exists to stop the PARSER's coverage regressing. Raise it when
-    # the plumbing gets honest tests; never lower it (GOVERNANCE.md 8.10).
+    # the plumbing gets honest tests; never lower it (governance.md 8.10).
     CriticalPath(
         "scripts/check_tier_gating.py",
         75.0,
@@ -539,7 +539,7 @@ CRITICAL_PATHS = (
     ),
     # M-GATE.5. The semantic diff and the ORDERING inside main(): cross-validation
     # runs before --update writes, so re-pinning cannot launder a contract file
-    # that has drifted from ARCHITECTURE.md 3.2. A pin taken over a drifted file
+    # that has drifted from architecture.md 3.2. A pin taken over a drifted file
     # freezes the drift and reports green for the life of the project, which is
     # the exact trap this gate exists to avoid.
     CriticalPath(
@@ -561,7 +561,7 @@ CRITICAL_PATHS = (
     # This is where M3.0's guarantee now lives. The scripts/migrate.py floor
     # below still reads 55.0 because the PostgreSQL half was re-covered by
     # offline main() tests rather than by moving the number: no floor was
-    # lowered, which GOVERNANCE.md 8.10 would make a Tier 4 act.
+    # lowered, which governance.md 8.10 would make a Tier 4 act.
     CriticalPath(
         "scripts/_migrations.py",
         100.0,
@@ -582,7 +582,7 @@ CRITICAL_PATHS = (
         "M-INFRA.1: intent before apply, and the partial-application refusal",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # ROADMAP.md P12.4 U1. Pinned at what CI job 5 MEASURES -- the run with no
+    # roadmap.md P12.4 U1. Pinned at what CI job 5 MEASURES -- the run with no
     # containers -- not at what this machine measures with MLflow up.
     #
     # That distinction is the whole reason these five are split the way they
@@ -625,7 +625,7 @@ CRITICAL_PATHS = (
         "P12.4: the MLflow shell; its logic lives in tags.py at 100%",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # ROADMAP.md P12.4 U2. Pinned at what CI job 5 measures -- the run with no
+    # roadmap.md P12.4 U2. Pinned at what CI job 5 measures -- the run with no
     # containers -- on the same reasoning as the experiment_tracking floors
     # above. aliases.py is four lines and 100% of them matter: it is the module
     # that names the champion alias without ever writing it.
@@ -657,7 +657,7 @@ CRITICAL_PATHS = (
         "P12.4: a non-advancing verdict cannot be registered, proved offline",
         measured_under=COVERAGE_INVOCATION,
     ),
-    # ROADMAP.md P12.4 U3. This module is the ONLY route by which a boundary
+    # roadmap.md P12.4 U3. This module is the ONLY route by which a boundary
     # file changes without a ratified Tier 3+ ADR, so an unexercised branch here
     # is a bound nothing checked -- on the one path that edits a constitution.
     # 100% is the right floor for it and no other number would be defensible.
@@ -812,7 +812,7 @@ def main() -> int:
             "  Every floor below is a percentage produced by the first "
             "command. Under a different one they measure something else.\n"
             "  Re-measure and re-pin; do not assume they carry over "
-            "(GOVERNANCE.md 8.8).\n"
+            "(governance.md 8.8).\n"
         )
         return 1
 
@@ -823,7 +823,7 @@ def main() -> int:
             "Run: uv run pytest --cov=qrp --cov-branch "
             "--cov-report=json:coverage.json\n"
             "Refusing to pass without data — a check that measured nothing "
-            "proves nothing (GOVERNANCE.md 8.3).\n"
+            "proves nothing (governance.md 8.3).\n"
         )
         return 2
 
@@ -863,10 +863,10 @@ def main() -> int:
         sys.stderr.write(
             "check_critical_coverage: CRITICAL-PATH COVERAGE REGRESSED.\n\n"
             + "\n".join(failures)
-            + "\n\nGOVERNANCE.md 8.2 holds these paths at a measured floor. The "
+            + "\n\ngovernance.md 8.2 holds these paths at a measured floor. The "
             "floors are pinned where coverage was measured, not aspirational, so "
             "a failure here means a real regression -- add the test rather than "
-            "lowering the floor. Lowering it is a Tier 4 act (GOVERNANCE.md "
+            "lowering the floor. Lowering it is a Tier 4 act (governance.md "
             "8.10), never a fix.\n"
         )
         return 1

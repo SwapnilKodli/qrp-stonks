@@ -1,6 +1,6 @@
 # Tier 3–4 shortlist — what the Founder still has to decide
 
-Triaged under the `GOVERNANCE.md §4.2` gating test, as
+Triaged under the `governance.md §4.2` gating test, as
 [ADR-0018](0018-governance-model.md) directs. This document is the whole of what
 still needs a human signature.
 
@@ -125,7 +125,7 @@ unchanged**: the gate stays skipped-but-collected until P7.1, and activates
 **strong** when it fires. Option (b) was not taken and remains Founder-only.
 
 **M3.3's edge-log split now carries an unwritten prerequisite.** Ratifying
-[0021](0021-architecture-20-sql-projection.md) amended `ARCHITECTURE.md` §20 to a
+[0021](0021-architecture-20-sql-projection.md) amended `architecture.md` §20 to a
 SQL projection; it did **not** authorise `edgelog.kg_edge_events`. Under
 `governance.md` §4.2.2 — recorded at the same sitting — a schema named inside a
 ratified architecture section still needs its own Tier 3 record, on the ADR-0012
@@ -205,16 +205,16 @@ M3.3 and were taken in one sitting.
 | Record | Outcome |
 |---|---|
 | [0012](0012-postgres-driver-and-migrations.md) | **Accepted** — `psycopg` 3; **no** SQL toolkit; versioned SQL scripts + `schema_version`. Decided by *zero `async def` in `qrp/core/ports`*. Rider: psycopg 3's core is LGPL-3.0. |
-| [0017](0017-postgres-age-pgvector-image.md) | **Accepted** — custom PG17 image with AGE and pgvector via PGDG packages; **projection in SQL**, AGE installed but **not load-bearing**. Decided by 0.95 ms recursive-CTE median at 1M edges against AGE's 39.27 ms at 1/100th the scale. Riders: the AGE package is `1.7.0~rc0`; `ARCHITECTURE.md` §20 needs amending, filed as 0021. |
+| [0017](0017-postgres-age-pgvector-image.md) | **Accepted** — custom PG17 image with AGE and pgvector via PGDG packages; **projection in SQL**, AGE installed but **not load-bearing**. Decided by 0.95 ms recursive-CTE median at 1M edges against AGE's 39.27 ms at 1/100th the scale. Riders: the AGE package is `1.7.0~rc0`; `architecture.md` §20 needs amending, filed as 0021. |
 
 ~~**M3.3 is still not unblocked.**~~ **Superseded 2026-08-12.** These
 ratifications unblocked `migrations/` and the Dockerfile, both delivered by M3.0.
 The remaining blocker — [0021](0021-architecture-20-sql-projection.md)
-reconciling `ARCHITECTURE.md` §20 with ratified 0017 — **was ratified at the
+reconciling `architecture.md` §20 with ratified 0017 — **was ratified at the
 M-GOV.1 sitting. M3.3 is unblocked**, less the edge-log schema record noted at
 the head of this document.
 
-**`TECH_STACK.md` §3.5 was listed here as unblocked preparatory work. It was
+**`tech_stack.md` §3.5 was listed here as unblocked preparatory work. It was
 not** — the claim was wrong when written and M3.0 could not act on it, because
 `tech_stack.md` is a boundary file and `check_tier_gating.py` treated *any* edit
 as Tier 3, including a clarification that merely recorded an already-ratified
@@ -241,23 +241,23 @@ reproduced as a recommendation and labelled as such.
 ## What cleared, and why
 
 Retro-accepted at their original authorship dates. Tier 1–2 records self-accept
-(`GOVERNANCE.md §7.1`); their decisions are unchanged, only their statuses.
+(`governance.md §7.1`); their decisions are unchanged, only their statuses.
 
 | ADR | Tier | Why it is not Tier 3 | Measured reversal cost |
 |---|---|---|---|
-| [0002](0002-rust-toolchain-floor.md) Rust toolchain floor | 2 | A version *floor*, not a technology selection. No boundary, no schema, no guarantee. | 1 line in `ROADMAP.md`, 1 in CI |
+| [0002](0002-rust-toolchain-floor.md) Rust toolchain floor | 2 | A version *floor*, not a technology selection. No boundary, no schema, no guarantee. | 1 line in `roadmap.md`, 1 in CI |
 | [0004](0004-repository-layout.md) Repository layout | 2 | A `src/` move relocates a directory; it does not rename the package, alter the module tree, or touch any `.importlinter` contract. | **8 lines across 5 files** — at the threshold, not over it |
 | [0005](0005-contract-mutation-gate.md) Contract mutation gate | 2 | *Adds* a gate. Strengthening enforcement is not a boundary change. The `dashboard → reporting` question turned out to be a sibling-independence **mutation case inside the gate**, not an open contract decision. | delete 2 files, 1 CI job |
 | [0015](0015-kafka-client-selection.md) Kafka client | 2 | Its decision is **to defer and add no dependency**. Accepting it ratifies the deferral and the four-method transport seam, not a client. | nil — nothing was added |
 
 **A note on 0004's measurement.** Its own text claimed 298 import sites. The
 measured cost is 8 lines in 5 files, because a `src/` move does not rename the
-package. That ~37× overstatement is the case `GOVERNANCE.md §8.8` was written
+package. That ~37× overstatement is the case `governance.md §8.8` was written
 from, and it is why the tier of every record above is stated against a
 measurement rather than a category.
 
 **Asymmetry worth naming:** 0005 is Tier 2 to *add* and Tier 4 to *remove*
-(`GOVERNANCE.md §8.10`). Strengthening a gate is cheap; weakening one is not.
+(`governance.md §8.10`). Strengthening a gate is cheap; weakening one is not.
 
 ---
 
@@ -271,10 +271,10 @@ gaps is the **risk-veto** path.
 **Blocks:** P7.1, where the no-order-bypasses-Risk gate activates.
 
 **What is being asked:** choose a resolution for the risk-veto gap and the
-partial-fill gap, and amend `ARCHITECTURE.md §10.1` — or confirm the diagram is
+partial-fill gap, and amend `architecture.md §10.1` — or confirm the diagram is
 correct as drawn and both are handled outside the FSM.
 
-**Why no agent may take this.** `GOVERNANCE.md §9` makes the risk veto
+**Why no agent may take this.** `governance.md §9` makes the risk veto
 non-delegable without exception. A stranded order on a vetoed path is exactly the
 silent-loss shape the veto exists to prevent, and it cannot be validated by the
 mechanical gates: the gate that would catch it is the one this decision unblocks.
@@ -283,7 +283,7 @@ mechanical gates: the gate that would catch it is the one this decision unblocks
 
 ## Tier 3 — Founder ratifies, blockers first
 
-Ordered by what they block, per `GOVERNANCE.md`'s blast-radius rule.
+Ordered by what they block, per `governance.md`'s blast-radius rule.
 
 *ADR-0012 and ADR-0017 stood at 1 and 2 here. Both were ratified on 2026-08-04;
 see [Ratified 2026-08-04](#ratified-2026-08-04) above and
@@ -315,7 +315,7 @@ Measured baselines already recorded: `Money` construction 900 ns, `Money.__add__
 ### 3. [ADR-0008](0008-port-protocol-adapter-split.md) — ports in `core`, implementations in adapters
 
 **Escalated by:** it adopts a **standing pattern binding every future port**,
-which is the architecturally-significant test. Under `GOVERNANCE.md §4.3` the
+which is the architecturally-significant test. Under `governance.md §4.3` the
 "unsure" case escalates one tier, and this is that case: the pattern does not
 *change* a dependency contract, it fixes the reading of one.
 
@@ -353,7 +353,7 @@ blockers were cleared on 2026-08-04, though M3.3 still needs the image built.
 
 **Four block nothing** — 0009, 0008, 0006 and 0021. The first three are Tier 3 by
 measurement rather than urgency. **0021 blocks nothing scheduled but leaves
-`ARCHITECTURE.md` §20 contradicting a ratified decision until it is signed**,
+`architecture.md` §20 contradicting a ratified decision until it is signed**,
 which is a different kind of cost from a blocked milestone and should not be
 allowed to sit indefinitely on the grounds that nothing is waiting on it.
 

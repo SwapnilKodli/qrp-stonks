@@ -1,6 +1,6 @@
 """The tradable instrument value object.
 
-Identity is FIGI-primary (ARCHITECTURE.md 6.4, 19): a ticker symbol is neither
+Identity is FIGI-primary (architecture.md 6.4, 19): a ticker symbol is neither
 unique nor stable across time, and reusing a delisted symbol is a classic source
 of survivorship bias. CIK and LEI are carried where applicable so that filings and
 counterparty data resolve without a second lookup.
@@ -23,7 +23,7 @@ InstrumentId = NewType("InstrumentId", str)
 class AssetClass(StrEnum):
     """The asset class of a tradable instrument.
 
-    Extended as ARCHITECTURE.md 17's expansion seams are taken up; each addition
+    Extended as architecture.md 17's expansion seams are taken up; each addition
     is a deliberate decision rather than a free-form string.
     """
 

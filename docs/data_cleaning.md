@@ -1,7 +1,7 @@
 # Data cleaning, validation, and the leakage guard
 
-`ROADMAP.md` P2.2. The stage between ingestion and storage in the canonical
-pipeline (`ARCHITECTURE.md` §5): **Market Data → Cleaning → Validation → Storage**.
+`roadmap.md` P2.2. The stage between ingestion and storage in the canonical
+pipeline (`architecture.md` §5): **Market Data → Cleaning → Validation → Storage**.
 
 Three packages, one law each:
 
@@ -30,7 +30,7 @@ wrong in three separate ways, and each failure is silent.
 So cleaning obeys the same law as corporate actions in P2.1: the raw series is
 never touched, and every decision is a **versioned, timestamped annotation
 applied at read time**. `skill.md` §15 requires immutable raw data;
-`ARCHITECTURE.md` §6.3 requires that corrections are new rows, never updates.
+`architecture.md` §6.3 requires that corrections are new rows, never updates.
 
 ```python
 pipeline = CleaningPipeline(rules=(...), clock=clock, logger=logger, lineage=lineage)
@@ -254,7 +254,7 @@ The milestone's claims are shown by test rather than asserted in prose.
 Branch coverage is 100% on `qrp/data/validation` and `qrp/data/cleaning`.
 
 Benchmarks in `tests/data/cleaning/test_benchmarks.py` are **recorded, not
-budgeted**: `CONTRIBUTING.md` §19 requires optimisation to follow a profile, and a
+budgeted**: `contributing.md` §19 requires optimisation to follow a profile, and a
 budget guessed before a hot path exists is a number pulled from the air.
 
 ---

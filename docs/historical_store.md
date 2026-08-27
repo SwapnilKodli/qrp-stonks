@@ -138,7 +138,7 @@ which decision instant a result was computed against.
 
 ## The storage boundary, and why it is load-bearing
 
-`TECH_STACK.md` §3.7 records that ArcticDB is source-available under a BSL-style
+`tech_stack.md` §3.7 records that ArcticDB is source-available under a BSL-style
 agreement and that **production use requires a paid licence**, at *Confidence:
 Medium*, with **Apache Iceberg + Parquet on S3 via DuckDB/Polars** as the approved
 alternative. That question is **open** under the reserved ADR-0003 and is not
@@ -162,7 +162,7 @@ Everything except the MinIO integration runs against ArcticDB's **LMDB** backend
 in `tmp_path`: real ArcticDB, real versioning, real as-of semantics, hermetic and
 container-free. `test_minio_integration.py` exercises the S3 path and **skips**
 when the container is absent — skipped, never retried, because a container test
-that flakes is a defect (`CONTRIBUTING.md` §17).
+that flakes is a defect (`contributing.md` §17).
 
 The golden master pins a canonical as-of read and, more importantly, asserts that
 **writing new later-dated data does not change an earlier as-of read**. That is

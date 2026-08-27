@@ -3,7 +3,7 @@
 Every historical read on these ports takes a **mandatory** ``asof`` with no
 default. There is no "latest" convenience method anywhere in this module, and none
 may be added: ``asof`` is bound to ``decision_ts`` on both the live and backtest
-paths, so a read without one is a read of the future (ARCHITECTURE.md 6.3, 8.3).
+paths, so a read without one is a read of the future (architecture.md 6.3, 8.3).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ class MarketDataPort(Protocol):
     """Normalised access to live and recorded market data.
 
     Implemented by ``qrp.data.market`` adapters — Databento, Massive, IBKR —
-    at ROADMAP.md P2.1 and P2.3 (ARCHITECTURE.md 4.1).
+    at roadmap.md P2.1 and P2.3 (architecture.md 4.1).
     """
 
     def subscribe(self, instruments: Sequence[Instrument]) -> AsyncIterator[Event]:
@@ -63,8 +63,8 @@ class MarketDataPort(Protocol):
 class HistoricalDataPort(Protocol):
     """Bitemporal, point-in-time historical retrieval.
 
-    Implemented by ``qrp.data.historical`` over ArcticDB at ROADMAP.md P2.1
-    (ARCHITECTURE.md 4.2, 6.3).
+    Implemented by ``qrp.data.historical`` over ArcticDB at roadmap.md P2.1
+    (architecture.md 4.2, 6.3).
     """
 
     def read(self, instrument: Instrument, asof: Timestamp, *, adjusted: bool) -> Frame:
@@ -78,7 +78,7 @@ class HistoricalDataPort(Protocol):
                 default silently decides for the caller, and returning adjusted
                 prices where unadjusted were meant surfaces months later as an
                 unexplained performance discrepancy rather than as an error.
-                Added at ROADMAP.md P2.1; see the milestone record.
+                Added at roadmap.md P2.1; see the milestone record.
 
         Returns:
             The version of the data that was current at ``asof``.
@@ -92,7 +92,7 @@ class HistoricalDataPort(Protocol):
         """Reconstruct the tradable universe as it stood at ``asof``.
 
         Survivorship-free by construction: the result includes names that were
-        listed at ``asof`` and have since delisted (ARCHITECTURE.md 6.3).
+        listed at ``asof`` and have since delisted (architecture.md 6.3).
 
         Args:
             asof: Decision instant. Mandatory and without a default.
@@ -121,8 +121,8 @@ class HistoricalDataPort(Protocol):
 class RealTimeDataPort(Protocol):
     """Streaming ingestion with crash-recoverable offsets.
 
-    Implemented by ``qrp.data.realtime`` over Redpanda at ROADMAP.md P2.3
-    (ARCHITECTURE.md 4.3).
+    Implemented by ``qrp.data.realtime`` over Redpanda at roadmap.md P2.3
+    (architecture.md 4.3).
     """
 
     def stream(self, topic: str, from_offset: int | None) -> AsyncIterator[Event]:
@@ -153,7 +153,7 @@ class DataCleaningPort(Protocol):
 
     Cleaning annotates; it never mutates in place and never silently drops a row.
     An outlier is flagged, not deleted, because over-cleaning erases real events
-    (ARCHITECTURE.md 4.4). Implemented by ``qrp.data.cleaning`` at ROADMAP.md
+    (architecture.md 4.4). Implemented by ``qrp.data.cleaning`` at roadmap.md
     P2.2.
     """
 
@@ -174,8 +174,8 @@ class DataCleaningPort(Protocol):
 class DataValidationPort(Protocol):
     """The gatekeeper between ingestion and features.
 
-    Implemented by ``qrp.data.validation`` at ROADMAP.md P2.2
-    (ARCHITECTURE.md 4.5).
+    Implemented by ``qrp.data.validation`` at roadmap.md P2.2
+    (architecture.md 4.5).
     """
 
     def validate(

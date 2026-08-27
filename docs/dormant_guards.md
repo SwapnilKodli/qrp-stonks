@@ -53,7 +53,7 @@ Against a fixture whose learning-plane module promotes a model:
 ```
 AssertionError: research-side packages must never write an MLflow registry
 alias, but found: {'qrp/learning/deploy.py': ['set_registered_model_alias']}.
-Promotion is legal only via the ARCHITECTURE.md 18.2 path: immutable
+Promotion is legal only via the architecture.md 18.2 path: immutable
 validation_history row -> Governance Gate with an independent reviewer and
 four-eyes -> @challenger -> shadow -> canary -> @champion, with armed rollback.
 See skill.md Core Axiom 6.

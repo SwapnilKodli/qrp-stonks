@@ -168,7 +168,7 @@ class StreamConfig:
     """Ingestion policy for one stream.
 
     A local value object rather than the Pydantic settings model, following the
-    ``StoreLocation`` precedent from ROADMAP.md P2.1: the composition root reads
+    ``StoreLocation`` precedent from roadmap.md P2.1: the composition root reads
     :class:`~qrp.config.settings.RealTimeSettings` and builds this, so the adapter
     never depends on the settings library.
 
@@ -196,7 +196,7 @@ class StreamConfig:
                 f"queue_capacity must be strictly positive; got "
                 f"{self.queue_capacity}. There is no unbounded setting: an "
                 f"unbounded queue is an out-of-memory failure waiting for a "
-                f"volatile day (ARCHITECTURE.md 4.3)."
+                f"volatile day (architecture.md 4.3)."
             )
 
 

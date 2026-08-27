@@ -263,7 +263,7 @@ def test_omitting_a_schedule_rate_fails_loudly() -> None:
 
     The constructor is reached through a ``Callable[..., CostSchedule]`` binding
     rather than directly: omitting a required argument inline is a static error,
-    and silencing it would need a `type: ignore` CONTRIBUTING.md 13 forbids. The
+    and silencing it would need a `type: ignore` contributing.md 13 forbids. The
     binding changes nothing at runtime, which is where the refusal happens.
     """
     construct: Callable[..., CostSchedule] = CostSchedule

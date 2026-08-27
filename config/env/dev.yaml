@@ -3,7 +3,7 @@
 #
 # Every credential is a Vault REFERENCE, never an inline value. References are
 # safe to commit, safe to hash, and safe to log; values are none of those
-# (ARCHITECTURE.md 14.2). In development the reference resolves from an
+# (architecture.md 14.2). In development the reference resolves from an
 # environment variable via qrp.config.secrets.EnvironmentSecretResolver.
 
 environment: dev
@@ -32,12 +32,12 @@ data_quality:
   trailing_window_bars: 20
   trailing_deviation_threshold: '0.25'
 
-# Streaming ingestion (ROADMAP.md P2.3). `overflow_policy: block` preserves every
+# Streaming ingestion (roadmap.md P2.3). `overflow_policy: block` preserves every
 # event and lets a stalled consumer stall the pipeline loudly; `drop_newest`
 # trades completeness for liveness and alerts on every discard. There is no
 # unbounded option.
-# SEC EDGAR access (ROADMAP.md P3.1). `user_agent` and `requests_per_second` are
-# ACCESS CONDITIONS, not tuning knobs (ARCHITECTURE.md 19): EDGAR returns 403
+# SEC EDGAR access (roadmap.md P3.1). `user_agent` and `requests_per_second` are
+# ACCESS CONDITIONS, not tuning knobs (architecture.md 19): EDGAR returns 403
 # without a descriptive operator identification, and exceeding 10 req/s triggers
 # an IP block. Replace the address below with a real contact before any live run.
 intelligence:
@@ -67,7 +67,7 @@ realtime:
   sequence_modulus: null
   max_staleness_seconds: 300
 
-# Feature store (ROADMAP.md P4.1). `fracdiff_weight_threshold` is the measured
+# Feature store (roadmap.md P4.1). `fracdiff_weight_threshold` is the measured
 # tradeoff, not a convention: 1e-5 is the textbook value and buys under 2% more
 # retained memory for a five-fold longer window, during which the feature is
 # null. `redundancy_notable_correlation` is a REPORTING threshold — nothing is

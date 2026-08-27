@@ -1,7 +1,7 @@
-# GOVERNANCE.md — The Constitutional Authority of the Quantitative Research Platform (QRP)
+# governance.md — The Constitutional Authority of the Quantitative Research Platform (QRP)
 
 > This document answers one question: **who decides what, and what must be proved
-> before a decision takes effect.** `CONTRIBUTING.md` answers a different one —
+> before a decision takes effect.** `contributing.md` answers a different one —
 > *how do I make a well-formed change*. Conflating them is what produced an
 > engineering handbook impersonating a firm's org chart, and it is why this file
 > exists separately.
@@ -29,13 +29,13 @@ This document governs:
 
 It does **not** govern coding standards, testing policy, git workflow, PR
 mechanics, review checklists, performance policy, or observability. Those remain
-in `CONTRIBUTING.md`, which this document supersedes only on the subjects listed
+in `contributing.md`, which this document supersedes only on the subjects listed
 above.
 
-**Precedence.** `skill.md` and `ARCHITECTURE.md` invariants outrank this
-document. Where this document and `CONTRIBUTING.md` disagree on authority, ADR
+**Precedence.** `skill.md` and `architecture.md` invariants outrank this
+document. Where this document and `contributing.md` disagree on authority, ADR
 lifecycle, or verification discipline, **this document wins**. Where they
-disagree on anything else, `CONTRIBUTING.md` wins.
+disagree on anything else, `contributing.md` wins.
 
 ---
 
@@ -125,7 +125,7 @@ preserve public interfaces, performance improvements that preserve behaviour,
 cleanup, formatting, naming, folder structure *within* a module, utility
 functions, boilerplate.
 *Boundary:* must pass every standing verification gate; must not change a public
-interface, a dependency contract, or a `TECH_STACK.md` tier; must not touch
+interface, a dependency contract, or a `tech_stack.md` tier; must not touch
 risk, promotion or sizing.
 
 **Tier 2 — Engineering.** Claude Chat autonomous; `Accepted` ADR auto-filed at
@@ -143,7 +143,7 @@ or from Primary.
 
 **Tier 4 — Constitutional / Safety.** Founder sign-off mandatory and
 **non-delegable**.
-Amendments to `skill.md`, to `ARCHITECTURE.md` invariants (`asof ≡ decision_ts`),
+Amendments to `skill.md`, to `architecture.md` invariants (`asof ≡ decision_ts`),
 or to this document; anything touching production safety, the risk veto,
 position sizing, or deployment to live capital.
 
@@ -267,9 +267,9 @@ defines who decides and **who may act without waiting**.
 |---|---|---|---|---|
 | **Research** (statistical standards, estimators) | Claude Chat | Claude Code, via investigation tasks and empirical probes | Founder, on Claude Chat's recommendation | Yes — `skill.md`-level guarantees |
 | **Architecture** (module tree, Planes, dependency contracts) | Claude Chat | Claude Code adversarial review | Founder for boundary-*changing*; Claude Chat autonomous for boundary-*preserving* | Only if a boundary, Plane or contract changes |
-| **Engineering** (patterns, libraries within a tier) | Claude Chat | Claude Code | Claude Chat, autonomous within `TECH_STACK.md` tiers | No, unless it changes a tier |
+| **Engineering** (patterns, libraries within a tier) | Claude Chat | Claude Code | Claude Chat, autonomous within `tech_stack.md` tiers | No, unless it changes a tier |
 | **Implementation** (code, tests, refactors) | Claude Code | Automated gates + Claude Chat review | Claude Code autonomous | No |
-| **Constitutional** (`skill.md`, `ARCHITECTURE.md` invariants, this document) | Claude Chat drafts an ADR | Claude Code adversarial review | Founder | **Yes — always** |
+| **Constitutional** (`skill.md`, `architecture.md` invariants, this document) | Claude Chat drafts an ADR | Claude Code adversarial review | Founder | **Yes — always** |
 | **Technology selection** | Claude Chat recommends | Claude Code benchmarks | Claude Chat within Approved-Alternative; Founder to add or replace a Primary/core technology | Yes for Primary/core; no within Approved-Alternative |
 | **Production safety** (self-modification law, risk veto, sizing) | — | — | Founder + automated gate; **never an AI alone** | **Yes — always, non-delegable** |
 | **Deployment** (promotion to live capital) | Claude Chat prepares | Automated promotion gate + Claude Code | Founder | **Yes — always, non-delegable** |
@@ -464,7 +464,7 @@ contract, `|` makes siblings **independent** and `:` makes them
 contract that still reported `KEPT`. Two dependency contracts were enforcing
 nothing while passing CI.
 *Now standing as:* `tests/architecture/test_contract_mutations.py`, which injects
-every forbidden edge from `ARCHITECTURE.md §3.2` and asserts the **named**
+every forbidden edge from `architecture.md §3.2` and asserts the **named**
 contract breaks. Adding a contract without a mutation case leaves it unverified.
 
 ### 8.2 Genuine 100% coverage on critical paths
@@ -481,7 +481,7 @@ blocking CI step (ADR-0020).*
 
 Nine per-path floors, **not** a repository-wide number. A blanket `fail_under`
 would pressure contributors toward assertion-free tests that execute lines
-without checking anything, which `CONTRIBUTING.md` §17 already rejects: coverage
+without checking anything, which `contributing.md` §17 already rejects: coverage
 is a floor and a gap-finder, never a KPI. Each floor cites the prior commitment
 it enforces — ADR-0009 and ADR-0010 for the kernel, ADR-0015 for the transport,
 `docs/data_cleaning.md` for validation and cleaning — and a floor with no stated
@@ -753,23 +753,23 @@ requires the same Founder signature.
 ### 11.1 A standing note on this file's name
 
 **This file is `governance.md`, lowercase, at the repository root.** There is no
-`GOVERNANCE.md`, and one must never be created.
+`governance.md`, and one must never be created.
 
 Every constitution here is lowercase on disk — `skill.md`, `architecture.md`,
 `roadmap.md`, `contributing.md`, `tech_stack.md` — while prose cites them in
-uppercase per `CLAUDE.md`'s citation convention. So `GOVERNANCE.md §8` in running
-text is correct and intended; a **Markdown link** to `GOVERNANCE.md` is not, and
+uppercase per `CLAUDE.md`'s citation convention. So `governance.md §8` in running
+text is correct and intended; a **Markdown link** to `governance.md` is not, and
 will 404 on any case-sensitive host even though it resolves on Windows and macOS.
 Two such links shipped in `contributing.md` and had to be repaired.
 
 The hazard is worse than a broken link. The primary development environment is
-Windows, whose filesystem is case-insensitive: writing `GOVERNANCE.md` there does
+Windows, whose filesystem is case-insensitive: writing `governance.md` there does
 not create a second file, it **silently overwrites this one**. That very nearly
 destroyed a 37,232-byte review document during the restructure, which is why the
 review now lives at [`docs/governance-review.md`](docs/governance-review.md)
 rather than at the root.
 
-**Rule:** cite as `GOVERNANCE.md`, link as `governance.md`, and never create a
+**Rule:** cite as `governance.md`, link as `governance.md`, and never create a
 case variant of either.
 
 **Unresolved, and to be watched rather than declared solved:** independent

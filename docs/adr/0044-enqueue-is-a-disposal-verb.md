@@ -1,7 +1,7 @@
 # ADR-0044: `enqueue` is on a standing gate's disposal-verb list, and P12.6 requires it
 
 - **Status:** Proposed — awaiting Founder
-- **Tier:** 4 (`GOVERNANCE.md` §8.10 and ruling G1 clause 2 — narrowing a
+- **Tier:** 4 (`governance.md` §8.10 and ruling G1 clause 2 — narrowing a
   standing gate's scope is Tier 4, *"unchanged and not negotiable"*)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
   unmade, so there is nothing to measure.** No verb has been removed and none
@@ -13,7 +13,7 @@
   boundary path and much larger. **Measure at ratification, against the commit
   that implements whichever option is chosen.**
 - **Date:** 2026-08-27
-- **Milestone:** ROADMAP.md P12.C U2.2
+- **Milestone:** roadmap.md P12.C U2.2
 - **Raised at:** P12.C U2, on writing the adapter ADR-0038 authorises
 - **Decision requested:** *Decide whether `enqueue`, `launch` and `schedule` may
   leave the learning plane's disposal-verb list now that `research_queue` is
@@ -45,7 +45,7 @@ Three ratified artifacts put the `research_queue` write in `qrp.learning`:
 
 | artifact | what it says |
 |---|---|
-| `qrp/core/ports/learning.py` | `ResearchSchedulerPort` — *"Implemented by `qrp.learning.scheduler` at ROADMAP.md P12.6"*, with method `enqueue` |
+| `qrp/core/ports/learning.py` | `ResearchSchedulerPort` — *"Implemented by `qrp.learning.scheduler` at roadmap.md P12.6"*, with method `enqueue` |
 | `roadmap.md` P12.6 T1 | `ResearchSchedulerPort.enqueue` idempotent on `dedup_key`; *"launches research automatically, deploys never"* |
 | `architecture.md` §18.1 | the Research plane **may write** `research_queue` |
 
@@ -71,7 +71,7 @@ whether **proposing research** is disposal, when `architecture.md` §18.1 lists
 `research_queue` among what the Research plane *may write* and P12.6 T1's own
 five words are *"launches research automatically, deploys never"*.
 
-**It is not something an implementer may decide.** `GOVERNANCE.md` §8.10 makes
+**It is not something an implementer may decide.** `governance.md` §8.10 makes
 weakening, skipping or removing a discipline Tier 4, ruling G1 clause 2 restates
 it as *"unchanged and not negotiable"*, and `CLAUDE.md` says weakening a standing
 gate is **never permitted at any tier**. Removing three verbs is narrowing the
@@ -113,7 +113,7 @@ presentation package.
 **(d) Defer.** P12.6 stays unbuildable and the decay detector stays one step
 short. This is the state today, made explicit.
 
-## Three-lens checklist (`GOVERNANCE.md` §4.3)
+## Three-lens checklist (`governance.md` §4.3)
 
 **Boundaries** — *unsure.* Option (a) touches no boundary file, but it changes
 what a standing gate governs, which §8.10 treats as boundary-like regardless.

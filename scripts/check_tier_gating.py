@@ -1,6 +1,6 @@
 """Tier-gating check: a boundary change must carry a ratified Tier 3+ ADR.
 
-GOVERNANCE.md 10 names *autonomy creep* — Tier 1-2 silently absorbing Tier 3
+governance.md 10 names *autonomy creep* — Tier 1-2 silently absorbing Tier 3
 work — as the first failure mode of the tier-based model, with the tripwire "a
 module-tree, dependency-contract, schema or ``as_of`` change ships with no linked
 Tier 3 ADR". This script is that tripwire's mechanical half.
@@ -11,7 +11,7 @@ The rule it enforces:
     ADR under ``docs/adr/`` declaring ``Tier: 3`` or ``Tier: 4`` **and**
     ``Status: Accepted``.
 
-``Accepted`` is required, not merely present, because GOVERNANCE.md 7.2 holds
+``Accepted`` is required, not merely present, because governance.md 7.2 holds
 that Tier 3-4 records need Founder ratification *before code depends on them*. A
 ``Proposed`` ADR is a request, not a licence — landing the boundary change beside
 it would make the ratification retroactive, which is the failure the tier model
@@ -40,7 +40,7 @@ were absent from every check keyed on tier, and prose won by default.
 What this script deliberately does NOT do: block on CI-workflow edits. Gate
 removal is caught by ``tests/architecture/test_gate_integrity.py``, which is the
 right instrument. Requiring an ADR for every CI tweak would rebuild the approval
-ceremony GOVERNANCE.md 3 discards.
+ceremony governance.md 3 discards.
 
 Ruling G1 and the claim route
 -----------------------------
@@ -50,7 +50,7 @@ check. For a long time that meant any edit needed a ratified Tier 3+ record --
 and ADR-0025 identified the deadlock that produces: a Tier 2 correction cannot
 record itself in a boundary file.
 
-**ADR-0025 is Resolved.** GOVERNANCE.md 4.2.1 (ruling G1, ratified 2026-08-12,
+**ADR-0025 is Resolved.** governance.md 4.2.1 (ruling G1, ratified 2026-08-12,
 Tier 4) says a change that strictly strengthens a gate, or corrects a
 constitution's statement of fact to match measured reality, is Tier 2 and
 self-accepts, and that file class does not escalate it. This script had no way to
@@ -91,7 +91,7 @@ from _g1_claims import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# Paths whose modification is a boundary change by definition (GOVERNANCE.md 4.2:
+# Paths whose modification is a boundary change by definition (governance.md 4.2:
 # "a boundary change is never below Tier 3, however few lines it touches").
 BOUNDARY_PREFIXES = ("qrp/core/",)
 BOUNDARY_FILES = frozenset(
@@ -114,7 +114,7 @@ ADR_FILENAME = re.compile(r"^docs/adr/\d{4}-[a-z0-9-]+\.md$")
 #: by one path and ignored by the other.
 _ADR_BASENAME = re.compile(r"^\d{4}-[a-z0-9-]+\.md$")
 
-# --- header-scoped field parsing (GOVERNANCE.md 8.1) -------------------------
+# --- header-scoped field parsing (governance.md 8.1) -------------------------
 #
 # WHY THE HEADER, AND WHY A COLON IS REQUIRED.
 #
@@ -159,7 +159,7 @@ _STATUS_FIELD = re.compile(r"\*{0,2}Status\*{0,2}\s*:\s*\*{0,2}\s*(\w+)")
 #: reviewable act; forgetting a tier is not.
 _UNTIERED_ADRS = frozenset({"0001-architecture-baseline.md"})
 
-# --- the reversal-cost field (GOVERNANCE.md 8.8) -----------------------------
+# --- the reversal-cost field (governance.md 8.8) -----------------------------
 #
 # What this can and cannot check, stated plainly so the enforcement is not
 # overclaimed a second time: it CANNOT verify that a number is true. Nothing
@@ -247,7 +247,7 @@ def parse_tier(text: str) -> int | None:
     if len(tiers) > 1:
         raise ValueError(
             f"declares more than one tier in its header: {sorted(tiers)}. A "
-            f"record has exactly one tier (GOVERNANCE.md 4.2). Resolve the "
+            f"record has exactly one tier (governance.md 4.2). Resolve the "
             f"header rather than leaving the gate to choose."
         )
     return tiers.pop() if tiers else None
@@ -275,11 +275,20 @@ def _run_git(args: list[str]) -> tuple[int, str]:
     Returns:
         The exit status and stripped stdout.
     """
+    # encoding is pinned rather than left to the platform. `text=True` alone
+    # decodes with locale.getpreferredencoding(), which is cp1252 on Windows --
+    # and this repository's prose is full of em dashes. boundary_diff() then
+    # compared a mangled line against a G1 claim's UTF-8 quotation and reported
+    # the line as undeclared. It worked for the first claim only because those
+    # lines happened to be pure ASCII. Measured at M-CI.2 U2, on the first
+    # correction whose text was not.
     proc = subprocess.run(
         ["git", *args],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
     return proc.returncode, proc.stdout.strip()
@@ -389,7 +398,7 @@ def validate_reversal_cost(text: str) -> str | None:
     match = _REVERSAL_PATTERN.search(text)
     if match is None:
         return (
-            "no `Reversal-Cost:` field. GOVERNANCE.md 7.5 requires a measured "
+            "no `Reversal-Cost:` field. governance.md 7.5 requires a measured "
             "reversal cost on every Tier 3+ record. Add a line of the form:\n"
             "        - **Reversal-Cost:** files=12, lines=340\n"
             "      or, if it genuinely has not been measured:\n"
@@ -463,7 +472,7 @@ def undeclared_tiers() -> list[str]:
         if tier is None and path.name not in _UNTIERED_ADRS:
             problems.append(
                 f"  {path.name}: header declares no `Tier:` field. Every ADR "
-                f"carries its tier (GOVERNANCE.md 7.5). A record the parser "
+                f"carries its tier (governance.md 7.5). A record the parser "
                 f"cannot tier is a record no gate can enforce against."
             )
     return problems
@@ -578,7 +587,22 @@ def claims_authorise(base: str, boundaries: list[str], paths: list[str]) -> list
     if not claims:
         return []
 
-    by_target = {claim.target: claim for claim in claims}
+    # Grouped, then the HIGHEST-NUMBERED claim per target authorises.
+    #
+    # A boundary file may be corrected more than once, by different claims in
+    # different milestones. `governance.md` carries claim 0001 for the 9.3
+    # activation points and claim 0004 for the citation case, and a plain
+    # dict comprehension silently kept whichever came last -- then refused the
+    # change because that claim did not declare the other's lines.
+    #
+    # An older claim's corrections are already applied and therefore absent from
+    # this diff, so requiring their union to match would fail on the very
+    # corrections that already succeeded. The claim that authorises a change is
+    # the one written for it, which is the newest; the older ones remain in
+    # docs/g1/ as the record of what they authorised at the time.
+    by_target: dict[str, Claim] = {}
+    for claim in sorted(claims, key=lambda entry: entry.path):
+        by_target[claim.target] = claim
     uncovered = [path for path in boundaries if path not in by_target]
     if uncovered:
         raise ClaimError(
@@ -613,7 +637,7 @@ def main() -> int:
             "check_tier_gating: could not resolve a diff base "
             f"(tried {arguments.base or 'origin/main, main, HEAD~1'}). "
             "Refusing to pass silently — a check that cannot see the diff "
-            "proves nothing (GOVERNANCE.md 8.3).\n"
+            "proves nothing (governance.md 8.3).\n"
         )
         return 2
 
@@ -630,7 +654,7 @@ def main() -> int:
             "section, in either accepted form:\n"
             "        - **Tier:** 3\n"
             "        **Status: Accepted** · **Tier: 3**\n"
-            "A tier mentioned only in prose is not a declaration (GOVERNANCE.md "
+            "A tier mentioned only in prose is not a declaration (governance.md "
             "7.5).\n"
         )
         return 1
@@ -656,7 +680,7 @@ def main() -> int:
             "check_tier_gating: TIER 3+ ADR WITHOUT A STRUCTURED REVERSAL COST.\n\n"
             + "\n".join(cost_failures)
             + "\n\nThis check cannot verify a number is TRUE — only that it is "
-            "present, structured, and not hand-waved (GOVERNANCE.md 8.8).\n"
+            "present, structured, and not hand-waved (governance.md 8.8).\n"
         )
         return 1
 
@@ -675,7 +699,7 @@ def main() -> int:
         )
         return 0
 
-    # Phase 3: GOVERNANCE.md 4.2.1 clause 3. A correction of a constitution's
+    # Phase 3: governance.md 4.2.1 clause 3. A correction of a constitution's
     # statement of FACT is Tier 2 and self-accepts, and file class does not
     # escalate it. A claim authorises the exact lines it quotes and nothing else;
     # scripts/_g1_claims.py holds the four bounds and why together they cannot be
@@ -685,14 +709,14 @@ def main() -> int:
     except ClaimError as exc:
         sys.stderr.write(
             f"check_tier_gating: G1 CLAIM REFUSED.\n\n{exc}\n\n"
-            "GOVERNANCE.md 4.2.1 clause 3 reaches a correction of FACT, "
+            "governance.md 4.2.1 clause 3 reaches a correction of FACT, "
             "demonstrated. Anything else needs a ratified Tier 3+ ADR.\n"
         )
         return 1
     if authorised:
         sys.stdout.write(
             f"check_tier_gating: boundary change to {boundaries} is carried by "
-            f"G1 claim(s) {authorised} under GOVERNANCE.md 4.2.1 clause 3. OK\n"
+            f"G1 claim(s) {authorised} under governance.md 4.2.1 clause 3. OK\n"
         )
         return 0
 
@@ -700,8 +724,8 @@ def main() -> int:
         "check_tier_gating: BOUNDARY CHANGE WITHOUT A RATIFIED TIER 3+ ADR.\n\n"
         f"  boundary paths touched: {boundaries}\n"
         f"  base: {base}\n\n"
-        "GOVERNANCE.md 4.2: a boundary change is never below Tier 3, however "
-        "few lines it touches. GOVERNANCE.md 7.2: a Tier 3-4 record requires "
+        "governance.md 4.2: a boundary change is never below Tier 3, however "
+        "few lines it touches. governance.md 7.2: a Tier 3-4 record requires "
         "Founder ratification BEFORE code depends on it.\n\n"
         "Add an ADR under docs/adr/ carrying both:\n"
         "  - **Tier:** 3   (or 4)\n"

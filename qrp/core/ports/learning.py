@@ -3,7 +3,7 @@
 These are the Learning plane's interfaces. The plane observes production and
 **never** acts on it: it may propose research, but it may never promote a model,
 write a registry alias, or place an order (skill.md Core Axiom 6;
-ARCHITECTURE.md 18.1).
+architecture.md 18.1).
 
 That isolation is enforced structurally rather than by convention. Import-linter
 contract 8 forbids ``strategies``, ``risk``, ``execution``, ``live`` and ``paper``
@@ -46,7 +46,7 @@ class DriftSignal:
     redundant until you consider what a ``False`` would mean: a detector claiming
     authority to force a production change. Under delayed labels no method can
     confirm a change in P(Y|X) from inputs alone, so every such signal is a proxy
-    (ARCHITECTURE.md 21.2; ROADMAP.md P12.5 T3). The field is present and checked
+    (architecture.md 21.2; roadmap.md P12.5 T3). The field is present and checked
     so the guarantee is visible in the type rather than implied by a comment.
 
     Attributes:
@@ -72,7 +72,7 @@ class DriftSignal:
                 f"drift signal from {self.detector!r} claims is_early_warning=False. "
                 f"Detectors advise; they never deploy. Under delayed labels a change "
                 f"in P(Y|X) cannot be confirmed from inputs alone, so no detector "
-                f"output may trigger a production change (ARCHITECTURE.md 21.2)."
+                f"output may trigger a production change (architecture.md 21.2)."
             )
 
 
@@ -81,7 +81,7 @@ class OutcomeEvaluationPort(Protocol):
 
     Labels mature days to weeks after emission, so resolution is a separate step
     from prediction and must be idempotent: resolving twice must not double-count
-    (ARCHITECTURE.md 5.4). Implemented by ``qrp.evaluation`` at ROADMAP.md P12.2.
+    (architecture.md 5.4). Implemented by ``qrp.evaluation`` at roadmap.md P12.2.
     """
 
     def resolve(
@@ -105,8 +105,8 @@ class AttributionPort(Protocol):
     """Attribution of a realized outcome to features and factors.
 
     SHAP under correlated features must be interpreted with care; permutation
-    importance is computed under purged CV (ARCHITECTURE.md 21.1). Implemented by
-    ``qrp.evaluation.attribution`` at ROADMAP.md P12.2.
+    importance is computed under purged CV (architecture.md 21.1). Implemented by
+    ``qrp.evaluation.attribution`` at roadmap.md P12.2.
     """
 
     def attribute(self, prediction_id: PredictionId) -> AttributionVector:
@@ -126,10 +126,10 @@ class CalibrationPort(Protocol):
 
     Calibration matters more than accuracy here because position sizing consumes
     probabilities directly: a miscalibrated 0.7 fed to fractional Kelly is a
-    sizing error, not merely a scoring one (ARCHITECTURE.md 21.1). Brier is the
+    sizing error, not merely a scoring one (architecture.md 21.1). Brier is the
     gate metric; ECE is advisory because it is not a proper scoring rule.
 
-    Implemented by ``qrp.evaluation.calibration`` at ROADMAP.md P12.2.
+    Implemented by ``qrp.evaluation.calibration`` at roadmap.md P12.2.
     """
 
     def calibrate(
@@ -152,9 +152,9 @@ class DriftDetectorPort(Protocol):
 
     Detectors enqueue research; they never trigger a deployment. Tuning avoids
     trigger-happiness because false alarms inflate the trial count and thereby
-    deflate the Sharpe ratio of everything downstream (ROADMAP.md P12.5 T4).
+    deflate the Sharpe ratio of everything downstream (roadmap.md P12.5 T4).
 
-    Implemented by ``qrp.learning.drift`` at ROADMAP.md P12.5.
+    Implemented by ``qrp.learning.drift`` at roadmap.md P12.5.
     """
 
     def evaluate(
@@ -175,7 +175,7 @@ class DriftDetectorPort(Protocol):
 class ResearchSchedulerPort(Protocol):
     """The research queue: launches experiments automatically, deploys never.
 
-    Implemented by ``qrp.learning.scheduler`` at ROADMAP.md P12.6.
+    Implemented by ``qrp.learning.scheduler`` at roadmap.md P12.6.
     """
 
     def enqueue(self, job: ResearchJob, dedup_key: DedupKey) -> JobId:
@@ -203,7 +203,7 @@ class ResearchMemoryPort(Protocol):
     Reads are as-of because beliefs are bitemporal: what we believe now differs
     from what we believed when a decision was made.
 
-    Implemented by ``qrp.research_memory.store`` at ROADMAP.md P12.3.
+    Implemented by ``qrp.research_memory.store`` at roadmap.md P12.3.
     """
 
     def recall(self, subject: str, asof: Timestamp) -> tuple[MemoryRecord, ...]:
@@ -237,9 +237,9 @@ class EvidenceStorePort(Protocol):
     """Retrieval of the evidence underpinning a recorded claim.
 
     Every asserted relationship links to its source document and timestamp, so a
-    claim can always be traced back to what justified it (CONTRIBUTING.md 11).
+    claim can always be traced back to what justified it (contributing.md 11).
 
-    Implemented by ``qrp.research_memory.store`` at ROADMAP.md P12.3.
+    Implemented by ``qrp.research_memory.store`` at roadmap.md P12.3.
     """
 
     def evidence_for(

@@ -1,8 +1,8 @@
 """Benchmarks for the feature store.
 
-**Recorded, not budgeted.** `ROADMAP.md` P4.1 asks for measurements; it sets no
+**Recorded, not budgeted.** `roadmap.md` P4.1 asks for measurements; it sets no
 latency target, and inventing one here would create a gate nobody agreed to.
-`ARCHITECTURE.md` §20's sub-100 ms budget governs graph traversal, not feature
+`architecture.md` §20's sub-100 ms budget governs graph traversal, not feature
 computation, and borrowing it would be a category error.
 
 These exist so P5, P8 and P12 inherit a baseline rather than a guess, and so a

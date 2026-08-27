@@ -1,6 +1,6 @@
 # Calibration
 
-`skill.md` §19.4, `ARCHITECTURE.md` §21.1. M12.B U1. Nothing here is persisted.
+`skill.md` §19.4, `architecture.md` §21.1. M12.B U1. Nothing here is persisted.
 
 ## Why this is first, and why it is not a reporting nicety
 
@@ -173,7 +173,7 @@ it:
 InvariantViolationError: this outcome claims to have been knowable at
 2025-12-31T00:00:00+00:00, before the prediction that anticipated it was made at
 2026-01-01T00:00:00+00:00. A resolution written back against the prediction's own
-timestamp reads perfectly and is look-ahead (ARCHITECTURE.md 5.2).
+timestamp reads perfectly and is look-ahead (architecture.md 5.2).
 ```
 
 `resolved_at` is the read that respects it — the same `qrp/knowability`-backed

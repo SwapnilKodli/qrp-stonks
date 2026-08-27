@@ -1,6 +1,6 @@
 """Generate a CycloneDX SBOM from the Python and Rust lockfiles.
 
-CONTRIBUTING.md 20 requires an SBOM; TECH_STACK.md 6 requires the watch be
+contributing.md 20 requires an SBOM; tech_stack.md 6 requires the watch be
 *continuous*, via "automated SBOM diff + advisory feeds". A diff is the whole
 mechanism, so **the SBOM must be byte-identical when the lockfiles have not
 changed.** A generator that stamped a timestamp or a random serial number would
@@ -20,16 +20,16 @@ Determinism is therefore designed in rather than hoped for:
   not.
 
 **Why this is written rather than shelled out to Syft or cyclonedx-py.** Both
-would work. Neither is in the lockfile, and TECH_STACK.md 10 makes adding one a
+would work. Neither is in the lockfile, and tech_stack.md 10 makes adding one a
 decision rather than a convenience. The lockfiles are already the authoritative
-resolved-dependency record -- `TECH_STACK.md` 7 has their digests feeding
+resolved-dependency record -- `tech_stack.md` 7 has their digests feeding
 ``config_hash`` -- so reading them directly is shorter than the argument for
 adding a tool to read them for us.
 
 **What this does NOT do.** It records what the lockfiles declare. It does not
 verify that the installed environment matches them, does not resolve transitive
 system libraries, and does not attest provenance -- SLSA is unbuilt and remains
-open (CONTRIBUTING.md 20).
+open (contributing.md 20).
 
 Usage:
     uv run python scripts/generate_sbom.py [--check]
@@ -240,7 +240,7 @@ def build_sbom() -> dict[str, Any]:
         "metadata": {
             # No `timestamp` key, deliberately. See the module docstring: a
             # timestamp makes every regeneration a diff and destroys the signal
-            # TECH_STACK.md 6 asks for.
+            # tech_stack.md 6 asks for.
             "component": {
                 "type": "application",
                 "name": "qrp",
@@ -299,7 +299,7 @@ def main() -> int:
                 "generate_sbom: THE COMMITTED SBOM IS STALE.\n\n"
                 "  A lockfile changed without the SBOM being regenerated, so the "
                 "dependency\n  record no longer describes what the project "
-                "resolves. TECH_STACK.md 6 asks\n  for a continuous watch, and a "
+                "resolves. tech_stack.md 6 asks\n  for a continuous watch, and a "
                 "stale SBOM watches the wrong thing.\n\n"
                 "  Run: uv run python scripts/generate_sbom.py\n"
             )

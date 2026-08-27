@@ -1,7 +1,7 @@
 # ClickHouse migrations
 
 M-INFRA.1. The second store's migration substrate — **and no domain schema.**
-`ARCHITECTURE.md` §6.4 places four P12 tables in ClickHouse; all four are
+`architecture.md` §6.4 places four P12 tables in ClickHouse; all four are
 `Proposed` records ([0033](adr/0033-prediction-history-schema.md),
 [0034](adr/0034-prediction-outcomes-schema.md),
 [0035](adr/0035-feature-importance-history-schema.md),
@@ -29,7 +29,7 @@ reported by the running server: 24.8.14.39
 
 ## No driver, and that is a decision
 
-`uv.lock` contains **zero** ClickHouse packages, and `TECH_STACK.md` names the
+`uv.lock` contains **zero** ClickHouse packages, and `tech_stack.md` names the
 database but no Python client — the same state ADR-0012 found PostgreSQL in.
 Adding one would be a §10.1 technology decision requiring a record.
 
@@ -154,7 +154,7 @@ else**.
 
 ### Append-only, and how far that can be enforced
 
-`ARCHITECTURE.md` §6.3 makes audit tables append-only. **On ClickHouse that
+`architecture.md` §6.3 makes audit tables append-only. **On ClickHouse that
 cannot be enforced**, and the honest statement is worth making plainly:
 
 - PostgreSQL's ledger is append-only because the runner issues no `UPDATE`.
@@ -242,7 +242,7 @@ and asserts no migration mentions any of them.
 
 **No toolkit and no framework.** ADR-0012 rejected one for PostgreSQL and that
 binds; if a future need seems to call for one, that contradicts a ratified
-decision — report it (`GOVERNANCE.md` §8.6) rather than adopting one.
+decision — report it (`governance.md` §8.6) rather than adopting one.
 
 **No async.** ADR-0012 turned on `qrp/core/ports` containing zero `async def`.
 Neither runner creates the first, and a test walks the AST to keep it so.

@@ -1,6 +1,6 @@
-# ARCHITECTURE.md — Continuous Research Extension (§18–§22 + Amendments)
+# architecture.md — Continuous Research Extension (§18–§22 + Amendments)
 
-> **Scope of this document.** This is an *extension* to `ARCHITECTURE.md`. It preserves §1–§17 unchanged except where a surgical AMENDMENT is explicitly labelled. It implements `skill.md` §18–§22 and Core Axiom 6 in software. The governing invariant of the entire extension: **the production trading system never modifies itself.** Live performance is evidence, never proof. Every learned improvement traverses the same statistical gates already defined in §8 (CPCV, walk-forward, Deflated Sharpe, PBO, t > 3.0) before it can touch a production model.
+> **Scope of this document.** This is an *extension* to `architecture.md`. It preserves §1–§17 unchanged except where a surgical AMENDMENT is explicitly labelled. It implements `skill.md` §18–§22 and Core Axiom 6 in software. The governing invariant of the entire extension: **the production trading system never modifies itself.** Live performance is evidence, never proof. Every learned improvement traverses the same statistical gates already defined in §8 (CPCV, walk-forward, Deflated Sharpe, PBO, t > 3.0) before it can touch a production model.
 
 ## Insertion Map
 

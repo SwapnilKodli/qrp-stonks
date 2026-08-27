@@ -1,6 +1,6 @@
 """Hydra composition of the layered configuration.
 
-The layer order is fixed by ARCHITECTURE.md 13 and is not negotiable:
+The layer order is fixed by architecture.md 13 and is not negotiable:
 
 ``defaults`` → ``env`` profile → ``strategy`` config → ``risk`` profile →
 runtime overrides

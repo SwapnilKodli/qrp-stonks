@@ -5,7 +5,7 @@ knowable at ``asof`` using **P2.2's leakage guard**, then takes the latest vinta
 per period within that narrowed set. The result is the value a decision at
 ``asof`` would actually have used — not the value we know today.
 
-A revision is stored **beside** its original, never over it (`ARCHITECTURE.md`
+A revision is stored **beside** its original, never over it (`architecture.md`
 §6.3). Q1 GDP published in April and revised in May is two rows sharing an
 ``event_ts``. An April read returns the April number, today and forever.
 """

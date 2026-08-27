@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — Institutional Quantitative Research Platform (QRP)
+# architecture.md — Institutional Quantitative Research Platform (QRP)
 
 Master engineering blueprint. Binding companion to `skill.md` (the constitution). Where this document and `skill.md` conflict, `skill.md` wins. **Citation convention:** cross-document citations are prefixed — `skill.md §N` refers to the constitution; a bare `§N` always refers to this document.
 

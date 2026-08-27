@@ -192,7 +192,7 @@ def test_no_mean_variance_symbol_is_importable(symbol: str) -> None:
     package = importlib.import_module("qrp.portfolio")
 
     assert not hasattr(package, symbol), (
-        f"qrp.portfolio exposes {symbol!r}. ARCHITECTURE.md 4.9 disallows "
+        f"qrp.portfolio exposes {symbol!r}. architecture.md 4.9 disallows "
         f"mean-variance optimization explicitly."
     )
 

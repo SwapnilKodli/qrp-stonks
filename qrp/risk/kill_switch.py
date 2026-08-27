@@ -58,7 +58,7 @@ What this does not do
 ---------------------
 
 **``FLATTEN`` is a state, not an action.** Reaching it means positions *should*
-be flattened; flattening requires order submission, which is ROADMAP.md P9 and
+be flattened; flattening requires order submission, which is roadmap.md P9 and
 does not exist. The state is reachable and its effect is unimplemented, which is
 recorded in ``docs/kill_switch.md`` rather than stubbed out here.
 """
@@ -100,7 +100,7 @@ class KillSwitchState(StrEnum):
     #: No new risk. Existing positions stand. **Manual reset only.**
     HALT_NEW = "HALT_NEW"
 
-    #: Positions should be flattened. **The action is ROADMAP.md P9 and does not
+    #: Positions should be flattened. **The action is roadmap.md P9 and does not
     #: exist**; reaching this state records the intent, nothing more.
     FLATTEN = "FLATTEN"
 
@@ -446,7 +446,7 @@ class TransitionLog:
                 raise InvariantViolationError(
                     f"transition log entry {position} carries digest "
                     f"{record.digest} but its content hashes to {recomputed}. The "
-                    f"entry was altered after it was written; ARCHITECTURE.md 9.3 "
+                    f"entry was altered after it was written; architecture.md 9.3 "
                     f"requires every transition logged IMMUTABLY."
                 )
             expected_previous = record.digest
@@ -608,7 +608,7 @@ class KillSwitch:
         destination = TRANSITIONS.get((self.state, trigger))
         if destination is None:
             raise InvariantViolationError(
-                f"ARCHITECTURE.md 9.3 draws no edge {self.state.value} --"
+                f"architecture.md 9.3 draws no edge {self.state.value} --"
                 f"{trigger.value}--> anything. The legal edges from "
                 f"{self.state.value} are "
                 f"{sorted(t.value for s, t in TRANSITIONS if s is self.state)}. "

@@ -97,7 +97,7 @@ raises:
 
 ```
 InvariantViolationError: PositionLimit.tighten() refuses 0.20: the current
-bound is 0.10, and tighten only tightens. ROADMAP.md P7.1 names intraday
+bound is 0.10, and tighten only tightens. roadmap.md P7.1 names intraday
 limit-widening as a failure mode …
 ```
 

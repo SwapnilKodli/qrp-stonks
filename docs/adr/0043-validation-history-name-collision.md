@@ -1,7 +1,7 @@
 # ADR-0043: `validation_history` names two different tables
 
 - **Status:** Proposed — awaiting Founder
-- **Tier:** 3 (`GOVERNANCE.md` §4.2 standing rule 2 — any stored-data schema is
+- **Tier:** 3 (`governance.md` §4.2 standing rule 2 — any stored-data schema is
   Tier 3 regardless of line count)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
   unmade, so there is nothing to measure.** Neither table has been created and
@@ -12,7 +12,7 @@
   constitution. **Measure at ratification, against the commit that implements
   whichever option is chosen.**
 - **Date:** 2026-08-27
-- **Milestone:** ROADMAP.md P12.C U1
+- **Milestone:** roadmap.md P12.C U1
 - **Raised at:** P12.C U1, while writing the migration
   [ADR-0032](0032-validation-history-trial-count-persistence.md) authorises
 - **Decision requested:** *Decide which table is named `validation_history`, and
@@ -77,7 +77,7 @@ ratification cannot be read as having resolved it.
 
 ## Why this is not an implementer's decision
 
-`GOVERNANCE.md` §4.2's second standing rule makes any stored-data schema Tier 3
+`governance.md` §4.2's second standing rule makes any stored-data schema Tier 3
 regardless of line count. Choosing which of two ratified specifications a table
 name refers to is a schema decision twice over, and §9 makes the promotion path
 — which §6.4's table *is* — non-delegable.
@@ -87,7 +87,7 @@ names: resolving by assumption a gap that should have been reported.
 
 ## What breaks while this is open
 
-- **P12.6's loop cannot close.** `ROADMAP.md` P12.C U3.1 requires a trial count
+- **P12.6's loop cannot close.** `roadmap.md` P12.C U3.1 requires a trial count
   to survive a process boundary, and ADR-0032's table is what it survives in.
 - **`roadmap.md` M8.3 T7 stays unmet**, as it has since P8.3a — the acceptance
   criterion ADR-0032 was filed to close.

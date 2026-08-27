@@ -1,7 +1,7 @@
 # Ubiquitous language — the QRP domain glossary
 
 These are the terms the codebase uses, **verbatim and without synonyms**
-(`CONTRIBUTING.md` §7.1). They are defined once in `qrp/core` and never redefined
+(`contributing.md` §7.1). They are defined once in `qrp/core` and never redefined
 elsewhere. Never write `Trade` for `Fill`, `Candle` for `Bar`, or `Price` for
 `Money`: a synonym is how one concept quietly becomes two.
 
@@ -47,7 +47,7 @@ appearing to fix it, so it is rejected at the boundary. Rounding is banker's
 rounding because always-up rounding biases a long series of settlements in one
 direction rather than cancelling.
 
-Governed by `skill.md` §17; `ROADMAP.md` P1.1 T1.
+Governed by `skill.md` §17; `roadmap.md` P1.1 T1.
 
 ### `Currency`
 
@@ -65,7 +65,7 @@ filings and counterparty data resolve without a second lookup.
 Invariants: FIGI and symbol non-empty; `tick_size` and `lot_size` exact,
 finite and strictly positive.
 
-Governed by `ARCHITECTURE.md` §19, §6.4.
+Governed by `architecture.md` §19, §6.4.
 
 ### `Event`
 
@@ -80,14 +80,14 @@ pair**:
 Both are timezone-aware **UTC**; naive and non-UTC values are rejected.
 `available_ts >= event_ts` is enforced, so an artifact claiming to have been
 knowable before it happened **cannot exist as a value**. That is what "structural
-impossibility of look-ahead" means concretely (`ARCHITECTURE.md` §8.3).
+impossibility of look-ahead" means concretely (`architecture.md` §8.3).
 
 A 10-K's period of report and its EDGAR dissemination time are weeks apart; a
 macro series is revised long after the period it describes. Filtering on
 `event_ts` silently trades on information nobody had.
 
 `Event` is the one sanctioned single-level inheritance outside the exception
-hierarchy: `Bar` and `Fill` **are** events on the bus. `CONTRIBUTING.md` §8 forbids
+hierarchy: `Bar` and `Fill` **are** events on the bus. `contributing.md` §8 forbids
 *deep* hierarchies, not the ubiquitous language's own taxonomy.
 
 ### `Bar`
@@ -115,7 +115,7 @@ An instruction to trade, and its lifecycle state.
 `OrderIdentity` tuple (strategy, FIGI, side, quantity, type, limit price,
 `decision_ts`, sequence). No `uuid4`, no wall clock, and deliberately not the
 built-in `hash`, whose string seed is randomised per process and would mint a new
-id on every restart, defeating idempotent retries (`ARCHITECTURE.md` §10.2).
+id on every restart, defeating idempotent retries (`architecture.md` §10.2).
 
 Quantities are normalised before hashing, so `100` and `100.00` share an id: they
 are the same quantity, and a retry written with different trailing zeros must
@@ -126,7 +126,7 @@ limit price required for `LIMIT` and `STOP_LIMIT`, forbidden for `MARKET`.
 
 ### `OrderState`
 
-The lifecycle FSM, transcribed edge for edge from `ARCHITECTURE.md` §10.1 into
+The lifecycle FSM, transcribed edge for edge from `architecture.md` §10.1 into
 `order.LEGAL_TRANSITIONS`:
 
 ```mermaid
@@ -167,7 +167,7 @@ can see the future makes look-ahead available to every caller, and no downstream
 validation recovers the guarantee once it exists.
 
 Implementations live outside the kernel because a wall clock is I/O: a simulation
-clock at `ROADMAP.md` P8.1 (`qrp.backtesting`), a wall clock at P11.1 (`qrp.live`).
+clock at `roadmap.md` P8.1 (`qrp.backtesting`), a wall clock at P11.1 (`qrp.live`).
 
 ---
 
@@ -196,16 +196,16 @@ invalid.
 
 Declared in `qrp/core/ports/` as `typing.Protocol` with **zero implementation**.
 Adapters implement them from the outside; the domain depends on the port and never
-on the adapter (`ARCHITECTURE.md` §3.2 rule 4).
+on the adapter (`architecture.md` §3.2 rule 4).
 
 Two laws hold across the whole port surface and are verified by test:
 
 1. **Every as-of read takes a mandatory `asof` with no default**, and no overload
    omits it. `asof ≡ decision_ts` — the same instant under two names. A defaulted
-   `asof` is a "latest" read wearing a disguise (`ARCHITECTURE.md` §6.3).
+   `asof` is a "latest" read wearing a disguise (`architecture.md` §6.3).
 2. **No "latest" method exists anywhere**, most pointedly on
    `KnowledgeGraphPort`, which exposes only `neighbors_asof` and `paths_asof`
-   (`ARCHITECTURE.md` §20).
+   (`architecture.md` §20).
 
 | Group | Ports | Implemented at |
 |---|---|---|
@@ -219,7 +219,7 @@ Two laws hold across the whole port surface and are verified by test:
 
 The single most load-bearing interface in the platform. It is used
 **byte-identically** by backtest, paper and live; only the adapter behind it
-differs (`skill.md` §16; `ARCHITECTURE.md` §5.2, §5.3). There is no `submit_live`,
+differs (`skill.md` §16; `architecture.md` §5.2, §5.3). There is no `submit_live`,
 no `submit_backtest`, and no environment flag that changes its behaviour — a
 path-specific fork is precisely the research-to-production skew the single
 abstraction exists to prevent.
@@ -237,8 +237,8 @@ Nothing in the port surface lets research-side code promote a model, move a
 registry alias, or deploy — verified by test. `DriftSignal.is_early_warning` is
 constrained to `True`: a `False` would be a detector claiming authority to force a
 production change, and under delayed labels no method can confirm a change in
-P(Y|X) from inputs alone (`ARCHITECTURE.md` §21.2). Promotion is legal only through
-the Governance Gate (`ARCHITECTURE.md` §18.2; `skill.md` Core Axiom 6).
+P(Y|X) from inputs alone (`architecture.md` §21.2). Promotion is legal only through
+the Governance Gate (`architecture.md` §18.2; `skill.md` Core Axiom 6).
 
 ---
 

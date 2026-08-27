@@ -1,10 +1,10 @@
 # G1-0001: `governance.md` §9.3 names two activation points that did not happen
 
-- **Ruling:** `GOVERNANCE.md` §4.2.1 clause 3 — correction of fact
+- **Ruling:** `governance.md` §4.2.1 clause 3 — correction of fact
 - **File:** governance.md
 - **Reversion-Test:** tests/architecture/test_activation_points_are_factual.py
 - **Measurement:** The anti-deployment guard's `candidate_count()` went from **0
-  to 63** when `ROADMAP.md` M12.A U2 put the first real code in the learning
+  to 63** when `roadmap.md` M12.A U2 put the first real code in the learning
   plane; the guard was then observed FAILING on a fixture whose learning-plane
   module calls `set_registered_model_alias` and PASSING on the real tree, and the
   skip was removed at M12.A U3. The no-order-bypasses-Risk guard's scope is

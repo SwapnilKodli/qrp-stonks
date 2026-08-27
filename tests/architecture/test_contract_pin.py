@@ -23,7 +23,7 @@ from check_contract_pin import PIN, cross_validation, semantic_diff
 
 from tests.architecture import claim_surface
 
-#: Measured by M-GATE.5 against ARCHITECTURE.md 3.2. Five of §3.2's nine rules
+#: Measured by M-GATE.5 against architecture.md 3.2. Five of §3.2's nine rules
 #: are drawn as `-. FORBIDDEN .-x` arrows; the other four are prose quantified
 #: over sets and are NOT resolved into edges.
 EXPECTED_ARROWS: Final = 5

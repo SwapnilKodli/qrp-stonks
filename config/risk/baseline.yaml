@@ -1,14 +1,14 @@
 # @package _global_
-# The risk-profile layer, fourth in the ARCHITECTURE.md 13 order and the last
+# The risk-profile layer, fourth in the architecture.md 13 order and the last
 # file-based layer before runtime overrides.
 #
 # Deliberately a name only. Position limits, the CVaR/ES budget, drawdown
-# controls and the kill-switch thresholds are ROADMAP.md P7.1: putting them here
+# controls and the kill-switch thresholds are roadmap.md P7.1: putting them here
 # would place the Risk Engine's policy inside the configuration system, where it
 # could be widened by editing a YAML file rather than by passing the Risk
 # Authority's review.
 #
-# ARCHITECTURE.md 9.3 and skill.md 14: limits are never widened intraday, and
+# architecture.md 9.3 and skill.md 14: limits are never widened intraday, and
 # retirement criteria are fixed pre-deployment.
 
 risk_profile:
@@ -33,11 +33,11 @@ risk_profile:
     volatility_target: 0.15
     max_leverage: 2.0
 
-  # P7.1a control-table bounds, added 2026-08-13. ARCHITECTURE.md 9.2.
+  # P7.1a control-table bounds, added 2026-08-13. architecture.md 9.2.
   #
   # READ THIS BEFORE TRUSTING A NUMBER BELOW. Unlike the sizing block above,
   # these are NOT structurally bounded: there is no ceiling above them, because
-  # they ARE the ceilings. GOVERNANCE.md 9 makes the veto non-delegable, so every
+  # they ARE the ceilings. governance.md 9 makes the veto non-delegable, so every
   # one of these is the Founder's to set.
   #
   # Only ONE has a documented basis. `position: 0.15` is the lower end of
@@ -77,10 +77,10 @@ risk_profile:
   tail:
     fraction: 0.10
 
-  # P7.1b kill-switch breaker policy. ARCHITECTURE.md 9.3.
+  # P7.1b kill-switch breaker policy. architecture.md 9.3.
   #
   # The classification decides whether a breach DEGRADES the system or HALTS it.
-  # GOVERNANCE.md 9 makes that the Founder's, not the code's. Every value below
+  # governance.md 9 makes that the Founder's, not the code's. Every value below
   # is a PLACEHOLDER awaiting the Founder, on the same footing as the limits
   # above; none has a default in qrp/config/settings.py, so deleting a key fails
   # loudly at construction rather than falling back.
@@ -90,7 +90,7 @@ risk_profile:
   # the document's own EXAMPLE and not a threshold it sets.
   kill_switch:
     # PLACEHOLDER classification - no document assigns these controls to a
-    # severity. The split below is a first reading of ARCHITECTURE.md 9.2, not a
+    # severity. The split below is a first reading of architecture.md 9.2, not a
     # ratified one.
     soft_controls: ["Volatility limit", "Correlation limit", "Sector limit"]
     hard_controls:

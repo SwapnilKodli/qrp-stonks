@@ -1,7 +1,7 @@
 # ADR-0028: The no-order-bypasses-Risk guard discovers order paths by substring — decide the mechanism before P7.1 activates it
 
 - **Status:** **Closed by demonstration under ruling G1** — option (a) implemented 2026-08-13
-- **Tier:** 4 (it changes what a `GOVERNANCE.md` §9 red-line guard asserts, §4.2 clause 4)
+- **Tier:** 4 (it changes what a `governance.md` §9 red-line guard asserts, §4.2 clause 4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the cost depends on
   which option is chosen and none has been implemented.** What is bounded:
   option (c) is a docstring and one added assertion in a single test module;
@@ -115,10 +115,10 @@ first module.
 
 ## Context
 
-`GOVERNANCE.md` §9 names two non-delegable red lines. One of them —
+`governance.md` §9 names two non-delegable red lines. One of them —
 *every order path traverses the Risk Engine* — is enforced by
 `tests/architecture/test_no_order_bypasses_risk.py`, authored against empty
-packages in ROADMAP.md P0 M0.1 and **collected but skipped** ever since.
+packages in roadmap.md P0 M0.1 and **collected but skipped** ever since.
 
 Its discovery is a substring match. Verbatim, from `_modules_referencing`:
 
@@ -151,11 +151,11 @@ than fixing it, correctly, because changing what a guard asserts is above Tier 2
 > **Discovery is a raw substring match over source text**, not a structural one.
 > That is recorded here rather than silently relied on: the marker would match
 > inside a comment, a docstring or a string literal […] Changing this changes
-> what the guard asserts and is above Tier 2 (GOVERNANCE.md 8.10).
+> what the guard asserts and is above Tier 2 (governance.md 8.10).
 
 ### Why the deadline is real
 
-The guard activates at **ROADMAP.md P7.1 T6**. P7.1 is unblocked by ratifying
+The guard activates at **roadmap.md P7.1 T6**. P7.1 is unblocked by ratifying
 **ADR-0024** (sizing ownership). If 0024 is signed while this record is
 unresolved, the guard goes live **weak**: `qrp/risk`, `qrp/execution`, `qrp/live`
 and `qrp/paper` acquire code, `require_non_vacuous` starts passing because the
@@ -246,7 +246,7 @@ declared above on §4.2 clause (4) grounds.
 ## Consequences of leaving it open
 
 The guard stays **skipped and collected**, which is its correct state until P7.1
-(`GOVERNANCE.md` §9.3 — its existence before the code it guards is the point).
+(`governance.md` §9.3 — its existence before the code it guards is the point).
 `require_non_vacuous` continues to refuse an empty scope, so it cannot report a
 false green today.
 

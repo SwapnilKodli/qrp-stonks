@@ -1,6 +1,6 @@
 """The two aliases, and why only one of them exists in this codebase.
 
-`ARCHITECTURE.md` §18 names two registry aliases. They are not two settings of
+`architecture.md` §18 names two registry aliases. They are not two settings of
 one switch; they are different kinds of fact, and this platform can honestly
 write only one of them.
 
@@ -15,7 +15,7 @@ this package writes it.
 ----------------------------
 
 Names the version **serving production traffic**. Moving it is deployment to
-live capital, which `GOVERNANCE.md` §9 makes one of two non-delegable red lines
+live capital, which `governance.md` §9 makes one of two non-delegable red lines
 and §9.2 states without qualification: *there must be no path by which an AI
 alone promotes a model.*
 
@@ -24,13 +24,13 @@ alone promotes a model.*
 Why absent rather than gated
 ----------------------------
 
-`ROADMAP.md` P12.4 §0.3 asked for a champion write that structurally requires an
+`roadmap.md` P12.4 §0.3 asked for a champion write that structurally requires an
 authorisation artifact this codebase cannot produce. That was attempted and is
 **not honestly achievable today**. Two independent blockers, both measured:
 
 1. **No verification primitive is ratified.** An artifact this code can *verify*
    it can also *forge*, unless the signing key lives outside the process — which
-   needs asymmetric signature verification. `TECH_STACK.md` names **no**
+   needs asymmetric signature verification. `tech_stack.md` names **no**
    cryptographic signing library anywhere, so adding one is a §10.1 technology
    decision, and P12.4 §0.4 is explicit that MLflow is ratified and nothing else
    is.
@@ -50,7 +50,7 @@ a comment saying it shouldn't, is worse than one that cannot promote at all.**
 Rollback is symmetric because both halves are absent
 -----------------------------------------------------
 
-`ARCHITECTURE.md` §18.2 makes one-click armed rollback the reverse of promotion —
+`architecture.md` §18.2 makes one-click armed rollback the reverse of promotion —
 it moves the champion alias back. That is the same non-delegable act in the
 other direction, so it is absent for the same reason. An asymmetry here would be
 a one-way door: a system that cannot promote but can demote still changes what

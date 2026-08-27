@@ -20,7 +20,7 @@ no flag that skips it, and no branch that proceeds on a :class:`Veto`. A vetoed
 order transitions to ``VETOED`` — *our* refusal, distinct from the venue's
 ``REJECTED`` per ADR-0010 — and produces **no fill**.
 
-This is the module ROADMAP.md P8.1 T5 refers to, and its existence is what
+This is the module roadmap.md P8.1 T5 refers to, and its existence is what
 activates the no-order-bypasses-Risk gate: the guard asserts that every module in
 ``live | paper | backtesting | execution`` reaching ``ExecutionPort`` also
 reaches ``RiskPort``, and until now the scope was empty.
@@ -154,10 +154,10 @@ class SimulatedBroker:
         if order.state is not OrderState.RISK_APPROVED:
             raise InvariantViolationError(
                 f"order {order.client_order_id} is {order.state.value}, not "
-                f"RISK_APPROVED. ARCHITECTURE.md 10.1 places RISK_APPROVED "
+                f"RISK_APPROVED. architecture.md 10.1 places RISK_APPROVED "
                 f"between VALIDATED and SUBMITTED, and submitting an order that "
                 f"has not passed the Risk Engine is the bypass the veto exists "
-                f"to prevent (ARCHITECTURE.md 9.1)."
+                f"to prevent (architecture.md 9.1)."
             )
         if order.client_order_id in self._accepted:
             return SimulatedAck(

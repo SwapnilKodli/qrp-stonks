@@ -17,7 +17,7 @@ unparseable acceptance timestamp is reported through P2.2's
 frame. Dropping it quietly would make a gap in coverage indistinguishable from a
 company that simply did not file.
 
-**Amendments are new versions, never overwrites** (`ARCHITECTURE.md` §6.3). A
+**Amendments are new versions, never overwrites** (`architecture.md` §6.3). A
 10-K/A links to the accession it amends and is stored alongside it; the original
 remains readable at any ``asof`` predating the amendment.
 """
@@ -258,7 +258,7 @@ def link_amendments(filings: Sequence[Filing]) -> tuple[Filing, ...]:
     **Nothing is overwritten.** The original filing is returned unchanged
     alongside its amendment; linking records the relationship so a later reader
     can follow the chain, and an as-of read predating the amendment still returns
-    only the original (`ARCHITECTURE.md` §6.3).
+    only the original (`architecture.md` §6.3).
 
     The parent is the latest filing of the same base form with an earlier
     ``available_ts``. EDGAR does not state the link in the submissions metadata,

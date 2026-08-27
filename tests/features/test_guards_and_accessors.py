@@ -2,7 +2,7 @@
 
 Not filler. Each of these is a branch that would otherwise be reached first in
 production, where a guard that has never executed is a guard nobody has seen
-work — the `GOVERNANCE.md` §8.1 argument applied inside a module rather than
+work — the `governance.md` §8.1 argument applied inside a module rather than
 across the CI gates.
 """
 

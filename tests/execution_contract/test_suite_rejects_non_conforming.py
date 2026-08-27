@@ -1,6 +1,6 @@
 """A conformance suite nothing can fail guarantees nothing.
 
-`ROADMAP.md` M2.3's acceptance criterion is a scaffold proving the port will be
+`roadmap.md` M2.3's acceptance criterion is a scaffold proving the port will be
 swappable across backtest, paper and live. A suite that only ever runs against a
 correct implementation cannot establish that: it would pass identically if every
 assertion were ``assert True``.
@@ -10,7 +10,7 @@ implementation plausibly would, and each is asserted to **fail the specific
 assertion that guards it**. Not merely "some test fails" — the named one, so a
 future edit that accidentally guts an assertion is caught rather than absorbed by
 a neighbouring check. This is the same discipline as the import-contract mutation
-gate at ROADMAP.md M0.2, applied to the execution contract.
+gate at roadmap.md M0.2, applied to the execution contract.
 
 The stubs are cast to ``ExecutionPort`` deliberately. Protocols are **structural**,
 so an extra public method or a vendor exception is not a type error — the type
@@ -64,7 +64,7 @@ class DoubleBookingBroker(InMemoryExecutionRecorder):
 
     Invisible in a backtest whose strategy never retries, and catastrophic in
     live, where a reconnect is exactly when a re-submission happens
-    (ARCHITECTURE.md 10.2).
+    (architecture.md 10.2).
     """
 
     def submit(self, order: Order) -> OrderAck:

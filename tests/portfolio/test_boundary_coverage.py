@@ -95,7 +95,7 @@ def test_portfolio_imports_neither_strategies_nor_risk_nor_execution() -> None:
                     offenders.append(f"{path.as_posix()} imports {module}")
 
     assert not offenders, (
-        "qrp.portfolio reached outside qrp.core. ARCHITECTURE.md 3.2 rule 2 "
+        "qrp.portfolio reached outside qrp.core. architecture.md 3.2 rule 2 "
         "makes the domain layers import only core, and contract 6 makes "
         "strategies, portfolio and risk mutually independent so that risk is "
         "applied AROUND allocation and never by it. Offenders:\n  "

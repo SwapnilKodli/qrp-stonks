@@ -1,6 +1,6 @@
 """The transport seam: what a durable log looks like from inside the platform.
 
-`TECH_STACK.md` §3.15 selects Redpanda "for operational simplicity and Kafka-API
+`tech_stack.md` §3.15 selects Redpanda "for operational simplicity and Kafka-API
 reversibility, not latency claims", and names the Kafka wire protocol as *the
 streaming seam*. This module is that seam expressed in code: a Protocol narrow
 enough that a Kafka-API client, a local in-process log, or a future replacement
@@ -10,7 +10,7 @@ all satisfy it, and narrow enough that swapping one for another cannot reach
 **No type declared here crosses the port boundary.** ``TransportRecord`` is a wire
 record — an offset, a sequence number, an opaque payload. It is normalised into a
 ``qrp.core`` event before any consumer sees it, exactly as ArcticDB's types are
-confined behind the historical store at ROADMAP.md P2.1. A consumer that could
+confined behind the historical store at roadmap.md P2.1. A consumer that could
 observe an offset would acquire a dependency on the log's identity, and swapping
 the transport would then be a domain change rather than an adapter change.
 """
@@ -28,7 +28,7 @@ from qrp.core.exceptions import InvariantViolationError, QRPError
 class TransportError(QRPError):
     """A durable-log transport failed.
 
-    Raised rather than swallowed. `ARCHITECTURE.md` §4.3 names reconnect storms as
+    Raised rather than swallowed. `architecture.md` §4.3 names reconnect storms as
     a failure mode of this module; the mitigation belongs to the operator and to
     the log's own replay, not to a silent retry loop that turns a broken feed into
     a quiet one.

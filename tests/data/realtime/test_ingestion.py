@@ -87,7 +87,7 @@ def test_the_package_contains_no_wall_clock_read() -> None:
     """No ``datetime.now`` or ``time.time`` call anywhere in the package.
 
     Asserted on the parsed source rather than on behaviour, following the
-    ``qrp.core`` purity scan from ROADMAP.md M1.1: a wall-clock read added on a
+    ``qrp.core`` purity scan from roadmap.md M1.1: a wall-clock read added on a
     rarely-taken branch would pass every behavioural test in this file and break
     replay determinism only in production.
 
@@ -120,7 +120,7 @@ def test_the_package_contains_no_wall_clock_read() -> None:
     assert offenders == [], (
         f"{offenders} read a wall clock. Time enters through the injected Clock "
         f"and nowhere else; a wall-clock read makes replay non-deterministic and "
-        f"the whole streaming path untestable (ARCHITECTURE.md 8.3)."
+        f"the whole streaming path untestable (architecture.md 8.3)."
     )
 
 
@@ -411,7 +411,7 @@ def test_a_disconnect_mid_stream_fails_loudly(
     """A dead feed raises; it does not return an empty stream.
 
     An empty stream is indistinguishable from a quiet market, which is how a
-    disconnect becomes an unnoticed data gap (`ARCHITECTURE.md` §4.3).
+    disconnect becomes an unnoticed data gap (`architecture.md` §4.3).
     """
     publish_all(transport, [wire_record(sequence=0, venue_millis=0)])
     transport.close()

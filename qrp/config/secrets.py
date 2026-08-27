@@ -2,14 +2,14 @@
 
 Secrets enter the platform as **references** — ``vault://path#field`` — and are
 resolved at runtime. A reference in a config file is safe to commit, safe to hash,
-and safe to log; a value is none of those things (ARCHITECTURE.md 14.2).
+and safe to log; a value is none of those things (architecture.md 14.2).
 
 The redactor is the last line of defence between the platform and a log sink. It
 is deliberately **fail-closed**: anything it cannot positively determine to be
 non-sensitive is redacted. That trade is made knowingly. An over-redacted log line
 costs an engineer a few minutes; a leaked broker credential costs the firm its
 capital, and deleting it from a log store does not un-leak it — the credential
-must be rotated first, then scrubbed (CONTRIBUTING.md 20).
+must be rotated first, then scrubbed (contributing.md 20).
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ class SecretReference:
             raise SecretResolutionError(
                 f"{reference!r} is not a valid secret reference. Expected "
                 f"'vault://path#field'. Inline secret values are never permitted "
-                f"in configuration (ARCHITECTURE.md 14.2)."
+                f"in configuration (architecture.md 14.2)."
             )
         return cls(path=match.group("path"), field_name=match.group("field"))
 
@@ -128,9 +128,9 @@ class SecretResolverPort(Protocol):
 class EnvironmentSecretResolver:
     """Development stub resolving references from environment variables.
 
-    A stub by design. `ROADMAP.md` M1.2 T5 defers the real HashiCorp Vault client,
+    A stub by design. `roadmap.md` M1.2 T5 defers the real HashiCorp Vault client,
     with its leasing, rotation and audit trail, so no Vault dependency is taken
-    here (TECH_STACK.md 3.17). This resolver is for local development only and is
+    here (tech_stack.md 3.17). This resolver is for local development only and is
     not suitable for the live plane.
 
     Attributes:

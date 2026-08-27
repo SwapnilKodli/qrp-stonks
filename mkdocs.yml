@@ -1,4 +1,4 @@
-# MkDocs Material scaffold (TECH_STACK.md 3.21).
+# MkDocs Material scaffold (tech_stack.md 3.21).
 #
 # Build:  uv run mkdocs build --strict
 # Serve:  uv run mkdocs serve
@@ -38,7 +38,7 @@ markdown_extensions:
   - pymdownx.superfences:
       custom_fences:
         # Diagrams are Mermaid in-repo so they version with the code
-        # (CONTRIBUTING.md 18).
+        # (contributing.md 18).
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
@@ -133,6 +133,11 @@ nav:
   - ClickHouse migrations: clickhouse_migrations.md
   - G1 claims (correcting a constitution): g1_claims.md
   - G1-0001 governance 9.3 activation points: g1/0001-governance-9-3-activation-points.md
+  - G1-0002 architecture.md citation case: g1/0002-architecture-citation-case.md
+  - G1-0003 architecture_extension.md citation case: g1/0003-architecture-extension-citation-case.md
+  - G1-0004 governance.md citation case: g1/0004-governance-citation-case.md
+  - G1-0005 skill.md citation case: g1/0005-skill-citation-case.md
+  - G1-0006 tech_stack.md citation case: g1/0006-tech-stack-citation-case.md
   - Experiment tracking: experiment_tracking.md
   - The model registry: model_registry.md
   - Stored schemas: stored_schemas.md

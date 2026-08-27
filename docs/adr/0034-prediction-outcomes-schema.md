@@ -4,7 +4,7 @@
 - **Tier:** 3
 - **Reversal-Cost:** files=5, lines=290 — MEASURED against the working tree at M12.B U3, and **higher than a PostgreSQL table's**. `scripts/migrate.py` applies `migrations/NNNN_*.sql` to PostgreSQL and nothing else; there is **no ClickHouse migration mechanism in this repository**, so adopting this table means building one. Counted: the DDL file, a ClickHouse migration runner beside `scripts/migrate.py` (~120 lines, scaled from that file's measured 32-line shape plus a client and a schema-version table), a repository module (~140 lines, scaled from `qrp/evaluation/records/prediction.py`'s measured 255 lines for 6 fields), its package `__init__.py`, and the doc paragraph replacing the "nothing is persisted" statement. Reversing removes the code; **it does not remove rows already written**, which is why §4.2 makes this Tier 3 regardless of the count.
 - **Date:** 2026-08-26
-- **Milestone:** ROADMAP.md P12.2 T4
+- **Milestone:** roadmap.md P12.2 T4
 - **Deciders:** Founder (Architecture Authority)
 
 ## Context

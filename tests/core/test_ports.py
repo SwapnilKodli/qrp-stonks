@@ -6,7 +6,7 @@ Two properties are asserted here that no type checker can express.
 the standard library, performs no I/O, reads no clock and draws no randomness. A
 domain object that reads the wall clock is nondeterministic and behaves
 differently in a backtest than in production — the research-to-production skew the
-architecture exists to prevent (ARCHITECTURE.md 1.2, 8.3).
+architecture exists to prevent (architecture.md 1.2, 8.3).
 
 **Ports carry no implementation.** They are Hexagonal seams. A body that crept
 into a Protocol would be domain logic living where adapters are supposed to plug
@@ -236,7 +236,7 @@ def test_as_of_reads_require_a_mandatory_asof(port: type, method_name: str) -> N
     """``asof`` is present and has no default on every historical read.
 
     A default would let a caller omit it and silently read the present, which is
-    exactly the "latest" read ARCHITECTURE.md 6.3 forbids. ``asof`` is bound to
+    exactly the "latest" read architecture.md 6.3 forbids. ``asof`` is bound to
     ``decision_ts``; the two are the same instant under two names.
     """
     signature = inspect.signature(getattr(port, method_name))
@@ -245,12 +245,12 @@ def test_as_of_reads_require_a_mandatory_asof(port: type, method_name: str) -> N
     )
     assert signature.parameters["asof"].default is inspect.Parameter.empty, (
         f"{port.__name__}.{method_name} gives asof a default. A defaulted asof is a "
-        f"latest read wearing a disguise (ARCHITECTURE.md 6.3)."
+        f"latest read wearing a disguise (architecture.md 6.3)."
     )
 
 
 def test_knowledge_graph_port_exposes_no_latest_read() -> None:
-    """The graph has no "latest" method by design (ARCHITECTURE.md 20).
+    """The graph has no "latest" method by design (architecture.md 20).
 
     A supply-chain edge disclosed in a 10-K becomes knowable at dissemination
     time, not at its period of report, so a "current neighbours" call would import
@@ -271,7 +271,7 @@ def test_execution_port_has_no_path_specific_variant() -> None:
 
     A ``submit_live``/``submit_backtest`` split is precisely the
     research-to-production skew the single abstraction prevents (skill.md 16;
-    ARCHITECTURE.md 5.2, 5.3).
+    architecture.md 5.2, 5.3).
     """
     method_names = {
         name
@@ -286,7 +286,7 @@ def test_no_port_offers_a_promotion_or_deployment_method() -> None:
 
     Nothing in the port surface lets research-side code promote a model, move a
     registry alias, or deploy. Promotion is legal only through the Governance Gate
-    (ARCHITECTURE.md 18.2).
+    (architecture.md 18.2).
     """
     forbidden = {"promote", "deploy", "set_alias", "set_champion", "transition_stage"}
     for port in PORT_CLASSES:
@@ -319,7 +319,7 @@ def test_drift_signal_defaults_to_early_warning() -> None:
 
 
 def test_drift_signal_cannot_claim_deployment_authority() -> None:
-    """Detectors advise; they never deploy (ARCHITECTURE.md 21.2)."""
+    """Detectors advise; they never deploy (architecture.md 21.2)."""
     with pytest.raises(InvariantViolationError, match="is_early_warning"):
         ports.DriftSignal(
             detector="adwin", statistic=Decimal("0.3"), is_early_warning=False

@@ -7,7 +7,7 @@ time one is tuned.
 
 Scope is deliberately narrow. GDELT and committed synthetic fixtures only.
 Commercial vendors — RavenPack/Bigdata, LSEG, Benzinga, Dow Jones — are out of
-scope: their licensing is unresolved, and `TECH_STACK.md` §3.23 isolates them
+scope: their licensing is unresolved, and `tech_stack.md` §3.23 isolates them
 behind adapters for a later milestone. This client shapes the seam they will slot
 into; it does not anticipate their payloads.
 """

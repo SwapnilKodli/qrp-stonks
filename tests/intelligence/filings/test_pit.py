@@ -1,6 +1,6 @@
 """The point-in-time gate: what a decision at ``asof`` could actually have read.
 
-`CONTRIBUTING.md` §17 makes leakage a mandatory gate. This file is that gate for
+`contributing.md` §17 makes leakage a mandatory gate. This file is that gate for
 filings, and it exists because the failure mode is invisible: a filing timestamped
 with ``filingDate`` instead of derived dissemination time produces an artifact
 that is well-formed, correctly typed, and readable hours or a business day before
@@ -189,7 +189,7 @@ def test_an_amendment_does_not_alter_an_earlier_as_of_read(
 ) -> None:
     """A 10-K/A filed on 20 February leaves a 14 February read untouched.
 
-    `ARCHITECTURE.md` §6.3: corrections are new rows, never overwrites. This is
+    `architecture.md` §6.3: corrections are new rows, never overwrites. This is
     what lets a backtest validated in February be re-run in June and produce the
     same answer even though the filer has since restated.
     """

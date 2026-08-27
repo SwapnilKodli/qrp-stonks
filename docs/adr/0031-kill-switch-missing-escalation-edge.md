@@ -13,7 +13,7 @@
   comparison fail until `TRANSITIONS` follows. The cost is low and stays low; it
   is the **operational** cost of choosing wrong that is not measurable here.
 - **Date:** 2026-08-14
-- **Milestone:** ROADMAP.md P7.1b
+- **Milestone:** roadmap.md P7.1b
 - **Deciders:** Founder (Architecture Authority)
 
 ## Context

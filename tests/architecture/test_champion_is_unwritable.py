@@ -1,10 +1,10 @@
 """Standing gate: no code in this platform writes or removes the champion alias.
 
 Governing rules:
-    - GOVERNANCE.md 9: deployment to live capital is one of two non-delegable
+    - governance.md 9: deployment to live capital is one of two non-delegable
       red lines. 9.2: there must be no path by which an AI alone promotes a
       model.
-    - ARCHITECTURE.md 18.2: the ONLY legal Research to Production path is an
+    - architecture.md 18.2: the ONLY legal Research to Production path is an
       immutable validation_history row, then a Governance Gate with an
       independent reviewer and four-eyes, then challenger, shadow, canary,
       champion, with armed rollback.
@@ -18,7 +18,7 @@ answers: not evaluation, learning or research_memory. It is scoped to the
 learning plane and says nothing about the rest of the tree.
 
 This asks a different question -- *which alias may be written anywhere at all* --
-and answers: only ``challenger``. The two overlap nowhere. ROADMAP.md P12.4 wrote
+and answers: only ``challenger``. The two overlap nowhere. roadmap.md P12.4 wrote
 the platform's first real alias-writing code, in ``qrp/ml/registry``, which the
 anti-deployment guard does not scan; without this gate a champion write there
 would be caught by nothing.
@@ -26,13 +26,13 @@ would be caught by nothing.
 Why the champion path is absent rather than gated
 --------------------------------------------------
 
-P12.4 U2 attempted the gated design ROADMAP.md P12.4 0.3 asked for -- a champion
+P12.4 U2 attempted the gated design roadmap.md P12.4 0.3 asked for -- a champion
 write requiring an authorisation artifact this codebase cannot produce -- and
 found it not honestly achievable today, for two measured reasons:
 
 1. An artifact this code can VERIFY it can also FORGE, unless the signing key
    lives outside the process, which needs asymmetric signature verification.
-   TECH_STACK.md names NO cryptographic signing library, so adding one is a 10.1
+   tech_stack.md names NO cryptographic signing library, so adding one is a 10.1
    technology decision that P12.4 0.4 forbids.
 2. The artifact 18.2 actually requires -- an immutable validation_history row
    plus four-eyes -- does not exist. validation_history has no schema and no
@@ -43,7 +43,7 @@ boolean in disguise. P12.4 0.3 names the right answer for that case: a client
 that COULD promote autonomously, with a comment saying it should not, is worse
 than one that cannot promote at all.
 
-**Deleting a champion alias is forbidden by the same rule.** ARCHITECTURE.md
+**Deleting a champion alias is forbidden by the same rule.** architecture.md
 18.2's armed rollback moves the champion alias back, which is the same
 non-delegable act in the other direction. A system that cannot promote but can
 demote still changes what production serves, and the asymmetry would be a
@@ -167,7 +167,7 @@ def candidate_count(root: Path = PACKAGE_ROOT) -> int:
 
     A gate over an empty scope passes VACUOUSLY -- green having checked nothing,
     indistinguishable from success, which is why the failure mode survives
-    (GOVERNANCE.md 8.1). Before P12.4 this count was zero across the whole tree,
+    (governance.md 8.1). Before P12.4 this count was zero across the whole tree,
     which is precisely why this gate could not have been written earlier.
 
     Args:
@@ -194,8 +194,8 @@ def test_no_code_writes_or_removes_the_champion_alias() -> None:
 
     assert not offenders, (
         f"code writes a registry alias other than {PERMITTED_ALIAS!r}: "
-        f"{offenders}. GOVERNANCE.md 9.2: there must be no path by which an AI "
-        f"alone promotes a model. The only legal path is ARCHITECTURE.md 18.2's "
+        f"{offenders}. governance.md 9.2: there must be no path by which an AI "
+        f"alone promotes a model. The only legal path is architecture.md 18.2's "
         f"-- immutable validation_history row, Governance Gate with an "
         f"independent reviewer and four-eyes, then challenger, shadow, canary, "
         f"champion. Rollback is the same act reversed and is forbidden here too."
@@ -255,7 +255,7 @@ def test_the_gate_passes_on_a_planted_challenger_write(tmp_path: Path) -> None:
     """The negative control, which the legal path depends on.
 
     Without it, a gate that flagged EVERY alias write would satisfy the three
-    tests above while blocking the one write ARCHITECTURE.md 18.2 permits.
+    tests above while blocking the one write architecture.md 18.2 permits.
     """
     planted = tmp_path / "register.py"
     planted.write_text(

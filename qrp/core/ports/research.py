@@ -2,7 +2,7 @@
 
 Feature reads take a mandatory ``asof``. Strategies are pure functions of
 information available at time t and emit intent only — they never size, never see
-risk, and never reach a venue (ARCHITECTURE.md 4.7; skill.md 16).
+risk, and never reach a venue (architecture.md 4.7; skill.md 16).
 """
 
 from __future__ import annotations
@@ -29,9 +29,9 @@ class FeaturePort(Protocol):
 
     The same transformation code path serves training and serving; that single
     path is the mechanism that eliminates train/serve skew, and a feature store
-    guarantees schema parity but not freshness parity (ARCHITECTURE.md 7).
+    guarantees schema parity but not freshness parity (architecture.md 7).
 
-    Implemented by ``qrp.features`` at ROADMAP.md P4.1.
+    Implemented by ``qrp.features`` at roadmap.md P4.1.
     """
 
     def compute(
@@ -59,13 +59,13 @@ class StrategyPort(Protocol):
 
     A strategy may not import ``qrp.risk`` or ``qrp.execution`` — enforced by
     import-linter contract 3 — so it cannot reach around the Risk Engine or place
-    an order directly (ARCHITECTURE.md 3.2 rule 3, 4.7).
+    an order directly (architecture.md 3.2 rule 3, 4.7).
 
     Every strategy must declare an ``edge_rationale`` before registration: a
     strategy that cannot say *why* an inefficiency exists is curve-fitting
-    (skill.md 1; ROADMAP.md P5.1 T2).
+    (skill.md 1; roadmap.md P5.1 T2).
 
-    Implemented by ``qrp.strategies`` at ROADMAP.md P5.1.
+    Implemented by ``qrp.strategies`` at roadmap.md P5.1.
     """
 
     @property
@@ -92,7 +92,7 @@ class SignalPort(Protocol):
     """Signal aggregation, decay and meta-labelling.
 
     Side comes from the strategy; size comes from the meta-model
-    (ARCHITECTURE.md 4.8). Implemented by ``qrp.strategies`` at ROADMAP.md P5.1.
+    (architecture.md 4.8). Implemented by ``qrp.strategies`` at roadmap.md P5.1.
     """
 
     def resolve(
@@ -117,9 +117,9 @@ class PortfolioConstructorPort(Protocol):
     Mean-variance optimization is explicitly disallowed as an error-maximizer;
     allocation uses HRP with shrinkage covariance, Black-Litterman posteriors for
     expected returns, volatility targeting, and fractional Kelly capped at one
-    half (ARCHITECTURE.md 4.9; skill.md 9).
+    half (architecture.md 4.9; skill.md 9).
 
-    Implemented by ``qrp.portfolio`` at ROADMAP.md P6.1.
+    Implemented by ``qrp.portfolio`` at roadmap.md P6.1.
     """
 
     def target_weights(
@@ -146,10 +146,10 @@ class ModelPort(Protocol):
 
     The CV scheme is a required argument, not a default: purged and embargoed
     cross-validation or CPCV only. Plain k-fold is unavailable by construction
-    because overlapping labels leak across folds (ARCHITECTURE.md 4.13, 7).
+    because overlapping labels leak across folds (architecture.md 4.13, 7).
 
     Complex models are adopted only when they beat regularized linear baselines
-    under purged CV (skill.md 6). Implemented by ``qrp.ml`` at ROADMAP.md P12.4.
+    under purged CV (skill.md 6). Implemented by ``qrp.ml`` at roadmap.md P12.4.
     """
 
     def fit(self, features: Frame, labels: Frame, cv: CrossValidationScheme) -> None:

@@ -472,7 +472,7 @@ class StressTolerance:
         ):
             if not basis.strip():
                 raise InvariantViolationError(
-                    f"{name} is blank. GOVERNANCE.md 9 makes production safety "
+                    f"{name} is blank. governance.md 9 makes production safety "
                     f"non-delegable, so a stress tolerance is the Founder's "
                     f"decision and must arrive with the reasoning that produced "
                     f"it."

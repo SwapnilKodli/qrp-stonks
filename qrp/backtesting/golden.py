@@ -533,7 +533,7 @@ def require_event_driven(result: object) -> ReferenceRun:
     if not isinstance(result, ReferenceRun):
         raise InvariantViolationError(
             f"a validation gate may only read an event-driven result; got "
-            f"{type(result).__name__}. ARCHITECTURE.md 8.1: the vectorized fast "
+            f"{type(result).__name__}. architecture.md 8.1: the vectorized fast "
             f"screen is NEVER used for go/no-go, and the event-driven engine is "
             f"the only engine whose results feed DSR/PBO gates. The screen's "
             f"blended cost rate omits the square-root impact term, so it is "

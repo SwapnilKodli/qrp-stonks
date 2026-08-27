@@ -37,7 +37,7 @@ GUARD_NAMES: Final = (
     "require_knowable_at_write",
 )
 
-#: Where all four are expected to live, after ROADMAP.md P2.5.
+#: Where all four are expected to live, after roadmap.md P2.5.
 EXPECTED_HOME: Final = "qrp/knowability/guard.py"
 
 

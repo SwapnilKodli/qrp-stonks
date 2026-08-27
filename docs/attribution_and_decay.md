@@ -1,6 +1,6 @@
 # Prediction attribution and decay detection
 
-`ARCHITECTURE.md` §21.1 and §21.2, `skill.md` §19.5. M12.B U2. Nothing here is
+`architecture.md` §21.1 and §21.2, `skill.md` §19.5. M12.B U2. Nothing here is
 persisted, and nothing here launches.
 
 ## Two questions, one discipline
@@ -133,7 +133,7 @@ action  = REQUEST_HUMAN_REVIEW
 
 > momentum-1 crossed 2 pre-committed decay criterion/criteria (minimum-hit-rate,
 > maximum-consecutive-misses) over 12 decided event(s) of 12 attributed, with 0
-> closing on the vertical barrier. ARCHITECTURE.md 21.2 launches research on a
+> closing on the vertical barrier. architecture.md 21.2 launches research on a
 > crossing and never deploys; this is a request that a person look, and nothing
 > else. **A crossing is not proof the edge has gone** — skill.md 19.5 is the open
 > question it does not answer.
@@ -153,7 +153,7 @@ violations, all firing. Planting one in the real module:
 ```
 AssertionError: detector.py can change a strategy's disposition:
 ['line 411: defines launch_research()', 'line 413: calls enqueue()'].
-ARCHITECTURE.md 18.1 gives the Learning plane no such right, and GOVERNANCE.md 9
+architecture.md 18.1 gives the Learning plane no such right, and governance.md 9
 makes the decision non-delegable. The output of this plane is a proposal a
 person acts on.
 ```

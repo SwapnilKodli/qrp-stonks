@@ -84,7 +84,7 @@ class DecayThreshold:
         """
         if not self.basis.strip():
             raise InvariantViolationError(
-                "a decay threshold needs a written basis. GOVERNANCE.md 9 makes "
+                "a decay threshold needs a written basis. governance.md 9 makes "
                 "the disposition of a live signal non-delegable, and skill.md 14 "
                 "is explicit that the moment a human wants to move a threshold "
                 "is the moment it is about to trigger -- a level with no recorded "

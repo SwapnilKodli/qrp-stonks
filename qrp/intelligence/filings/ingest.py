@@ -12,7 +12,7 @@ through the frame, the store and the read.
 Persistence goes through P2.1's bitemporal store on its generic artifact path,
 which validates with ``validate_schema`` rather than ``validate_observation`` —
 filings routinely describe the future, so the ordering guard that holds for
-prices would reject them (`ARCHITECTURE.md` §6.3). Reads go through **P2.2's
+prices would reject them (`architecture.md` §6.3). Reads go through **P2.2's
 leakage guard**, this being its fourth consumer; no second guard is written here.
 """
 
@@ -160,7 +160,7 @@ class FilingsIngestor:
         Amendments are linked to what they amend and stored **alongside** the
         originals. Nothing is overwritten: a 10-K/A does not mutate the 10-K, and
         an as-of read predating the amendment still returns only the original
-        (`ARCHITECTURE.md` §6.3).
+        (`architecture.md` §6.3).
 
         Args:
             cik: Ten-digit zero-padded CIK.

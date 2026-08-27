@@ -2,7 +2,7 @@
 
 ``ExecutionPort`` is the single most load-bearing interface in the platform. It is
 the **one** execution abstraction shared byte-identically by backtest, paper and
-live (skill.md 16; ARCHITECTURE.md 5.2, 5.3). Only the adapter behind it differs.
+live (skill.md 16; architecture.md 5.2, 5.3). Only the adapter behind it differs.
 There is deliberately no ``submit_live``, no ``submit_backtest``, and no flag that
 changes its behaviour by environment: a path-specific fork is precisely the
 research-to-production skew this design exists to prevent.
@@ -32,7 +32,7 @@ class RiskDecision:
 
     There is no "no opinion" outcome. A port that could return ``None`` would let
     an ambiguous result be read as approval by a careless caller, and the veto
-    must always be able to say no (ARCHITECTURE.md 9.1; skill.md 10).
+    must always be able to say no (architecture.md 9.1; skill.md 10).
 
     Attributes:
         verdict: Approval or veto.
@@ -65,10 +65,10 @@ class RiskPort(Protocol):
     """The independent risk veto, invoked around every order.
 
     Strategies and portfolio construction never import this port; the runtime
-    routes orders through it (ARCHITECTURE.md 4.10, 9.1). Import-linter contracts
+    routes orders through it (architecture.md 4.10, 9.1). Import-linter contracts
     3, 4 and 6 make the alternative unreachable.
 
-    Implemented by ``qrp.risk`` at ROADMAP.md P7.1.
+    Implemented by ``qrp.risk`` at roadmap.md P7.1.
     """
 
     def evaluate(
@@ -90,7 +90,7 @@ class RiskPort(Protocol):
 class OrderAck(Protocol):
     """A venue's acknowledgement of a submitted order.
 
-    Two members, declared at ROADMAP.md P2.3 as an **additive** refinement of the
+    Two members, declared at roadmap.md P2.3 as an **additive** refinement of the
     empty marker M1.1 shipped. Both are the minimum required to make
     :class:`ExecutionPort`'s own stated guarantees *observable*, and an
     unobservable guarantee cannot be conformance-tested:
@@ -105,7 +105,7 @@ class OrderAck(Protocol):
       shared abstraction exists to prevent (`skill.md` §16).
 
     Nothing venue-specific is added: no venue order id, no timestamp, no status
-    enum. Those belong to the concrete acknowledgement at ROADMAP.md P9.1, which
+    enum. Those belong to the concrete acknowledgement at roadmap.md P9.1, which
     may carry whatever a venue returns provided it still satisfies this Protocol.
 
     ``runtime_checkable`` so the conformance suite in ``tests/execution_contract``
@@ -124,7 +124,7 @@ class OrderAck(Protocol):
 
         ``True`` means the submission was recognised as a repeat of an order
         already working and was therefore a no-op. It is not an error: idempotent
-        re-submission is the designed recovery path (ARCHITECTURE.md 10.2).
+        re-submission is the designed recovery path (architecture.md 10.2).
         """
         ...
 
@@ -132,13 +132,13 @@ class OrderAck(Protocol):
 class ExecutionPort(Protocol):
     """The single execution abstraction, identical across backtest, paper and live.
 
-    Implemented by the simulated broker in ``qrp.backtesting`` (ROADMAP.md P8.1)
-    and by live broker adapters in ``qrp.execution`` (ROADMAP.md P9.2). Both
+    Implemented by the simulated broker in ``qrp.backtesting`` (roadmap.md P8.1)
+    and by live broker adapters in ``qrp.execution`` (roadmap.md P9.2). Both
     satisfy this same contract, and the domain cannot tell them apart — that
-    substitutability is the guarantee (ARCHITECTURE.md 5.2, 5.3).
+    substitutability is the guarantee (architecture.md 5.2, 5.3).
 
     Submission is idempotent on ``Order.client_order_id``: re-submitting an order
-    already accepted is a no-op, not a duplicate (ARCHITECTURE.md 10.2).
+    already accepted is a no-op, not a duplicate (architecture.md 10.2).
     """
 
     def submit(self, order: Order) -> OrderAck:
@@ -170,8 +170,8 @@ class BrokerPort(Protocol):
     """Account-level broker operations behind a Hexagonal adapter.
 
     Kept separate from :class:`ExecutionPort` so that adding a venue means writing
-    an adapter, never editing the domain (ARCHITECTURE.md 4.12). Implemented by
-    ``qrp.execution`` adapters for IBKR, Alpaca and CCXT at ROADMAP.md P9.2.
+    an adapter, never editing the domain (architecture.md 4.12). Implemented by
+    ``qrp.execution`` adapters for IBKR, Alpaca and CCXT at roadmap.md P9.2.
     """
 
     def positions(self) -> PortfolioState:
@@ -186,7 +186,7 @@ class BrokerPort(Protocol):
         """Read orders the broker considers working.
 
         Used by the reconciliation loop to detect orphans after a disconnect
-        (ARCHITECTURE.md 10.2).
+        (architecture.md 10.2).
 
         Returns:
             The broker's view of working orders.

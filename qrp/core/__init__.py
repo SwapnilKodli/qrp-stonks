@@ -1,4 +1,4 @@
-"""Domain primitives and ports; imports nothing internal (ARCHITECTURE.md 3.2).
+"""Domain primitives and ports; imports nothing internal (architecture.md 3.2).
 
 The kernel every other package depends on and none may reach around. It is
 dependency-free by contract: standard library only, no I/O, no wall-clock read, no
@@ -7,7 +7,7 @@ randomness. Time enters through :class:`~qrp.core.clock.Clock`.
 The ubiquitous language is fixed here and used verbatim throughout the platform —
 ``Instrument``, ``Order``, ``Fill``, ``Bar``, ``Event``, ``Money``, ``Clock``. No
 synonyms: never ``Trade`` for ``Fill``, ``Candle`` for ``Bar``, or ``Price`` for
-``Money`` (CONTRIBUTING.md 7.1). See ``docs/domain.md`` for the glossary.
+``Money`` (contributing.md 7.1). See ``docs/domain.md`` for the glossary.
 
 Exports are curated rather than wildcarded, so the kernel's public surface is
 something a reader can enumerate.

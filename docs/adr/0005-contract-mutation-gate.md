@@ -1,19 +1,19 @@
 # ADR-0005: Import-contract mutation gate
 
 - **Status:** Accepted
-- **Tier:** 2 (`GOVERNANCE.md` §4.2)
+- **Tier:** 2 (`governance.md` §4.2)
 - **Date:** 2026-08-02
 - **Proposed by:** Architecture Authority
-- **Requires:** tri-Authority ratification (`CONTRIBUTING.md` §2.4) before the gate
+- **Requires:** tri-Authority ratification (`contributing.md` §2.4) before the gate
   can be considered one of the mandatory CI gates
-- **Milestone:** Hardening addendum to `ROADMAP.md` P0 M0.1 — **not** a roadmap
+- **Milestone:** Hardening addendum to `roadmap.md` P0 M0.1 — **not** a roadmap
   amendment and **not** a new roadmap phase
 
 
-> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `GOVERNANCE.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
+> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `governance.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
 ## Context
 
-`ROADMAP.md` P0 M0.1 states its acceptance criterion as "`lint-imports` passes
+`roadmap.md` P0 M0.1 states its acceptance criterion as "`lint-imports` passes
 with all contracts". Verification of that milestone showed the criterion is
 satisfiable by contracts that enforce nothing.
 
@@ -33,14 +33,14 @@ closing it.
 
 **Why this is high severity.** Contract 8 isolates `evaluation`, `learning` and
 `research_memory` from `strategies`, `risk`, `execution`, `live` and `paper`. It
-is the software encoding of `skill.md` Core Axiom 6 and `ARCHITECTURE.md` §18: the
+is the software encoding of `skill.md` Core Axiom 6 and `architecture.md` §18: the
 production trading system never modifies itself. A silently-permissive contract 8
 would leave the platform's central guarantee unenforced while CI displayed green —
 the most expensive failure available in this repository, and one that would be
 discovered only after a feedback path from live outcomes into live behaviour had
 already been built.
 
-**Why a manual probe is insufficient.** Per `CONTRIBUTING.md` §17, a test never
+**Why a manual probe is insufficient.** Per `contributing.md` §17, a test never
 observed to fail is unverified. The M0.1 probe was a single unrepeatable act by
 one engineer. Any future edit to `.importlinter` can reintroduce permissiveness,
 and nothing would catch it.
@@ -50,7 +50,7 @@ and nothing would catch it.
 Add a **contract mutation gate**: `tests/architecture/test_contract_mutations.py`,
 backed by the private harness `tests/architecture/_mutation.py`.
 
-For every forbidden edge in `ARCHITECTURE.md` §3.2, the suite copies the package
+For every forbidden edge in `architecture.md` §3.2, the suite copies the package
 tree to a scratch directory, injects that single import into the copy, runs
 `lint-imports` against the copy, and asserts that **the named contract governing
 that edge** reports `BROKEN`. Other contracts may also break; that is expected and
@@ -78,9 +78,9 @@ Specific decisions:
    package in `sys.modules` and silently check the wrong tree.
 6. **The real tree is never mutated.** A dedicated test asserts this.
 7. **This proposes a sixth mandatory CI gate** against the five enumerated in
-   `ARCHITECTURE.md` §12 (leakage, as-of graph replay determinism,
+   `architecture.md` §12 (leakage, as-of graph replay determinism,
    prediction-resolution idempotency, anti-deployment, no-order-bypasses-Risk).
-   `ARCHITECTURE.md` is **not** edited by this ADR.
+   `architecture.md` is **not** edited by this ADR.
 
 ## Consequences
 
@@ -103,18 +103,18 @@ Specific decisions:
   and the tree copy will grow as packages fill with real code in P1+. If it
   becomes material against the 10-minute cold-CI budget, the documented
   remediations are a session-scoped tree copy, or `pytest-xdist` — the latter
-  requiring justification under `TECH_STACK.md` §10.
+  requiring justification under `tech_stack.md` §10.
 - **Maintenance coupling.** Adding a contract or renaming a contract identifier
   requires updating this matrix. That is intentional friction: a new contract
   without a mutation case is an unverified contract.
 - **A scoped Ruff ignore was added.** `ruff.toml` gains
   `"tests/architecture/_mutation.py" = ["S603"]` because the harness must invoke a
   subprocess. It is configuration, scoped to one file, with the rationale recorded
-  inline — not an inline `# noqa`, which `CONTRIBUTING.md` §13 forbids.
+  inline — not an inline `# noqa`, which `contributing.md` §13 forbids.
 
 ### Coupling to open decision D2
 
-`ARCHITECTURE.md` §3.1 is ambiguous about whether `qrp/` denotes the repository
+`architecture.md` §3.1 is ambiguous about whether `qrp/` denotes the repository
 root or the Python package, and therefore whether `config/`, `tests/`, `scripts/`,
 `docs/`, `assets/`, `examples/` and `rust/` sit inside or beside it. **That
 ambiguity is unresolved and pending ADR-0003.**
@@ -129,7 +129,7 @@ degrade to checking nothing — the failure mode this ADR exists to prevent.
 ### Neutral
 
 - The sibling-independence cases assert the *stricter* reading of
-  `ARCHITECTURE.md` §3.2 adopted in ADR-0001, under which `live`/`paper`,
+  `architecture.md` §3.2 adopted in ADR-0001, under which `live`/`paper`,
   `intelligence`/`knowledge` and the outer-shell packages may not import one
   another. §3.2 does not state this explicitly. If the Architecture Authority
   prefers the permissive reading, both `.importlinter` and these cases change
@@ -143,17 +143,17 @@ delimiter character:
 
 **May `dashboard` import `reporting`?**
 
-`ARCHITECTURE.md` §3.2 places `dashboard`, `reporting` and `monitoring` in a
+`architecture.md` §3.2 places `dashboard`, `reporting` and `monitoring` in a
 single layer (`K[dashboard/reporting/monitoring] --> J`) and says nothing about
 whether they may import one another. Contract 5 currently uses `|`, which forbids
 it, and `test_forbidden_edge_breaks_its_named_contract[dashboard-imports-reporting]`
 asserts that.
 
-That is defensible on SRP grounds, but a `ROADMAP.md` P13.1 dashboard rendering a
-tearsheet almost certainly wants what `reporting` already produces (`ARCHITECTURE.md`
+That is defensible on SRP grounds, but a `roadmap.md` P13.1 dashboard rendering a
+tearsheet almost certainly wants what `reporting` already produces (`architecture.md`
 §4.25: tearsheets, DSR/PBO reports). Under the current contract it would have to
 duplicate that logic or route it through `live`/`paper`, and duplicated knowledge
-is the anti-pattern `CONTRIBUTING.md` §23 names first.
+is the anti-pattern `contributing.md` §23 names first.
 
 **Decision requested:** either
 
@@ -169,8 +169,8 @@ whichever assumption its author made, is not.
 ## References
 
 - `skill.md` — Core Axiom 6, §18
-- `ARCHITECTURE.md` — §3.1, §3.2, §12, §18
-- `CONTRIBUTING.md` — §2.4, §7.1, §7.2, §13, §17, §22, §23
-- `ROADMAP.md` — P0 M0.1 acceptance criteria
-- `TECH_STACK.md` — §3.20, §3.21, §10
+- `architecture.md` — §3.1, §3.2, §12, §18
+- `contributing.md` — §2.4, §7.1, §7.2, §13, §17, §22, §23
+- `roadmap.md` — P0 M0.1 acceptance criteria
+- `tech_stack.md` — §3.20, §3.21, §10
 - [ADR-0001](0001-architecture-baseline.md) — architecture baseline

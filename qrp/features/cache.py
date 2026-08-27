@@ -1,6 +1,6 @@
 """The online cache seam.
 
-`ARCHITECTURE.md` §7 puts a cache on the online path so a serving lookup does not
+`architecture.md` §7 puts a cache on the online path so a serving lookup does not
 recompute a window from history. This module is the seam that cache sits behind.
 
 **The cache can never change a feature's value.** It is keyed by
@@ -10,9 +10,9 @@ and a miss are answering the same question. That is what lets
 without the cache appearing anywhere in the parity argument: a cache that could
 change an answer would be a second implementation by another name.
 
-**No Valkey client is in the lockfile, and none is added here.** `TECH_STACK.md`
+**No Valkey client is in the lockfile, and none is added here.** `tech_stack.md`
 selects Valkey as the online store, but the milestone's dependency rules approve
-no new package, and adding a client would be a `TECH_STACK.md` §10 decision taken
+no new package, and adding a client would be a `tech_stack.md` §10 decision taken
 under milestone pressure rather than deliberately. So this ships the seam and one
 genuine adapter, exactly as ADR-0015 did for the Kafka client: the seam is
 narrower than any client's surface, and :class:`InProcessFeatureCache` satisfies

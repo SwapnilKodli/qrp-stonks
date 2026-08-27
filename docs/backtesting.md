@@ -199,7 +199,7 @@ candidate_count = 1
 ```
 AssertionError: these modules reach ExecutionPort without reaching RiskPort:
 ['qrp/backtesting/promoter.py']. The Risk Engine holds a non-bypassable veto and
-is invoked by the runtime around every order (ARCHITECTURE.md 9.1). Route the
+is invoked by the runtime around every order (architecture.md 9.1). Route the
 order through Risk; do not widen the limit and do not add an exemption.
 ```
 
@@ -279,7 +279,7 @@ runtime seam every future gate passes through:
 
 ```
 InvariantViolationError: a validation gate may only read an event-driven result;
-got ScreenResult. ARCHITECTURE.md 8.1: the vectorized fast screen is NEVER used
+got ScreenResult. architecture.md 8.1: the vectorized fast screen is NEVER used
 for go/no-go ... reading it as a decision gives a cheap approximation the
 authority of an expensive measurement.
 ```

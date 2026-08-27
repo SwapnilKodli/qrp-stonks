@@ -1,7 +1,7 @@
 """Baselines for the two reads a backtest performs most.
 
 Recorded, **not budgeted**. A budget guessed before any hot path exists would be
-a number pulled from the air; `CONTRIBUTING.md` §19 is explicit that optimisation
+a number pulled from the air; `contributing.md` §19 is explicit that optimisation
 follows a profile. These establish the baseline P8's event-driven engine will
 regress against, when there is something real to regress.
 """

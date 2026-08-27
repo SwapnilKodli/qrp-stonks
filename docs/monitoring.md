@@ -1,6 +1,6 @@
 # Monitoring — the SLO table, and what actually produces it
 
-`ARCHITECTURE.md` §11.1 has carried an SLO table since P0 and nothing
+`architecture.md` §11.1 has carried an SLO table since P0 and nothing
 implemented it. M-RUNTIME.1 U2 does. `skill.md` §14 makes post-deployment
 monitoring an **operator discipline** rather than a dashboard, and §11.3 already
 routes a risk breach to a kill-switch transition — P7.1b built that machine and
@@ -32,7 +32,7 @@ a reader to infer from what is missing.
 
 !!! danger "This table is a rendering, and the comparison is the gate"
     `tests/monitoring/test_slo.py::test_the_slo_table_matches_the_document`
-    **parses §11.1 out of `ARCHITECTURE.md`** and compares it against
+    **parses §11.1 out of `architecture.md`** and compares it against
     `SERVICE_LEVELS` cell for cell, in both directions. Transcribing the table
     into the test would have made the test agree with the module by construction
     and with the document by luck.
@@ -40,7 +40,7 @@ a reader to infer from what is missing.
     Proven by planting both mutations. Editing one Warn cell in the module:
 
     ```
-    AssertionError: these ARCHITECTURE.md 11.1 rows are not in SERVICE_LEVELS,
+    AssertionError: these architecture.md 11.1 rows are not in SERVICE_LEVELS,
     or differ from it cell for cell
     Extra items in the left set:
     ('Market-data freshness', '<2s', '>5s', '>15s')
@@ -66,7 +66,7 @@ would break the property that makes crash recovery verifiable.
 
 **System CPU and RAM need a dependency this milestone may not add.** Reading
 host utilisation portably means `psutil`. The rules are implemented; the
-collection is a one-line adapter behind a `TECH_STACK.md` decision.
+collection is a one-line adapter behind a `tech_stack.md` decision.
 
 The remaining three — market-data freshness and broker connectivity — are
 [ADR-0030](adr/0030-zero-expenditure-until-profitability.md)'s zero-budget
@@ -91,7 +91,7 @@ without saying why, so a replacement cannot arrive unexplained.
 
 ```
 InvariantViolationError: a monitoring threshold needs a written basis.
-ARCHITECTURE.md 11.1 marks its own numbers 'illustrative', so a level copied
+architecture.md 11.1 marks its own numbers 'illustrative', so a level copied
 from it with no stated reason is a placeholder that looks like a decision --
 and this one decides when somebody is woken up.
 ```
@@ -113,7 +113,7 @@ BreachRecord(
     direction=<Direction.ABOVE_IS_WORSE: 'ABOVE_IS_WORSE'>,
     observed_at=datetime(2026, 8, 25, 14, 30, tzinfo=UTC),
     source='qrp.risk.limits.BookState',
-    basis="ARCHITECTURE.md 11.1's own Warn ('50% of limit') and Page ('at limit')...",
+    basis="architecture.md 11.1's own Warn ('50% of limit') and Page ('at limit')...",
     detail='intraday-drawdown read 1.0 fraction of the drawdown limit consumed, '
            'at or above the PAGE level 1 fraction of the drawdown limit consumed. '
            'Objective: within budget.',
@@ -124,7 +124,7 @@ BreachRecord(
     `KillSwitch.observe` takes a `RiskRuling`, not a breach record. Wiring this
     to a transition means deciding whether a monitoring breach **is** a risk
     ruling — whether a stale market-data feed should degrade the same machine a
-    Risk Engine veto degrades. That is a live-capital decision, `GOVERNANCE.md`
+    Risk Engine veto degrades. That is a live-capital decision, `governance.md`
     §9 makes it non-delegable, and this package records the breach and stops.
 
     `qrp/monitoring` does not import `qrp.risk` at all, and a test walks the

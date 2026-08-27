@@ -1,13 +1,13 @@
 """Enforce performance budgets derived from measured run-to-run variance.
 
-CONTRIBUTING.md 19 requires hot paths to carry explicit budgets; ARCHITECTURE.md
+contributing.md 19 requires hot paths to carry explicit budgets; architecture.md
 12.2 names ``pytest-benchmark`` regression budgets. The mechanism has existed
 since P0 and every benchmark in this repository is **recorded**. None was
 **budgeted**, and a recorded number detects nothing.
 
 **THIS GATE IS OPT-IN AND SINGLE-MACHINE. IT IS NOT CONTINUOUSLY ENFORCED.**
 
-Saying so plainly is not a caveat, it is the point. GOVERNANCE.md 8.0 exists
+Saying so plainly is not a caveat, it is the point. governance.md 8.0 exists
 because a discipline *believed* mechanical but only conventional is the same
 failure class as an import contract reporting ``KEPT`` while enforcing nothing.
 There is no CI and no second machine here, so a budget presented as continuously
@@ -75,7 +75,7 @@ STUDY_REPEATS: Final = 7
 
 #: Coefficient of variation above which no useful budget exists. A path this
 #: noisy would need headroom so wide the budget could never fire, which
-#: GOVERNANCE.md 8.1 calls a comment rather than a gate. Left unbudgeted with the
+#: governance.md 8.1 calls a comment rather than a gate. Left unbudgeted with the
 #: number recorded instead.
 MAX_USABLE_CV: Final = 0.35
 
@@ -110,7 +110,7 @@ class PerformanceBudget:
         if not self.measured_under.strip():
             raise ValueError(
                 f"{self.benchmark}: a budget must record the invocation it was "
-                f"measured under (GOVERNANCE.md 8.8)."
+                f"measured under (governance.md 8.8)."
             )
         if not self.environment.strip():
             raise ValueError(
@@ -210,7 +210,7 @@ def ci_benchmark_invocation() -> str:
 #
 #     ceiling = p95_of_run_medians * (1 + 3 * coefficient_of_variation)
 #
-# Why this shape rather than a flat multiplier. GOVERNANCE.md 8.8 forbids an
+# Why this shape rather than a flat multiplier. governance.md 8.8 forbids an
 # estimate wearing a gate's clothes, and "2x looks safe" is exactly that. The
 # headroom here is a function of each path's OWN measured spread: a quiet path
 # gets a tight ceiling and a noisy one gets a wide one, automatically.
@@ -228,10 +228,10 @@ def ci_benchmark_invocation() -> str:
 # that it scales with observed noise; what makes it a judgement is the 3.
 #
 # Against the two failure modes:
-#   TOO TIGHT -> flakes, gets quarantined, and CONTRIBUTING.md 17 says a
+#   TOO TIGHT -> flakes, gets quarantined, and contributing.md 17 says a
 #                permanently-ignored test is worse than none. The 3-CV term is
 #                what buys the margin, and it is measured, not chosen per path.
-#   TOO LOOSE -> never fires, and GOVERNANCE.md 8.1 says it is a comment. A flat
+#   TOO LOOSE -> never fires, and governance.md 8.1 says it is a comment. A flat
 #                2x on Money construction (CV ~0.03) would be ~60x its noise and
 #                would never fire; this rule gives it ~1.1x instead.
 #
@@ -429,7 +429,7 @@ def check(report: Path, budgets: tuple[PerformanceBudget, ...]) -> int:
             "  A median measured on another machine is not a measurement of "
             "this one.\n  Comparing across them would produce a pass or a fail "
             "that means nothing,\n  so the check refuses rather than misleads "
-            "(GOVERNANCE.md 8.3).\n\n"
+            "(governance.md 8.3).\n\n"
             "  Re-run the variance study here if you want budgets for this "
             "machine:\n"
             "    uv run python scripts/check_performance_budgets.py --study 7\n"
@@ -474,7 +474,7 @@ def check(report: Path, budgets: tuple[PerformanceBudget, ...]) -> int:
             "chosen. A breach\n  means this path is slower than its own noise "
             "explains. Profile before\n  loosening: raising a budget needs the "
             "same justification lowering a coverage\n  floor does "
-            "(GOVERNANCE.md 8.10).\n"
+            "(governance.md 8.10).\n"
         )
         return 1
 

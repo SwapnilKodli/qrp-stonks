@@ -1,7 +1,7 @@
 """Strategy lifecycle and retirement criteria that cannot be relaxed.
 
 `skill.md` §14: retirement criteria are fixed **before** deployment and cannot be
-relaxed while a strategy is losing. `GOVERNANCE.md` §9 makes limit-widening
+relaxed while a strategy is losing. `governance.md` §9 makes limit-widening
 non-delegable.
 
 **The structural consequence, which is this module's reason for existing:
@@ -54,7 +54,7 @@ class StrategyState(StrEnum):
 TERMINAL_STATES: Final[frozenset[StrategyState]] = frozenset({StrategyState.RETIRED})
 
 #: The complete legal-transition relation, as one explicit mapping — the
-#: ``qrp.core.order`` precedent (CONTRIBUTING.md 7.2).
+#: ``qrp.core.order`` precedent (contributing.md 7.2).
 #:
 #: **Every non-terminal state can reach RETIRED.** Retiring is always available,
 #: from anywhere, without ceremony: the asymmetry between how easy it is to stop
@@ -210,7 +210,7 @@ def _refusal(
         f"(skill.md 14) and may be tightened or trigger retirement, never "
         f"relaxed. The moment somebody wants to move a threshold is the moment "
         f"it is about to trigger, and widening a limit is non-delegable in any "
-        f"case (GOVERNANCE.md 9). If the criterion is genuinely wrong, that is a "
+        f"case (governance.md 9). If the criterion is genuinely wrong, that is a "
         f"NEW STRATEGY VERSION with its own rationale — not an edit to this one."
     )
 

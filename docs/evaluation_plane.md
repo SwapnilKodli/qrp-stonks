@@ -1,6 +1,6 @@
 # The evaluation plane — propose, never dispose
 
-`ARCHITECTURE.md` §21.1, `skill.md` §14, `GOVERNANCE.md` §9.2. M12.A U2 puts the
+`architecture.md` §21.1, `skill.md` §14, `governance.md` §9.2. M12.A U2 puts the
 **first code** into the learning plane, and it is deliberately the smallest
 honest thing.
 
@@ -17,7 +17,7 @@ only that.
 
 ## Placement, and the alternative that was considered
 
-`ARCHITECTURE.md` §3.1 gives `evaluation/` three subpackages — `attribution/`,
+`architecture.md` §3.1 gives `evaluation/` three subpackages — `attribution/`,
 `calibration/`, `records/` — all of them §21.1's per-prediction machinery, all
 of them P12.2's and all needing `prediction_history`. A retirement assessment is
 none of the three, so it sits at the package root.
@@ -37,7 +37,7 @@ none of the three, so it sits at the package root.
 
 ## Propose, never dispose
 
-`ARCHITECTURE.md` §18.1's plane-rights matrix gives the Learning plane the right
+`architecture.md` §18.1's plane-rights matrix gives the Learning plane the right
 to write learning records and the explicit prohibition on *writing to any model
 or registry alias, placing orders, or reading live broker credentials*.
 
@@ -79,7 +79,7 @@ module:
 ```
 AssertionError: retirement.py can change a strategy's disposition:
 ['line 580: defines retire()', 'line 582: calls set_registered_model_alias()'].
-ARCHITECTURE.md 18.1 gives the Learning plane no such right, and GOVERNANCE.md 9
+architecture.md 18.1 gives the Learning plane no such right, and governance.md 9
 makes the decision non-delegable. The output of this plane is a proposal a
 person acts on.
 ```
@@ -161,7 +161,7 @@ momentum-1 breached 3 pre-committed criterion/criteria (max-drawdown,
 min-sharpe, max-days-underwater) over 500 observations as of
 2026-06-01T00:00:00+00:00. skill.md 14 fixed these before deployment, when the
 operator was calm. This is a request that a person look, and nothing else:
-GOVERNANCE.md 9 makes the disposition non-delegable.
+governance.md 9 makes the disposition non-delegable.
 ```
 
 Three things travel with every figure: the **threshold it was compared to**, the
@@ -190,7 +190,7 @@ appearing on the research side.
 
 ## No LLM
 
-`skill.md` Axiom 6 and `TECH_STACK.md` §3.9. The learning plane is where a
+`skill.md` Axiom 6 and `tech_stack.md` §3.9. The learning plane is where a
 language model feels most natural and is most dangerous: **a summariser that
 ranks candidate strategies is a promotion decision wearing prose.** There is no
 exception for "just the analysis".
@@ -201,7 +201,7 @@ both an **import** of a client library and a **name** that reads like one
 (`llm`, `gpt`, `prompt`, `completion`, …). Six planted violations, all firing.
 
 !!! note "One declared exception, stated rather than silent"
-    `ARCHITECTURE.md` §3.1 describes `qrp/learning/hypotheses/` as *"hypothesis
+    `architecture.md` §3.1 describes `qrp/learning/hypotheses/` as *"hypothesis
     generation from research memory (LLM-assisted, gated)"*. That is the
     architecture's own decision and a test may not overturn it, so the path is
     excluded **by name with the citation attached** — the `UNPROBED_GATES`

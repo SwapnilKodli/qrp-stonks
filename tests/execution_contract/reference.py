@@ -2,7 +2,7 @@
 
 It records submissions and cancellations. It **routes nothing, fills nothing, and
 prices nothing** — no matching, no slippage, no partial fills, no venue model.
-All of that is ROADMAP.md P8.1 (simulated broker) and P9 (broker adapters), and
+All of that is roadmap.md P8.1 (simulated broker) and P9 (broker adapters), and
 building any of it here would be implementing execution logic under a milestone
 whose job is to define the contract.
 
@@ -60,7 +60,7 @@ class InMemoryExecutionRecorder:
             An acknowledgement. ``is_duplicate`` is ``True`` when the id has
             already been accepted, and the earlier order is left untouched:
             idempotent re-submission is the designed recovery path, not an error
-            (ARCHITECTURE.md 10.2).
+            (architecture.md 10.2).
 
         Raises:
             InvariantViolationError: If the order has not passed the Risk Engine.
@@ -72,7 +72,7 @@ class InMemoryExecutionRecorder:
                 f"order {order.client_order_id} is {order.state.value}, not "
                 f"RISK_APPROVED. Every order reaching a venue has passed the Risk "
                 f"Engine; the veto must always be able to say no "
-                f"(ARCHITECTURE.md 9.1)."
+                f"(architecture.md 9.1)."
             )
         if order.client_order_id in self.accepted:
             return RecordedAck(client_order_id=order.client_order_id, is_duplicate=True)

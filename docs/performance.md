@@ -42,7 +42,7 @@ check_performance_budgets: ENVIRONMENT MISMATCH - REFUSING TO COMPARE.
 
   A median measured on another machine is not a measurement of this one.
   Comparing across them would produce a pass or a fail that means nothing,
-  so the check refuses rather than misleads (GOVERNANCE.md 8.3).
+  so the check refuses rather than misleads (governance.md 8.3).
 ```
 
 **On a CI runner this job will report exactly that and exit 2.** It is wired so
@@ -189,3 +189,43 @@ latest run agrees with whatever it measures, which is not a gate.
   rather than silently assumed, which is the honest version of not knowing.
 - The budgets describe **one machine on one day**. Re-run `--study 7` after any
   change to the environment fields, because the gate will refuse until you do.
+
+## What the first CI run revealed — recorded, not decided
+
+M-CI.1 pushed to `main` and GitHub Actions run **33057577883** executed the gate
+chain on real CI hardware for the first time. Job 9 failed, **by design**:
+
+```
+check_performance_budgets: ENVIRONMENT MISMATCH - REFUSING TO COMPARE.
+  budgets were measured on: Windows10-3.13.7-db313553fa2bc3fa
+  this machine is:          Linux6.17.0-1022-azure-3.12.3-50282b7015a949bf
+  differing fields:         system/python
+```
+
+**Job 9 is left red and nothing about it was changed.** The budgets were not
+re-derived on the runner, no second environment entry was pinned, and the
+structure was not altered under time pressure. A gate refusing to compare across
+machines is doing exactly what M-PERF.1 built it to do, and a green tick bought
+by re-deriving in a hurry would have been worth less than the refusal.
+
+### A second divergence, surfaced by the fingerprint and decided by nobody
+
+The mismatch names **two** differing fields, and the second one is not about
+performance at all:
+
+| | local | CI runner |
+|---|---|---|
+| system | `Windows10` | `Linux6.17.0-1022-azure` |
+| **python** | **3.13.7** | **3.12.3** |
+
+Nothing else in the chain reports this. `pyproject.toml` sets
+`requires-python = ">=3.12"` — a **floor, not a pin** — `mypy.ini` targets
+`python_version = 3.12`, and there is no `.python-version` file. So local
+development type-checks and runs on 3.13.7 while CI does both on 3.12.3, and
+every gate in between has been green on two different interpreters.
+
+That is **permitted by the specification as written**. Whether it should be is a
+question this page does not answer: pinning an interpreter is a `tech_stack.md`
+decision, and `tech_stack.md` is a boundary file. Recorded here because the
+environment fingerprint is the only mechanism in the repository that noticed, and
+a finding nobody writes down is one the next session re-discovers.

@@ -212,7 +212,7 @@ def test_no_sklearn_splitter_is_imported_or_re_exported() -> None:
 
     assert not offenders, (
         f"these sklearn splitters are imported into the validation package: "
-        f"{offenders}. ARCHITECTURE.md 7: standard k-fold is not available in "
+        f"{offenders}. architecture.md 7: standard k-fold is not available in "
         f"the API, and a re-export makes it available under a name that looks "
         f"like it belongs here."
     )

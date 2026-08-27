@@ -6,7 +6,7 @@ replay from an arbitrary offset — so that everything above it (sequencing,
 backpressure, gap detection, replay determinism) is exercised for real rather
 than against a stub that agrees with whatever the caller expects.
 
-Why it exists at all: `TECH_STACK.md` §3.15 approves Redpanda but names no Python
+Why it exists at all: `tech_stack.md` §3.15 approves Redpanda but names no Python
 client, and §10 forbids adding one without justification. ADR-0015 requests that
 selection. Until it is ratified, this transport keeps the ingestion path fully
 testable, and because the seam is the Kafka wire protocol rather than a client
@@ -38,7 +38,7 @@ class LocalTransport:
             offset, which is what makes replay from an offset a slice.
         committed: The committed consumer position per topic.
         closed: Whether the transport has been shut down. A consumer that reads a
-            closed transport fails loudly; `ARCHITECTURE.md` §4.3 treats a
+            closed transport fails loudly; `architecture.md` §4.3 treats a
             silently-dead feed as the failure worth preventing.
     """
 
@@ -180,5 +180,5 @@ class LocalTransport:
             raise TransportError(
                 "transport is closed. A disconnected feed fails loudly rather "
                 "than returning an empty stream, because an empty stream is "
-                "indistinguishable from a quiet market (ARCHITECTURE.md 4.3)."
+                "indistinguishable from a quiet market (architecture.md 4.3)."
             )

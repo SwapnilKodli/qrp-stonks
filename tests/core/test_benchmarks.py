@@ -1,8 +1,8 @@
 """Allocation and latency baselines for the hottest kernel value objects.
 
-Recorded, **not budgeted**. ROADMAP.md M1.1 asks for baselines so that a later
+Recorded, **not budgeted**. roadmap.md M1.1 asks for baselines so that a later
 milestone has something to regress against; enforcing a threshold now would be
-guessing at a budget before any hot path exists, and CONTRIBUTING.md 19 is
+guessing at a budget before any hot path exists, and contributing.md 19 is
 explicit that optimisation follows a profile rather than intuition.
 
 ``Money`` arithmetic and ``Bar`` construction are measured because they are the

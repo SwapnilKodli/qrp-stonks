@@ -1,7 +1,7 @@
 # ADR-0010: Two missing edges in the order lifecycle FSM
 
 - **Status:** Accepted
-- **Tier:** 4 (`GOVERNANCE.md` §4.2)
+- **Tier:** 4 (`governance.md` §4.2)
 - **Reversal-Cost:** files=3, lines=148 — MEASURED with `git diff --numstat` over
   the commit implementing this decision (148 added, 7 removed across
   `architecture.md` +20/−0, `qrp/core/order.py` +26/−4,
@@ -13,9 +13,9 @@
   external contract, because no order has ever been persisted.
 - **Date:** 2026-08-02
 - **Ratified:** 2026-08-04 by the **Founder**, in-session, on the recommendation
-  in this record (`GOVERNANCE.md` §7.2). Not ratified by its author.
-- **Raised at:** `ROADMAP.md` P1 M1.1 (transcription of `ARCHITECTURE.md` §10.1)
-- **Decision requested:** *Choose a resolution for each of the two gaps below, and amend `ARCHITECTURE.md` §10.1 accordingly — or confirm that the diagram is correct as drawn and the gaps are handled outside the FSM.*
+  in this record (`governance.md` §7.2). Not ratified by its author.
+- **Raised at:** `roadmap.md` P1 M1.1 (transcription of `architecture.md` §10.1)
+- **Decision requested:** *Choose a resolution for each of the two gaps below, and amend `architecture.md` §10.1 accordingly — or confirm that the diagram is correct as drawn and the gaps are handled outside the FSM.*
 
 > **The decision is in [§Decision](#decision) below.** The gap analysis and
 > options are preserved unchanged above it, including the options not taken.
@@ -70,7 +70,7 @@ Add `VETOED` to `OrderState` and `TERMINAL_STATES`, reachable from `VALIDATED` a
 `RISK_APPROVED`.
 
 - **For:** a veto is a first-class governed event in `skill.md` §10 and §14 and in
-  `ARCHITECTURE.md` §9, with its own immutable `risk_events` row. Keeping it
+  `architecture.md` §9, with its own immutable `risk_events` row. Keeping it
   analytically separable makes veto rate directly measurable, which is a risk
   KPI, and keeps the audit trail unambiguous about who refused.
 - **Against:** a larger §10.1 amendment; every consumer of `OrderState` must
@@ -93,7 +93,7 @@ ever created.
 **Option 1B.** The extra state costs one enum member and a wider test matrix; the
 alternative permanently blurs the distinction between a risk decision and a market
 event, in a platform whose central claim is that the risk veto is independent and
-auditable. `ARCHITECTURE.md` §9.3 already logs every kill-switch transition
+auditable. `architecture.md` §9.3 already logs every kill-switch transition
 immutably; a veto deserves the same legibility at the order level.
 
 ---
@@ -148,7 +148,7 @@ differently, and the asymmetry is the point.
 smaller and added no state: because conflating our refusal with the venue's
 **permanently destroys the ability to measure veto rate as a query over order
 state** rather than a join against `risk_events` — on a platform whose central
-claim (`ARCHITECTURE.md` §9, `skill.md` §10) is that the risk veto is
+claim (`architecture.md` §9, `skill.md` §10) is that the risk veto is
 independent and auditable.
 
 A `REJECTED` order tells you the venue said no. A `VETOED` order tells you *we*
@@ -205,8 +205,8 @@ decisions differed.
 
 ### If either gap is resolved
 
-- `ARCHITECTURE.md` §10.1 is amended — a constitution change requiring
-  tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
+- `architecture.md` §10.1 is amended — a constitution change requiring
+  tri-Authority sign-off (`contributing.md` §2.4).
 - `qrp/core/order.py` is re-opened, against M1.1's Definition of Done. That
   expectation is better broken deliberately now, with the kernel at 100% branch
   coverage and no dependants, than at P7 or P9 with adapters built on top.
@@ -225,12 +225,12 @@ decisions differed.
 
 | Milestone | Dependency |
 |---|---|
-| `ROADMAP.md` P7.1 — independent risk veto, kill-switch FSM | **Blocked by Gap 1** |
-| `ROADMAP.md` P9.1 — order lifecycle FSM, reconciliation, crash recovery | Gap 2, and consumes whichever terminal set Gap 1 produces |
+| `roadmap.md` P7.1 — independent risk veto, kill-switch FSM | **Blocked by Gap 1** |
+| `roadmap.md` P9.1 — order lifecycle FSM, reconciliation, crash recovery | Gap 2, and consumes whichever terminal set Gap 1 produces |
 
 ## References
 
-- `ARCHITECTURE.md` §9, §9.3, §10.1
+- `architecture.md` §9, §9.3, §10.1
 - `skill.md` §10, §14, §16
 - `qrp/core/order.py` — `LEGAL_TRANSITIONS`, transcribed from §10.1
 - `tests/core/test_order.py` — the exhaustive 81-pair matrix

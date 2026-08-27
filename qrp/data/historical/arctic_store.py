@@ -3,7 +3,7 @@
 **No ArcticDB type crosses the port boundary.** Frames go in and out as Polars,
 symbols as strings, errors as ``qrp.core`` exceptions. A caller cannot tell which
 store is behind the port — which is what keeps the Apache Iceberg fallback named
-in `TECH_STACK.md` §3.7 a bounded adapter swap rather than a rewrite, a live
+in `tech_stack.md` §3.7 a bounded adapter swap rather than a rewrite, a live
 concern while ArcticDB's production licensing remains open under ADR-0003.
 
 **Two temporal axes, kept deliberately separate** (see :mod:`.bitemporal`):
@@ -78,7 +78,7 @@ PRICES_LIBRARY: Final = "prices"
 UNIVERSE_LIBRARY: Final = "universe"
 ACTIONS_LIBRARY: Final = "actions"
 
-#: Cleaning annotations (ROADMAP.md P2.2). Separate from prices by design: an
+#: Cleaning annotations (roadmap.md P2.2). Separate from prices by design: an
 #: annotation is a fact *about* a row, never an edit *to* it.
 ANNOTATIONS_LIBRARY: Final = "annotations"
 
@@ -235,7 +235,7 @@ class ArcticHistoricalStore:
         """Write a new immutable version.
 
         Corrections are new versions; nothing is ever overwritten in place
-        (ARCHITECTURE.md 6.3).
+        (architecture.md 6.3).
 
         Args:
             kind: Library suffix.
@@ -471,7 +471,7 @@ class ArcticHistoricalStore:
     def write_artifacts(self, kind: str, key: str, frame: pl.DataFrame) -> int:
         """Store a new immutable version of a non-price bitemporal artifact.
 
-        The generic path, added at ROADMAP.md P3.1 so that intelligence artifacts
+        The generic path, added at roadmap.md P3.1 so that intelligence artifacts
         — filings now, news and macro later — persist through the same
         bitemporal machinery as prices without this package learning what any of
         them mean. ``kind`` names a library; the store treats the frame as

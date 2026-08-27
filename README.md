@@ -10,7 +10,7 @@ The platform is a factory for statistically repeatable inefficiencies with
 positive expected value **net of all frictions**: brokerage, taxes, slippage,
 spread, liquidity, market impact, latency, sizing, risk and behavioral error.
 
-> **Status: ROADMAP.md P4 M4.1.** The architectural boundaries are enforced from
+> **Status: roadmap.md P4 M4.1.** The architectural boundaries are enforced from
 > commit #1 (P0.1) and are themselves under test (P0.2). `qrp/core` — the domain
 > kernel — holds the value objects, the order lifecycle FSM, and every port as an
 > implementation-free Protocol (P1.1). `qrp/config` — the composition layer — adds
@@ -41,7 +41,7 @@ spread, liquidity, market impact, latency, sizing, risk and behavioral error.
 
 ## What this is not
 
-From `ARCHITECTURE.md` §1.4:
+From `architecture.md` §1.4:
 
 - **Not an HFT or co-located matching engine.** The target is mid-frequency
   (seconds to days), with a design that permits later latency specialisation.
@@ -83,7 +83,7 @@ retrofitting them onto a populated codebase means unwinding real violations.
 
 | Gate | Mechanism | Status |
 |---|---|---|
-| **Dependency contracts** | `.importlinter` — 9 named contracts encoding `ARCHITECTURE.md` §3.2 | **Active** |
+| **Dependency contracts** | `.importlinter` — 9 named contracts encoding `architecture.md` §3.2 | **Active** |
 | **Contract mutation gate** | `tests/architecture/test_contract_mutations.py` — injects every forbidden edge and asserts the *named* contract breaks | **Active**; ADR-0005 *Accepted* |
 | **Anti-deployment** | `tests/architecture/test_anti_deployment.py` — no research-side package writes an MLflow registry alias | Collected, skipped; activates at P12.6 |
 | **No order bypasses Risk** | `tests/architecture/test_no_order_bypasses_risk.py` — every order path traverses the Risk Engine | Collected, skipped; activates at P7.1 |
@@ -104,19 +104,19 @@ The single most important contract is #8: `evaluation`, `learning` and
 production trading system can never modify itself, and generative models may
 **propose but never dispose**.
 
-The remaining three mandatory gates from `CONTRIBUTING.md` §17 — leakage /
+The remaining three mandatory gates from `contributing.md` §17 — leakage /
 look-ahead, as-of graph replay determinism, and prediction-resolution idempotency
 — are correctly deferred to the milestones that own the code they check.
 
 The last two rows guard the gate set itself. A deleted gate is loud; a silently
-weakened one is not, and `GOVERNANCE.md` §8.10 makes weakening one a Tier 4 act
+weakened one is not, and `governance.md` §8.10 makes weakening one a Tier 4 act
 rather than a cleanup. The nine standing verification disciplines that keep every
-row above honest are [`GOVERNANCE.md`](governance.md) §8.
+row above honest are [`governance.md`](governance.md) §8.
 
 ## Repository layout
 
 ```
-qrp/                  the modular monolith (ARCHITECTURE.md 3.1)
+qrp/                  the modular monolith (architecture.md 3.1)
   core/               domain primitives + ports; imports nothing internal
   data/               market, historical, realtime, cleaning, validation
   features/           strategies/  ml/  portfolio/  risk/  execution/
@@ -135,7 +135,7 @@ learning plane is a read-only observer of production, never a dependency of it.
 ## Document map
 
 The constitutions are **immutable**; amending one is a **Tier 4** act requiring an
-ADR and the Founder's ratification ([`GOVERNANCE.md`](governance.md) §11). The
+ADR and the Founder's ratification ([`governance.md`](governance.md) §11). The
 three-Authority sign-off this line used to describe was retired by
 [ADR-0018](docs/adr/0018-governance-model.md): with one human and two AI roles the
 separation it encoded was fictional, and a control that appears to provide
@@ -169,6 +169,6 @@ gap-finder, not a KPI) and §22 (Definition of Done).
 
 ## Citation convention
 
-Reference sections by number: `skill.md §N`, `ARCHITECTURE.md §N`,
-`ROADMAP.md P#.M#`, `CONTRIBUTING.md §N`, `TECH_STACK.md §N`. A bare `§N` inside
-`ARCHITECTURE.md` refers to that document.
+Reference sections by number: `skill.md §N`, `architecture.md §N`,
+`roadmap.md P#.M#`, `contributing.md §N`, `tech_stack.md §N`. A bare `§N` inside
+`architecture.md` refers to that document.

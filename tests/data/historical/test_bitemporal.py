@@ -199,7 +199,7 @@ def test_a_read_is_audited_with_its_asof(
 def test_a_correction_is_a_new_version_not_an_overwrite(
     store: ArcticHistoricalStore, instrument: Instrument, audit_logger: RecordingLogger
 ) -> None:
-    """Corrections append; nothing is mutated in place (ARCHITECTURE.md 6.3)."""
+    """Corrections append; nothing is mutated in place (architecture.md 6.3)."""
     store.write_prices(
         instrument, frame([bar(event_day=1, available_day=1, close=1.0)])
     )

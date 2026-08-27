@@ -321,7 +321,7 @@ def test_bucket_counts_are_reported() -> None:
     assert counts[Bucket.COVERED] > 20
     assert counts[Bucket.NOT_MECHANISABLE] > 0, (
         "no defect is classified unmechanisable, which would mean every "
-        "specification and estimate defect had a test. GOVERNANCE.md 8.0 records "
+        "specification and estimate defect had a test. governance.md 8.0 records "
         "four of nine disciplines as unmechanisable in principle."
     )
 

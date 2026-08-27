@@ -1,10 +1,10 @@
 # The model registry
 
-`ROADMAP.md` P12.4 U2. Registering a model version as a **challenger**, with the
+`roadmap.md` P12.4 U2. Registering a model version as a **challenger**, with the
 evidence that permitted it — and the reason `@champion` cannot be written here at
 all.
 
-`ARCHITECTURE.md` §3.1 places the *registry client* in `ml/` and MLflow
+`architecture.md` §3.1 places the *registry client* in `ml/` and MLflow
 *tracking* in `experiment_tracking/`. This is the registry half. It reuses the
 tracking package's endpoint type rather than declaring a second one, which
 `.importlinter` contract 5 permits: `ml` sits directly above
@@ -17,7 +17,7 @@ tracking package's endpoint type rather than declaring a second one, which
 | `@challenger` | a **candidate** | nothing routes to it, no capital is at risk — a bookkeeping act |
 | `@champion` | the version **serving production traffic** | deployment to live capital |
 
-`GOVERNANCE.md` §9 makes deployment to live capital one of two non-delegable red
+`governance.md` §9 makes deployment to live capital one of two non-delegable red
 lines, and §9.2 states it without qualification: **there must be no path by which
 an AI alone promotes a model.**
 
@@ -29,7 +29,7 @@ is not honestly achievable today.** Two independent blockers, both measured:
 
 **1 · No verification primitive is ratified.** An artifact this code can *verify*
 it can also *forge*, unless the signing key lives outside the process — which
-needs asymmetric signature verification. `TECH_STACK.md` names **no**
+needs asymmetric signature verification. `tech_stack.md` names **no**
 cryptographic signing library anywhere (`grep -i "cryptograph\|signature\|signing\|gpg"`
 returns nothing), so adding one is a §10.1 technology decision, and P12.4 §0.4 is
 explicit that MLflow is ratified and nothing else is.
@@ -68,7 +68,7 @@ answer for that case:
 
 ```
 'momentum-v3' cannot be registered: its validation verdict did not advance.
-Refused by: t-statistic observed 1.2 against 3.0. ROADMAP.md P8.3a's GoNoGo has
+Refused by: t-statistic observed 1.2 against 3.0. roadmap.md P8.3a's GoNoGo has
 no partial-pass state, no force and no waive, and the registry must not become
 the place one is introduced -- registering a two-of-three candidate is the
 multiple-testing inflation the three gates exist to stop, one layer up.

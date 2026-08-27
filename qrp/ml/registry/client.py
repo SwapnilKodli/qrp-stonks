@@ -1,6 +1,6 @@
 """Registering a model version as a challenger, with the evidence that allowed it.
 
-`ARCHITECTURE.md` §3.1 places the **registry client** in ``ml/`` and MLflow
+`architecture.md` §3.1 places the **registry client** in ``ml/`` and MLflow
 *tracking* in ``experiment_tracking/``. This is the registry half; it reuses the
 tracking package's endpoint type rather than declaring a second one, which
 `.importlinter` contract 5 permits because ``ml`` sits directly above
@@ -91,7 +91,7 @@ class MlflowRegistryClient:
             )
             raise InvariantViolationError(
                 f"{model_name!r} cannot be registered: its validation verdict "
-                f"did not advance. Refused by: {refused}. ROADMAP.md P8.3a's "
+                f"did not advance. Refused by: {refused}. roadmap.md P8.3a's "
                 f"GoNoGo has no partial-pass state, no force and no waive, and "
                 f"the registry must not become the place one is introduced -- "
                 f"registering a two-of-three candidate is the multiple-testing "

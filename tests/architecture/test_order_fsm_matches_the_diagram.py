@@ -79,7 +79,7 @@ def documented_edges() -> set[tuple[str, str]]:
         flags=re.DOTALL,
     )
     assert block is not None, (
-        "the ARCHITECTURE.md 10.1 Mermaid block is no longer findable. This "
+        "the architecture.md 10.1 Mermaid block is no longer findable. This "
         "check parses the diagram rather than transcribing it, so a heading or "
         "fence that moved makes the comparison silently empty -- which would "
         "report agreement between the code and nothing."
@@ -130,7 +130,7 @@ def test_every_documented_edge_is_implemented() -> None:
     missing = documented_edges() - implemented_edges()
 
     assert not missing, (
-        f"ARCHITECTURE.md 10.1 draws these edges and qrp.core.order does not "
+        f"architecture.md 10.1 draws these edges and qrp.core.order does not "
         f"implement them: {sorted(missing)}. ADR-0010 was raised because two "
         f"edges were transcribed away, and an order in a state with no legal "
         f"exit is stranded -- there is no workaround short of some other module "
@@ -144,11 +144,11 @@ def test_every_implemented_edge_is_documented() -> None:
     extra = implemented_edges() - documented_edges()
 
     assert not extra, (
-        f"qrp.core.order implements these edges and ARCHITECTURE.md 10.1 does "
+        f"qrp.core.order implements these edges and architecture.md 10.1 does "
         f"not draw them: {sorted(extra)}. An unauthorised edge on this FSM is a "
         f"way to reach a state nobody approved -- and the states between "
         f"VALIDATED and SUBMITTED are exactly where the Risk Engine's veto sits "
-        f"(ARCHITECTURE.md 9.1)."
+        f"(architecture.md 9.1)."
     )
 
 

@@ -1,4 +1,4 @@
-"""Tests for settings validation and the ARCHITECTURE.md 13 layering order.
+"""Tests for settings validation and the architecture.md 13 layering order.
 
 The layering order determines which value wins. It is asserted here because a
 silent re-ordering changes behaviour without changing any file a reviewer would
@@ -52,7 +52,7 @@ def _defaults_document() -> dict[str, object]:
 
 
 def test_layer_order_matches_the_architecture() -> None:
-    """``defaults`` list order is exactly ARCHITECTURE.md 13's layer order."""
+    """``defaults`` list order is exactly architecture.md 13's layer order."""
     defaults = _defaults_document()["defaults"]
     assert isinstance(defaults, list)
 

@@ -25,10 +25,10 @@ What this is not
 
 * **Not the kill switch.** The NORMAL/DEGRADED/HALT_NEW/FLATTEN/SHUTDOWN machine
   of `architecture.md` §9.3, its circuit breakers and its documented manual reset
-  are ROADMAP.md **P7.1b** and are absent here. A veto refuses *this* proposal; it
+  are roadmap.md **P7.1b** and are absent here. A veto refuses *this* proposal; it
   does not change the platform's state.
 * **Not the order path.** ``qrp.core.ports.trading.RiskPort`` is declared over
-  ``tuple[Order, ...]``, and orders are ROADMAP.md P9. This engine rules on
+  ``tuple[Order, ...]``, and orders are roadmap.md P9. This engine rules on
   M6.1b's :class:`~qrp.risk.sizing.SizedAllocation`, which is what exists to be
   ruled on; ``docs/risk.md`` records the relationship rather than amending the
   port.

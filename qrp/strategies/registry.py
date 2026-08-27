@@ -4,7 +4,7 @@
 warning, not a lint rule — a registration failure.
 
 `skill.md` Axiom 2 requires every strategy to state why an inefficiency exists
-*before* any backtest is trusted, and `ARCHITECTURE.md` §6 already makes
+*before* any backtest is trusted, and `architecture.md` §6 already makes
 ``edge_rationale`` a mandatory field. Making it mandatory at *registration* is
 what turns that from a field somebody may leave empty into a constraint.
 
@@ -18,7 +18,7 @@ burden was never taken up.
 cannot check that a rationale is *true* — no mechanism can. It checks that a
 claim was **made**: non-empty, not whitespace, not a placeholder, and long enough
 to be a sentence rather than a word. That is the enforceable part, exactly as
-`GOVERNANCE.md` §8.8 enforces the *form* of a reversal cost without being able to
+`governance.md` §8.8 enforces the *form* of a reversal cost without being able to
 verify the number.
 
 The same argument governs retirement criteria (:mod:`qrp.strategies.lifecycle`):
@@ -37,7 +37,7 @@ from typing import Final
 from qrp.core.exceptions import InvariantViolationError
 from qrp.strategies.lifecycle import RetirementCriteria
 
-#: Entry-point group strategies are published under (`TECH_STACK.md` §3.26).
+#: Entry-point group strategies are published under (`tech_stack.md` §3.26).
 ENTRY_POINT_GROUP: Final = "qrp.strategies"
 
 #: Minimum length of an economic rationale. Long enough to exclude a word or a
@@ -183,7 +183,7 @@ def validate_edge_rationale(name: str, rationale: str) -> str:
             f"{MIN_RATIONALE_LENGTH} needed to be a reason rather than a label "
             f"({stripped!r}). Note what is NOT being checked: nothing here can "
             f"verify the rationale is TRUE. It checks a claim was made, which "
-            f"is the enforceable part — the same limit GOVERNANCE.md 8.8 states "
+            f"is the enforceable part — the same limit governance.md 8.8 states "
             f"for measured reversal cost."
         )
 

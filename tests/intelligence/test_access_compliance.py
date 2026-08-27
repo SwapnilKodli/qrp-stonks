@@ -1,7 +1,7 @@
 """Access compliance, shared by every intelligence source.
 
 Rate limits and terms of use are **conditions of access**, not performance
-settings (`ARCHITECTURE.md` §19). Breaching them gets the operator blocked from a
+settings (`architecture.md` §19). Breaching them gets the operator blocked from a
 public source the whole intelligence layer depends on, and the block arrives long
 after the commit that caused it.
 
@@ -45,7 +45,7 @@ from tests.intelligence.macro.conftest import SERIES, TEST_API_KEY
 CEILING: Final = 5.0
 
 #: Root of the **whole** test tree. Widened from ``tests/intelligence`` when the
-#: network guard was hoisted to the root conftest (GOVERNANCE.md §8.4): a scan
+#: network guard was hoisted to the root conftest (governance.md §8.4): a scan
 #: that covers only the package which happens to own the deny-list leaves every
 #: other suite free to hardcode a live endpoint. The guard and the scan now share
 #: one scope, which is the point — they are two halves of the same rule.
@@ -106,7 +106,7 @@ def test_twenty_rapid_requests_are_capped_at_the_configured_rate() -> None:
     elapsed = clock.now() - start
     assert elapsed >= timedelta(seconds=3.0), (
         f"20 requests completed in {elapsed}, which exceeds {CEILING}/s and "
-        f"would breach the source's terms of use (ARCHITECTURE.md 19)"
+        f"would breach the source's terms of use (architecture.md 19)"
     )
 
 

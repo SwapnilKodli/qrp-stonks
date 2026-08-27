@@ -2,7 +2,7 @@
 
 ADRs live in `docs/adr/NNNN-title.md`, are numbered monotonically, and follow the
 **Nygard format**: Status · Context · Decision · Consequences
-(`GOVERNANCE.md` §7, `CONTRIBUTING.md` §18).
+(`governance.md` §7, `contributing.md` §18).
 
 **ADRs default to `Accepted` at authorship** ([ADR-0018](0018-governance-model.md)).
 Only **Tier 3 and Tier 4** records are filed `Proposed` pending Founder
@@ -10,7 +10,7 @@ ratification; everything else self-accepts. An ADR is a *record of a decision*,
 not an approval gate — conflating the two is what stranded ten records across ten
 milestones.
 
-Every ADR carries its **tier** (`GOVERNANCE.md` §4.2), the three-lens checklist
+Every ADR carries its **tier** (`governance.md` §4.2), the three-lens checklist
 (§4.3), and — for Tier 3 and above — a **measured** reversal cost (§7.5).
 
 Status transitions: **Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN)**.
@@ -58,7 +58,7 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | ADR | Title | Tier | Status | Decision requested |
 |---|---|---|---|---|
 | [0001](0001-architecture-baseline.md) | Architecture baseline | — | Accepted | — |
-| [0002](0002-rust-toolchain-floor.md) | Rust toolchain floor | 2 | Accepted | *self-accepted* — amend `ROADMAP.md` M0.1 to "≥1.83" |
+| [0002](0002-rust-toolchain-floor.md) | Rust toolchain floor | 2 | Accepted | *self-accepted* — amend `roadmap.md` M0.1 to "≥1.83" |
 | [0003](0003-arcticdb-production-licensing.md) | ArcticDB production licensing | 3 | **Proposed** — **trigger fired 2026-08-12** | BSL 1.1 vs the vendor FAQ, recorded as a tension. **Recommends nothing** — the alternatives need a research session |
 | [0004](0004-repository-layout.md) | Repository layout (D2) | 2 | Accepted | *self-accepted* — the flat layout stands |
 | [0005](0005-contract-mutation-gate.md) | Import-contract mutation gate | 2 | Accepted | *self-accepted* — gate is active |
@@ -73,16 +73,16 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0018](0018-governance-model.md) | Tier-based governance model | **4** | Accepted | — Founder-directed adoption |
 | [0019](0019-governance-cleanup-cross-links.md) | Governance cleanup: cross-links, naming, discipline audit | **4** | Accepted | — Founder-directed; records that 3 of 9 disciplines are only partially enforced |
 | [0020](0020-mechanise-three-disciplines.md) | Mechanise the coverage, network and reversal-cost disciplines | **4** | Accepted | — Founder-directed; closes the three gaps ADR-0019 found |
-| [0021](0021-architecture-20-sql-projection.md) | Amend `ARCHITECTURE.md` §20 — SQL projection, AGE as exploration tool | **4** | **Accepted** — 2026-08-12 | §20 is SQL; AGE installed but **not load-bearing**; `tech_stack.md` §3.12 moved with it. Rider: **schema Option B**. **Unblocks M3.3** |
+| [0021](0021-architecture-20-sql-projection.md) | Amend `architecture.md` §20 — SQL projection, AGE as exploration tool | **4** | **Accepted** — 2026-08-12 | §20 is SQL; AGE installed but **not load-bearing**; `tech_stack.md` §3.12 moved with it. Rider: **schema Option B**. **Unblocks M3.3** |
 | [0022](0022-ratification-sitting-0012-0017.md) | Record of the 0012 / 0017 ratification sitting | **4** | Accepted | — Founder-directed; records the act, its riders and the dissent declined |
-| [0023](0023-portfolio-numerical-dependencies.md) | scikit-learn and SciPy for portfolio allocation | 2 | Accepted | *self-accepted* — scikit-learn is already `TECH_STACK.md` §3.9 **Primary**; not a selection |
+| [0023](0023-portfolio-numerical-dependencies.md) | scikit-learn and SciPy for portfolio allocation | 2 | Accepted | *self-accepted* — scikit-learn is already `tech_stack.md` §3.9 **Primary**; not a selection |
 | [0024](0024-sizing-ownership-portfolio-vs-risk.md) | Who owns position sizing — `portfolio` or `risk`? | **4** | **Accepted** — 2026-08-12 | **Option C**: the cap invariant is a frozen type in `qrp/core`; **the applier is `risk`**. **Unblocks M6.1b and P7** |
 | [0025](0025-boundary-files-scope-vs-tier.md) | `BOUNDARY_FILES` gates whole files; the tier model gates changes | 3 | **Resolved** by ruling G1 — 2026-08-12 | Dissolved rather than decided. `tech_stack.md` §3.9 now names SciPy; `BOUNDARY_FILES` was **not** narrowed |
 | [0026](0026-cold-clone-verification-harness.md) | Move §8.0's 8.5 row from Partial to Enforced | **4** | **Proposed** — held | The 8.5 row does **not** move: no CI run has executed. Becomes a one-line change once CI is green |
 | [0027](0027-network-guard-scope.md) | `refuse_network`'s stated bound is breached | **4** | **Proposed** — delegable under G1 | Widening the guard is now **Tier 2 on demonstration**; narrowing §8.4's stated guarantee stays Tier 4 |
 | [0028](0028-no-order-guard-discovery-mechanism.md) | The no-order-bypasses-Risk guard discovers order paths by substring | **4** | **Closed by demonstration** — 2026-08-13 | Option (a), structural AST discovery, implemented under ruling G1. Four call shapes caught, three prose forms not; the old substring rule matched all three. Activation unchanged |
 | [0029](0029-ratification-sitting-m-gov-1.md) | Record of the M-GOV.1 ratification sitting | **4** | **Accepted** — 2026-08-12 | Six ratifications, ruling G1, schema Option B, and what did not happen: no CI run |
-| [0030](0030-zero-expenditure-until-profitability.md) | Zero monetary expenditure until profitable trading | **4** | **Accepted** — 2026-08-12 | Standing constraint binding every `TECH_STACK.md` §10.1 selection. Fired ADR-0003's reserved trigger |
+| [0030](0030-zero-expenditure-until-profitability.md) | Zero monetary expenditure until profitable trading | **4** | **Accepted** — 2026-08-12 | Standing constraint binding every `tech_stack.md` §10.1 selection. Fired ADR-0003's reserved trigger |
 | [0031](0031-kill-switch-missing-escalation-edge.md) | `architecture.md` §9.3 draws no `NORMAL → HALT_NEW` edge | **3** | **Proposed** — awaiting Founder | A hard breach from a clean book halts on the second observation, not the first. Reported at P7.1b, not added |
 | [0032](0032-validation-history-trial-count-persistence.md) | `validation_history` — the immutable table a trial count must survive in | **3** | **Accepted** — 2026-08-27 | The table does not exist; `migrations/` holds one file. P8.3a built the counter in memory to the interface a store would serve. **Recommends nothing**; four options, columns specified |
 | [0033](0033-prediction-history-schema.md) | `prediction_history` — the emit-time record every later evaluation reads back | 3 | **Proposed** — awaiting Founder | M12.B U1 built calibration to the interface a store would serve; the record that a prediction was ever made does not survive its process. **ClickHouse, and there is no ClickHouse migration mechanism.** **Recommends nothing**; four options |
@@ -129,7 +129,7 @@ nothing surfaces at decision time.
 
 **Two now block scheduled work.** 0024 gates M6.1b and half of P7.1: the same
 sizing control — fractional Kelly, hard caps, ATR sizing, volatility targeting —
-is assigned to `portfolio` by `ARCHITECTURE.md` §4.9 and to `risk` by §9.2's
+is assigned to `portfolio` by `architecture.md` §4.9 and to `risk` by §9.2's
 pre-trade row. A duplicated safety control does not raise when its two copies
 disagree; it sizes wrong while every downstream number stays plausible. M6.1a was
 split rather than guessing, so the reversal cost is nil until it is decided.
@@ -148,13 +148,13 @@ recorded for P9.1 rather than left to be rediscovered.
 **0012 and 0017 were ratified on 2026-08-04** ([ADR-0022](0022-ratification-sitting-0012-0017.md)),
 clearing M3.3's decision blockers — though M3.3 still needs the image built.
 **0021 is the amendment that ratification implies and does not itself grant:**
-`ARCHITECTURE.md` §20 still says the projection is AGE, and will keep saying so
+`architecture.md` §20 still says the projection is AGE, and will keep saying so
 until the Founder signs.
 
 ### Number allocation
 
 Numbers are allocated from this index, skipping those reserved below for
-`TECH_STACK.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
+`tech_stack.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
 reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
 the repository layout, which is 0004. The next free number is **0045**.
 
@@ -162,11 +162,11 @@ the repository layout, which is 0004. The next free number is **0045**.
 
 These are recorded here so they are not lost between sessions. They are **not** in
 scope for the milestone that surfaced them; each is authored at the tier it earns
-under `GOVERNANCE.md` §4.2 when its trigger fires.
+under `governance.md` §4.2 when its trigger fires.
 
 All records surfaced through Phase 1 have now been authored; see the index above.
 
-### Reserved by `TECH_STACK.md` *Recommendations*, Stage 1
+### Reserved by `tech_stack.md` *Recommendations*, Stage 1
 
 | ADR | Subject | Trigger |
 |---|---|---|
@@ -183,11 +183,11 @@ required elements: **Status**, **Tier**, the three-lens checklist, and a
 **measured** reversal cost.
 
 An ADR is required whenever a change alters a module boundary, a dependency
-contract, or a core technology (`GOVERNANCE.md` §4.2; `TECH_STACK.md` §10). **Do
+contract, or a core technology (`governance.md` §4.2; `tech_stack.md` §10). **Do
 not** write one for a Tier 1 item — folder structure, formatting, naming, utility
 functions, boilerplate, minor refactors, small version bumps. Writing ADRs for
 those turns the log into noise the team stops reading, which is how a real record
-gets missed (`GOVERNANCE.md` §7.3).
+gets missed (`governance.md` §7.3).
 
 File it `Accepted` unless it is Tier 3 or 4, in which case it is `Proposed` and
 awaits the Founder. Consequences must state the costs accepted, not only the

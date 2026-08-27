@@ -25,9 +25,9 @@ What it deliberately does not do
 --------------------------------
 
 **It writes no registry alias.** Tracking and the registry are different
-concerns and ``ARCHITECTURE.md`` 3.1 puts them in different packages -- the
+concerns and ``architecture.md`` 3.1 puts them in different packages -- the
 registry client is ``qrp/ml/registry``. Keeping alias writes out of this module
-is not tidiness: ``ARCHITECTURE.md`` 18.1 forbids the Learning plane from writing
+is not tidiness: ``architecture.md`` 18.1 forbids the Learning plane from writing
 a registry alias at all, and the narrower this package's rights, the smaller the
 surface that guarantee rests on.
 """

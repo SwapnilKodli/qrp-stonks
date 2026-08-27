@@ -14,7 +14,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Rust",
 ]
-# Runtime dependencies arrive with ROADMAP.md P1 M1.2, the composition layer.
+# Runtime dependencies arrive with roadmap.md P1 M1.2, the composition layer.
 # NONE of these may become a dependency of qrp.core, which is stdlib-only by
 # contract and enforced by an AST purity scan in tests/core/test_ports.py.
 # Justifications: docs/adr/README.md and the M1.2 completion record.
@@ -24,14 +24,14 @@ dependencies = [
     "hydra-core>=1.3",
     "opentelemetry-api>=1.28",
     "opentelemetry-sdk>=1.28",
-    # ROADMAP.md P2 M2.1 — the versioned bitemporal store and its frame types.
+    # roadmap.md P2 M2.1 — the versioned bitemporal store and its frame types.
     # arcticdb pulls pandas transitively; pandas is a research-boundary interop
-    # type only (TECH_STACK.md 3.8) and never appears on a port surface.
+    # type only (tech_stack.md 3.8) and never appears on a port surface.
     "arcticdb>=5.0",
     "polars>=1.0",
     "pyarrow>=17.0",
-    # ROADMAP.md P6.1 M6.1a — covariance estimation and HRP (ADR-0023).
-    # scikit-learn is already Primary in TECH_STACK.md 3.9 and Production
+    # roadmap.md P6.1 M6.1a — covariance estimation and HRP (ADR-0023).
+    # scikit-learn is already Primary in tech_stack.md 3.9 and Production
     # Approved in 8, so this is the "approved tech already covers it" branch of
     # the 10.1 decision tree, not a technology selection. scipy is its
     # irreducible substrate and arrives transitively regardless; it is declared
@@ -40,7 +40,7 @@ dependencies = [
     # package's transitive closure.
     "scikit-learn>=1.5",
     "scipy>=1.14",
-    # ROADMAP.md M3.0 — the Postgres driver, ratified by ADR-0012.
+    # roadmap.md M3.0 — the Postgres driver, ratified by ADR-0012.
     # Decided by a measurement, not a preference: qrp/core/ports contains ZERO
     # `async def`, so asyncpg would mean a permanent concurrency bridge for a
     # synchronous port surface. No SQL toolkit: migrations are versioned SQL
@@ -55,7 +55,7 @@ dependencies = [
     # libpq, not a different driver. No pool extra: ADR-0012 rejected a toolkit
     # and one test's connection is not a pool.
     "psycopg[binary]>=3.2",
-    # ROADMAP.md P12.4 T5 - the MLflow client. TECH_STACK.md 3 already ratifies
+    # roadmap.md P12.4 T5 - the MLflow client. tech_stack.md 3 already ratifies
     # self-hosted MLflow as Primary and Production Approved, so this implements a
     # decision rather than taking one; no ADR is authored for it.
     #
@@ -73,7 +73,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ruff>=0.14",
-    # CONTRIBUTING.md 7.1: mypy's --strict flag set "may change over time", so the
+    # contributing.md 7.1: mypy's --strict flag set "may change over time", so the
     # version is pinned exactly here and in uv.lock rather than floating.
     "mypy==1.18.2",
     "import-linter>=2.3",
@@ -86,7 +86,7 @@ dev = [
 ]
 
 [tool.maturin]
-# ROADMAP.md P0 M0.1 acceptance criterion: `maturin develop` builds a placeholder
+# roadmap.md P0 M0.1 acceptance criterion: `maturin develop` builds a placeholder
 # crate. event_engine is that crate; the other three are exercised by cargo in CI.
 manifest-path = "rust/event_engine/Cargo.toml"
 python-source = "."
@@ -107,5 +107,5 @@ pythonpath = [".", "scripts"]
 # `--strict-markers` above means every marker must be declared here, so a typo
 # in a marker name fails the run instead of silently selecting nothing.
 markers = [
-    "live: reaches a real external endpoint. Skipped unless its own environment flag is set, and exempt from the outbound-HTTP guard in tests/intelligence/filings (ARCHITECTURE.md 19).",
+    "live: reaches a real external endpoint. Skipped unless its own environment flag is set, and exempt from the outbound-HTTP guard in tests/intelligence/filings (architecture.md 19).",
 ]

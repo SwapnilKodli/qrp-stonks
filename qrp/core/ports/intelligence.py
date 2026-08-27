@@ -4,11 +4,11 @@ Both substrates are read **as-of only**. :class:`KnowledgeGraphPort` deliberatel
 exposes no "latest" method and no overload without ``asof``: a supply-chain edge
 disclosed in a 10-K becomes knowable at the filing's dissemination time, not at
 its period of report, so a "current neighbours" call would silently import the
-future into a backtest (ARCHITECTURE.md 6.4, 20).
+future into a backtest (architecture.md 6.4, 20).
 
 The edge log is the bitemporal source of truth; the graph is a projection of it.
 Edges are asserted and retracted, never deleted, so history stays replayable
-(CONTRIBUTING.md 11).
+(contributing.md 11).
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ from qrp.core.ports._payloads import (
 class IntelligencePort(Protocol):
     """Point-in-time access to intelligence artifacts.
 
-    Implemented by ``qrp.intelligence`` at ROADMAP.md P3.1 and P3.2
-    (ARCHITECTURE.md 19).
+    Implemented by ``qrp.intelligence`` at roadmap.md P3.1 and P3.2
+    (architecture.md 19).
     """
 
     def artifacts_asof(
@@ -66,8 +66,8 @@ class IntelligencePort(Protocol):
 class EventExtractionPort(Protocol):
     """Named-entity, relation and event extraction from documents.
 
-    Implemented by ``qrp.intelligence.events`` at ROADMAP.md P3.2
-    (ARCHITECTURE.md 19).
+    Implemented by ``qrp.intelligence.events`` at roadmap.md P3.2
+    (architecture.md 19).
     """
 
     def extract(self, document: RawDocument) -> tuple[object, ...]:
@@ -88,10 +88,10 @@ class EntityResolverPort(Protocol):
 
     Precision is preferred to recall: a wrong link silently corrupts every
     downstream feature, whereas a missing link is merely absent
-    (CONTRIBUTING.md 11). Resolution is as-of because identifiers are reassigned
+    (contributing.md 11). Resolution is as-of because identifiers are reassigned
     and issuers restructure.
 
-    Implemented by ``qrp.intelligence.entities`` at ROADMAP.md P3.2.
+    Implemented by ``qrp.intelligence.entities`` at roadmap.md P3.2.
     """
 
     def resolve(self, mention: str, asof: Timestamp) -> ResolvedEntity | Unresolved:
@@ -111,9 +111,9 @@ class KnowledgeGraphPort(Protocol):
     """As-of traversal of the bitemporal knowledge graph.
 
     **There is no "latest" method on this port and none may be added.** Every
-    traversal resolves against ``available_ts <= asof`` (ARCHITECTURE.md 20).
+    traversal resolves against ``available_ts <= asof`` (architecture.md 20).
 
-    Implemented by ``qrp.knowledge.graph`` over Apache AGE at ROADMAP.md P3.3.
+    Implemented by ``qrp.knowledge.graph`` over Apache AGE at roadmap.md P3.3.
     """
 
     def neighbors_asof(
@@ -156,8 +156,8 @@ class KnowledgeGraphPort(Protocol):
 class EdgeLogPort(Protocol):
     """The append-only, event-sourced edge log: the graph's source of truth.
 
-    Implemented by ``qrp.knowledge.edgelog`` at ROADMAP.md P3.3
-    (ARCHITECTURE.md 6.4).
+    Implemented by ``qrp.knowledge.edgelog`` at roadmap.md P3.3
+    (architecture.md 6.4).
     """
 
     def assert_edge(self, assertion: EdgeAssertion) -> EventId:

@@ -240,8 +240,8 @@ def test_the_learning_plane_disposes_of_nothing() -> None:
 
         assert not findings, (
             f"{path.name} can change a strategy's disposition: {list(findings)}. "
-            f"ARCHITECTURE.md 18.1 gives the Learning plane no such right, and "
-            f"GOVERNANCE.md 9 makes the decision non-delegable. The output of "
+            f"architecture.md 18.1 gives the Learning plane no such right, and "
+            f"governance.md 9 makes the decision non-delegable. The output of "
             f"this plane is a proposal a person acts on."
         )
 

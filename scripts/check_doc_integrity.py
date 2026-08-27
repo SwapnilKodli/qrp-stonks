@@ -76,19 +76,19 @@ REFERENCE_SOURCES: Final = (
 #: the very record the reservation existed to anticipate.
 RESERVED_NUMBERS: Final = ("0007", "0011", "0014", "0016")
 
-#: ARCHITECTURE.md's module tree names per-package port modules for packages that
+#: architecture.md's module tree names per-package port modules for packages that
 #: are still empty namespaces. Forward-looking by design, not dead.
 _NOT_YET_BUILT: Final = (
-    "ARCHITECTURE.md's module tree names this ahead of the phase that builds it; "
+    "architecture.md's module tree names this ahead of the phase that builds it; "
     "the package is currently an empty namespace."
 )
 
-#: Files CONTRIBUTING.md promises exist and which do not. These are REAL GAPS,
+#: Files contributing.md promises exist and which do not. These are REAL GAPS,
 #: declared here rather than silently skipped, and reported in the M-DOC.1
-#: summary. They cannot be closed from here: CONTRIBUTING.md is a constitution,
+#: summary. They cannot be closed from here: contributing.md is a constitution,
 #: and authoring the templates it describes is not this milestone's scope.
 _PROMISED_BY_CONTRIBUTING: Final = (
-    "CONTRIBUTING.md cites this and it does not exist. A REAL GAP, not a false "
+    "contributing.md cites this and it does not exist. A REAL GAP, not a false "
     "positive -- reported rather than closed, because the fix is either a "
     "constitution edit or new documentation, and neither is M-DOC.1's to make."
 )
@@ -111,10 +111,10 @@ DECLARED_ABSENT: Final[dict[str, str]] = {
     "intelligence/ports.py": _NOT_YET_BUILT,
     "knowledge/ports.py": _NOT_YET_BUILT,
     "qrp/data/validation/leakage.py": (
-        "The knowability guard moved to qrp/knowability at ROADMAP.md P2.5, "
+        "The knowability guard moved to qrp/knowability at roadmap.md P2.5, "
         "implementing ratified ADR-0013 Option B. ADR-0013, ADR-0029 and the "
         "ratification brief still name the OLD path because that is what they "
-        "argued about, and GOVERNANCE.md 7.6 keeps a record's account intact. "
+        "argued about, and governance.md 7.6 keeps a record's account intact. "
         "Rewriting them to the new path would corrupt the history; declaring "
         "the absence is the honest alternative. LIVING documentation was "
         "updated -- only historical records may name it."
@@ -392,7 +392,7 @@ def adr_problems() -> list[str]:
         if number not in on_disk and number not in RESERVED_NUMBERS:
             problems.append(
                 f"ADR-{number} is referenced in the index but absent from disk. "
-                f"GOVERNANCE.md 7.6 forbids deletion, so this is a real finding."
+                f"governance.md 7.6 forbids deletion, so this is a real finding."
             )
 
     for number in sorted(on_disk):
@@ -496,7 +496,7 @@ def main() -> int:
         sys.stderr.write(
             "\n  A document nobody can reach and a reference that resolves to "
             "nothing are\n  the same defect: a claim that looks present and is "
-            "not (GOVERNANCE.md 8.7).\n"
+            "not (governance.md 8.7).\n"
         )
         return 1
 

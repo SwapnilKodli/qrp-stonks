@@ -1,6 +1,6 @@
 """The cold-clone harness's own logic, and proof it reports a failure.
 
-The harness exists to satisfy `GOVERNANCE.md` §8.5. It therefore has the same
+The harness exists to satisfy `governance.md` §8.5. It therefore has the same
 obligation as every other gate under §8.1: **it must be observed to report a
 failure**, because a harness that could only ever say PASS would satisfy the
 discipline in form and defeat it in substance.
@@ -56,7 +56,7 @@ def test_stage_ids_are_unique() -> None:
 
 
 def test_the_gates_run_in_the_roadmap_order() -> None:
-    """ROADMAP.md M0.1 fixes the order: sync -> ruff -> mypy -> imports -> pytest.
+    """roadmap.md M0.1 fixes the order: sync -> ruff -> mypy -> imports -> pytest.
 
     Asserted because a harness that ran mypy before ruff would still be green
     while measuring a different thing from the pipeline it stands in for.
@@ -90,7 +90,7 @@ def test_ci_job_names_are_readable() -> None:
 def test_every_ci_job_is_covered_by_a_harness_stage() -> None:
     """A harness that omits a gate proves less than it claims.
 
-    This is `GOVERNANCE.md` §8.1 applied to the harness itself: a cold-run
+    This is `governance.md` §8.1 applied to the harness itself: a cold-run
     harness silently missing a gate is the same defect class as a gate that
     reports green while measuring nothing.
     """

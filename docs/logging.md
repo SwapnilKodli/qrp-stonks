@@ -2,7 +2,7 @@
 
 Structured JSON, one object per line, every record carrying the lineage needed to
 trace it back to the run that produced it. No `print` anywhere in library code
-(`CONTRIBUTING.md` §7.1).
+(`contributing.md` §7.1).
 
 ## Port and adapter
 
@@ -12,7 +12,7 @@ trace it back to the run that produced it. No `print` anywhere in library code
 | `qrp/config/logging_impl.py` | The OpenTelemetry-aware adapter, its sink, and bootstrap. |
 
 The split is not bureaucratic. `qrp.core` imports nothing external and performs no
-I/O (`ARCHITECTURE.md` §3.2 rule 1), and a log sink is I/O by definition. An AST
+I/O (`architecture.md` §3.2 rule 1), and a log sink is I/O by definition. An AST
 purity scan enforces it.
 
 ## Mandatory fields
@@ -63,7 +63,7 @@ empty.
 
 When a span is active, its `trace_id` and `span_id` are attached, so a log line
 joins to the trace that produced it. **No exporter is wired and no network egress
-happens** — records go to a stream. Exporters are `ROADMAP.md` P13.1; this module
+happens** — records go to a stream. Exporters are `roadmap.md` P13.1; this module
 is the seam they plug into.
 
 ## The redaction guarantee
@@ -88,7 +88,7 @@ exception quoting the DSN it failed to connect to.
 
 The trade is deliberate. An over-redacted line costs an engineer a few minutes; a
 leaked broker credential costs capital, and **deleting it from a log store does not
-un-leak it** — rotate first, then scrub (`CONTRIBUTING.md` §20).
+un-leak it** — rotate first, then scrub (`contributing.md` §20).
 
 Very short values are not registered: masking a one-character secret would replace
 that character throughout every line, destroying readability while protecting

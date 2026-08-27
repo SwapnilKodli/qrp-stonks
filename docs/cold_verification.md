@@ -2,9 +2,9 @@
 
 `scripts/verify_cold_clone.py` clones the repository's committed `HEAD` into a
 temporary directory, builds it from the lockfile, and runs every standing gate in
-the `ROADMAP.md` M0.1 order — timing each one.
+the `roadmap.md` M0.1 order — timing each one.
 
-It exists to close the only gap in `GOVERNANCE.md` §8 that a script could close.
+It exists to close the only gap in `governance.md` §8 that a script could close.
 
 ```bash
 uv run python scripts/verify_cold_clone.py --cache cold
@@ -12,7 +12,7 @@ uv run python scripts/verify_cold_clone.py --cache cold
 
 ## What it proves
 
-`GOVERNANCE.md` §8.5 asks that a Definition of Done be demonstrable end-to-end
+`governance.md` §8.5 asks that a Definition of Done be demonstrable end-to-end
 from a clean checkout. It was written from a real defect: **the Phase-0 DoD had
 never been demonstrable** — it passed only against accumulated local state. Two
 later defects had the same shape, a malformed MinIO URI that surfaced three
@@ -83,7 +83,7 @@ mutation gate 31.7 s, `mypy --strict` 23.5 s.
 
 ### The M0.1 criterion, answered
 
-`ROADMAP.md` M0.1 requires **CI < 10 minutes cold**. Measured here:
+`roadmap.md` M0.1 requires **CI < 10 minutes cold**. Measured here:
 
 > **7.08 minutes**, serial, from a genuine cold cache, on the machine described
 > above.
@@ -100,7 +100,7 @@ unverified until a real CI run exists.
 The harness parses `.github/workflows/ci.yml` and compares its stage list against
 the declared jobs, in both directions. A cold-run harness that silently omits a
 gate is the same defect class as a gate that reports green while measuring
-nothing — `GOVERNANCE.md` §8.1 applied to the harness itself.
+nothing — `governance.md` §8.1 applied to the harness itself.
 
 **Two gates run locally and are absent from CI:**
 

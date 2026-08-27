@@ -151,7 +151,7 @@ def probability_of_backtest_overfitting(
     if unknown:
         raise InvariantViolationError(
             f"these configurations have path distributions but were never "
-            f"recorded as trials: {unknown}. ARCHITECTURE.md 4.15 makes the "
+            f"recorded as trials: {unknown}. architecture.md 4.15 makes the "
             f"trial count a first-class output; a PBO computed over "
             f"configurations the ledger never saw would be reported next to a "
             f"trial count describing a different search."

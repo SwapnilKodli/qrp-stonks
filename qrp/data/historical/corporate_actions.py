@@ -3,12 +3,12 @@
 **Raw prices are immutable.** A split is never written back over the price series
 it affects; it is stored as a fact with its own bitemporal triple, and the
 adjustment factor is computed and applied **at read time**, as-of the requested
-instant (ARCHITECTURE.md 6.3).
+instant (architecture.md 6.3).
 
 Two properties follow, and both are the point:
 
 1. **A corporate action announced after ``asof`` cannot affect a read as-of that
-   date.** `ROADMAP.md` M2.1 names "corporate-action look-ahead" as a failure
+   date.** `roadmap.md` M2.1 names "corporate-action look-ahead" as a failure
    mode. Destructive adjustment causes it directly: once prices are rewritten,
    every historical read sees a split that had not been announced yet, and the
    backtest quietly trades on it.

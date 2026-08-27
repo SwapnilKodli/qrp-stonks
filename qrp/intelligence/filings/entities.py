@@ -1,6 +1,6 @@
 """CIK resolution, with precision preferred to recall.
 
-`ARCHITECTURE.md` §19 requires resolution to CIK/LEI/FIGI and states the
+`architecture.md` §19 requires resolution to CIK/LEI/FIGI and states the
 preference plainly: **a wrong link is worse than a missing one.** A mention
 resolved to the wrong issuer silently corrupts every downstream join — the
 feature is computed, the backtest runs, the number looks reasonable, and it is
@@ -13,7 +13,7 @@ case where two issuers share a surface form. There is no confidence score and no
 threshold to tune, because a threshold is a place to quietly trade precision away.
 
 Scope: **CIK only**, EDGAR's native key. LEI and FIGI mapping is later work
-(`ROADMAP.md` P3.2); this milestone does not pretend to do it.
+(`roadmap.md` P3.2); this milestone does not pretend to do it.
 
 Resolution is **as-of**. Company names are reused and reassigned — an issuer
 renames, another later adopts the vacated name — so "which CIK was this name" has
@@ -90,7 +90,7 @@ class UnresolvedMention:
     :mod:`qrp.core.ports._payloads`.
 
     This is a **result, not an error**. Returning it is the resolver working
-    correctly: `ARCHITECTURE.md` §19 prefers precision, so declining is the
+    correctly: `architecture.md` §19 prefers precision, so declining is the
     designed outcome whenever a link would be a guess.
 
     Attributes:
@@ -163,7 +163,7 @@ class CikResolver:
     """Exact-match CIK resolution over a point-in-time registry.
 
     Implements :class:`~qrp.core.ports.intelligence.EntityResolverPort` for the
-    CIK half of `ARCHITECTURE.md` §19's identifier set.
+    CIK half of `architecture.md` §19's identifier set.
 
     Attributes:
         index: Normalised name to the records carrying it. A list rather than a

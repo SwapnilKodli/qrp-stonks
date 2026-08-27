@@ -14,7 +14,7 @@ marked as a recommendation.
 ## The decision requested
 
 > Select a PostgreSQL **driver**, a **SQL toolkit** (or none), and a **migration
-> tool**, and record them in `TECH_STACK.md` §3.5 — judged against Apache AGE,
+> tool**, and record them in `tech_stack.md` §3.5 — judged against Apache AGE,
 > which is the workload that actually motivates the choice.
 
 ---
@@ -23,7 +23,7 @@ marked as a recommendation.
 
 ADR-0012 was filed at M2.1 and is correct as far as it goes. It establishes:
 
-- `TECH_STACK.md` §3.5 approves PostgreSQL 17 and names **no** client, so §10
+- `tech_stack.md` §3.5 approves PostgreSQL 17 and names **no** client, so §10
   forbids picking one without an ADR;
 - M2.1 deferred rather than inventing three dependencies under pressure, and
   **added nothing**, so nothing needs unwinding either way;
@@ -43,7 +43,7 @@ what this brief is for.
 
 ## 2. The AGE availability finding — the highest-impact discovery here
 
-`ARCHITECTURE.md` §20 assumes Apache AGE is available on the platform's
+`architecture.md` §20 assumes Apache AGE is available on the platform's
 PostgreSQL. **It is not, and no off-the-shelf image provides what §6.4 and §20
 together require.**
 
@@ -62,9 +62,9 @@ platform needs.
 
 Three separate commitments collide:
 
-- `TECH_STACK.md` §3.5 approves **PostgreSQL 17**, specifically.
-- `ARCHITECTURE.md` §20 requires **AGE**, and the official image is on **PG 18**.
-- `ARCHITECTURE.md` §6.4 requires **pgvector** with HNSW for `research_memory`
+- `tech_stack.md` §3.5 approves **PostgreSQL 17**, specifically.
+- `architecture.md` §20 requires **AGE**, and the official image is on **PG 18**.
+- `architecture.md` §6.4 requires **pgvector** with HNSW for `research_memory`
   (P12.3), in the **same database**.
 
 **No published image satisfies all three.** The options, none of them free:
@@ -74,7 +74,7 @@ Three separate commitments collide:
    CI, and ownership of an AGE build against a PostgreSQL version its
    maintainers may not target.
 2. **Move to PostgreSQL 18** and use `apache/age:latest`, adding pgvector on top.
-   Cheapest to stand up; **amends `TECH_STACK.md` §3.5**, which is a
+   Cheapest to stand up; **amends `tech_stack.md` §3.5**, which is a
    constitutional change requiring tri-Authority sign-off in its own right.
 3. **Split the databases** — AGE in one instance, pgvector in another. Avoids the
    version collision and breaks §6.4's single-system-of-record assumption, plus
@@ -138,7 +138,7 @@ on PG17, but this is an inference, not a measurement.
 
 ### The parameterisation finding — good news, and it applies to both
 
-`ARCHITECTURE.md` §20's Cypher-in-SQL calls take the query as a **string**, which
+`architecture.md` §20's Cypher-in-SQL calls take the query as a **string**, which
 looks like an injection surface. It is not, provided the right mechanism is used:
 
 ```sql
@@ -201,7 +201,7 @@ and because it keeps 0012 and 0015 consistent on concurrency.
 **One flag for the Authority:** psycopg3's core is **LGPL-3.0**, against
 asyncpg's Apache-2.0. `psycopg[binary]` bundles LGPL libpq bindings. For a
 platform that is not distributed as a binary this is a low-consequence licence,
-but `TECH_STACK.md` §2's discipline is to state licence posture rather than
+but `tech_stack.md` §2's discipline is to state licence posture rather than
 discover it later — and the Ratification Brief notes ADR-0014 is reserved for
 exactly this class of question.
 
@@ -209,7 +209,7 @@ exactly this class of question.
 
 ## 5. Toolkit — SQLAlchemy Core is not usable for the half that matters
 
-`ARCHITECTURE.md` §20 already anticipates that hot traversals will be **native
+`architecture.md` §20 already anticipates that hot traversals will be **native
 SQL over `agtype` with explicit indexes**, with Cypher reserved for exploration.
 That makes the toolkit question narrow and answerable.
 
@@ -245,14 +245,14 @@ construction.
 the port.**
 
 The adapter is already isolated behind `KnowledgeGraphPort` and `EdgeLogPort`
-(`ARCHITECTURE.md` §3.2), which is where the abstraction belongs. Adding
+(`architecture.md` §3.2), which is where the abstraction belongs. Adding
 SQLAlchemy would introduce a dependency that cannot express the queries that
 motivated it, cannot type the payload it carries, and buys portability the
 workload cannot use. The bitemporal predicates stay readable as SQL — which
-`ARCHITECTURE.md` §6.3 makes worth optimising for, since they are the thing a
+`architecture.md` §6.3 makes worth optimising for, since they are the thing a
 reviewer must check.
 
-*SQLAlchemy **ORM** is out of scope and was not evaluated: `ARCHITECTURE.md` §1.3
+*SQLAlchemy **ORM** is out of scope and was not evaluated: `architecture.md` §1.3
 and §3.2 rule out an ORM-shaped domain.*
 
 ---
@@ -280,7 +280,7 @@ Whichever tool is chosen, that third category is a hand-written `execute()`
 either way, so a migration framework's main feature — diffing models against the
 database — contributes nothing.
 
-### `ARCHITECTURE.md` §6.3's append-only requirement
+### `architecture.md` §6.3's append-only requirement
 
 Migrations must never rewrite historical rows. Plain SQL scripts make this
 directly reviewable: a reviewer reads the file and sees whether it contains an
@@ -331,7 +331,7 @@ belong beside root `config/` under the ADR-0006 precedent — `migrations/` at t
 repository root. Under a `src/` layout that placement is unchanged, so 0004 does
 not gate this. One line for whichever ADR ratifies it.
 
-**ADR-0003 (ArcticDB licensing).** No conflict, as expected. `ARCHITECTURE.md`
+**ADR-0003 (ArcticDB licensing).** No conflict, as expected. `architecture.md`
 §6.1's store split is deliberate: ArcticDB holds bitemporal series, PostgreSQL
 holds the relational and graph system of record. Both persist; neither decision
 constrains the other.
@@ -386,7 +386,7 @@ M3.3, and the first two block it hardest.
 | **Migrations** | **Plain versioned SQL + `schema_version`** | Extension, `LOAD` and `create_graph` are not diffable DDL; append-only review is easier over plain SQL |
 | **Also required** | **A separate ADR for the AGE/pgvector image** | No published image gives PG17 + AGE + pgvector; M3.3 blocks on it regardless of the above |
 
-**Numbering:** ADR-0016 is reserved (`TECH_STACK.md` *Recommendations* Stage 1).
+**Numbering:** ADR-0016 is reserved (`tech_stack.md` *Recommendations* Stage 1).
 The next free number is **0017** — verified against `docs/adr/` on disk.
 
 ---
@@ -396,7 +396,7 @@ The next free number is **0017** — verified against `docs/adr/` on disk.
 - [ADR-0012](0012-postgres-driver-and-migrations.md) — the record this accompanies
 - [Ratification Brief](RATIFICATION_BRIEF.md) — blocking order and reversal-cost method
 - [ADR-0015](0015-kafka-client-selection.md) — the sync/async precedent
-- `ARCHITECTURE.md` §1.3, §3.2, §6.1, §6.3, §6.4, §20
-- `TECH_STACK.md` §2, §3.5, §3.12, §3.13, §10
-- `CONTRIBUTING.md` §2.3, §2.4, §5, §7.1
-- `ROADMAP.md` P3 M3.3
+- `architecture.md` §1.3, §3.2, §6.1, §6.3, §6.4, §20
+- `tech_stack.md` §2, §3.5, §3.12, §3.13, §10
+- `contributing.md` §2.3, §2.4, §5, §7.1
+- `roadmap.md` P3 M3.3

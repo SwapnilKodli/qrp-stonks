@@ -1,7 +1,7 @@
 """`architecture.md` §11.1's SLO table, and the honesty of what implements it.
 
 The load-bearing test here is :func:`test_the_slo_table_matches_the_document`.
-It **parses** §11.1 out of `ARCHITECTURE.md` and compares it against
+It **parses** §11.1 out of `architecture.md` and compares it against
 :data:`~qrp.monitoring.slo.SERVICE_LEVELS` in both directions, cell for cell.
 Transcribing the table into the test would have made the test agree with the
 module by construction and with the document by luck — the P7.1b and P9.1 idiom,
@@ -48,7 +48,7 @@ from qrp.risk.kill_switch import BreakerPolicy
 from qrp.risk.limits import LimitBreach
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[2]
-ARCHITECTURE: Final = REPO_ROOT / "ARCHITECTURE.md"
+ARCHITECTURE: Final = REPO_ROOT / "architecture.md"
 MONITORING: Final = REPO_ROOT / "qrp" / "monitoring"
 
 #: §11.1 ends where §11.2 begins. Bounded rather than greedy, because §11.4
@@ -62,14 +62,14 @@ AT: Final = datetime(2026, 8, 25, 14, 30, tzinfo=UTC)
 
 
 def architecture_slo_rows() -> tuple[tuple[str, str, str, str], ...]:
-    """Parse §11.1's table out of ``ARCHITECTURE.md``.
+    """Parse §11.1's table out of ``architecture.md``.
 
     Returns:
         ``(signal, slo, warn, page)`` per row, in document order.
     """
     section = _SECTION_11_1.search(ARCHITECTURE.read_text(encoding="utf-8"))
     assert section is not None, (
-        "ARCHITECTURE.md 11.1 was not found between its own heading and 11.2's. "
+        "architecture.md 11.1 was not found between its own heading and 11.2's. "
         "Either the section moved or the headings were renumbered; until that is "
         "resolved this comparison would pass over an empty table."
     )
@@ -85,7 +85,7 @@ def architecture_slo_rows() -> tuple[tuple[str, str, str, str], ...]:
             continue
         rows.append((cells[0], cells[1], cells[2], cells[3]))
     assert rows, (
-        "ARCHITECTURE.md 11.1 was found but yielded no table rows. The table's "
+        "architecture.md 11.1 was found but yielded no table rows. The table's "
         "shape changed and this comparison is no longer comparing anything."
     )
     return tuple(rows)
@@ -104,11 +104,11 @@ def test_the_slo_table_matches_the_document() -> None:
     )
 
     assert set(documented) - set(implemented) == set(), (
-        "these ARCHITECTURE.md 11.1 rows are not in SERVICE_LEVELS, or differ "
+        "these architecture.md 11.1 rows are not in SERVICE_LEVELS, or differ "
         "from it cell for cell"
     )
     assert set(implemented) - set(documented) == set(), (
-        "these SERVICE_LEVELS rows are not in ARCHITECTURE.md 11.1, or differ "
+        "these SERVICE_LEVELS rows are not in architecture.md 11.1, or differ "
         "from it cell for cell"
     )
     assert implemented == documented, (

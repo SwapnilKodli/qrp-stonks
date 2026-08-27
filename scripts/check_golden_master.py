@@ -191,7 +191,7 @@ def regenerate(digest: str, reason: str) -> int:
     if not reason.strip():
         _say("check_golden_master: --update requires --reason.")
         _say("")
-        _say("  ARCHITECTURE.md 12.2 makes drift a CI failure, which only means")
+        _say("  architecture.md 12.2 makes drift a CI failure, which only means")
         _say("  something if regeneration is hard to do by reflex. A reference")
         _say("  that can be refreshed without saying why agrees with whatever it")
         _say("  last measured -- the same defect as a budget that auto-updates.")
@@ -288,7 +288,7 @@ def main() -> int:
         _say("")
         _say(readable_diff())
         _say("")
-        _say("  ARCHITECTURE.md 12.2: any drift fails CI. If the change is")
+        _say("  architecture.md 12.2: any drift fails CI. If the change is")
         _say("  intended, regenerate DELIBERATELY with --update --reason '<why>'.")
         return 1
 

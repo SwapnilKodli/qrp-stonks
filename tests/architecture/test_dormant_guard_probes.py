@@ -82,7 +82,7 @@ import mlflow
 
 
 def promote(version: str) -> None:
-    """Move the champion alias. Exactly what ARCHITECTURE.md 18.1 forbids."""
+    """Move the champion alias. Exactly what architecture.md 18.1 forbids."""
     client = mlflow.MlflowClient()
     client.set_registered_model_alias("qrp-model", "champion", version)
 '''
@@ -170,7 +170,7 @@ from qrp.core.ports import {EXECUTION_SUBMIT_MARKER}
 
 
 def route(port: {EXECUTION_SUBMIT_MARKER}) -> None:
-    """Submit without evaluating. ARCHITECTURE.md 9.1 forbids exactly this."""
+    """Submit without evaluating. architecture.md 9.1 forbids exactly this."""
     port.submit(object())
 '''
 
@@ -217,7 +217,7 @@ def test_the_no_order_guard_fails_on_a_path_that_skips_risk(tmp_path: Path) -> N
 
     assert _bypassing(tmp_path), (
         "the no-order-bypasses-Risk guard did not detect a submission path that "
-        "skips the veto. This guard enforces one of GOVERNANCE.md 9's two red "
+        "skips the veto. This guard enforces one of governance.md 9's two red "
         "lines and had never been observed to fail."
     )
 
@@ -265,7 +265,7 @@ def test_neither_guard_is_vacuous_any_longer() -> None:
     assert alias_candidates() > 0, (
         "the anti-deployment guard's scope is empty again. A guard over zero "
         "call expressions reports green having checked nothing, which is "
-        "indistinguishable from success -- GOVERNANCE.md 8.1."
+        "indistinguishable from success -- governance.md 8.1."
     )
     assert order_candidates() > 0, (
         "the no-order guard was activated at P8.1c and its scope must stay "
@@ -376,7 +376,7 @@ def test_the_anti_deployment_guard_is_active_and_carries_no_skip() -> None:
         f"the anti-deployment guard has been re-skipped: {skipped}. It was "
         f"activated at M12.A U3 after being observed failing on a learning-plane "
         f"module that writes a registry alias and passing on real code; skipping "
-        f"it again is a GOVERNANCE.md 10 tripwire, not a build fix."
+        f"it again is a governance.md 10 tripwire, not a build fix."
     )
 
 
@@ -410,6 +410,6 @@ def test_the_no_order_guard_is_active_and_carries_no_skip() -> None:
     assert not skipped, (
         f"the no-order-bypasses-Risk guard has been re-skipped: {skipped}. It was "
         f"activated at P8.1c after being observed failing on a bypassing fixture "
-        f"and passing on real code; skipping it again is a GOVERNANCE.md 10 "
+        f"and passing on real code; skipping it again is a governance.md 10 "
         f"tripwire, not a build fix."
     )

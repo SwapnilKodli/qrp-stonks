@@ -291,7 +291,7 @@ def factor_attribution(
             f"began: {late}. An exposure fitted over its own window is "
             f"in-sample, the residual absorbs the fit and looks like skill, and "
             f"a drawdown then reads as 'factor' rather than 'alpha decay' on the "
-            f"strength of a look-ahead. ARCHITECTURE.md 5.2: asof is the "
+            f"strength of a look-ahead. architecture.md 5.2: asof is the "
             f"decision instant, and a diagnostic that changes a decision is a "
             f"decision."
         )

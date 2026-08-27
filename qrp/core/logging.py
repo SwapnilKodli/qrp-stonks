@@ -3,13 +3,13 @@
 Only the Protocol and the value type live here. The OpenTelemetry-backed
 implementation, its handlers, and the redaction filter are adapters and live in
 ``qrp.config`` — ``qrp.core`` imports nothing external and performs no I/O
-(ARCHITECTURE.md 3.2 rule 1), and a log sink is I/O by definition.
+(architecture.md 3.2 rule 1), and a log sink is I/O by definition.
 
 Every record carries ``run_id``, ``config_hash`` and ``correlation_id`` as
 **mandatory** fields. They are not optional extras: they are the join keys that
 make a log line traceable back to the exact code, configuration and request that
 produced it. A record without them cannot be tied to a lineage record, and
-CONTRIBUTING.md 21 requires all three on every line. Making them required at the
+contributing.md 21 requires all three on every line. Making them required at the
 type level means a caller cannot forget one.
 """
 
@@ -47,7 +47,7 @@ class LogRecord:
             a stable name is what makes a log queryable rather than grep-able.
         run_id: Identifier of the run that produced this record.
         config_hash: Content hash of the resolved configuration in force
-            (ARCHITECTURE.md 13).
+            (architecture.md 13).
         correlation_id: Identifier tying this record to the causal chain it
             belongs to, propagated across service and async boundaries.
         fields: Additional domain keys such as ``instrument`` or ``order_id``.
@@ -77,7 +77,7 @@ class LogRecord:
                 raise InvariantViolationError(
                     f"LogRecord.{name} is mandatory and must be a non-empty string; "
                     f"got {value!r}. Without it a record cannot be joined to the "
-                    f"lineage of the run that produced it (CONTRIBUTING.md 21)."
+                    f"lineage of the run that produced it (contributing.md 21)."
                 )
         object.__setattr__(self, "fields", MappingProxyType(dict(self.fields)))
 
@@ -85,8 +85,8 @@ class LogRecord:
 class LoggerPort(Protocol):
     """Emits structured records to whatever sink an adapter provides.
 
-    Implemented by ``qrp.config.logging_impl`` (ROADMAP.md P1.2), and later by
-    exporter-backed adapters at ROADMAP.md P13.1.
+    Implemented by ``qrp.config.logging_impl`` (roadmap.md P1.2), and later by
+    exporter-backed adapters at roadmap.md P13.1.
 
     Implementations must apply redaction **before** a record reaches any sink. A
     logger that writes first and filters later has already leaked.

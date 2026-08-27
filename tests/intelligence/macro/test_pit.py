@@ -110,7 +110,7 @@ def test_the_revision_does_not_overwrite_the_original(
 ) -> None:
     """Both vintages are in the store; neither replaced the other.
 
-    `ARCHITECTURE.md` §6.3 — corrections are new rows. The audit view shows the
+    `architecture.md` §6.3 — corrections are new rows. The audit view shows the
     revision history a reviewer needs.
     """
     macro_ingestor.ingest(SERIES)

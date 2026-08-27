@@ -184,7 +184,7 @@ class ManagedOrder:
         if self.is_terminal:
             raise InvariantViolationError(
                 f"order {self.client_order_id} is {self.state.value} and cannot "
-                f"take a fill. ARCHITECTURE.md 10.1 makes that state terminal, so "
+                f"take a fill. architecture.md 10.1 makes that state terminal, so "
                 f"a fill arriving now is a late report about an order that is "
                 f"already closed -- it must be reconciled, not applied."
             )
@@ -192,7 +192,7 @@ class ManagedOrder:
             raise InvariantViolationError(
                 f"order {self.client_order_id} is {self.state.value} and has not "
                 f"been acknowledged, so it cannot have been filled. "
-                f"ARCHITECTURE.md 10.1 reaches every fill state through ACKED."
+                f"architecture.md 10.1 reaches every fill state through ACKED."
             )
         total = self.filled_quantity + quantity
         if total > self.order.quantity:

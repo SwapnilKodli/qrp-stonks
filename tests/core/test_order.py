@@ -3,7 +3,7 @@
 The FSM is not bookkeeping. The path to a venue runs
 ``CREATED -> VALIDATED -> RISK_APPROVED -> SUBMITTED``, so an order that could skip
 a state could reach a broker without having passed the Risk Engine
-(ARCHITECTURE.md 9.1, 10.1).
+(architecture.md 9.1, 10.1).
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def _identity() -> OrderIdentity:
 
 
 def test_states_match_the_architecture_diagram() -> None:
-    """The state set is exactly the one drawn in ARCHITECTURE.md 10.1."""
+    """The state set is exactly the one drawn in architecture.md 10.1."""
     assert {s.value for s in OrderState} == {
         "CREATED",
         "VALIDATED",
@@ -180,7 +180,7 @@ def test_a_risk_veto_has_a_legal_transition(
 ) -> None:
     """The gap ADR-0010 was filed for: a veto used to strand the order.
 
-    ARCHITECTURE.md 9 gives the Risk Engine veto authority *before* submission,
+    architecture.md 9 gives the Risk Engine veto authority *before* submission,
     and 10.1 places RISK_APPROVED between VALIDATED and SUBMITTED. Before this
     edge existed, an order presented to Risk and refused had nowhere legal to go.
 
@@ -257,7 +257,7 @@ def test_no_path_reaches_submitted_without_risk_approval() -> None:
     """``SUBMITTED`` is reachable only from ``RISK_APPROVED``.
 
     This is the structural half of the guarantee that no order bypasses the Risk
-    Engine (ARCHITECTURE.md 9.1); the runtime half is the standing gate in
+    Engine (architecture.md 9.1); the runtime half is the standing gate in
     ``tests/architecture/test_no_order_bypasses_risk.py``.
     """
     predecessors = {
@@ -421,7 +421,7 @@ def test_client_order_id_is_stable_across_processes() -> None:
     This value was computed in a different process. It guards two things at once:
     that the derivation uses no process-local state such as the randomised
     ``hash`` seed, and that a future refactor cannot silently change ids — which
-    would break idempotent retries against a live venue (ARCHITECTURE.md 10.2).
+    would break idempotent retries against a live venue (architecture.md 10.2).
     """
     assert derive_client_order_id(_identity()) == (
         "d6a39d8e0b8e8e2b3bce432403524af056cffd5a8efd56691712fe5e436c82f4"

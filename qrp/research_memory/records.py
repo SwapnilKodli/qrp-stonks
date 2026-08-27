@@ -6,7 +6,7 @@ successes; it is to hold *everything*, so a falsified hypothesis is not re-run
 years later by somebody who never saw it fail.
 
 :class:`ResearchFinding` is the concrete type ``qrp.core.ports._payloads``
-reserves as ``MemoryRecord`` with the note *"Concrete type: ROADMAP.md P12.3"*.
+reserves as ``MemoryRecord`` with the note *"Concrete type: roadmap.md P12.3"*.
 That reservation is an empty ``Protocol``, so this satisfies it structurally
 without ``qrp/core`` — a boundary path — being touched at all.
 

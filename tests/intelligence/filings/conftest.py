@@ -1,6 +1,6 @@
 """Fixtures for the EDGAR suite.
 
-**No test in this package makes a network call.** `ARCHITECTURE.md` §19 makes SEC
+**No test in this package makes a network call.** `architecture.md` §19 makes SEC
 fair access a condition of use, and a suite that reaches EDGAR on every run is a
 suite that eventually gets the operator's IP blocked. Every test here is served by
 :class:`RecordingFetcher` from a committed fixture, and

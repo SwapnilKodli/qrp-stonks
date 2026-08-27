@@ -25,7 +25,7 @@ LIVE_REASON: Final = (
     f"{DSN_ENVIRONMENT} is not set; a local Postgres is required. Run "
     f"`docker compose up -d postgres` and export the DSN. Skipped rather than "
     f"retried: a container-dependent test that flakes is a defect, not something "
-    f"to paper over (CONTRIBUTING.md 17)."
+    f"to paper over (contributing.md 17)."
 )
 
 live = pytest.mark.skipif(not os.environ.get(DSN_ENVIRONMENT), reason=LIVE_REASON)
@@ -165,7 +165,7 @@ def test_the_edge_log_cannot_be_truncated(connection: Connection) -> None:
     A row-level trigger does **not** fire on ``TRUNCATE``, so 0006's BEFORE
     UPDATE OR DELETE trigger let the entire log be wiped while reporting the
     table was protected -- the project's most-repeated defect shape
-    (``GOVERNANCE.md`` 8.1) arriving in the schema layer. Measured against the
+    (``governance.md`` 8.1) arriving in the schema layer. Measured against the
     live database at P12.C U1, not anticipated.
     """
     insert_edge(connection)

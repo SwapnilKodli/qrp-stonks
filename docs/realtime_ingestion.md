@@ -1,6 +1,6 @@
 # Real-time ingestion
 
-`ROADMAP.md` P2.3, `ARCHITECTURE.md` §4.3. The live half of the canonical
+`roadmap.md` P2.3, `architecture.md` §4.3. The live half of the canonical
 pipeline: **Market Data → Cleaning → Validation → Storage**.
 
 Three laws hold in `qrp/data/realtime`, each enforced by a test rather than by
@@ -66,7 +66,7 @@ as_of_then = knowable_at(recorded, decision_ts)   # delegates to P2.2's guard
 
 ## 2. Backpressure: the overflow policy
 
-Bursts are the normal failure mode of a market-data feed (`ARCHITECTURE.md` §4.3,
+Bursts are the normal failure mode of a market-data feed (`architecture.md` §4.3,
 burst overload). The queue is bounded, the bound is configured, and **there is no
 unbounded setting** — an unbounded queue is an out-of-memory failure waiting for a
 volatile day, and it arrives at the worst possible moment.
@@ -213,7 +213,7 @@ processes — and that is stated rather than hidden.
 
 The Redpanda adapter is **deferred by decision, not missing**:
 [ADR-0015](adr/0015-kafka-client-selection.md) requests the Kafka client selection
-that `TECH_STACK.md` §3.15 leaves open. Adding it is an adapter behind the same
+that `tech_stack.md` §3.15 leaves open. Adding it is an adapter behind the same
 Protocol, with no change to the port or to anything above it — a claim asserted by
 `test_the_transport_seam_is_ready_for_the_redpanda_adapter` rather than argued.
 

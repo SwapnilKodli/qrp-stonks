@@ -329,7 +329,7 @@ def test_the_optimization_package_never_imports_the_screen() -> None:
 
     assert not offenders, (
         f"these import the triage tier into the go/no-go package: {offenders}. "
-        f"ARCHITECTURE.md 8.1 makes the event-driven engine the only one whose "
+        f"architecture.md 8.1 makes the event-driven engine the only one whose "
         f"results feed a DSR or PBO gate, and a name that exists is a name that "
         f"gets annotated."
     )

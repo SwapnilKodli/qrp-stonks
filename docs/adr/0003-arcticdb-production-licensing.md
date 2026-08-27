@@ -1,7 +1,7 @@
 # ADR-0003: ArcticDB production licensing — the reserved trigger has fired
 
 - **Status:** Proposed — awaiting Founder
-- **Tier:** 3 (`GOVERNANCE.md` §4.2 — it bears on a dependency contract and on
+- **Tier:** 3 (`governance.md` §4.2 — it bears on a dependency contract and on
   `qrp.data.historical`, the platform's system of record)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **nothing has been
   decided or changed, deliberately.** The cost depends entirely on which

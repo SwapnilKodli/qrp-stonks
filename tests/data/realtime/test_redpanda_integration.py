@@ -1,6 +1,6 @@
 """Integration: the Redpanda container, over the Kafka wire protocol.
 
-**Currently reachability-only, and deliberately so.** `TECH_STACK.md` §3.15
+**Currently reachability-only, and deliberately so.** `tech_stack.md` §3.15
 approves Redpanda but names no Python client, and §10 forbids adding one without
 justification. ADR-0015 requests that selection and states the trade-off; until it
 is ratified there is no client with which to round-trip a record, so this module
@@ -15,7 +15,7 @@ the moment ADR-0015 is decided: the transport seam is
 slots in behind the same port with no change above it.
 
 Skipped when the container is absent rather than failed or retried
-(`CONTRIBUTING.md` §17: a flaky test is a defect, and a retry hides it). Run the
+(`contributing.md` §17: a flaky test is a defect, and a retry hides it). Run the
 stack first::
 
     docker compose up -d
@@ -59,7 +59,7 @@ requires_redpanda = pytest.mark.skipif(
         f"Redpanda is not reachable on port {REDPANDA_KAFKA_PORT}; run "
         f"`docker compose up -d`. Skipped rather than retried: a "
         f"container-dependent test that flakes is a defect, not something to "
-        f"paper over (CONTRIBUTING.md 17)."
+        f"paper over (contributing.md 17)."
     ),
 )
 
@@ -100,5 +100,5 @@ def test_the_transport_seam_is_ready_for_the_redpanda_adapter() -> None:
     assert surface == {"publish", "consume", "commit", "committed_offset"}, (
         f"the transport seam has drifted to {sorted(surface)}. Every method here "
         f"is one a Redpanda adapter must implement, so widening it widens the "
-        f"cost of the swap TECH_STACK.md 3.15 chose Redpanda to keep cheap."
+        f"cost of the swap tech_stack.md 3.15 chose Redpanda to keep cheap."
     )

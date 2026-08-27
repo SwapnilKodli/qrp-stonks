@@ -1,7 +1,7 @@
 # Portfolio allocation
 
 `qrp/portfolio` turns a covariance estimate into a **relative risk allocation**.
-It implements the allocation half of `ROADMAP.md` P6.1 — milestone **M6.1a**.
+It implements the allocation half of `roadmap.md` P6.1 — milestone **M6.1a**.
 
 !!! warning "These weights are not position sizes"
     The allocation sums to one and carries **no claim on capital**: no notional,
@@ -34,7 +34,7 @@ it on the paths nobody thought of.
 produce wildly different, concentrated weights, and **Markowitz's curse** is that
 the instability grows exactly as diversification becomes more valuable — the more
 correlated the assets, the more ill-conditioned Σ and the more unstable its
-inverse. `ARCHITECTURE.md` §4.9 disallows it explicitly.
+inverse. `architecture.md` §4.9 disallows it explicitly.
 
 MVO needs **expected returns and a covariance together** to produce weights. No
 function in this package accepts both. `PosteriorExpectedReturns` has no consumer
@@ -62,7 +62,7 @@ Covariance(assets=("A", "B"), matrix=raw_sample, ...)
 **What this does not check**, stated rather than overclaimed: it cannot verify
 that the returns are point-in-time correct, survivorship-free, or drawn from the
 period the caller believes. It checks that *shrinkage was applied*. That is the
-enforceable part — the same limit `GOVERNANCE.md` §8.8 states for a measured
+enforceable part — the same limit `governance.md` §8.8 states for a measured
 reversal cost.
 
 ### 3. Knowability propagates as a maximum

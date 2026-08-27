@@ -27,7 +27,7 @@ A snapshot freezes whatever is there **including anything already wrong**. Taken
 in P0 it would have frozen the inverted ``|``/``:`` delimiter as correct and
 reported green for the life of the project.
 
-So every mechanically parseable ``-. FORBIDDEN .-x`` arrow in `ARCHITECTURE.md`
+So every mechanically parseable ``-. FORBIDDEN .-x`` arrow in `architecture.md`
 §3.2 is checked against the canonical form before the pin is trusted. §3.2's
 prose rules (1)-(9) are broad — *"domain layers import only core"* — and are
 **not** resolved into edges. Inventing an interpretation is the resolve-by-
@@ -89,7 +89,7 @@ PIN: Final = REPO_ROOT / "tests" / "architecture" / "importlinter_pin.json"
 PROSE_RULES_UNVALIDATED: Final = 4
 PROSE_RULE_REASON: Final = (
     "quantified prose, not a drawn edge: resolving it into pairs would mean "
-    "inventing an interpretation of the architecture (GOVERNANCE.md 8.6)"
+    "inventing an interpretation of the architecture (governance.md 8.6)"
 )
 
 
@@ -280,7 +280,7 @@ def cross_validation() -> tuple[list[str], list[str]]:
             matched.append(f"{importer} -> {imported}  expressed by {forbidding[0]}")
         else:
             unmatched.append(
-                f"{importer} -> {imported}: ARCHITECTURE.md 3.2 marks this "
+                f"{importer} -> {imported}: architecture.md 3.2 marks this "
                 f"FORBIDDEN and NO contract expresses it."
             )
     return matched, unmatched
@@ -354,7 +354,7 @@ def main() -> int:
             "\n  Presentation is ignored: reordering contracts or entries, or "
             "reflowing\n  whitespace, does not reach this message. Every line "
             "above is a change in\n  what is ENFORCED.\n\n"
-            "  A contract change is Tier 3 (GOVERNANCE.md 4.2). Land the "
+            "  A contract change is Tier 3 (governance.md 4.2). Land the "
             "ratified ADR,\n  then re-pin deliberately:\n\n"
             "      uv run python scripts/check_contract_pin.py --update\n"
         )

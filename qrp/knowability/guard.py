@@ -26,7 +26,7 @@ is not a guard.
 Where this lives, and why it moved
 ----------------------------------
 
-It lived in ``qrp.data.validation.leakage`` until ROADMAP.md P2.5. Contract 9
+It lived in ``qrp.data.validation.leakage`` until roadmap.md P2.5. Contract 9
 forbids ``evaluation``, ``learning`` and ``research_memory`` from importing
 ``qrp.data``, so the platform's single defence against look-ahead was
 **unreachable from the learning plane** — and it cannot move to ``qrp.core``,
@@ -87,7 +87,7 @@ def require_knowable_at_write(
         raise InvariantViolationError(
             f"frame has no {column!r} column, so no row can be placed in time. "
             f"Every timestamped artifact carries when the platform could first "
-            f"have known it (ARCHITECTURE.md 8.3)."
+            f"have known it (architecture.md 8.3)."
         )
 
     dtype = frame.schema[column]
@@ -173,7 +173,7 @@ def assert_knowable_at(
             f"{_render(offending[column].max())}, against asof={asof.isoformat()}. "
             f"The platform could not have known these rows at the decision "
             f"instant, so returning them would be look-ahead "
-            f"(ARCHITECTURE.md 8.3; skill.md 8)."
+            f"(architecture.md 8.3; skill.md 8)."
         )
     return frame
 

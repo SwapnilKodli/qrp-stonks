@@ -1,6 +1,6 @@
 """Immutable append-only audit of every store write.
 
-Corrections are **new versions, never overwrites** (ARCHITECTURE.md 6.3). The
+Corrections are **new versions, never overwrites** (architecture.md 6.3). The
 audit record says what was written, how many rows, over what event-time span, and
 under which run and configuration — so a stored version can always be traced back
 to the code and config that produced it (`skill.md` §15).
@@ -23,7 +23,7 @@ class Lineage:
     """The run identity stamped on every audit record and log line.
 
     Passed as one object rather than three loose arguments, so a caller cannot
-    supply two of the three (CONTRIBUTING.md 7.2).
+    supply two of the three (contributing.md 7.2).
 
     Attributes:
         run_id: Identifier of the run performing the write.

@@ -2,7 +2,7 @@
 
 Staleness is a silent failure. A feed that stops updating does not raise; it just
 keeps returning the last value it had, and a strategy trades yesterday's prices
-believing them current. `ARCHITECTURE.md` §11.1 gives market-data freshness its
+believing them current. `architecture.md` §11.1 gives market-data freshness its
 own SLO for exactly that reason.
 
 The threshold is **configuration, never a constant here**: a daily-bar pipeline

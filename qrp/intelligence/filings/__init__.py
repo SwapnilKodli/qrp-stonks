@@ -1,4 +1,4 @@
-"""SEC EDGAR point-in-time filings ingestion (`ROADMAP.md` P3.1).
+"""SEC EDGAR point-in-time filings ingestion (`roadmap.md` P3.1).
 
 Three invariants hold here, each enforced by test rather than by convention:
 
@@ -11,13 +11,13 @@ silently early artifact. The derivation lives in
 
 **SEC fair access is enforced in code.** A token bucket caps requests at the
 configured ceiling, and a descriptive operator ``User-Agent`` is mandatory —
-`ARCHITECTURE.md` §19 makes both conditions of access, not performance tuning.
+`architecture.md` §19 makes both conditions of access, not performance tuning.
 Exceeding them gets the operator's IP blocked from a public source the platform
 depends on. No live EDGAR call runs in the default test suite.
 
 **Amendments are new versions.** A 10-K/A links to the accession it amends and is
 stored alongside it. The original stays readable at any ``asof`` predating the
-amendment (`ARCHITECTURE.md` §6.3).
+amendment (`architecture.md` §6.3).
 
 Entity resolution is **CIK only** and prefers precision to recall: an ambiguous
 or unknown mention returns an explicit

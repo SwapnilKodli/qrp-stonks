@@ -1,6 +1,6 @@
 """Meta-gate: proves the standing verification gates still exist and still block.
 
-GOVERNANCE.md 10 names *verification-gate erosion* as a failure mode of the
+governance.md 10 names *verification-gate erosion* as a failure mode of the
 tier-based model, with the tripwire "a gate is skipped, disabled, made
 non-blocking, or its deliberate-violation probe is removed". Every other gate in
 this repository guards the production code. This one guards the gates.
@@ -10,7 +10,7 @@ The distinction that makes it worth writing: a deleted gate is loud, but a
 ``if: false`` guard, a ``@pytest.mark.skip`` quietly added to a probe, or a
 mutation case dropped when a contract is added — each leaves a green build that
 enforces less than the build before it. That is the exact shape of the P0 M0.1
-delimiter defect (GOVERNANCE.md 8.1), one level up.
+delimiter defect (governance.md 8.1), one level up.
 
 What this module can and cannot prove:
 
@@ -119,7 +119,7 @@ STANDING_GATES = (
     # MANUFACTURED findings at M-GATE.6. Class A covers one sub-case; this
     # covers the phantom patch and the self-substitution.
     StandingGate("4l", "unfailable probes", "tests/architecture/test_unfailable"),
-    # skill.md 10 makes VaR's incoherence a risk fact, and GOVERNANCE.md 9 makes
+    # skill.md 10 makes VaR's incoherence a risk fact, and governance.md 9 makes
     # the veto non-delegable. The P7.1a guarantee -- that no signature in
     # qrp/risk can express a VaR-bound limit -- is therefore a standing gate in
     # its own right rather than one assertion inside the suite, where a `-k` or a
@@ -132,7 +132,7 @@ STANDING_GATES = (
     StandingGate(
         "4n", "the event engine cannot look ahead", "test_event_engine_surface"
     ),
-    # ARCHITECTURE.md 12.2 makes golden-master drift a CI failure. The gate
+    # architecture.md 12.2 makes golden-master drift a CI failure. The gate
     # verifies across PROCESSES under three hash seeds -- an in-process repeat
     # runs under exactly one seed and cannot catch a dict-iteration dependency,
     # which is how a master that cannot fail gets pinned. P8.1d.
@@ -140,17 +140,17 @@ STANDING_GATES = (
         "4o", "the golden master reproduces bit-for-bit", "check_golden_master.py"
     ),
     # skill.md 11: standard k-fold fails in finance because labels overlap in
-    # time, and the leak is SILENT. ARCHITECTURE.md 12.2 makes leakage tests a
+    # time, and the leak is SILENT. architecture.md 12.2 makes leakage tests a
     # required gate; before M-GATE.8 they ran only inside the suite, where one
     # `-k` removes them without removing a CI step. P8.2 built them, P8.3b
     # registered them.
     StandingGate("4p", "purged folds cannot leak", "test_leakage_gate.py"),
-    # ARCHITECTURE.md 7: standard k-fold is not available in the API. The AST
+    # architecture.md 7: standard k-fold is not available in the API. The AST
     # walk and the import-surface enumeration are that guarantee, and
     # scikit-learn is in the lockfile so the hazard is present rather than
     # hypothetical. M-GATE.8.
     StandingGate("4q", "plain k-fold is unreachable", "test_kfold_is_unavailable.py"),
-    # skill.md 11 (report DSR, not raw Sharpe) and ARCHITECTURE.md 8.1 (only the
+    # skill.md 11 (report DSR, not raw Sharpe) and architecture.md 8.1 (only the
     # event-driven tier feeds a DSR/PBO gate). Both are structural in
     # qrp/optimization; a structural guarantee with no CI step of its own is one
     # skip away from not running. M-GATE.8.
@@ -167,7 +167,7 @@ STANDING_GATES = (
         "the order FSM matches the ratified diagram",
         "test_order_fsm_matches_the_diagram.py",
     ),
-    # ARCHITECTURE.md 10.2: reconciliation REPORTS and never resolves. Neither
+    # architecture.md 10.2: reconciliation REPORTS and never resolves. Neither
     # side is authoritative -- our book can be stale and the broker's can be
     # wrong -- so an automatic resolution silently picks a winner over real
     # positions at a real venue. M-GATE.9.
@@ -203,16 +203,16 @@ STANDING_GATES = (
         "the reporting package computes nothing",
         "test_reporting_computes_nothing.py",
     ),
-    # ARCHITECTURE.md 11.1's table is PARSED and compared cell for cell in both
+    # architecture.md 11.1's table is PARSED and compared cell for cell in both
     # directions. The reverse direction is the load-bearing one: it is what stops
     # a monitoring package implementing the easy half of the table and reading as
     # though it covered all of it. M-GATE.9.
     StandingGate(
         "4x",
-        "the SLO table matches ARCHITECTURE.md 11.1",
+        "the SLO table matches architecture.md 11.1",
         "tests/monitoring/test_slo.py",
     ),
-    # CLAUDE.md gate 3 and a GOVERNANCE.md 9 red line, ACTIVATED at M12.A U3
+    # CLAUDE.md gate 3 and a governance.md 9 red line, ACTIVATED at M12.A U3
     # after eight milestones skipped-but-collected. Carried only by `pytest`
     # until M-GATE.10, where one `-k` would have removed a red-line gate without
     # removing a CI step.
@@ -221,7 +221,7 @@ STANDING_GATES = (
         "no research-side package writes a registry alias",
         "tests/architecture/test_anti_deployment.py",
     ),
-    # ARCHITECTURE.md 18.1: the Learning plane may not write a model or a
+    # architecture.md 18.1: the Learning plane may not write a model or a
     # registry alias. Contract 9 orders packages and cannot see a disposing
     # callable INSIDE one, which is where the failure would live. M-GATE.10.
     StandingGate(
@@ -229,7 +229,7 @@ STANDING_GATES = (
         "the learning plane proposes and never disposes",
         "test_evaluation_proposes_never_disposes.py",
     ),
-    # skill.md Core Axiom 6 and TECH_STACK.md 3.9. A summariser that ranks
+    # skill.md Core Axiom 6 and tech_stack.md 3.9. A summariser that ranks
     # strategies is a promotion decision wearing prose, and there is no
     # exception for "just the analysis". M-GATE.10.
     StandingGate(
@@ -263,7 +263,7 @@ STANDING_GATES = (
         "the learning plane reads only outcomes that had surfaced",
         "tests/evaluation/test_prediction_records.py",
     ),
-    # skill.md 14's affordance rule applied to ARCHITECTURE.md 21.2's
+    # skill.md 14's affordance rule applied to architecture.md 21.2's
     # pre-committed threshold, plus 19.5's sample floor: below it the verdict is
     # UNDECIDED and no comparison is made, because a detector reporting "within
     # criteria" over four events is trusted for a claim it never made.
@@ -302,7 +302,7 @@ STANDING_GATES = (
         "no tracking endpoint points outside loopback",
         "tests/architecture/test_tracking_endpoints_are_loopback.py",
     ),
-    # ROADMAP.md P12.4 U2 wrote the platform's first real alias-writing code, in
+    # roadmap.md P12.4 U2 wrote the platform's first real alias-writing code, in
     # qrp/ml/registry -- which the anti-deployment guard does NOT scan. That gate
     # asks which PACKAGES may write an alias; this asks which ALIAS may be
     # written anywhere, and answers: only challenger. Without it a champion write
@@ -321,7 +321,7 @@ STANDING_GATES = (
         "a G1 claim is bounded to a correction of fact",
         "tests/architecture/test_g1_claims.py",
     ),
-    # The reversion test G1 claim 0001 cites. GOVERNANCE.md 4.2.1 requires a
+    # The reversion test G1 claim 0001 cites. governance.md 4.2.1 requires a
     # correction to be demonstrated; for a correction of FACT the demonstration
     # is a test that fails when the correction is reverted. If it stops running,
     # the claim's demonstration stops existing.
@@ -363,6 +363,16 @@ STANDING_GATES = (
         "4an",
         "the ratified schemas hold at the database level",
         "tests/database/test_schema_p12c.py",
+    ),
+    # M-CI.2 U2. The first CI run failed four jobs on citations spelled in a case
+    # that names no file -- invisible on NTFS, fatal on ext4. This is the only
+    # gate in the chain that CANNOT pass vacuously on the developer's machine:
+    # it walks directory entries rather than asking Path.exists(), which is the
+    # call that hid the defect for the repository's entire history.
+    StandingGate(
+        "4ao",
+        "every citation resolves case-sensitively",
+        "tests/architecture/test_citations_resolve_case_sensitively.py",
     ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
@@ -415,7 +425,7 @@ def _ci_run_commands() -> str:
     and a deliberate-violation probe caught it. Gutting the ``mypy --strict``
     ``run:`` step still left the string in the *job name* (``3. mypy --strict``),
     so the gate reported present while nothing ran it — the same silently
-    permissive shape as the P0 M0.1 delimiter defect (GOVERNANCE.md 8.1).
+    permissive shape as the P0 M0.1 delimiter defect (governance.md 8.1).
 
     Returns:
         The concatenated command text of every ``run:`` step, one per line,
@@ -495,7 +505,7 @@ def test_every_standing_gate_has_a_ci_step() -> None:
 
     assert not missing, (
         f"standing gates absent from {CI_WORKFLOW.name}: {missing}. Removing a "
-        f"gate from CI is a GOVERNANCE.md 10 tripwire (verification-gate "
+        f"gate from CI is a governance.md 10 tripwire (verification-gate "
         f"erosion), not a Tier 1 cleanup. Re-adding the step is the fix; "
         f"deleting the row from STANDING_GATES is not."
     )
@@ -514,7 +524,7 @@ def test_no_ci_step_is_made_non_blocking() -> None:
 
     assert not non_blocking, (
         "a CI step sets continue-on-error: true, so it reports failure without "
-        "blocking the merge. GOVERNANCE.md 8.10: weakening a standing gate is "
+        "blocking the merge. governance.md 8.10: weakening a standing gate is "
         "never a Tier 1 or Tier 2 act."
     )
     assert not disabled, "a CI step is guarded by `if: false` and can never run."
@@ -523,7 +533,7 @@ def test_no_ci_step_is_made_non_blocking() -> None:
 def test_every_import_contract_has_a_mutation_case() -> None:
     """Adding a contract without a mutation case leaves it unverified.
 
-    This is the specific hole GOVERNANCE.md 8.1 was written from: a contract can
+    This is the specific hole governance.md 8.1 was written from: a contract can
     report ``KEPT`` while enforcing nothing, and only a deliberate-violation
     probe distinguishes the two.
     """
@@ -546,7 +556,7 @@ def test_every_import_contract_has_a_mutation_case() -> None:
     assert not unreferenced, (
         f"import-linter contracts with no mutation case: {unreferenced}. Every "
         f"contract must be observed to BREAK on the edge it governs before it "
-        f"is trusted (GOVERNANCE.md 8.1)."
+        f"is trusted (governance.md 8.1)."
     )
 
 
@@ -561,7 +571,7 @@ def test_no_guard_is_deferred_any_longer() -> None:
     assert DEFERRED_GUARDS == (), (
         f"a guard has been deferred again: {DEFERRED_GUARDS}. Both red-line "
         f"guards were activated on measured evidence; re-deferring one is a "
-        f"GOVERNANCE.md 10 tripwire, not a build fix."
+        f"governance.md 10 tripwire, not a build fix."
     )
     assert ACTIVATED_GUARDS, (
         "ACTIVATED_GUARDS is empty as well, so this module now records nothing "
@@ -589,7 +599,7 @@ def test_activated_guard_is_present_and_carries_no_skip(
     assert path.exists(), (
         f"{filename} has been deleted. It was activated at {milestone} after "
         f"being observed failing on a violating fixture; deleting it is a "
-        f"GOVERNANCE.md 10 tripwire and a forbidden shortcut."
+        f"governance.md 10 tripwire and a forbidden shortcut."
     )
 
     tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -609,7 +619,7 @@ def test_activated_guard_is_present_and_carries_no_skip(
     ]
     assert not skipped, (
         f"{filename} carries a skip marker again on {skipped}. It was activated "
-        f"at {milestone}; re-skipping it switches off a GOVERNANCE.md 9 red-line "
+        f"at {milestone}; re-skipping it switches off a governance.md 9 red-line "
         f"gate while leaving the build green."
     )
 
@@ -712,7 +722,7 @@ def test_mypy_strict_gate_fires_on_a_known_bad_input(tmp_path: Path) -> None:
 def test_the_network_guard_is_tree_wide() -> None:
     """The outbound-network guard lives at the test-tree root, not in a package.
 
-    `GOVERNANCE.md` §8.4 claims the default suite makes no outbound call. Until
+    `governance.md` §8.4 claims the default suite makes no outbound call. Until
     ADR-0020 that guard sat in ``tests/intelligence/conftest.py``, so the claim
     held for one package and not the tree — the discipline read as mechanical
     while covering a fraction of what it named. This asserts the scope matches
@@ -723,7 +733,7 @@ def test_the_network_guard_is_tree_wide() -> None:
 
     assert "def refuse_network" in source, (
         "the outbound-network guard is no longer defined in tests/conftest.py. "
-        "Moving it back into a package silently narrows GOVERNANCE.md 8.4 to "
+        "Moving it back into a package silently narrows governance.md 8.4 to "
         "whatever that package covers."
     )
     assert "autouse=True" in source, (
@@ -745,7 +755,7 @@ def test_critical_coverage_floors_are_declared_and_sourced() -> None:
     """
     checker = REPO_ROOT / "scripts" / "check_critical_coverage.py"
     assert checker.exists(), (
-        "the critical-path coverage gate has been deleted. GOVERNANCE.md 8.2 "
+        "the critical-path coverage gate has been deleted. governance.md 8.2 "
         "returns to being convention rather than enforcement."
     )
 
@@ -780,7 +790,7 @@ def test_tier_gating_parser_is_probed_for_firing() -> None:
     probe = REPO_ROOT / "tests" / "architecture" / "test_tier_gating_parsing.py"
     assert probe.exists(), (
         "the tier-gating probe module has been deleted. Gate 4d returns to being "
-        "trusted rather than observed (GOVERNANCE.md 8.1)."
+        "trusted rather than observed (governance.md 8.1)."
     )
 
     assert "4d" not in UNPROBED_GATES, (
@@ -851,7 +861,7 @@ def test_gate_invocation_parity_is_probed_for_firing() -> None:
 def test_every_coverage_floor_records_its_invocation() -> None:
     """A floor without its command is not a measurement of what is enforced.
 
-    GOVERNANCE.md 8.8. Asserted here as well as in the parity suite, because this
+    governance.md 8.8. Asserted here as well as in the parity suite, because this
     module is the one that guards the other gates.
     """
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -894,7 +904,7 @@ def test_performance_budgets_are_probed_for_firing() -> None:
 def test_the_performance_gate_is_opt_in_and_says_so() -> None:
     """It is single-machine and not continuously enforced, and must not imply it.
 
-    GOVERNANCE.md 8.0's failure class is a discipline believed mechanical but
+    governance.md 8.0's failure class is a discipline believed mechanical but
     only conventional. A budget gate that cannot run on CI's machine, presented
     as enforcement, would be exactly that.
     """
@@ -921,7 +931,7 @@ def test_documentation_integrity_is_probed_for_firing() -> None:
 
 
 def test_the_dormant_guards_are_probed_for_firing() -> None:
-    """Gates 3 and 4 enforce GOVERNANCE.md 9's two red lines.
+    """Gates 3 and 4 enforce governance.md 9's two red lines.
 
     Both were collected-and-skipped since Phase 0 and neither had ever been
     observed to fail -- which by 8.1's own definition made them assertions. The
@@ -936,7 +946,7 @@ def test_the_dormant_guards_are_probed_for_firing() -> None:
 
     transports = REPO_ROOT / "tests" / "architecture" / "test_lockfile_transports.py"
     assert transports.exists(), (
-        "the lockfile transport audit has been deleted. GOVERNANCE.md 8.4's "
+        "the lockfile transport audit has been deleted. governance.md 8.4's "
         "stated bound goes back to being untested."
     )
 
@@ -965,7 +975,7 @@ def test_both_dormant_guards_expose_a_vacuity_refusal() -> None:
 def test_unprobed_gates_are_declared_with_a_reason() -> None:
     """The probe-coverage gap is stated, not implied absent.
 
-    GOVERNANCE.md 8.3 requires reporting the actual result rather than a claim
+    governance.md 8.3 requires reporting the actual result rather than a claim
     of success. A meta-gate that silently omitted the gates it cannot probe
     would misreport its own coverage.
     """

@@ -1,6 +1,6 @@
 # SEC EDGAR point-in-time ingestion
 
-`ROADMAP.md` P3.1, `ARCHITECTURE.md` §19. The first source in the Market
+`roadmap.md` P3.1, `architecture.md` §19. The first source in the Market
 Intelligence Layer, and the substrate for the knowledge graph (M3.3) and features
 (P4).
 
@@ -155,7 +155,7 @@ that did not exist.
 
 **Congress creating or abolishing a federal holiday requires a code change here.**
 That has happened once since 1983 (Juneteenth, 2021). There is no way to avoid it
-without depending on a maintained calendar package, which `TECH_STACK.md` §10
+without depending on a maintained calendar package, which `tech_stack.md` §10
 would require an ADR for and which this milestone declined to add. The failure
 mode is benign and visible: a new holiday would be treated as a business day, so
 a filing would be marked available a day early on that day only — caught by the
@@ -165,7 +165,7 @@ first person who looks, rather than silently wrong forever.
 
 ## 4. SEC fair access
 
-`ARCHITECTURE.md` §19 pins these as **access conditions, not performance tuning**.
+`architecture.md` §19 pins these as **access conditions, not performance tuning**.
 Violating them gets the operator's IP blocked from a public source the whole
 intelligence layer depends on.
 
@@ -217,7 +217,7 @@ first time it matters.
 
 ## 5. Amendments are new versions
 
-`ARCHITECTURE.md` §6.3: corrections are new rows, never overwrites. A 10-K/A does
+`architecture.md` §6.3: corrections are new rows, never overwrites. A 10-K/A does
 not mutate the 10-K.
 
 Each amendment links to the latest earlier filing of the same base form via
@@ -233,7 +233,7 @@ and produce the same answer, even though the filer has since restated.
 
 ## 6. Entity resolution: CIK only, precision over recall
 
-`ARCHITECTURE.md` §19 states the preference and the reason. **A wrong link is
+`architecture.md` §19 states the preference and the reason. **A wrong link is
 worse than a missing one**: it silently corrupts every downstream join, and the
 resulting feature computes, the backtest runs, and the number looks reasonable —
 attached to the wrong company. A missing link is merely absent, and absence is
@@ -258,7 +258,7 @@ Resolution is **as-of**: a registry loaded today cannot resolve a mention as of
 last year, or the future enters the backtest through the entity layer, where no
 leakage guard is looking for it.
 
-**Scope is CIK only.** LEI and FIGI mapping is `ROADMAP.md` P3.2.
+**Scope is CIK only.** LEI and FIGI mapping is `roadmap.md` P3.2.
 
 ---
 
@@ -271,7 +271,7 @@ leakage guard is looking for it.
 - **No news, macro or alternative data** — later P3 milestones.
 - **No NER or relation extraction** — P3.2.
 - **No new dependency.** Stdlib `urllib` suffices for a GET with a custom header
-  and JSON back, so `TECH_STACK.md` §10's bar was not reached. The
+  and JSON back, so `tech_stack.md` §10's bar was not reached. The
   `HttpFetcher` seam makes adopting `httpx` later one class and an ADR.
 
 ---

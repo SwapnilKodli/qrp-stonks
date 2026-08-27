@@ -1,9 +1,9 @@
 # @package _global_
 # Paper-trading profile: live data, simulated fills, same code path as live
-# (ARCHITECTURE.md 4.20). The mandatory stage before any capital is at risk.
+# (architecture.md 4.20). The mandatory stage before any capital is at risk.
 #
 # The plane is `inference`: paper runs the Inference plane's code path, and per
-# ARCHITECTURE.md 18.1 that plane may not read research stores. Each plane has its
+# architecture.md 18.1 that plane may not read research stores. Each plane has its
 # own service account and secrets scope, so the references below are scoped to
 # paper and must not resolve to live credentials.
 
@@ -33,9 +33,9 @@ data_quality:
   trailing_window_bars: 20
   trailing_deviation_threshold: '0.25'
 
-# Streaming ingestion (ROADMAP.md P2.3). Paper mirrors live so that a policy
+# Streaming ingestion (roadmap.md P2.3). Paper mirrors live so that a policy
 # difference cannot be the reason paper and live disagree.
-# SEC EDGAR access (ROADMAP.md P3.1). Access conditions, not tuning knobs.
+# SEC EDGAR access (roadmap.md P3.1). Access conditions, not tuning knobs.
 intelligence:
   edgar:
     base_url: https://data.sec.gov
@@ -63,9 +63,9 @@ realtime:
   sequence_modulus: null
   max_staleness_seconds: 60
 
-# Feature store (ROADMAP.md P4.1). Identical to live: paper exists to be a
+# Feature store (roadmap.md P4.1). Identical to live: paper exists to be a
 # faithful rehearsal, and a feature computed differently here than in live would
-# make the rehearsal misleading in exactly the way ARCHITECTURE.md 7 forbids.
+# make the rehearsal misleading in exactly the way architecture.md 7 forbids.
 features:
   online_cache_capacity: 65536
   fracdiff_order: 0.4

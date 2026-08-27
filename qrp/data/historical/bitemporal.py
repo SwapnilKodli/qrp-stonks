@@ -22,7 +22,7 @@ had. It passes every test that does not look for it.
 
 So every read applies **both** legs: ArcticDB ``as_of`` for transaction time, and
 an explicit ``available_ts <= asof`` predicate here for knowability
-(ARCHITECTURE.md 6.3, 8.3; skill.md 8).
+(architecture.md 6.3, 8.3; skill.md 8).
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def require_bitemporal_columns(frame: pl.DataFrame) -> None:
         raise InvariantViolationError(
             f"frame is missing bitemporal columns {missing}. Every stored row "
             f"carries {list(BITEMPORAL_COLUMNS)}; without them a read cannot be "
-            f"point-in-time correct (ARCHITECTURE.md 6.3)."
+            f"point-in-time correct (architecture.md 6.3)."
         )
 
 
@@ -79,7 +79,7 @@ def require_utc_columns(frame: pl.DataFrame) -> None:
     narrower version admitted a frame carrying an extra naive datetime — an
     annotation's ``target_event_ts``, say — which the pandas round trip then
     returned indistinguishable from a legitimate value, silently changing what
-    instant it denoted. `ARCHITECTURE.md` §8.3 gives the platform one UTC event
+    instant it denoted. `architecture.md` §8.3 gives the platform one UTC event
     clock; a stored timestamp that opts out of it has no defined meaning.
 
     Args:
@@ -102,7 +102,7 @@ def require_utc_columns(frame: pl.DataFrame) -> None:
                 f"{column} must be timezone-aware UTC; got time_zone="
                 f"{dtype.time_zone!r}. A naive timestamp has no defined instant, "
                 f"so event ordering — and therefore the leakage guard — is "
-                f"undefined (ARCHITECTURE.md 8.3)."
+                f"undefined (architecture.md 8.3)."
             )
 
 
@@ -125,7 +125,7 @@ def require_knowable_after_event(frame: pl.DataFrame) -> None:
             f"{offending.height} row(s) have available_ts before event_ts; the "
             f"first is event_ts={first[EVENT_TS]} available_ts={first[AVAILABLE_TS]}. "
             f"The platform cannot have known a fact before it happened "
-            f"(ARCHITECTURE.md 8.3)."
+            f"(architecture.md 8.3)."
         )
 
 

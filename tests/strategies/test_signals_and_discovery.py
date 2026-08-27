@@ -235,7 +235,7 @@ def test_strategies_imports_neither_risk_nor_execution() -> None:
 
     A strategy that could import ``qrp.risk`` could reach around the veto; one
     that could import ``qrp.execution`` could place an order directly. Both are
-    what `ARCHITECTURE.md` §3.2 rule 3 exists to prevent.
+    what `architecture.md` §3.2 rule 3 exists to prevent.
     """
     offenders: dict[str, list[str]] = {}
     for path in sorted(STRATEGIES_PACKAGE.rglob("*.py")):
@@ -257,7 +257,7 @@ def test_strategies_computes_no_position_size() -> None:
 
     A name check rather than a semantic one, and deliberately so: it cannot
     prove no sizing happens, only that nothing is *called* a size. Stated here
-    rather than implied, on the GOVERNANCE.md §8.8 precedent.
+    rather than implied, on the governance.md §8.8 precedent.
     """
     forbidden = ("position_size", "notional", "target_weight", "order_qty", "lot_count")
     offenders: dict[str, list[str]] = {}
@@ -269,7 +269,7 @@ def test_strategies_computes_no_position_size() -> None:
 
     assert offenders == {}, (
         f"strategies names a sizing concept: {offenders}. Side comes from the "
-        f"strategy, size from the meta-model (ARCHITECTURE.md 4.8)."
+        f"strategy, size from the meta-model (architecture.md 4.8)."
     )
 
 

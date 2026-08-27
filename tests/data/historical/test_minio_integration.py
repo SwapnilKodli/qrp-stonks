@@ -1,7 +1,7 @@
 r"""Integration: the same store against MinIO over the S3 API.
 
 Skipped when the container is absent rather than failed or retried
-(`CONTRIBUTING.md` §17: a flaky test is a defect, and adding a retry hides it).
+(`contributing.md` §17: a flaky test is a defect, and adding a retry hides it).
 The rest of the suite runs on ArcticDB's LMDB backend, which exercises the same
 versioning and as-of semantics hermetically; this module exists to prove the S3
 path the deployed system actually uses.
@@ -14,7 +14,7 @@ create them::
       "mc alias set l http://minio:9000 $MINIO_ROOT_USER $MINIO_ROOT_PASSWORD && \\
        mc mb --ignore-existing l/qrp-historical-test"
 
-**URI form matters.** This module was authored at ROADMAP.md P2.1 against a
+**URI form matters.** This module was authored at roadmap.md P2.1 against a
 daemon that would not start, so its URI went unexercised until P2.3. Two things
 were wrong and are corrected here:
 
@@ -93,7 +93,7 @@ requires_minio = pytest.mark.skipif(
     reason=(
         f"MinIO is not reachable at {MINIO_ENDPOINT}; run `docker compose up -d`. "
         f"Skipped rather than retried: a container-dependent test that flakes is a "
-        f"defect, not something to paper over (CONTRIBUTING.md 17)."
+        f"defect, not something to paper over (contributing.md 17)."
     ),
 )
 
@@ -102,7 +102,7 @@ requires_bucket = pytest.mark.skipif(
     reason=(
         f"MinIO bucket {MINIO_BUCKET!r} does not exist; ArcticDB opens buckets but "
         f"never creates them. See this module's docstring for the one-line `mc mb` "
-        f"command. Skipped rather than retried (CONTRIBUTING.md 17)."
+        f"command. Skipped rather than retried (contributing.md 17)."
     ),
 )
 
@@ -114,7 +114,7 @@ def test_the_store_round_trips_against_minio(instrument: Instrument) -> None:
 
     The credentials come from the environment here because this is a local
     integration fixture; in every deployed plane they are resolved from a Vault
-    reference and never appear inline (ARCHITECTURE.md 14.2).
+    reference and never appear inline (architecture.md 14.2).
     """
     import os
 

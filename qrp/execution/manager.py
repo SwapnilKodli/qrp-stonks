@@ -206,7 +206,7 @@ class OrderManager:
         if order.state is not OrderState.CREATED:
             raise InvariantViolationError(
                 f"order {order.client_order_id} arrived at the runtime already "
-                f"{order.state.value}. ARCHITECTURE.md 10.1 starts every order at "
+                f"{order.state.value}. architecture.md 10.1 starts every order at "
                 f"CREATED, and an order that has advanced elsewhere has taken a "
                 f"path this runtime did not journal -- so its history is not in "
                 f"the log recovery would rebuild from."

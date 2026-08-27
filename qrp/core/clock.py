@@ -4,16 +4,16 @@ Time enters the platform through this port and nowhere else. No module in
 ``qrp.core`` calls ``datetime.now()``: a domain object that reads the wall clock is
 nondeterministic, cannot be replayed, and behaves differently in a backtest than
 in production — the research-to-production skew the whole architecture exists to
-prevent (ARCHITECTURE.md 1.2, 8.3).
+prevent (architecture.md 1.2, 8.3).
 
-Only the Protocol lives here. ``ROADMAP.md`` M1.1 T3 names "sim + wall"
+Only the Protocol lives here. ``roadmap.md`` M1.1 T3 names "sim + wall"
 implementations, but a wall clock performs I/O against the host, and
 ``qrp.core`` is I/O-free by contract. The implementations therefore belong to the
 runtimes that own them:
 
 - a simulation clock driven by the replay event queue — ``qrp.backtesting``,
-  ROADMAP.md P8.1;
-- a wall clock — ``qrp.live``, ROADMAP.md P11.1.
+  roadmap.md P8.1;
+- a wall clock — ``qrp.live``, roadmap.md P11.1.
 
 Tests use a deterministic fake declared in ``tests/``.
 """
@@ -40,10 +40,10 @@ class Clock(Protocol):
     ``event_ts <= now()``. There is deliberately no ``peek``, ``advance_to`` or
     ``next_event`` method on this Protocol: an API that can see the future makes
     look-ahead available to any caller, and no downstream validation recovers the
-    guarantee once it exists (ARCHITECTURE.md 8.3).
+    guarantee once it exists (architecture.md 8.3).
 
-    Implemented by ``qrp.backtesting`` (ROADMAP.md P8.1) and ``qrp.live``
-    (ROADMAP.md P11.1).
+    Implemented by ``qrp.backtesting`` (roadmap.md P8.1) and ``qrp.live``
+    (roadmap.md P11.1).
     """
 
     def now(self) -> Timestamp:

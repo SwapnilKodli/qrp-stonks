@@ -97,7 +97,7 @@ class RiskEngineGate:
             raise InvariantViolationError(
                 f"the risk gate needs the observed book, not "
                 f"{type(portfolio).__name__}. PortfolioState is still the empty "
-                f"placeholder Protocol from ROADMAP.md P1.1, so it constrains "
+                f"placeholder Protocol from roadmap.md P1.1, so it constrains "
                 f"nothing and this check cannot be delegated to the type."
             )
         unready = sorted(
@@ -108,7 +108,7 @@ class RiskEngineGate:
         if unready:
             raise InvariantViolationError(
                 f"these orders are not VALIDATED and cannot be presented to Risk: "
-                f"{unready}. ARCHITECTURE.md 10.1 places RISK_APPROVED between "
+                f"{unready}. architecture.md 10.1 places RISK_APPROVED between "
                 f"VALIDATED and SUBMITTED; presenting an order in any other state "
                 f"would let the veto rule on something the FSM has not admitted."
             )

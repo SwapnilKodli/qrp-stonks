@@ -33,7 +33,7 @@ claim surface from a guess to a fact.
 
 ## The claim surface
 
-Enumerated by `tests/architecture/claim_surface.py` from `ARCHITECTURE.md` §3.2
+Enumerated by `tests/architecture/claim_surface.py` from `architecture.md` §3.2
 and `.importlinter`. **Never from the test file** — a completeness check that
 reads the tests to decide what the tests should cover is circular, and would have
 called the delimiter gap fully covered. A test asserts that module imports no
@@ -43,7 +43,7 @@ called the delimiter gap fully covered. A test asserts that module imports no
 |---|---|---|
 | import-linter contracts | 9 | `.importlinter` |
 | sibling groups in `layers` contracts | 6 | `.importlinter` |
-| explicit `FORBIDDEN` arrows | 5 | `ARCHITECTURE.md` §3.2, second Mermaid graph |
+| explicit `FORBIDDEN` arrows | 5 | `architecture.md` §3.2, second Mermaid graph |
 | ordered pairs the contracts express | 172 | derived from both |
 
 The five arrows are parsed from the Mermaid source rather than transcribed.
@@ -138,7 +138,7 @@ moved; only a mutation case says the contract works.
     Taken in P0, a snapshot pin would have frozen the inverted `|`/`:` delimiter
     as correct and reported green for the life of the project.
 
-So the pin is cross-validated against `ARCHITECTURE.md` §3.2 **before** it is
+So the pin is cross-validated against `architecture.md` §3.2 **before** it is
 trusted, and before `--update` writes anything. All **5** mechanically parseable
 `FORBIDDEN` arrows match a contract. §3.2's other **4** rules are quantified
 prose — *"domain layers import only `core`"* — and are **counted as unvalidated,

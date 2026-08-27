@@ -1,6 +1,6 @@
 """Corporate actions applied as-of, never destructively.
 
-`ROADMAP.md` M2.1 names "corporate-action look-ahead" as a failure mode, and
+`roadmap.md` M2.1 names "corporate-action look-ahead" as a failure mode, and
 destructive adjustment causes it directly: once raw prices have been rewritten,
 every historical read sees a split that had not been announced yet.
 

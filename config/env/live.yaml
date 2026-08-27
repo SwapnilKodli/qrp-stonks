@@ -6,12 +6,12 @@
 # defence, not a licence.
 #
 # Every credential is a Vault reference scoped to the live plane's service
-# account. Per ARCHITECTURE.md 18.2 the Inference plane's credentials cannot read
+# account. Per architecture.md 18.2 the Inference plane's credentials cannot read
 # research stores and research credentials cannot reach a broker; these references
 # must resolve only within that scope.
 #
 # Promotion to this profile requires four-eyes approval and an immutable
-# validation_history row (ARCHITECTURE.md 18.2, ROADMAP.md P11.1). Editing this
+# validation_history row (architecture.md 18.2, roadmap.md P11.1). Editing this
 # file is not a substitute for that gate.
 
 environment: live
@@ -40,10 +40,10 @@ data_quality:
   trailing_window_bars: 20
   trailing_deviation_threshold: '0.25'
 
-# Streaming ingestion (ROADMAP.md P2.3). `block` here too, deliberately: losing a
+# Streaming ingestion (roadmap.md P2.3). `block` here too, deliberately: losing a
 # print silently in live is worse than halting loudly, and a halt is visible to
 # the monitoring plane whereas a drop is only visible in a log nobody is reading.
-# SEC EDGAR access (ROADMAP.md P3.1). Access conditions, not tuning knobs. The
+# SEC EDGAR access (roadmap.md P3.1). Access conditions, not tuning knobs. The
 # ceiling is not raised here: fair access is a condition of use, and live is the
 # environment where an IP block would cost the most.
 intelligence:
@@ -73,10 +73,10 @@ realtime:
   sequence_modulus: null
   max_staleness_seconds: 60
 
-# Feature store (ROADMAP.md P4.1). These values must match paper's exactly. A
+# Feature store (roadmap.md P4.1). These values must match paper's exactly. A
 # feature computed with a different differencing order or bar threshold in live
 # than in paper is train/serve skew arriving through configuration rather than
-# through code — the same defect ARCHITECTURE.md 7 arranges the transformation
+# through code — the same defect architecture.md 7 arranges the transformation
 # path to prevent, entering by the one door the code path cannot close.
 features:
   online_cache_capacity: 65536

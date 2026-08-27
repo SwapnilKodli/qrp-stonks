@@ -1,7 +1,7 @@
 # CLAUDE.md — working agreement for the QRP repository
 
 Kept deliberately short. An oversized instruction file degrades signal and cannot
-be held in context while doing real work (CONTRIBUTING.md 13).
+be held in context while doing real work (contributing.md 13).
 
 ## What this repository is
 
@@ -43,6 +43,7 @@ uv run pytest tests/architecture/test_leakage_gate.py -q
 uv run pytest tests/architecture/test_kfold_is_unavailable.py -q
 uv run pytest tests/architecture/test_tracking_endpoints_are_loopback.py -q
 uv run pytest tests/architecture/test_champion_is_unwritable.py -q
+uv run pytest tests/architecture/test_citations_resolve_case_sensitively.py -q
 uv run pytest tests/architecture/test_g1_claims.py -q
 uv run pytest tests/architecture/test_activation_points_are_factual.py -q
 uv run pytest tests/ml/test_registry_client.py -q
@@ -86,14 +87,14 @@ uv run python scripts/migrate_clickhouse.py  # ClickHouse, needs a container
 
 `Instrument` · `Order` · `Fill` · `Bar` · `Event` · `Money` · `Clock`
 
-They live in `qrp/core` and are defined in ROADMAP.md P1.1. Do not invent
+They live in `qrp/core` and are defined in roadmap.md P1.1. Do not invent
 `Trade` for `Fill`, `Candle` for `Bar`, or `Price` for `Money`.
 
 ## The enforcement gates
 
 1. **import-linter contracts** (`.importlinter`, 9 contracts) — ACTIVE.
 2. **Contract mutation gate** (`tests/architecture/test_contract_mutations.py`) —
-   injects every forbidden edge from `ARCHITECTURE.md §3.2` and asserts the
+   injects every forbidden edge from `architecture.md §3.2` and asserts the
    **named** contract breaks. ACTIVE. Adding a contract without a mutation case
    leaves it unverified.
 3. **Anti-deployment test** — no `evaluation`/`learning`/`research_memory` code
@@ -102,14 +103,14 @@ They live in `qrp/core` and are defined in ROADMAP.md P1.1. Do not invent
    **zero call expressions** until M12.A U2 put real code in `qrp/evaluation`,
    taking `candidate_count()` from **0 to 63**. It was then observed *failing* on
    a learning-plane module calling `set_registered_model_alias` and *passing* on
-   the real tree. `governance.md` §9.3 still says P12.6 and is a boundary file —
-   reported, not edited.
+   the real tree. P12.4 U2 strengthened the probe further: it now copies the
+   shipped `qrp/ml/registry/client.py` rather than a hand-written fixture.
+   `governance.md` §9.3 was corrected at P12.4 U3 under G1 claim 0001.
 4. **No-order-bypasses-Risk test** — every order path traverses the Risk Engine.
    **ACTIVE, activated at P8.1c**, corrected from P7.1 at P7.1b on measured
    evidence: the guard's scope is `live | paper | backtesting | execution`, and
    `qrp/backtesting/execution.py` was the first `ExecutionPort`-referencing code
-   inside it. `governance.md` §9.3 still says P7.1 and is a boundary file —
-   reported, not edited.
+   inside it. `governance.md` §9.3 was corrected at P12.4 U3 under G1 claim 0001.
 5. **Gate-integrity meta-test** (`tests/architecture/test_gate_integrity.py`) —
    asserts every gate still exists, still blocks, and still has a firing probe.
    ACTIVE. A gate it cannot probe is declared in `UNPROBED_GATES` with a reason.
@@ -128,11 +129,11 @@ now asserts against.
 
 ## Governance
 
-`GOVERNANCE.md` decides **who decides what**: four tiers keyed to measured
+`governance.md` decides **who decides what**: four tiers keyed to measured
 reversal cost, the ADR lifecycle (`Accepted` at authorship; only Tier 3–4 wait for
 the Founder), the nine standing verification disciplines (§8), and the two
 non-delegable red lines — production safety and deployment to live capital (§9).
-`CONTRIBUTING.md` is now mechanical process only. Adopted by ADR-0018.
+`contributing.md` is now mechanical process only. Adopted by ADR-0018.
 
 Claude Code is autonomous at **Tier 1** and escalates anything touching a public
 interface, a dependency contract, a dependency, stored-data schema, `as_of`
@@ -142,7 +143,7 @@ gate is never permitted at any tier.
 **The constitutions are boundary files** (`skill.md`, `architecture.md`,
 `governance.md`, `tech_stack.md`, and both extension documents). An edit normally
 demands a ratified Tier 3+ ADR — so a Tier 2 dependency addition cannot record
-itself in `TECH_STACK.md`. Report the gap; do not escalate a Tier 2 record to get
+itself in `tech_stack.md`. Report the gap; do not escalate a Tier 2 record to get
 around it.
 
 **ADR-0025 is `Resolved`**, by ruling G1 (`governance.md` §4.2.1, 2026-08-12).
@@ -175,8 +176,21 @@ Prose mentioning a tier has been misread by a header parser before.
 ## Citation convention
 
 Reference sections by number: `skill.md §N` (research constitution),
-`ARCHITECTURE.md §N` (blueprint), `ROADMAP.md P#.M#`, `CONTRIBUTING.md §N`,
-`TECH_STACK.md §N`. A bare `§N` in `ARCHITECTURE.md` means that document.
+`architecture.md §N` (blueprint), `roadmap.md P#.M#`, `contributing.md §N`,
+`tech_stack.md §N`. A bare `§N` in `architecture.md` means that document.
+
+**Cite them in lower case, exactly as they are on disk.** The canonical case is
+whatever `ls` shows — not a house style, and not negotiable by preference. Every
+constitution is lower-case, and a citation spelled otherwise names no file.
+
+This convention previously mandated the upper-case form while the files were
+lower-case, and NTFS resolved both, so **1,659 citations across 317 tracked
+files** were wrong for the repository's entire history. The first CI run ever
+executed (M-CI.2, run 33057577883, ubuntu-latest) failed four jobs on it:
+`check_doc_integrity` reported five constitutions as paths that do not exist,
+and twelve tests died on `FileNotFoundError`. No local run on Windows could have
+found it. `tests/architecture/test_citations_resolve_case_sensitively.py` now
+fails on the machine that types the next one.
 
 ## Forbidden shortcuts
 
@@ -191,7 +205,7 @@ Reference sections by number: `skill.md §N` (research constitution),
 - Introducing a "temporary" hack without a linked tracking issue.
 - Mean-variance optimization (`portfolio`), plain k-fold (`ml`), full Kelly.
 - Building abstractions "for later" — YAGNI.
-- Substituting a technology outside `TECH_STACK.md` (no Redis-for-Valkey, no
+- Substituting a technology outside `tech_stack.md` (no Redis-for-Valkey, no
   Poetry-for-uv, no black-for-Ruff).
 - Weakening a CI command to make a local one match. Strengthen the local one.
 - `git add -A`. It sweeps untracked reference files into the commit. Stage paths.
@@ -199,14 +213,14 @@ Reference sections by number: `skill.md §N` (research constitution),
 ## Session discipline
 
 - **One session = one ROADMAP milestone.** Do not implement a future phase early.
-- Read the milestone and the affected `ARCHITECTURE.md` sections into context
+- Read the milestone and the affected `architecture.md` sections into context
   **before** editing. Search the tree for an existing module before adding one.
 - **Declare uncertainty rather than invent.** If a section is not in context, an
   interface is ambiguous, or two documents conflict — say so and stop. Do not
   fabricate an architecture or resolve a conflict by assumption.
 - **Make it structural, not tested-for.** Remove the affordance rather than test
   for its absence: one `transform` field, no relax method, no MVO signature.
-- Every change ships with tests, docstrings and doc updates (CONTRIBUTING.md 22).
+- Every change ships with tests, docstrings and doc updates (contributing.md 22).
 - Conventional Commits: `type(scope): description`. Trunk-based, short-lived
   branches, squash-merge, trunk always green.
 

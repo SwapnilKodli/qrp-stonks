@@ -5,7 +5,7 @@ are set independently**, because every leakage bug takes the form "this happened
 on day 2, but nobody could have known it until day 9". A builder that derives one
 timestamp from the other cannot express that, and so cannot test it.
 
-Nothing here reads a wall clock or draws randomness. `CONTRIBUTING.md` §17 gives
+Nothing here reads a wall clock or draws randomness. `contributing.md` §17 gives
 flaky tests zero tolerance, and a data-quality test whose verdict depends on when
 it ran is exactly that.
 """

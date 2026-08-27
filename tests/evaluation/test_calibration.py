@@ -28,7 +28,7 @@ DECILES: Final = BinEdges(
     edges=tuple(Decimal(index) / 10 for index in range(11)),
     basis=(
         "deciles; a fixture only. A real binning is an analytical decision and "
-        "GOVERNANCE.md 9 leaves it with whoever reads the diagram."
+        "governance.md 9 leaves it with whoever reads the diagram."
     ),
 )
 

@@ -1,6 +1,6 @@
 """CIK resolution: precision over recall, asserted rather than intended.
 
-`ARCHITECTURE.md` §19 states the preference and the reason. A mention resolved to
+`architecture.md` §19 states the preference and the reason. A mention resolved to
 the wrong issuer produces a feature that computes, a backtest that runs, and a
 number that looks reasonable — attached to the wrong company. A mention left
 unresolved is merely absent, and absence is visible.

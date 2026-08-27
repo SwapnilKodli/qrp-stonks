@@ -14,7 +14,7 @@ exactly like a run whose trial count was one.
 The trial count is the load-bearing one
 ---------------------------------------
 
-ROADMAP.md P8.3a built a trial ledger precisely so a Deflated Sharpe could never
+roadmap.md P8.3a built a trial ledger precisely so a Deflated Sharpe could never
 be computed against a trial count somebody remembered. Recording a run without it
 would reintroduce the same defect through a different door: the number reaches
 the store, the store is later read to reconstruct a result, and the deflation is
@@ -109,7 +109,7 @@ class RunProvenance:
         if self.trial_count < MINIMUM_TRIAL_COUNT:
             raise InvariantViolationError(
                 f"trial_count is {self.trial_count}, below {MINIMUM_TRIAL_COUNT}. "
-                f"ROADMAP.md P8.3a built a trial ledger so a Deflated Sharpe "
+                f"roadmap.md P8.3a built a trial ledger so a Deflated Sharpe "
                 f"could never be deflated against a count nobody kept. A run "
                 f"recorded without one puts that defect back through a different "
                 f"door -- the store is later read to reconstruct the result, and "

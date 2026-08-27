@@ -3,7 +3,7 @@
 Configuration is **typed, layered, content-hashed, and fail-fast**. Every value
 the platform runs on is validated at load, and the whole resolved configuration is
 reduced to a single `config_hash` that binds to every experiment, backtest and
-order (`ARCHITECTURE.md` §13).
+order (`architecture.md` §13).
 
 ## Code and data are separate
 
@@ -17,12 +17,12 @@ Configuration data is not code: making it importable would invite reading settin
 values directly, bypassing composition and the hash that binds a run to them.
 
 > This split is recorded for ratification alongside the open D2 layout decision.
-> `ARCHITECTURE.md` §3.1 lists a single `config/` described as "Hydra configs,
+> `architecture.md` §3.1 lists a single `config/` described as "Hydra configs,
 > Pydantic settings, risk profiles", which mixes both.
 
 ## The layering order
 
-Fixed by `ARCHITECTURE.md` §13. Later layers override earlier ones:
+Fixed by `architecture.md` §13. Later layers override earlier ones:
 
 ```
 defaults  →  env profile  →  strategy config  →  risk profile  →  runtime overrides
@@ -113,7 +113,7 @@ vault://qrp/live/postgres#dsn
 ```
 
 A reference is safe to commit, safe to hash, and safe to log; a value is none of
-those (`ARCHITECTURE.md` §14.2). The `SecretRef` type rejects anything that is not
+those (`architecture.md` §14.2). The `SecretRef` type rejects anything that is not
 a well-formed reference, so an inline DSN fails validation.
 
 **Development resolution** reads from the environment:
@@ -132,11 +132,11 @@ so a caller cannot obtain a secret and forget to protect it. See
 ## Per-plane scoping
 
 Each of the Five Planes runs with its own service account and secrets scope
-(`ARCHITECTURE.md` §18.2). The `plane` setting declares which plane a process
+(`architecture.md` §18.2). The `plane` setting declares which plane a process
 belongs to; its references must resolve only within that scope. Inference-plane
 credentials cannot read research stores, and research credentials cannot reach a
 broker.
 
 Promotion to the `live` profile requires four-eyes approval and an immutable
-`validation_history` row (`ARCHITECTURE.md` §18.2). Editing `config/env/live.yaml`
+`validation_history` row (`architecture.md` §18.2). Editing `config/env/live.yaml`
 is not a substitute for that gate.

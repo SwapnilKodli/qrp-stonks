@@ -5,7 +5,7 @@ Two things are deliberate throughout.
 **Receipt time is driven, never observed.** The clock here is a
 :class:`~tests.conftest.FakeClock` that advances only when a test says so, so
 ``available_ts`` is a value the test chose rather than whatever the wall clock
-happened to read. `CONTRIBUTING.md` §17 gives flaky tests zero tolerance, and a
+happened to read. `contributing.md` §17 gives flaky tests zero tolerance, and a
 streaming test that sleeps is a flaky test with extra steps.
 
 **Venue time and receipt time are set independently.** :func:`wire_record` takes
@@ -117,7 +117,7 @@ def collect(iterator: AsyncIterator[Event]) -> tuple[Event, ...]:
 
     ``RealTimeDataPort.stream`` is async by declaration, and no async test plugin
     is in the lockfile. Driving the loop here keeps the async surface genuinely
-    exercised without adding a dependency for it (`TECH_STACK.md` §10).
+    exercised without adding a dependency for it (`tech_stack.md` §10).
 
     Args:
         iterator: The async iterator to drain.

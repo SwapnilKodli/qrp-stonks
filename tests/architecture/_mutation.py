@@ -4,7 +4,7 @@ This module copies the package tree to a scratch location, injects a forbidden
 import, runs ``lint-imports`` against the copy, and parses the result so that a
 test can assert **which named contract** was reported broken.
 
-Why per-contract assertion matters. During ROADMAP.md P0 M0.1 verification, a
+Why per-contract assertion matters. During roadmap.md P0 M0.1 verification, a
 single injected import (``qrp.strategies -> qrp.risk``) broke four contracts at
 once. A test asserting only "the exit code was non-zero" would therefore pass even
 if the contract nominally responsible for that edge enforced nothing — which is
@@ -23,7 +23,7 @@ Design constraints:
       reproduce the false-green failure this suite exists to eliminate.
 
 This is a private helper module (leading underscore), not a test module and not a
-``utils`` package (CONTRIBUTING.md 23).
+``utils`` package (contributing.md 23).
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ class MutationCase:
     """One forbidden-edge mutation and the contract that must catch it.
 
     Attributes:
-        rule: The ARCHITECTURE.md 3.2 rule number this edge violates.
+        rule: The architecture.md 3.2 rule number this edge violates.
         edges: ``(source_package, imported_module)`` pairs to inject, where
             ``source_package`` is a dotted path beneath ``qrp``.
         contract_id: Identifier of the contract that must report BROKEN.

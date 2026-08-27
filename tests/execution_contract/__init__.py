@@ -1,7 +1,7 @@
 """The reusable ``ExecutionPort`` conformance suite.
 
 Import :class:`ExecutionPortConformance` and subclass it to prove an
-implementation is substitutable for every other. ROADMAP.md P8.1 (simulated
+implementation is substitutable for every other. roadmap.md P8.1 (simulated
 broker), P10.1 (paper) and P11.1 (live) each consume it; see
 :mod:`tests.execution_contract.conformance` for the pattern.
 

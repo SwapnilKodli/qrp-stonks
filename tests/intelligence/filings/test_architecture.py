@@ -93,7 +93,7 @@ def test_no_test_module_points_at_the_real_edgar_host() -> None:
     reason=(
         f"live EDGAR call is opt-in; set {LIVE_FLAG}=1 to enable. Skipped by "
         f"default because SEC fair access is a condition of use, not a "
-        f"performance setting (ARCHITECTURE.md 19)."
+        f"performance setting (architecture.md 19)."
     ),
 )
 def test_a_live_edgar_call_is_opt_in() -> None:
@@ -195,7 +195,7 @@ def test_the_package_contains_no_wall_clock_read() -> None:
     assert offenders == [], (
         f"{offenders} read a wall clock. Time enters through the injected Clock "
         f"and nowhere else; a wall-clock read makes the dissemination model "
-        f"unreplayable (ARCHITECTURE.md 8.3)."
+        f"unreplayable (architecture.md 8.3)."
     )
 
 
@@ -209,7 +209,7 @@ def test_no_hardcoded_edgar_host_in_the_package() -> None:
 
     assert offenders == [], (
         f"{offenders} hardcode the EDGAR host; it belongs in configuration "
-        f"(CONTRIBUTING.md 7.1)"
+        f"(contributing.md 7.1)"
     )
 
 

@@ -5,7 +5,7 @@ invariant is made structural rather than tested for: :class:`FeatureDefinition`
 has exactly one ``transform`` field, so a feature *cannot* carry an offline
 implementation and an online one. There is no second slot to put one in.
 
-`ARCHITECTURE.md` §7 requires offline and online features to be computed from the
+`architecture.md` §7 requires offline and online features to be computed from the
 same transformation code. The defect that requirement exists to prevent is
 **train/serve skew** — a model trained on one computation and served another —
 and its signature is that nothing fails. The backtest is clean, the validation
@@ -79,7 +79,7 @@ class FeatureDefinition:
             these columns and an undeclared input would be silently excluded.
         transform: **The** computation. One field, deliberately.
         causality: Why this transform cannot see the future. A required field,
-            not a docstring, because `ARCHITECTURE.md` §8.3 makes look-ahead the
+            not a docstring, because `architecture.md` §8.3 makes look-ahead the
             defect the whole platform is arranged to prevent and an unstated
             causality argument is an unmade one.
         window: Lookback in rows, **including the row being transformed**. ``1``
@@ -111,7 +111,7 @@ class FeatureDefinition:
             raise InvariantViolationError(
                 f"{self.name}: a feature with no declared inputs has no "
                 f"available_ts to propagate, so its knowability would be "
-                f"undefined (ARCHITECTURE.md 8.3)"
+                f"undefined (architecture.md 8.3)"
             )
         if self.window < 1:
             raise InvariantViolationError(
@@ -195,7 +195,7 @@ def _reject_second_implementation(definition: object) -> None:
             f"feature definition carries {found}, which is a second "
             f"implementation. Offline and online are two execution CONTEXTS "
             f"over one transformation, never two implementations "
-            f"(ARCHITECTURE.md 7). A feature computed one way for training and "
+            f"(architecture.md 7). A feature computed one way for training and "
             f"another for serving is train/serve skew, and its failure mode is "
             f"silence: nothing raises, the backtest is clean, and the "
             f"discrepancy appears as unexplained live underperformance."

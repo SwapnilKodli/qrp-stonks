@@ -239,7 +239,7 @@ def test_the_backtest_defines_no_second_risk_engine() -> None:
     assert not offenders, (
         f"the backtest defines its own risk types: {offenders}. There is one "
         f"veto, in qrp.risk, and every runtime routes through it "
-        f"(ARCHITECTURE.md 9.1)."
+        f"(architecture.md 9.1)."
     )
 
 

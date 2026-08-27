@@ -147,7 +147,7 @@ class Money:
     """An exact amount in a single currency.
 
     Immutable and allocation-light: slotted so no instance dictionary is created
-    and no attribute can be injected (ROADMAP.md M1.1 *Performance*).
+    and no attribute can be injected (roadmap.md M1.1 *Performance*).
 
     Arithmetic is exact within :data:`ARITHMETIC_PRECISION`; results are not
     rounded to the currency's minor unit automatically. Use :meth:`quantize` at

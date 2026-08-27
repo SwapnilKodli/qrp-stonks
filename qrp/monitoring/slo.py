@@ -144,7 +144,7 @@ class Threshold:
         """
         if not self.basis.strip():
             raise InvariantViolationError(
-                "a monitoring threshold needs a written basis. ARCHITECTURE.md "
+                "a monitoring threshold needs a written basis. architecture.md "
                 "11.1 marks its own numbers 'illustrative', so a level copied "
                 "from it with no stated reason is a placeholder that looks like "
                 "a decision -- and this one decides when somebody is woken up."
@@ -548,7 +548,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             page=Decimal(15),
             direction=Direction.ABOVE_IS_WORSE,
             basis=(
-                "ARCHITECTURE.md 11.1's own Warn (>5s) and Page (>15s), "
+                "architecture.md 11.1's own Warn (>5s) and Page (>15s), "
                 "transcribed. The section marks its numbers illustrative; a "
                 "deployment against a real feed must set them from that feed's "
                 "measured behaviour."
@@ -573,7 +573,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             page=Decimal(2000),
             direction=Direction.ABOVE_IS_WORSE,
             basis=(
-                "ARCHITECTURE.md 11.1's own Warn (>500ms) and Page (>2s), "
+                "architecture.md 11.1's own Warn (>500ms) and Page (>2s), "
                 "transcribed, and illustrative there."
             ),
         ),
@@ -598,7 +598,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             page=Decimal("0.99"),
             direction=Direction.BELOW_IS_WORSE,
             basis=(
-                "ARCHITECTURE.md 11.1 states Warn as '1 drop' and Page as "
+                "architecture.md 11.1 states Warn as '1 drop' and Page as "
                 "'repeated drops', which are counts rather than a rate. Expressed "
                 "here as connected fraction so one rule shape covers every row: "
                 "the SLO figure 99.9% is the warn level, and 99% stands for "
@@ -624,13 +624,13 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             warn=Decimal("0.85"),
             page=Decimal("0.95"),
             direction=Direction.ABOVE_IS_WORSE,
-            basis="ARCHITECTURE.md 11.1's own Warn (>85%) and Page (>95%).",
+            basis="architecture.md 11.1's own Warn (>85%) and Page (>95%).",
         ),
         producer=Producer.BLOCKED,
         producer_note=(
             "reading host utilisation portably needs psutil, and this milestone "
             "may not add a dependency. The rule is implemented; the collection "
-            "is a one-line adapter behind a TECH_STACK.md decision."
+            "is a one-line adapter behind a tech_stack.md decision."
         ),
     ),
     SYSTEM_RAM: ServiceLevelObjective(
@@ -644,7 +644,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             warn=Decimal("0.85"),
             page=Decimal("0.95"),
             direction=Direction.ABOVE_IS_WORSE,
-            basis="ARCHITECTURE.md 11.1's own Warn (>85%) and Page (>95%).",
+            basis="architecture.md 11.1's own Warn (>85%) and Page (>95%).",
         ),
         producer=Producer.BLOCKED,
         producer_note=(
@@ -664,7 +664,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             page=Decimal(3),
             direction=Direction.ABOVE_IS_WORSE,
             basis=(
-                "ARCHITECTURE.md 11.1 states Warn as 'any gap' -- one -- and "
+                "architecture.md 11.1 states Warn as 'any gap' -- one -- and "
                 "Page as 'sustained gaps'. Three stands for sustained; that "
                 "number is this module's translation of the word and not the "
                 "document's, and a deployment should set it from its feed."
@@ -689,7 +689,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             page=Decimal("0.25"),
             direction=Direction.ABOVE_IS_WORSE,
             basis=(
-                "ARCHITECTURE.md 11.1's own bands: Warn 0.1-0.25, Page >0.25. "
+                "architecture.md 11.1's own bands: Warn 0.1-0.25, Page >0.25. "
                 "These are the conventional credit-scoring bands and the section "
                 "names them; qrp.monitoring.drift records what they do and do "
                 "not mean."
@@ -714,7 +714,7 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
             page=Decimal(1),
             direction=Direction.ABOVE_IS_WORSE,
             basis=(
-                "ARCHITECTURE.md 11.1's own Warn ('50% of limit') and Page ('at "
+                "architecture.md 11.1's own Warn ('50% of limit') and Page ('at "
                 "limit'), expressed as the fraction of the limit consumed so the "
                 "rule needs no knowledge of what the limit is. The limit itself "
                 "is qrp.risk.limits.DrawdownLimit's and stays the Founder's."

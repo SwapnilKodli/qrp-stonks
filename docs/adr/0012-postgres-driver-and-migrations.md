@@ -1,7 +1,7 @@
 # ADR-0012: PostgreSQL driver, SQL toolkit and migration tool
 
 - **Status:** Accepted
-- **Tier:** 3 (`GOVERNANCE.md` §4.2)
+- **Tier:** 3 (`governance.md` §4.2)
 - **Reversal-Cost:** files=0, lines=0 — MEASURED at `fd350e6`, not inherited from
   the brief. No driver, toolkit or migration tool appears in `pyproject.toml` or
   `uv.lock`; no module under `qrp/` imports one; `qrp/knowledge/` holds four
@@ -12,16 +12,16 @@
   time.
 - **Date:** 2026-08-03
 - **Ratified:** 2026-08-04 by the **Founder**, in-session, on the recommendation
-  of the [decision brief](0012-DECISION-BRIEF.md) (`GOVERNANCE.md` §7.2)
-- **Raised at:** `ROADMAP.md` P2 M2.1
-- **Decision requested:** *Select a PostgreSQL driver, a SQL toolkit, and a migration tool, and add them to `TECH_STACK.md` §3.5 — once, rather than per-milestone.*
+  of the [decision brief](0012-DECISION-BRIEF.md) (`governance.md` §7.2)
+- **Raised at:** `roadmap.md` P2 M2.1
+- **Decision requested:** *Select a PostgreSQL driver, a SQL toolkit, and a migration tool, and add them to `tech_stack.md` §3.5 — once, rather than per-milestone.*
 
 ## Context
 
-`ROADMAP.md` M2.1 lists "PostgreSQL `historical_prices` metadata" under *Expected
+`roadmap.md` M2.1 lists "PostgreSQL `historical_prices` metadata" under *Expected
 DB Changes*. It could not be built.
 
-`TECH_STACK.md` §3.5 approves **PostgreSQL 17 the database** and evaluates it
+`tech_stack.md` §3.5 approves **PostgreSQL 17 the database** and evaluates it
 against MySQL, CockroachDB and Oracle. It names **no driver** (psycopg3,
 asyncpg), **no SQL toolkit** (SQLAlchemy Core), and **no migration tool**
 (Alembic, sqitch, dbmate). §10 forbids introducing a dependency that is not listed
@@ -32,7 +32,7 @@ deferring the catalogue. It deferred: the store, the port and the leakage
 guarantees were built against ArcticDB and MinIO only, and no Postgres dependency
 was added.
 
-**This is not a small gap.** Every schema in `ARCHITECTURE.md` §6.4 lands in
+**This is not a small gap.** Every schema in `architecture.md` §6.4 lands in
 PostgreSQL — `research_memory`, `knowledge_graph_nodes`, the append-only
 `edgelog.kg_edge_events`, `research_queue`, and the immutable `validation_history`
 row that the Governance Gate depends on (§18.2). Each of the following milestones
@@ -52,7 +52,7 @@ story.
 ## Decision
 
 **Ratified by the Founder on 2026-08-04**, as recommended by the
-[decision brief](0012-DECISION-BRIEF.md) §10. Record in `TECH_STACK.md` §3.5:
+[decision brief](0012-DECISION-BRIEF.md) §10. Record in `tech_stack.md` §3.5:
 
 | Sub-decision | Chosen | Decided by |
 |---|---|---|
@@ -99,7 +99,7 @@ that `arcticdb` and `pandas` needed in `mypy.ini`.
 > **Rider accepted by the Founder: psycopg 3's core is LGPL-3.0**, against
 > asyncpg's Apache-2.0, and `psycopg[binary]` bundles LGPL libpq bindings. This
 > platform is not distributed as a binary, so the licence is low-consequence — but
-> `TECH_STACK.md` §2's discipline is to *state* licence posture rather than
+> `tech_stack.md` §2's discipline is to *state* licence posture rather than
 > discover it later, and it is stated here. ADR-0014 remains reserved for the
 > vendor/licence class of question.
 
@@ -120,7 +120,7 @@ reflection buys little and dialect portability buys nothing: `agtype`, `cypher()
 and BRIN are PostgreSQL-specific, so the code is unportable by construction.
 
 The abstraction already exists where it belongs: behind `KnowledgeGraphPort` and
-`EdgeLogPort` (`ARCHITECTURE.md` §3.2). Adding SQLAlchemy would introduce a
+`EdgeLogPort` (`architecture.md` §3.2). Adding SQLAlchemy would introduce a
 dependency that cannot express the queries motivating it, cannot type the payload
 it carries, and buys portability the workload cannot use.
 
@@ -130,7 +130,7 @@ body**, with a syntax error at the database. That is the desirable outcome — t
 unsafe construction never silently works. The adapter must use AGE's parameter map
 and **must never build a Cypher body by interpolation.**
 
-SQLAlchemy **ORM** was not evaluated and remains out of scope: `ARCHITECTURE.md`
+SQLAlchemy **ORM** was not evaluated and remains out of scope: `architecture.md`
 §1.3 and §3.2 rule out an ORM-shaped domain.
 
 ### 3. Migrations — versioned SQL scripts + `schema_version`
@@ -149,7 +149,7 @@ function call creating a schema plus catalog rows, not a `CREATE TABLE` and not
 something autogenerate can diff. That category is a hand-written `execute()`
 under any tool, so a framework's main feature contributes nothing.
 
-**`ARCHITECTURE.md` §6.3's append-only requirement decides the rest.** A reviewer
+**`architecture.md` §6.3's append-only requirement decides the rest.** A reviewer
 must be able to see whether a migration rewrites history. Plain SQL makes that
 directly readable: open the file, look for `UPDATE` or `DELETE` against
 `edgelog.kg_edge_events`. A framework that *generates* migrations turns the same
@@ -170,7 +170,7 @@ relies on review for this, and the check is cheap.
 
 - Chosen once, in one place, rather than five times under milestone pressure.
 - Unblocks P2.2 onward, all of which need a metadata catalogue.
-- Keeps `TECH_STACK.md` the single answer to "what may I import", which is what
+- Keeps `tech_stack.md` the single answer to "what may I import", which is what
   makes §10 enforceable at all.
 
 ### Negative — accepted
@@ -193,7 +193,7 @@ relies on review for this, and the check is cheap.
 
 **M3.3 is still gated on infrastructure, not on this record.**
 [ADR-0017](0017-postgres-age-pgvector-image.md), ratified in the same sitting,
-settles the image. Adding the three dependencies to `TECH_STACK.md` §3.5 and
+settles the image. Adding the three dependencies to `tech_stack.md` §3.5 and
 creating `migrations/` is the work this unblocks; M3.3 itself additionally needs
 the image built.
 
@@ -213,7 +213,7 @@ connection pooling under AGE's per-session `LOAD`; and Alembic managing
 
 ## References
 
-- `ROADMAP.md` P2 M2.1 *Expected DB Changes*
-- `ARCHITECTURE.md` §6.1, §6.2, §6.4, §18.2
-- `TECH_STACK.md` §3.5, §10
-- `CONTRIBUTING.md` §2.4
+- `roadmap.md` P2 M2.1 *Expected DB Changes*
+- `architecture.md` §6.1, §6.2, §6.4, §18.2
+- `tech_stack.md` §3.5, §10
+- `contributing.md` §2.4

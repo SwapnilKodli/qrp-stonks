@@ -2,7 +2,7 @@
 
 > **Purpose.** This document teaches Claude Code *how to think* while architecting an institutional-grade quantitative research and trading platform. It is not a strategy. It is a constitution: a body of enduring engineering, statistical, and risk principles that constrain and guide every design decision. Optimize for **evidence and expected value**, never for hype.
 >
-> **Citation convention.** Cross-document citations are prefixed: `ARCH §N` refers to `ARCHITECTURE.md`. A bare `§N` always refers to this document.
+> **Citation convention.** Cross-document citations are prefixed: `ARCH §N` refers to `architecture.md`. A bare `§N` always refers to this document.
 
 ## Core Axioms (read before anything else)
 1. **The objective is not to predict prices. It is to identify statistically repeatable market inefficiencies that retain positive expected value (EV) net of all frictions** — brokerage, taxes, spread, slippage, market impact, latency, financing, position sizing, risk, and operator psychology.

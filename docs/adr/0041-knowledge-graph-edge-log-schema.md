@@ -4,7 +4,7 @@
 - **Tier:** 4
 - **Reversal-Cost:** files=4, lines=230 — MEASURED against the working tree at M12.B U3, scaled from [ADR-0032](0032-validation-history-trial-count-persistence.md)'s `files=4, lines=180` for a 12-column PostgreSQL table — the only Founder-visible calibration point for this shape. Counted: `migrations/NNNN_kg_edge_events.sql` (~60 lines at §6.4's 9 columns, by the measured 32-line shape of `migrations/0001_schema_version_and_extensions.sql`), a repository module (~140 lines, scaled from `qrp/evaluation/records/prediction.py`'s measured 255 lines for 6 fields), its package `__init__.py`, and the doc paragraph replacing the "nothing is persisted" statement. Reversing removes the code; **it does not remove rows already written**.
 - **Date:** 2026-08-26
-- **Milestone:** ROADMAP.md M3.3 T1
+- **Milestone:** roadmap.md M3.3 T1
 - **Deciders:** Founder (Architecture Authority)
 
 ## Context

@@ -261,7 +261,7 @@ class _LineageRecord:
     """A synthetic stand-in for an experiment, backtest or order lineage row.
 
     The real tables arrive later — ``experiments`` and ``backtests`` at
-    ARCHITECTURE.md 6.2, ``validation_history`` at 6.4 — but each carries a
+    architecture.md 6.2, ``validation_history`` at 6.4 — but each carries a
     ``config_hash`` column, and this is the shape they bind.
     """
 
@@ -271,7 +271,7 @@ class _LineageRecord:
 
 
 def test_a_lineage_record_can_bind_its_config_hash() -> None:
-    """ROADMAP.md M1.2 acceptance criterion.
+    """roadmap.md M1.2 acceptance criterion.
 
     "Every experiment/backtest/order will be able to record its ``config_hash``."
 
