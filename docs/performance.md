@@ -65,22 +65,41 @@ variance study measures.
 One rule, stated once, applied uniformly:
 
 ```
-ceiling = p95(run medians) × (1 + 3 × coefficient_of_variation)
+ceiling = cold run median × (1 + 3 × coefficient_of_variation)
 ```
+
+The **cold run** is repeat 1 of the variance study — the only repeat taken in the
+state the enforcing job actually runs in. **Its cost, in the same breath: a single
+cold observation is noisier than a percentile over seven, so ceilings derived this
+way are looser and catch less.** That trade is deliberate. A ceiling that fires on
+measurement artifacts gets ignored, and an ignored gate is `contributing.md` §17's
+permanently-quarantined test wearing different clothes.
+
+**Why the cold run, not the p95 of all seven.** M-PERF.1 anchored on
+`p95(run medians)`. The enforcing job does not sample a distribution and take a
+percentile — it draws **exactly one observation, cold**. A ceiling set at the
+sample p95 is therefore breached by roughly one run in twenty *by construction*,
+independent of any regression. The paths where that bites hardest are the
+I/O-bound ones, which are the ones most worth budgeting.
 
 **Why not a flat multiplier.** `governance.md` §8.8 forbids an estimate wearing a
 gate's clothes, and "2× looks safe" is exactly that. Headroom here is a function
 of each path's *own* measured spread — a quiet path gets a tight ceiling and a
 noisy one gets a wide one, automatically.
 
-**Why p95 of run medians, not the max.** The max of seven runs is a single
-observation of the tail and is itself high-variance. The p95 sits above ordinary
-noise while staying stable enough to pin against.
+**The repeats are not wasted.** All seven are still measured and the study table
+reports `cold`, `warm` and `w/c` per path. `w/c` is warm-mean ÷ cold: near 1.0
+means the path does not warm up, so the seven repeats are near-independent cold
+samples and the CV is a fair estimate of what a single cold run may draw. A `w/c`
+far below 1.0 means the opposite, and the CV that follows will usually exceed
+0.35 and leave the path unbudgeted — which is the honest outcome, not a gap.
 
 **Why 3 CV of headroom.** Under an approximately normal spread, three standard
 deviations above the mean is exceeded roughly 0.13% of the time, one-sided.
-Applied on top of the p95 rather than the mean, the implied false-positive rate is
-*below* that — the two margins compound.
+Applied on top of the cold run rather than the mean, the rate depends on where
+that single cold observation happened to fall — above the mean the margins
+compound, below it they do not. This is the concrete cost named above: the p95
+anchor made the false-positive rate calculable, and one observation does not.
 
 The honest statement: **the 3 was chosen to make a spurious failure rare, not
 derived from a required rate**, and run medians are not guaranteed normal. What
@@ -297,3 +316,59 @@ P12.4 — have no ceiling on any machine.
 
 Recorded, not fixed. Choosing what to enforce is a decision about which paths
 matter, not a mechanical gap to close, and it is the Founder's.
+
+## M-PERF.2 — cold-only derivation, and two corrections
+
+### Landed is not worked
+
+M-GATE.12 U3 was **reported as complete on the strength of the commit landing**.
+The run for `9da88c7` shows job 9 still failing and job 5 failing, so job 7 never
+ran. The commit was verified; the thing it was supposed to do was not.
+
+This is the single most repeated lesson in this repository's defect record —
+`KEPT` contracts enforcing nothing, gates skipped-but-collected for eight
+milestones, eight instances of green-while-measuring-nothing — and it recurred
+*while reporting on a gate*. Stated once here, and not again: **a commit that
+landed is not a gate that works, and only a run distinguishes them.**
+
+### The warm/cold diagnosis was wrong, and the study's own numbers say so
+
+M-PERF.2 was opened on a diagnosis of mine: that the study's seven repeats run in
+one job, so six are warm while the enforcing job's single run is cold, biasing
+ceilings low for I/O-bound paths.
+
+**The data refutes it.** Dispatched run `33074338341`, the row that breached:
+
+| benchmark | min | max | stdev | CV |
+|---|---|---|---|---|
+| `test_end_to_end_ingestion_baseline` | 7110.31 | 8967.00 | 676.61 | 0.089 |
+
+All seven repeats fell between 7.1 ms and 9.0 ms. There is **no cold outlier** —
+repeat 1 was not slow. The enforcing run measured **196572.5 µs**, which is 22×
+the *maximum* of all seven. A warm-up effect cannot produce that, because the
+warm-up effect is not present in the sample at all.
+
+Each study repeat is already a fresh `pytest` subprocess, so process-level cold
+start is not the variable either. What the seven repeats cannot see is
+**between-runner variance**: they share one VM, one disk and one set of
+neighbours, while every enforcing run draws a different one. That is the bias,
+and it is larger than the one originally reported.
+
+### Why the rule changed anyway
+
+Cold-only derivation stands on its own reasoning, independent of which bias is
+dominant: **the enforcing job draws one observation, so the ceiling should be
+anchored on one observation taken the same way.** Anchoring on a sample p95 makes
+a breach roughly a one-in-twenty event by construction.
+
+Two things follow that were not expected when the ruling was made, and both are
+reported rather than smoothed over:
+
+1. **Cold anchoring can make a ceiling tighter, not looser.** On the CI sample the
+   cold run was the *fastest* of the seven, so the cold anchor sits below the p95
+   it replaced. Looser ceilings were the accepted cost; they are not the
+   guaranteed outcome, because which run is coldest is not which run is slowest.
+2. **It does not address between-runner variance**, so it should not be expected
+   on its own to stop `test_end_to_end_ingestion_baseline` breaching. If that path
+   breaches again under a cold-derived ceiling, the ceiling is not the problem and
+   widening it would be the fabrication `governance.md` §8.10 forbids.

@@ -239,11 +239,41 @@ def ci_benchmark_invocation() -> str:
 # recorded. An honest gap beats a fabricated gate.
 
 
-def derive_ceiling(run_medians: list[float]) -> float | None:
-    """Derive a ceiling from a path's run-to-run medians.
+def cold_and_warm(run_medians: list[float]) -> tuple[float, float, float]:
+    """Split a study sample into its cold run and the warm runs after it.
 
     Args:
-        run_medians: One median per whole-suite run, microseconds.
+        run_medians: One median per whole-suite run, in RUN ORDER.
+
+    Returns:
+        The cold median, the mean of the warm medians, and the warm/cold ratio.
+        With a single observation the warm figure and the ratio degenerate to
+        the cold value and ``1.0`` -- there is nothing to compare it against.
+    """
+    cold = run_medians[0]
+    warm = run_medians[1:]
+    if not warm or cold <= 0:
+        return cold, cold, 1.0
+    warm_mean = statistics.fmean(warm)
+    return cold, warm_mean, warm_mean / cold
+
+
+def derive_ceiling(run_medians: list[float]) -> float | None:
+    """Derive a ceiling from a path's run-to-run medians, anchored on the COLD run.
+
+    **Element 0 must be the cold run** -- the study's first repeat, taken in the
+    same state as the enforcing job's single run. :func:`run_study` appends in
+    run order so that holds by construction; a caller that sorts first would
+    silently anchor on the fastest run instead.
+
+    M-PERF.1 anchored this on ``percentile(run_medians, 95)``. The enforcing job
+    does not sample a distribution and take a percentile -- it draws exactly one
+    observation, cold. A ceiling at the sample p95 is therefore breached by
+    roughly one run in twenty by construction, and the paths where that bites
+    hardest are the I/O-bound ones, which are the ones most worth budgeting.
+
+    Args:
+        run_medians: One median per whole-suite run, in RUN ORDER, microseconds.
 
     Returns:
         The derived ceiling, or ``None`` when the path is too noisy to budget.
@@ -253,7 +283,7 @@ def derive_ceiling(run_medians: list[float]) -> float | None:
     spread = coefficient_of_variation(run_medians)
     if spread > MAX_USABLE_CV:
         return None
-    return percentile(run_medians, 95) * (1 + 3 * spread)
+    return run_medians[0] * (1 + 3 * spread)
 
 
 def coefficient_of_variation(values: list[float]) -> float:
@@ -269,28 +299,6 @@ def coefficient_of_variation(values: list[float]) -> float:
     if mean <= 0 or len(values) < 2:
         return 0.0
     return statistics.stdev(values) / mean
-
-
-def percentile(values: list[float], which: float) -> float:
-    """Return a percentile by linear interpolation.
-
-    ``statistics.quantiles`` needs more points than seven runs give for a stable
-    p95, so this interpolates directly on the sorted sample.
-
-    Args:
-        values: The observations.
-        which: The percentile, 0-100.
-
-    Returns:
-        The interpolated value.
-    """
-    ordered = sorted(values)
-    if len(ordered) == 1:
-        return ordered[0]
-    position = (which / 100) * (len(ordered) - 1)
-    low = int(position)
-    high = min(low + 1, len(ordered) - 1)
-    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
 
 
 def read_medians(report: Path) -> dict[str, float]:
@@ -383,23 +391,45 @@ def _render_study(collected: dict[str, list[float]]) -> str:
         f"repeats",
         f"  environment: {environment_fingerprint()}",
         f"  invocation:  {BENCHMARK_INVOCATION}",
+        "  rule:        ceiling = cold x (1 + 3 x CV). COLD is repeat 1, the only",
+        "               repeat taken in the state the enforcing job runs in. w/c",
+        "               is warm-mean / cold: near 1.0 means the path does not warm",
+        "               up, so the repeats are near-independent cold samples and",
+        "               the CV is a fair estimate of what one cold run may draw.",
         "",
-        f"  {'benchmark':<46} {'min':>9} {'median':>9} {'mean':>9} "
-        f"{'p95':>9} {'max':>9} {'stdev':>8} {'CV':>6} {'ceiling':>10}",
-        f"  {'-' * 46} {'-' * 9} {'-' * 9} {'-' * 9} {'-' * 9} {'-' * 9} "
+        f"  {'benchmark':<46} {'cold':>9} {'warm':>9} {'w/c':>6} "
+        f"{'min':>9} {'max':>9} {'stdev':>8} {'CV':>6} {'ceiling':>10}",
+        f"  {'-' * 46} {'-' * 9} {'-' * 9} {'-' * 6} {'-' * 9} {'-' * 9} "
         f"{'-' * 8} {'-' * 6} {'-' * 10}",
     ]
     for name in sorted(collected):
         values = collected[name]
         spread = coefficient_of_variation(values)
         ceiling = derive_ceiling(values)
+        cold, warm, ratio = cold_and_warm(values)
         rendered = f"{ceiling:>10.1f}" if ceiling is not None else f"{'UNBUDGETED':>10}"
         lines.append(
-            f"  {name[:46]:<46} {min(values):>9.2f} "
-            f"{statistics.median(values):>9.2f} {statistics.fmean(values):>9.2f} "
-            f"{percentile(values, 95):>9.2f} {max(values):>9.2f} "
+            f"  {name[:46]:<46} {cold:>9.2f} {warm:>9.2f} {ratio:>6.3f} "
+            f"{min(values):>9.2f} {max(values):>9.2f} "
             f"{statistics.stdev(values) if len(values) > 1 else 0.0:>8.2f} "
             f"{spread:>6.3f} {rendered}"
+        )
+    lines.append("")
+    # Machine-readable, and deliberately so. The table truncates names at 46
+    # characters and that already cost a milestone at M-PERF.1, where three
+    # budgets were pinned under truncated names and the gate refused rather than
+    # silently enforcing 22 of 25. These lines carry the FULL name so a pinning
+    # step can prefix-match against the declared set instead of transcribing.
+    lines.append("  MACHINE-READABLE (full name|ceiling|rationale fragment):")
+    for name in sorted(collected):
+        values = collected[name]
+        cold, _warm, ratio = cold_and_warm(values)
+        ceiling = derive_ceiling(values)
+        rendered = "UNBUDGETED" if ceiling is None else f"{ceiling:.1f}"
+        lines.append(
+            f"    {name}|{rendered}|cold {cold:.1f}us, CV "
+            f"{coefficient_of_variation(values):.3f}, {len(values)} repeats, "
+            f"warm/cold {ratio:.2f}"
         )
     lines.append("")
     return "\n".join(lines)

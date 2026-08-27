@@ -31,10 +31,10 @@ from check_performance_budgets import (
     check,
     ci_benchmark_invocation,
     coefficient_of_variation,
+    cold_and_warm,
     derive_ceiling,
     environment_fingerprint,
     main,
-    percentile,
 )
 
 
@@ -125,13 +125,27 @@ def test_the_two_environments_cover_exactly_the_same_benchmarks() -> None:
     )
 
 
-def test_the_recorded_environment_is_this_machine() -> None:
-    """The budgets were measured here, so the fingerprint must still match.
+def test_this_machine_has_budgets_recorded_for_it() -> None:
+    """Every machine the gate runs on must have budgets of its own.
 
-    If this fails on someone else's machine that is the gate working: see
-    :func:`test_an_environment_mismatch_refuses_to_compare`.
+    This asserted ``environment_fingerprint() == MEASURED_ON`` until M-BASELINE.1
+    -- true on the machine the budgets were first derived on, and false on every
+    other, including the CI runner. It failed job 5 on all three CI runs.
+
+    The property was never "this is the Windows machine". It is "the budgets
+    cover wherever this is running", which is what makes the enforcement in
+    :func:`check` reachable rather than permanently refused. A test whose meaning
+    changes with the machine measures no fixed property, the same defect as a
+    test that diffs against a moving branch pointer.
     """
-    assert environment_fingerprint() == MEASURED_ON
+    recorded = {budget.environment for budget in BUDGETS}
+
+    assert environment_fingerprint() in recorded, (
+        f"this machine is {environment_fingerprint()} and the budgets cover "
+        f"{sorted(recorded)}. check_performance_budgets will REFUSE here rather "
+        f"than enforce anything. Derive budgets for this machine and add them "
+        f"alongside: uv run python scripts/check_performance_budgets.py --study 7"
+    )
 
 
 def test_the_fingerprint_is_stable_across_calls() -> None:
@@ -256,23 +270,75 @@ def test_too_few_observations_yield_no_budget() -> None:
     assert derive_ceiling([100.0, 101.0]) is None
 
 
-def test_the_ceiling_always_exceeds_the_observed_p95() -> None:
-    """A ceiling at or below the p95 would fire on ordinary noise."""
+def test_the_ceiling_always_exceeds_the_cold_run_it_is_anchored_on() -> None:
+    """A ceiling at or below its own anchor would fire on the run that set it."""
     observations = [100.0, 105.0, 98.0, 110.0, 102.0, 99.0, 103.0]
 
     ceiling = derive_ceiling(observations)
 
     assert ceiling is not None
-    assert ceiling > percentile(observations, 95)
+    assert ceiling > observations[0]
 
 
-def test_every_budget_sits_above_the_p95_it_was_derived_from() -> None:
-    """Recorded in each rationale, so the derivation is auditable from the table."""
+def test_the_anchor_is_the_first_run_and_not_the_smallest() -> None:
+    """M-PERF.2. Run ORDER carries the meaning, so sorting would destroy it.
+
+    The enforcing job draws one observation, cold. Anchoring anywhere else --
+    the p95 this replaced, or the minimum a sorted list would put at index 0 --
+    describes a run that job never performs.
+    """
+    ascending = [100.0, 110.0, 120.0]
+    descending = [120.0, 110.0, 100.0]
+
+    low = derive_ceiling(ascending)
+    high = derive_ceiling(descending)
+
+    assert low is not None
+    assert high is not None
+    assert high > low, (
+        "the same multiset in a different run order produced the same ceiling, "
+        "so the anchor is not the first element and cold-only derivation is not "
+        "in force"
+    )
+
+
+def test_a_path_that_warms_up_is_left_unbudgeted_rather_than_stretched() -> None:
+    """U1.4. The failure mode this milestone was opened to catch.
+
+    A path whose cold run is dramatically slower than its warm ones has no
+    single number that is both honest and useful: a ceiling covering the cold
+    run would be twenty times the warm ones and could never fire. The rule
+    refuses rather than stretching, and the number is recorded in the study
+    table so the gap is visible rather than silent.
+    """
+    warms_up = [196572.5, 8000.0, 8000.0, 8000.0, 8000.0, 8000.0, 8000.0]
+
+    cold, warm, ratio = cold_and_warm(warms_up)
+
+    assert cold > warm
+    assert ratio < 0.05
+    assert coefficient_of_variation(warms_up) > MAX_USABLE_CV
+    assert derive_ceiling(warms_up) is None
+
+
+def test_cold_and_warm_degenerates_safely_on_a_single_run() -> None:
+    """One observation has nothing to compare against; it must not divide by it."""
+    assert cold_and_warm([42.0]) == (42.0, 42.0, 1.0)
+
+
+def test_every_budget_sits_above_the_measurement_it_was_derived_from() -> None:
+    """Recorded in each rationale, so the derivation is auditable from the table.
+
+    Accepts either anchor label. ``cold`` is the rule from M-PERF.2; ``p95`` is
+    M-PERF.1's and survives only until the environment carrying it is
+    re-derived. The property under test is that a ceiling sits above its own
+    anchor, which is true of both rules -- the label is metadata.
+    """
     import re
 
     for budget in BUDGETS:
-        match = re.search(r"p95 ([\d.]+)us", budget.rationale)
-        assert match, f"{budget.benchmark} does not record its p95"
+        match = re.search(r"(?:cold|p95) ([\d.]+)us", budget.rationale)
+        assert match, f"{budget.benchmark} does not record the value it derives from"
         assert budget.ceiling_us > float(match.group(1))
 
 
@@ -371,7 +437,7 @@ def test_only_this_machine_s_budgets_are_applied(tmp_path: Path) -> None:
         report,
         (
             _budget("test_bar_construction_baseline", 1.0, "Elsewhere"),
-            _budget("test_bar_construction_baseline", 9.0, MEASURED_ON),
+            _budget("test_bar_construction_baseline", 9.0, environment_fingerprint()),
         ),
     )
 
@@ -388,7 +454,7 @@ def test_a_breach_on_this_machine_is_still_caught_beside_a_foreign_budget(
         report,
         (
             _budget("test_bar_construction_baseline", 100.0, "Elsewhere"),
-            _budget("test_bar_construction_baseline", 9.0, MEASURED_ON),
+            _budget("test_bar_construction_baseline", 9.0, environment_fingerprint()),
         ),
     )
 
@@ -409,6 +475,6 @@ def test_the_environment_flag_prints_the_fingerprint_and_its_parts(
     printed = capsys.readouterr().out
 
     assert status == 0
-    assert f"fingerprint: {MEASURED_ON}" in printed
+    assert f"fingerprint: {environment_fingerprint()}" in printed
     assert "python:" in printed
     assert "system:" in printed
