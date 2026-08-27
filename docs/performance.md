@@ -372,3 +372,60 @@ reported rather than smoothed over:
    on its own to stop `test_end_to_end_ingestion_baseline` breaching. If that path
    breaches again under a cold-derived ceiling, the ceiling is not the problem and
    widening it would be the fabrication `governance.md` §8.10 forbids.
+
+## The same gap, in the other gate: coverage floors carried no environment
+
+Performance budgets learned at M-PERF.1 that **a pinned number carries its
+context**, and gained an environment fingerprint that makes a cross-machine
+comparison refuse rather than mislead. Coverage floors carried only
+`COVERAGE_INVOCATION` — the command — and nothing about the environment. Four of
+them depend on one.
+
+The failure was not a crash. It was a clean, confident, wrong number:
+
+| floor | pinned | measured without the service | why |
+|---|---|---|---|
+| `qrp/experiment_tracking/client.py` | 40.00% | 31.48% | MLflow absent, live tests skip |
+| `qrp/ml/registry/client.py` | 71.00% | 64.29% | MLflow absent, live tests skip |
+| `qrp/learning/` | 100.00% | 87.50% | Postgres absent, `preservation.py` untested |
+| `scripts/migrate_clickhouse.py` | 97.00% | 80.98% | ClickHouse absent, live tests skip |
+
+Every one was reported as a **coverage regression**, which sends the reader to
+profile code that is fine. It is the same class of error as comparing benchmark
+medians from two machines and believing the verdict, and it now gets the same
+answer: **refuse**.
+
+```
+check_critical_coverage: A FLOOR'S DEPENDENCY IS ABSENT - REFUSING TO MEASURE.
+
+  qrp/learning/ (floor 100.00%) needs PostgreSQL [$QRP_POSTGRES_DSN]
+      docker compose up -d --wait postgres && uv run python scripts/migrate.py
+  scripts/migrate_clickhouse.py (floor 97.00%) needs ClickHouse [$QRP_CLICKHOUSE_URL]
+      docker compose up -d --wait clickhouse && uv run python scripts/migrate_clickhouse.py
+  qrp/experiment_tracking/client.py (floor 40.00%) needs MLflow [$QRP_MLFLOW_URL]
+      docker compose up -d --wait postgres mlflow
+  qrp/ml/registry/client.py (floor 71.00%) needs MLflow [$QRP_MLFLOW_URL]
+      docker compose up -d --wait postgres mlflow
+```
+
+A floor declares its dependency in the budget file's idiom — a named
+`ServiceDependency` carrying the service, the variable the dependent tests gate
+on, and the command that supplies it. **No floor was lowered**; `governance.md`
+§8.10 makes that a Tier 4 act, and lowering one to match a misconfigured runner
+would record nothing at all.
+
+`requires` defaults to an empty tuple where `measured_under` cannot default. That
+asymmetry is deliberate: an empty tuple *states* "this number needs nothing",
+which is a claim the check can act on, whereas a blank invocation states nothing.
+
+Both directions are observed in `tests/architecture/test_failure_paths.py`: the
+same report, below every floor, is **refused** with the variables unset and
+**reported as failures** with them set. Without the second half a refusal that
+fired unconditionally would be indistinguishable from one that fires correctly.
+
+### The 40% was never verified
+
+`qrp/experiment_tracking/client.py`'s floor comment reads *"pinned at what CI job
+5 MEASURES — the run with no containers"*. Job 5 had never been green, so that
+number was **predicted, not measured**, and the run with no containers actually
+reads 31.48%. Landed is not worked, in a floor this time.

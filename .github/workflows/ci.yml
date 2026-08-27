@@ -461,12 +461,15 @@ jobs:
     # and a floor lowered to match a misconfigured runner records nothing. CI is
     # given the environment the floor was measured under instead.
     #
-    # QRP_POSTGRES_DSN stays deliberately UNSET here. The Postgres-gated tests
-    # need a migrated schema, which is job 10's work and needs the custom
-    # age+pgvector image; running them here without migrating would fail rather
-    # than skip. Their coverage is not what these two floors measure.
+    # M-PERF.2 U3 widened this from MLflow alone. FOUR floors declare a service
+    # dependency -- two on MLflow, one on Postgres (`qrp/learning/preservation`)
+    # and one on ClickHouse -- and `check_critical_coverage.py` now REFUSES
+    # rather than reporting the number a run without them produces. So the job
+    # that enforces the floors provisions everything the floors were pinned on.
     env:
       QRP_MLFLOW_URL: http://localhost:5000
+      QRP_POSTGRES_DSN: postgresql://qrp_local_dev:CHANGE_ME_LOCAL_DEV_ONLY@localhost:5432/qrp
+      QRP_CLICKHOUSE_URL: http://localhost:8123
     steps:
       # M-CI.2 U1. Full history, not the default depth-1 clone. Two jobs read
       # git HISTORY rather than the working tree -- 4d's tier gate diffs against
@@ -492,8 +495,14 @@ jobs:
       # target of the tests this job runs.
       - name: Provision .env for the compose stack
         run: cp .env.example .env
-      - name: Start MLflow and its Postgres backend
-        run: docker compose up -d --wait postgres mlflow
+      - name: Start Postgres, ClickHouse and MLflow
+        run: docker compose up -d --wait postgres clickhouse mlflow
+      # The schema must exist before the tests that read it, or they fail rather
+      # than skip -- and a skip is what the floors were pinned around.
+      - name: Apply the migrations the floors were measured against
+        run: |
+          uv run python scripts/migrate.py
+          uv run python scripts/migrate_clickhouse.py
       - name: pytest
         # `--cov=scripts` is not decoration. The standing gates live there, and
         # scripts/check_critical_coverage.py pins floors on them. Without it the

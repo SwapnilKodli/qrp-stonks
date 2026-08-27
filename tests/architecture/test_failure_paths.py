@@ -305,3 +305,137 @@ def test_force_utf8_stdout_reports_when_it_cannot_act(
     monkeypatch.setattr(sys, "stdout", io.StringIO())
 
     assert verify_cold_clone.force_utf8_stdout() is False
+
+
+# --- a floor's declared service dependency (M-PERF.2 U3) ---------------------
+#
+# The failure this closes was not a crash. It was worse: a clean, confident,
+# WRONG number. `qrp/experiment_tracking/client.py` read 31.48% against a 40%
+# floor and `scripts/migrate_clickhouse.py` 80.98% against 97%, because the run
+# had no MLflow and no ClickHouse and the tests covering those lines skipped.
+# Both were reported as coverage regressions, which sends the reader to profile
+# code that is fine -- the same class as comparing benchmark medians across two
+# machines and believing the verdict.
+
+DEPENDENT_FLOORS = tuple(
+    critical for critical in check_critical_coverage.CRITICAL_PATHS if critical.requires
+)
+
+
+def _below_every_floor() -> dict[str, float]:
+    """Build a coverage report that would breach every dependent floor.
+
+    Deliberately below all of them, so a floor that is *measured* rather than
+    refused produces a visible failure line. That is what makes the two
+    directions distinguishable.
+
+    Returns:
+        Per-file coverage percentages.
+    """
+    return {
+        f"{critical.prefix}measured.py"
+        if critical.prefix.endswith("/")
+        else critical.prefix: 0.0
+        for critical in DEPENDENT_FLOORS
+    }
+
+
+def test_some_floor_actually_declares_a_dependency() -> None:
+    """Non-vacuity. With no dependent floors, both probes below prove nothing."""
+    assert DEPENDENT_FLOORS, (
+        "no floor declares a service dependency, so the refusal path is "
+        "unreachable and the two probes below pass while measuring nothing"
+    )
+
+
+def test_a_floor_whose_dependency_is_absent_is_refused_not_measured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PROBE, absent direction. Refused, and NOT reported as a low number.
+
+    Args:
+        monkeypatch: Removes the service variables.
+    """
+    for critical in DEPENDENT_FLOORS:
+        for need in critical.requires:
+            monkeypatch.delenv(need.variable, raising=False)
+
+    failures, _unmatched, refusals = check_critical_coverage.evaluate(
+        _below_every_floor()
+    )
+
+    assert len(refusals) == len(DEPENDENT_FLOORS)
+    for critical in DEPENDENT_FLOORS:
+        assert any(critical.prefix in refusal for refusal in refusals)
+        assert not any(critical.prefix in failure for failure in failures), (
+            f"{critical.prefix} was reported as a coverage regression while its "
+            f"dependency was absent. That number is a misconfiguration, not a "
+            f"measurement."
+        )
+
+
+def test_the_same_floors_are_measured_once_the_dependency_is_present(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PROBE, present direction. The control that stops the refusal being always-on.
+
+    Same floors, same report, only the environment differs — and now the low
+    numbers DO produce failures. Without this half, a refusal that fired
+    unconditionally would look identical to one that fires correctly.
+
+    Args:
+        monkeypatch: Supplies the service variables.
+    """
+    for critical in DEPENDENT_FLOORS:
+        for need in critical.requires:
+            monkeypatch.setenv(need.variable, "configured-for-this-test")
+
+    failures, _unmatched, refusals = check_critical_coverage.evaluate(
+        _below_every_floor()
+    )
+
+    assert refusals == []
+    for critical in DEPENDENT_FLOORS:
+        assert any(critical.prefix in failure for failure in failures), (
+            f"{critical.prefix} produced no failure line even at 0% coverage "
+            f"with its dependency present, so this floor enforces nothing"
+        )
+
+
+def test_a_blank_variable_counts_as_absent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``QRP_MLFLOW_URL=`` is not a configured service.
+
+    An empty string is what a workflow leaves behind when a secret or an output
+    fails to interpolate, and it is exactly the case where a silent low number
+    would be most convincing.
+
+    Args:
+        monkeypatch: Sets the variable blank.
+    """
+    monkeypatch.setenv(check_critical_coverage.MLFLOW.variable, "   ")
+
+    assert check_critical_coverage.MLFLOW.available() is False
+
+
+def test_the_refusal_names_the_service_and_how_to_supply_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A refusal the reader cannot act on is a failure with extra steps.
+
+    Args:
+        monkeypatch: Removes the service variables.
+    """
+    for critical in DEPENDENT_FLOORS:
+        for need in critical.requires:
+            monkeypatch.delenv(need.variable, raising=False)
+
+    _failures, _unmatched, refusals = check_critical_coverage.evaluate(
+        _below_every_floor()
+    )
+    rendered = "\n".join(refusals)
+
+    for critical in DEPENDENT_FLOORS:
+        for need in critical.requires:
+            assert need.service in rendered
+            assert need.variable in rendered
+            assert need.provision in rendered

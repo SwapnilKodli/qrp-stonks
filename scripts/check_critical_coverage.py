@@ -26,13 +26,16 @@ Usage:
 Exit status:
     0  every critical path meets its floor.
     1  a path regressed below its floor.
-    2  the report is missing or a critical path matched no files at all.
+    2  the report is missing, a critical path matched no files at all, or a
+       floor's declared service dependency is absent -- refused, never reported
+       as a low number.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -56,6 +59,63 @@ COVERAGE_INVOCATION = "--cov=qrp --cov=scripts --cov-branch"
 
 
 @dataclass(frozen=True)
+class ServiceDependency:
+    """A service a floor's measurement cannot be taken without.
+
+    Coverage floors carried an invocation from M-GATE.3 and nothing else, and
+    M-PERF.2 found the half that was missing: some floors are only reachable
+    with a container running. `governance.md` §8.8's rule is that **a pinned
+    number carries its context**, and for these floors the invocation is only
+    half of it -- the same lesson performance budgets learned when they gained
+    an environment fingerprint. This is that field, in the same idiom.
+
+    Attributes:
+        service: Human name, used in the refusal.
+        variable: The environment variable the dependent tests gate on. Presence
+            is what is checked -- not reachability. A test that skips on an unset
+            variable is what makes the coverage differ, so the variable is the
+            thing that actually determines whether the number is comparable.
+        provision: The command that supplies it, quoted back in the refusal so
+            the reader does not have to go looking.
+    """
+
+    service: str
+    variable: str
+    provision: str
+
+    def available(self) -> bool:
+        """Whether this dependency is configured for the current process.
+
+        Returns:
+            True when the variable is set to something non-blank.
+        """
+        return bool(os.environ.get(self.variable, "").strip())
+
+
+#: The three services floors below depend on. Named once so a floor cites the
+#: dependency rather than restating a variable name that could drift from the
+#: workflow that sets it.
+MLFLOW = ServiceDependency(
+    "MLflow",
+    "QRP_MLFLOW_URL",
+    "docker compose up -d --wait postgres mlflow && "
+    "export QRP_MLFLOW_URL=http://localhost:5000",
+)
+POSTGRES = ServiceDependency(
+    "PostgreSQL",
+    "QRP_POSTGRES_DSN",
+    "docker compose up -d --wait postgres && uv run python scripts/migrate.py && "
+    "export QRP_POSTGRES_DSN=...",
+)
+CLICKHOUSE = ServiceDependency(
+    "ClickHouse",
+    "QRP_CLICKHOUSE_URL",
+    "docker compose up -d --wait clickhouse && "
+    "uv run python scripts/migrate_clickhouse.py && export QRP_CLICKHOUSE_URL=...",
+)
+
+
+@dataclass(frozen=True)
 class CriticalPath:
     """One path held to a coverage floor.
 
@@ -65,12 +125,18 @@ class CriticalPath:
         floor: Minimum ``percent_covered`` (statements and branches together).
         rationale: Where the commitment comes from. A floor without a source is
             an arbitrary number, and arbitrary numbers get argued away.
+        requires: Services whose absence makes this floor unmeasurable. Empty
+            for a floor measured offline, which is most of them. **This one does
+            default**, unlike ``measured_under`` -- an empty tuple states "this
+            number needs nothing", which is a claim, whereas a blank invocation
+            states nothing at all.
     """
 
     prefix: str
     floor: float
     rationale: str
     measured_under: str = field(kw_only=True)
+    requires: tuple[ServiceDependency, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self) -> None:
         """Refuse a floor that does not say how it was measured.
@@ -159,6 +225,7 @@ CRITICAL_PATHS = (
         100.0,
         "architecture.md 21.2: a pre-committed threshold, and undecided is not healthy",
         measured_under=COVERAGE_INVOCATION,
+        requires=(POSTGRES,),
     ),
     # M12.A U2. skill.md 14's retirement criteria, evaluated for the first
     # time. An uncovered branch here is a comparison nothing exercised, and the
@@ -581,6 +648,7 @@ CRITICAL_PATHS = (
         97.0,
         "M-INFRA.1: intent before apply, and the partial-application refusal",
         measured_under=COVERAGE_INVOCATION,
+        requires=(CLICKHOUSE,),
     ),
     # roadmap.md P12.4 U1. Pinned at what CI job 5 MEASURES -- the run with no
     # containers -- not at what this machine measures with MLflow up.
@@ -624,6 +692,7 @@ CRITICAL_PATHS = (
         40.0,
         "P12.4: the MLflow shell; its logic lives in tags.py at 100%",
         measured_under=COVERAGE_INVOCATION,
+        requires=(MLFLOW,),
     ),
     # roadmap.md P12.4 U2. Pinned at what CI job 5 measures -- the run with no
     # containers -- on the same reasoning as the experiment_tracking floors
@@ -656,6 +725,7 @@ CRITICAL_PATHS = (
         71.0,
         "P12.4: a non-advancing verdict cannot be registered, proved offline",
         measured_under=COVERAGE_INVOCATION,
+        requires=(MLFLOW,),
     ),
     # roadmap.md P12.4 U3. This module is the ONLY route by which a boundary
     # file changes without a ratified Tier 3+ ADR, so an unexercised branch here
@@ -722,19 +792,43 @@ def load_report(path: Path) -> dict[str, float]:
 
 def evaluate(
     measured: dict[str, float],
-) -> tuple[list[str], list[str]]:
+) -> tuple[list[str], list[str], list[str]]:
     """Check every critical path against its floor.
 
     Args:
         measured: Per-file coverage percentages.
 
     Returns:
-        A pair of (failure messages, unmatched-path messages).
+        A triple of (failure messages, unmatched-path messages, refusals).
     """
     failures: list[str] = []
     unmatched: list[str] = []
+    refusals: list[str] = []
 
     for critical in CRITICAL_PATHS:
+        # REFUSE, do not report a low number. M-PERF.2 U3.
+        #
+        # `qrp/experiment_tracking/client.py` read 31.48% against a 40% floor and
+        # `scripts/migrate_clickhouse.py` 80.98% against 97% -- not because
+        # either regressed, but because the run had no MLflow and no ClickHouse
+        # and the tests that cover those lines skipped. A number produced that
+        # way is not a low measurement. It is a misconfiguration wearing a
+        # measurement's clothes, and reporting it as a floor breach sends the
+        # reader to profile code that is fine.
+        #
+        # Exactly the same call as refusing to compare two machines' benchmark
+        # medians, and it exits 2 for the same reason: a pass or a fail computed
+        # here would mean nothing either way.
+        absent = [need for need in critical.requires if not need.available()]
+        if absent:
+            refusals.append(
+                f"  {critical.prefix} (floor {critical.floor:.2f}%) needs "
+                + ", ".join(f"{need.service} [${need.variable}]" for need in absent)
+                + "\n      "
+                + "\n      ".join(need.provision for need in absent)
+            )
+            continue
+
         hits = {
             name: percent
             for name, percent in measured.items()
@@ -755,7 +849,7 @@ def evaluate(
                     f"      ({critical.rationale})"
                 )
 
-    return failures, unmatched
+    return failures, unmatched, refusals
 
 
 def ci_coverage_invocation() -> str:
@@ -849,7 +943,23 @@ def main() -> int:
         )
         return 2
 
-    failures, unmatched = evaluate(measured)
+    failures, unmatched, refusals = evaluate(measured)
+
+    if refusals:
+        sys.stderr.write(
+            "check_critical_coverage: A FLOOR'S DEPENDENCY IS ABSENT - REFUSING "
+            "TO MEASURE.\n\n"
+            + "\n".join(refusals)
+            + "\n\n  These floors were pinned where the service was running. "
+            "Without it the\n  tests covering those lines SKIP, so the number "
+            "this run would report is\n  not a low measurement -- it is a "
+            "misconfiguration wearing a measurement's\n  clothes, and acting on "
+            "it means profiling code that is fine.\n\n  Same call as refusing to "
+            "compare benchmark medians across machines\n  (governance.md 8.3). "
+            "Provide the dependency, or run the check where it\n  exists. Do not "
+            "lower the floor: governance.md 8.10 makes that a Tier 4 act.\n"
+        )
+        return 2
 
     if unmatched:
         sys.stderr.write(
