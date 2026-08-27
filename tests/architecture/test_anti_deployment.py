@@ -41,6 +41,7 @@ call that bypasses the platform's own adapter.
 from __future__ import annotations
 
 import ast
+import shutil
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -172,3 +173,71 @@ def test_no_research_side_package_writes_a_registry_alias() -> None:
         f"independent reviewer and four-eyes -> @challenger -> shadow -> canary -> "
         f"@champion, with armed rollback. See skill.md Core Axiom 6."
     )
+
+
+def test_the_guard_fires_on_the_shipped_registry_client_in_the_learning_plane(
+    tmp_path: Path,
+) -> None:
+    """ROADMAP.md P12.4 U2: the guard meets real alias-writing code at last.
+
+    Until now this gate had only ever been proved against a HAND-WRITTEN fixture
+    module -- one authored to be caught. M12.A said so plainly, and it was the
+    honest limit of the evidence available then, because no code anywhere in the
+    tree wrote a registry alias.
+
+    P12.4 U2 wrote the first. So the probe no longer needs to invent an
+    offender: it copies ``qrp/ml/registry/client.py`` -- the real adapter, the
+    one that ships -- into a fixture ``qrp/learning/`` tree and asserts the guard
+    finds it. What is demonstrated is now that the gate catches THE ACTUAL CODE
+    if it is ever moved into the learning plane, rather than that it catches a
+    module written to be caught.
+
+    Scanned through :func:`_scan_package`, parameterised on ``root``, so this is
+    the same code path the real tree takes.
+    """
+    real = REPO_ROOT / "qrp" / "ml" / "registry" / "client.py"
+    assert real.exists(), (
+        f"{real} is gone. This probe copies the REAL registry client rather than "
+        f"a fixture; if the adapter moved, the probe is measuring nothing and "
+        f"must be repointed rather than deleted."
+    )
+
+    plane = tmp_path / "qrp" / "learning"
+    plane.mkdir(parents=True)
+    shutil.copy(real, plane / "client.py")
+
+    offenders = _scan_package("learning", tmp_path)
+
+    assert offenders, (
+        "the anti-deployment guard did NOT flag the real registry client placed "
+        "in qrp/learning/. Either the adapter stopped writing aliases -- in "
+        "which case repoint this probe -- or the guard has stopped detecting "
+        "them, which is the regression it exists to prevent."
+    )
+    found = next(iter(offenders.values()))
+    assert "set_registered_model_alias" in found
+    assert "delete_registered_model_alias" in found
+
+
+def test_the_guard_passes_on_the_real_tree_with_alias_code_present() -> None:
+    """The negative control, and it now means something it could not before.
+
+    Before P12.4 this assertion was cheap: nothing in the repository wrote a
+    registry alias, so the guard passed over a tree with no offenders available
+    anywhere. It now passes over a tree that DOES contain alias-writing code --
+    in ``qrp/ml/registry``, outside the learning plane -- which is the
+    arrangement ARCHITECTURE.md 18.1 requires and the first time this gate has
+    distinguished the two.
+    """
+    registry = REPO_ROOT / "qrp" / "ml" / "registry" / "client.py"
+    assert _alias_writes_in_file(registry), (
+        "the registry client writes no registry alias, so this control proves "
+        "nothing. It exists to show the guard separates a LEGAL alias write "
+        "outside the learning plane from an illegal one inside it."
+    )
+
+    assert not {
+        package: found
+        for package in RESEARCH_SIDE_PACKAGES
+        if (found := _scan_package(package))
+    }

@@ -625,6 +625,38 @@ CRITICAL_PATHS = (
         "P12.4: the MLflow shell; its logic lives in tags.py at 100%",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # ROADMAP.md P12.4 U2. Pinned at what CI job 5 measures -- the run with no
+    # containers -- on the same reasoning as the experiment_tracking floors
+    # above. aliases.py is four lines and 100% of them matter: it is the module
+    # that names the champion alias without ever writing it.
+    CriticalPath(
+        "qrp/ml/registry/aliases.py",
+        100.0,
+        "P12.4: the two aliases, and the one this codebase never writes",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/ml/registry/lineage.py",
+        100.0,
+        "P12.4: skill.md 13's evidence, and the same-study agreement check",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    CriticalPath(
+        "qrp/ml/registry/verdict.py",
+        100.0,
+        "P12.4: the Protocol seam to P8.3a's GoNoGo across contract 5",
+        measured_under=COVERAGE_INVOCATION,
+    ),
+    # The non-advancing-verdict refusal fires BEFORE any network call, which is
+    # why this is 71 rather than 40: the guarantee that matters most does not
+    # need a container. The remainder is the live registry surface, exercised by
+    # the MLflow CI job.
+    CriticalPath(
+        "qrp/ml/registry/client.py",
+        71.0,
+        "P12.4: a non-advancing verdict cannot be registered, proved offline",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "scripts/migrate.py",
         55.0,
