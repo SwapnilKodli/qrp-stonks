@@ -302,6 +302,43 @@ STANDING_GATES = (
         "no tracking endpoint points outside loopback",
         "tests/architecture/test_tracking_endpoints_are_loopback.py",
     ),
+    # ROADMAP.md P12.4 U2 wrote the platform's first real alias-writing code, in
+    # qrp/ml/registry -- which the anti-deployment guard does NOT scan. That gate
+    # asks which PACKAGES may write an alias; this asks which ALIAS may be
+    # written anywhere, and answers: only challenger. Without it a champion write
+    # in the registry would be caught by nothing.
+    StandingGate(
+        "4ai",
+        "no code writes or removes the champion alias",
+        "tests/architecture/test_champion_is_unwritable.py",
+    ),
+    # P12.4 U3 gave check_tier_gating a route by which a boundary file changes
+    # without a ratified Tier 3+ ADR. That is only defensible while the route
+    # stays narrow, so the four bounds are a standing gate rather than a suite
+    # test -- inside the suite they would be one `-k` away from not running.
+    StandingGate(
+        "4aj",
+        "a G1 claim is bounded to a correction of fact",
+        "tests/architecture/test_g1_claims.py",
+    ),
+    # The reversion test G1 claim 0001 cites. GOVERNANCE.md 4.2.1 requires a
+    # correction to be demonstrated; for a correction of FACT the demonstration
+    # is a test that fails when the correction is reverted. If it stops running,
+    # the claim's demonstration stops existing.
+    StandingGate(
+        "4ak",
+        "governance 9.3 states the measured activation points",
+        "tests/architecture/test_activation_points_are_factual.py",
+    ),
+    # P8.3a's GoNoGo has no partial-pass state, no force and no waive. The
+    # registry is the obvious place for one to be introduced by accident, and
+    # this refusal fires before any network call -- so it holds with no container
+    # running and belongs in the gate chain rather than only in the suite.
+    StandingGate(
+        "4al",
+        "a non-advancing verdict cannot be registered",
+        "tests/ml/test_registry_client.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

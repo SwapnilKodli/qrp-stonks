@@ -196,6 +196,25 @@ jobs:
       # this makes a non-loopback tracking endpoint unrepresentable instead.
       - name: Assert no tracking endpoint points outside loopback
         run: uv run pytest tests/architecture/test_tracking_endpoints_are_loopback.py -q
+      # P12.4 U2 wrote the first real alias-writing code, in qrp/ml/registry --
+      # which the anti-deployment guard does not scan. That gate asks which
+      # PACKAGES may write an alias; this asks which ALIAS may be written
+      # anywhere, and answers: only challenger.
+      - name: Assert no code writes or removes the champion alias
+        run: uv run pytest tests/architecture/test_champion_is_unwritable.py -q
+      # GOVERNANCE.md 4.2.1 clause 3 lets a correction of FACT change a
+      # constitution without an ADR. That is only defensible while the route
+      # stays narrow, so its four bounds are checked on every run.
+      - name: Assert a G1 claim is bounded to a correction of fact
+        run: uv run pytest tests/architecture/test_g1_claims.py -q
+      # The reversion test G1 claim 0001 cites. If it stops running, the claim's
+      # demonstration stops existing.
+      - name: Assert governance 9.3 states the measured activation points
+        run: uv run pytest tests/architecture/test_activation_points_are_factual.py -q
+      # P8.3a's GoNoGo has no partial-pass state. The registry must not become
+      # the place one is introduced; the refusal fires before any network call.
+      - name: Assert a non-advancing verdict cannot be registered
+        run: uv run pytest tests/ml/test_registry_client.py -q
       # skill.md 11: report DSR, not raw Sharpe, for anything selected from many
       # trials -- and ARCHITECTURE.md 8.1: the event-driven engine is the only
       # one whose results feed a DSR/PBO gate. Both are structural in

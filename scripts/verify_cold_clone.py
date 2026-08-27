@@ -253,6 +253,54 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
+        "4ai",
+        "no code writes or removes the champion alias",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_champion_is_unwritable.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4aj",
+        "a G1 claim is bounded to a correction of fact",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_g1_claims.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4ak",
+        "governance 9.3 states the measured activation points",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_activation_points_are_factual.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4al",
+        "a non-advancing verdict cannot be registered",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/ml/test_registry_client.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
         "4r",
         "raw Sharpe cannot reach a verdict",
         (

@@ -42,6 +42,10 @@ uv run pytest tests/architecture/test_event_engine_surface.py -q
 uv run pytest tests/architecture/test_leakage_gate.py -q
 uv run pytest tests/architecture/test_kfold_is_unavailable.py -q
 uv run pytest tests/architecture/test_tracking_endpoints_are_loopback.py -q
+uv run pytest tests/architecture/test_champion_is_unwritable.py -q
+uv run pytest tests/architecture/test_g1_claims.py -q
+uv run pytest tests/architecture/test_activation_points_are_factual.py -q
+uv run pytest tests/ml/test_registry_client.py -q
 uv run pytest tests/architecture/test_raw_sharpe_cannot_decide.py -q
 uv run pytest tests/architecture/test_order_fsm_matches_the_diagram.py -q
 uv run pytest tests/execution/test_reconciliation.py -q
