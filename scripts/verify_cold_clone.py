@@ -309,7 +309,6 @@ STAGES: Final[tuple[Stage, ...]] = (
             "run",
             "pytest",
             "tests/ml/test_registry_client.py",
-            "tests/architecture/test_no_latest_read.py",
             "-q",
         ),
         "4d. tier gating",

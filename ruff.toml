@@ -64,6 +64,14 @@ max-complexity = 10
 # carve-out: a literal executable, arguments constructed here, git resolved from
 # PATH deliberately.
 "tests/architecture/test_tier_gating_parsing.py" = ["S603", "S607"]
+# P12.C U4.5. These tests originally diffed against `main`, which measured a
+# fixed property only while `main` sat behind the branch carrying the correction.
+# P12.4 merged, `main` caught up, the diff went empty and two tests failed. The
+# base is now found by CONTENT -- `git log -S` for the text the correction
+# removed, then its parent -- so the tests keep measuring the same thing as
+# history moves. Same rationale as the two carve-outs above: a literal
+# executable, arguments constructed here, git resolved from PATH deliberately.
+"tests/architecture/test_g1_claims.py" = ["S603", "S607"]
 # The tier-gating check shells out to `git` to read the diff it is checking.
 # The executable is a fixed literal and the arguments are constructed here, not
 # taken from user input; S603's untrusted-input concern does not apply. S607 is

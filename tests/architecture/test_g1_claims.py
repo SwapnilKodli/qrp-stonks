@@ -18,6 +18,7 @@ sentence was factually wrong"* from *"this sentence said something else."*
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 from typing import Final
 
@@ -40,6 +41,11 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 #: bound, so this gate is exercised against a REAL claim rather than only against
 #: fixtures written to pass.
 REAL_CLAIM: Final = "docs/g1/0001-governance-9-3-activation-points.md"
+
+#: A fragment of the text the correction removed. Used to LOCATE the correcting
+#: commit by content rather than by a branch pointer, so these tests keep
+#: measuring the same thing as history moves.
+FALSE_TEXT: Final = "activates in P12.6"
 
 DEFAULT_CORRECTIONS: Final = (
     "- **Was:** `activates in P12.6`\n- **Now:** `activated at M12.A`\n"
@@ -279,6 +285,39 @@ def test_an_exactly_declared_diff_is_accepted() -> None:
 # --- the gate's own phase 3, against the real repository ----------------------
 
 
+def correction_base() -> str:
+    """Return the commit immediately before §9.3 was corrected.
+
+    **Not ``main``.** These tests originally diffed against ``main``, which
+    passed only while ``main`` sat behind the branch carrying the correction.
+    P12.4 merged, ``main`` caught up, the diff became empty, and the tests began
+    failing — measured at P12.C U4.5.
+
+    A test whose meaning changes as a branch pointer moves is not measuring a
+    fixed property. So the base is found by CONTENT: the commit that removed the
+    false text, then its parent. That is stable under any history which still
+    contains the correction, and it fails loudly rather than vacuously if the
+    correction is ever dropped.
+
+    Returns:
+        A resolvable git ref.
+    """
+    found = subprocess.run(
+        ["git", "log", "--format=%H", "-1", "-S", FALSE_TEXT, "--", "governance.md"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+
+    assert found, (
+        f"no commit in history introduces or removes {FALSE_TEXT!r} in "
+        f"governance.md. The correction G1 claim 0001 rests on cannot be located, "
+        f"so this suite cannot show the diff reader reading anything."
+    )
+    return f"{found}^"
+
+
 def test_boundary_diff_reads_the_real_correction() -> None:
     """The diff reader, exercised on the change that actually happened.
 
@@ -286,7 +325,7 @@ def test_boundary_diff_reads_the_real_correction() -> None:
     that returned nothing would make diff exactness vacuous -- every claim would
     pass, having been checked against an empty change.
     """
-    removed, added = check_tier_gating.boundary_diff("main", "governance.md")
+    removed, added = check_tier_gating.boundary_diff(correction_base(), "governance.md")
 
     assert len(removed) == len(added) == 4, (
         f"expected the 9.3 correction's four-for-four diff, got "
@@ -303,7 +342,7 @@ def test_boundary_diff_of_an_untouched_file_is_empty() -> None:
     One that reported changes everywhere would make every claim fail rather than
     every claim pass -- the opposite failure, equally invisible.
     """
-    removed, added = check_tier_gating.boundary_diff("main", "skill.md")
+    removed, added = check_tier_gating.boundary_diff(correction_base(), "skill.md")
 
     assert (removed, added) == ([], [])
 
@@ -328,7 +367,7 @@ def test_a_path_that_looks_like_a_claim_but_is_absent_is_skipped() -> None:
 def test_the_real_claim_authorises_the_real_boundary_change() -> None:
     """End to end, against the repository as it stands."""
     authorised = check_tier_gating.claims_authorise(
-        "main", ["governance.md"], [REAL_CLAIM, "governance.md"]
+        correction_base(), ["governance.md"], [REAL_CLAIM, "governance.md"]
     )
 
     assert authorised == [REAL_CLAIM]
@@ -341,7 +380,10 @@ def test_no_claim_at_all_falls_through_rather_than_authorising() -> None:
     which names the ADR requirement. Raising would replace that guidance with a
     G1 message for a change that never mentioned G1.
     """
-    assert check_tier_gating.claims_authorise("main", ["governance.md"], []) == []
+    assert (
+        check_tier_gating.claims_authorise(correction_base(), ["governance.md"], [])
+        == []
+    )
 
 
 def test_a_claim_does_not_extend_to_a_second_boundary_file() -> None:
@@ -352,7 +394,7 @@ def test_a_claim_does_not_extend_to_a_second_boundary_file() -> None:
     """
     with pytest.raises(ClaimError, match="carry none"):
         check_tier_gating.claims_authorise(
-            "main",
+            correction_base(),
             ["governance.md", "skill.md"],
             [REAL_CLAIM, "governance.md", "skill.md"],
         )

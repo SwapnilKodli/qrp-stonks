@@ -358,8 +358,8 @@ STANDING_GATES = (
     # fire on. 0007 closed it. Until P12.C no migration test had a standing-gate
     # row at all, so nothing asserted these still exist and still block.
     StandingGate(
-    #
-    # Renumbered 4aj -> 4an at P12.C U4.5: P12.4 merged first and holds 4aj.
+        #
+        # Renumbered 4aj -> 4an at P12.C U4.5: P12.4 merged first and holds 4aj.
         "4an",
         "the ratified schemas hold at the database level",
         "tests/database/test_schema_p12c.py",
