@@ -525,6 +525,11 @@ def _differing_fields(recorded: str) -> str:
 #: compare rather than producing a pass or a fail that means nothing.
 MEASURED_ON: Final = "Windows10-3.13.7-db313553fa2bc3fa"
 
+#: The CI runner, measured by dispatched run 33074338341. Recorded so job 9
+#: compares against numbers from the machine it runs on -- it had been
+#: permanently red since the first CI run, correctly, for want of these.
+MEASURED_ON_CI: Final = "Linux6.17.0-1022-azure-3.12.3-50282b7015a949bf"
+
 
 BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     PerformanceBudget(
@@ -724,6 +729,215 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
         "9753.3us, CV 0.062, 7 repeats)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON,
+    ),
+    # --- the CI runner (M-GATE.12 U3) ---------------------------------
+    #
+    # Derived on GitHub Actions ubuntu-latest by dispatched run 33074338341,
+    # from the same seven-repeat variance study and the same invocation. These
+    # sit ALONGSIDE the Windows entries: check() selects the set whose
+    # fingerprint matches the machine it is running on, so neither is ever
+    # compared against the other's report.
+    #
+    # The runner is Python 3.12.3 and the developer host is 3.13.7 -- a
+    # divergence the fingerprint surfaced and docs/performance.md records.
+    # It is one more reason these are two sets rather than one.
+    PerformanceBudget(
+        "test_annotated_asof_read_baseline",
+        9351.9,
+        "data: annotated as-of read, the cleaning-aware variant (p95 "
+        "7281.0us, CV 0.095, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_bar_construction_baseline",
+        4.3,
+        "kernel: THE PRICE OF THE LEAKAGE GUARANTEE. Bar pays the timestamp "
+        "guard, the currency check and the OHLC ordering check on the hottest "
+        "replay path, so this budget is a budget on how much that guarantee "
+        "may cost (p95 4.2us, CV 0.007, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_black_litterman_blend",
+        194.4,
+        "portfolio: the Black-Litterman posterior blend (p95 191.0us, CV "
+        "0.006, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_cleaning_pass_baseline",
+        2625.7,
+        "data: the non-destructive cleaning pass (p95 2508.3us, CV 0.016, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_definition_fingerprinting",
+        3.7,
+        "strategies: content-hashing a strategy definition at registration "
+        "(p95 3.6us, CV 0.007, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_dissemination_derivation_baseline",
+        18130.4,
+        "intelligence: EDGAR dissemination-time derivation, the knowability "
+        "anchor for filings (p95 17290.0us, CV 0.016, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_dollar_bar_construction",
+        5387.5,
+        "features: information-driven dollar bars (p95 5226.9us, CV 0.010, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_end_to_end_ingestion_baseline",
+        11031.4,
+        "data: end-to-end ingestion, fetch through store (p95 8714.4us, CV "
+        "0.089, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_fractional_differentiation",
+        150165.9,
+        "features: fractional differentiation, the heaviest transform in the "
+        "tree (p95 147036.8us, CV 0.007, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_frame_materialisation_baseline",
+        214.3,
+        "data: frame materialisation on the read path (p95 211.3us, CV 0.005, "
+        "7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_gap_detection_baseline",
+        6689.4,
+        "data: gap detection on the streaming path, which reports and never "
+        "repairs (p95 6551.9us, CV 0.007, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_hrp_allocation",
+        1523.4,
+        "portfolio: full HRP allocation, three stages, no matrix inversion "
+        "(p95 1489.3us, CV 0.008, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_ingestion_throughput_baseline",
+        25687.9,
+        "data: real-time ingestion burst throughput (p95 23270.0us, CV 0.035, "
+        "7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_ledoit_wolf_estimation",
+        2050.7,
+        "portfolio: Ledoit-Wolf shrinkage, the estimator that makes "
+        "Covariance obtainable (p95 1997.3us, CV 0.009, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_money_addition_baseline",
+        1.5,
+        "kernel: exact-decimal arithmetic, the platform's most-executed "
+        "operation (p95 1.4us, CV 0.010, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_money_construction_baseline",
+        1.3,
+        "kernel: Money is constructed on every price, size and cost in the "
+        "system (p95 1.1us, CV 0.066, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_offline_batch_compute",
+        3416.7,
+        "features: offline batch compute, the parity counterpart of the "
+        "online path (p95 3293.4us, CV 0.012, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_online_single_feature_lookup_on_a_cache_hit",
+        9.7,
+        "features: online lookup on a cache hit, the serving hot path (p95 "
+        "9.4us, CV 0.011, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_online_single_feature_lookup_on_a_cache_miss",
+        1564.8,
+        "features: online lookup on a cache miss (p95 1502.4us, CV 0.014, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_signal_knowability_over_a_representative_universe",
+        30.0,
+        "strategies: signal available_ts propagation over a universe (p95 "
+        "28.7us, CV 0.015, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_single_symbol_asof_read_baseline",
+        2548.7,
+        "data: the as-of read, which every historical access goes through "
+        "(p95 2201.3us, CV 0.053, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_strategy_registration",
+        198.6,
+        "strategies: registration, where edge_rationale and retirement "
+        "criteria are enforced (p95 194.2us, CV 0.008, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_stream_recording_baseline",
+        9178.2,
+        "data: stream recording for deterministic replay (p95 8741.3us, CV "
+        "0.017, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_submissions_parse_baseline",
+        141.2,
+        "intelligence: EDGAR submissions parse (p95 133.5us, CV 0.019, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
+    ),
+    PerformanceBudget(
+        "test_universe_reconstruction_baseline",
+        7809.7,
+        "data: survivorship-free universe reconstruction from membership "
+        "history (p95 6276.1us, CV 0.081, 7 repeats)",
+        measured_under=BENCHMARK_INVOCATION,
+        environment=MEASURED_ON_CI,
     ),
 )
 

@@ -26,6 +26,7 @@ from check_performance_budgets import (
     BUDGETS,
     MAX_USABLE_CV,
     MEASURED_ON,
+    MEASURED_ON_CI,
     PerformanceBudget,
     check,
     ci_benchmark_invocation,
@@ -87,10 +88,41 @@ def test_the_context_fields_are_required_at_all() -> None:
         PerformanceBudget("x", 1.0, "why")  # type: ignore[call-arg]
 
 
-def test_every_budget_was_measured_under_the_same_context() -> None:
-    """One study, one machine, one command — or the numbers are not comparable."""
-    assert {b.measured_under for b in BUDGETS} == {BENCHMARK_INVOCATION}
-    assert {b.environment for b in BUDGETS} == {MEASURED_ON}
+def test_every_budget_was_measured_under_the_same_command() -> None:
+    """One command across every environment, or the numbers are not comparable.
+
+    This used to assert one *machine* as well, which was right while one
+    existed. M-GATE.12 U3 derived a second set on the CI runner, and the
+    invocation — not the machine — is what must be identical: a median from
+    ``--benchmark-only`` is not comparable to one from a different command
+    whatever the hardware.
+    """
+    assert {budget.measured_under for budget in BUDGETS} == {BENCHMARK_INVOCATION}
+
+
+def test_the_two_environments_cover_exactly_the_same_benchmarks() -> None:
+    """A stronger invariant than the single-machine assertion it replaced.
+
+    An environment missing a benchmark the other budgets would enforce nothing
+    for that path on that machine — and the gap would be invisible, because
+    ``check()`` selects by fingerprint and would simply have nothing to compare.
+    A budget set that silently covers less on one machine is the cross-machine
+    dishonesty this gate exists to prevent, wearing different clothes.
+    """
+    covered = {
+        environment: {
+            budget.benchmark for budget in BUDGETS if budget.environment == environment
+        }
+        for environment in {budget.environment for budget in BUDGETS}
+    }
+
+    assert set(covered) == {MEASURED_ON, MEASURED_ON_CI}
+    assert covered[MEASURED_ON] == covered[MEASURED_ON_CI], (
+        f"the two environments budget different benchmarks. Only on "
+        f"{MEASURED_ON}: {sorted(covered[MEASURED_ON] - covered[MEASURED_ON_CI])}; "
+        f"only on {MEASURED_ON_CI}: "
+        f"{sorted(covered[MEASURED_ON_CI] - covered[MEASURED_ON])}."
+    )
 
 
 def test_the_recorded_environment_is_this_machine() -> None:
