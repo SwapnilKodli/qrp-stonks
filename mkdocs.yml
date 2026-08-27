@@ -128,6 +128,8 @@ nav:
   - The defect regression map: defect_regression_map.md
   - The database substrate: database.md
   - ClickHouse migrations: clickhouse_migrations.md
+  - G1 claims (correcting a constitution): g1_claims.md
+  - G1-0001 governance 9.3 activation points: g1/0001-governance-9-3-activation-points.md
   - Experiment tracking: experiment_tracking.md
   - The model registry: model_registry.md
   - The execution contract: execution_contract.md

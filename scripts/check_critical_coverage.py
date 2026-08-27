@@ -657,6 +657,16 @@ CRITICAL_PATHS = (
         "P12.4: a non-advancing verdict cannot be registered, proved offline",
         measured_under=COVERAGE_INVOCATION,
     ),
+    # ROADMAP.md P12.4 U3. This module is the ONLY route by which a boundary
+    # file changes without a ratified Tier 3+ ADR, so an unexercised branch here
+    # is a bound nothing checked -- on the one path that edits a constitution.
+    # 100% is the right floor for it and no other number would be defensible.
+    CriticalPath(
+        "scripts/_g1_claims.py",
+        100.0,
+        "P12.4: ruling G1's four bounds, each observed refusing and accepting",
+        measured_under=COVERAGE_INVOCATION,
+    ),
     CriticalPath(
         "scripts/migrate.py",
         55.0,

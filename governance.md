@@ -672,13 +672,13 @@ them; it does not soften, reinterpret, or scope them.
 
 ### 9.3 The standing gates that enforce this
 
-Two gates in `CLAUDE.md`'s enforcement list guard these lines and are
-**skipped-but-collected** until the code they guard exists:
+Two gates in `CLAUDE.md`'s enforcement list guard these lines. Both were
+**skipped-but-collected** until their code existed, and both are now live:
 
 - the **anti-deployment test** — no `evaluation` / `learning` / `research_memory`
-  code writes a registry alias (activates in P12.6);
+  code writes a registry alias (**activated at M12.A U3**);
 - the **no-order-bypasses-Risk test** — every order path traverses the Risk
-  Engine (activates in P7.1).
+  Engine (**activated at P8.1c**).
 
 Their existence *before* the code they guard is the point. **They must stay
 collected. Deleting either is a §10 tripwire, not a cleanup.**

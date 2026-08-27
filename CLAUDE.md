@@ -135,10 +135,16 @@ semantics, a `skill.md` guarantee, or risk/promotion/sizing. Weakening a standin
 gate is never permitted at any tier.
 
 **The constitutions are boundary files** (`skill.md`, `architecture.md`,
-`governance.md`, `tech_stack.md`, and both extension documents). *Any* edit demands
-a ratified Tier 3+ ADR — so a Tier 2 dependency addition cannot record itself in
-`TECH_STACK.md`. Report the gap; do not escalate a Tier 2 record to get around it.
-Open as ADR-0025.
+`governance.md`, `tech_stack.md`, and both extension documents). An edit normally
+demands a ratified Tier 3+ ADR — so a Tier 2 dependency addition cannot record
+itself in `TECH_STACK.md`. Report the gap; do not escalate a Tier 2 record to get
+around it.
+
+**ADR-0025 is `Resolved`**, by ruling G1 (`governance.md` §4.2.1, 2026-08-12).
+A **correction of fact** to a constitution is Tier 2 and self-accepts: file a G1
+claim under `docs/g1/` quoting every changed line and citing the measurement that
+makes the old text false. `docs/g1_claims.md` has the four bounds. This line
+previously read "Open as ADR-0025" and that staleness cost three milestones.
 
 **ADR headers use the parseable list form** (`- **Tier:** 3` on its own line).
 Prose mentioning a tier has been misread by a header parser before.

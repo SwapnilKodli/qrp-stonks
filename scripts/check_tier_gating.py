@@ -42,12 +42,25 @@ removal is caught by ``tests/architecture/test_gate_integrity.py``, which is the
 right instrument. Requiring an ADR for every CI tweak would rebuild the approval
 ceremony GOVERNANCE.md 3 discards.
 
-It also does not distinguish a *tier change* from a *clarification* inside a
-constitution: ``BOUNDARY_FILES`` is path-scoped, so any edit to ``tech_stack.md``
-demands a ratified Tier 3+ record. That is a governance-design question rather
-than a defect, and it is open as ADR-0025. ``BOUNDARY_FILES`` must not be
-narrowed before that record is ratified — narrowing a gate is Tier 4
-(GOVERNANCE.md 8.10).
+Ruling G1 and the claim route
+-----------------------------
+
+``BOUNDARY_FILES`` is path-scoped, so any edit to a constitution reaches this
+check. For a long time that meant any edit needed a ratified Tier 3+ record --
+and ADR-0025 identified the deadlock that produces: a Tier 2 correction cannot
+record itself in a boundary file.
+
+**ADR-0025 is Resolved.** GOVERNANCE.md 4.2.1 (ruling G1, ratified 2026-08-12,
+Tier 4) says a change that strictly strengthens a gate, or corrects a
+constitution's statement of fact to match measured reality, is Tier 2 and
+self-accepts, and that file class does not escalate it. This script had no way to
+express that, which left it STRICTER THAN THE RATIFIED POLICY.
+
+Phase 3 is the missing half. A boundary edit may instead carry a **G1 claim**
+under ``docs/g1/``, which authorises the exact lines it quotes and nothing else --
+see :mod:`scripts._g1_claims` for the four bounds and why together they cannot be
+used to land a rule change. ``BOUNDARY_FILES`` still detects every boundary edit;
+what changed is that detection no longer implies one and only one route.
 
 Usage:
     uv run python scripts/check_tier_gating.py [--base <ref>]
@@ -65,6 +78,16 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+from _g1_claims import (
+    CLAIM_FILENAME,
+    Claim,
+    ClaimError,
+    parse,
+    require_diff_is_declared,
+    require_normative_invariance,
+    require_reversion_test,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -483,6 +506,97 @@ def _named(path: Path) -> str:
         return path.name
 
 
+def boundary_diff(base: str, path: str) -> tuple[list[str], list[str]]:
+    """Return the lines removed from and added to one file since ``base``.
+
+    Diffs base against the WORKING TREE rather than against HEAD, so the check
+    is usable locally before the commit exists -- the same reason
+    :func:`changed_files` consults the working tree for names.
+
+    Args:
+        base: A resolvable git ref.
+        path: Repository-relative file to diff.
+
+    Returns:
+        Removed lines and added lines, each without its marker.
+    """
+    _, output = _run_git(["diff", "--unified=0", base, "--", path])
+    removed: list[str] = []
+    added: list[str] = []
+    for line in output.splitlines():
+        if line.startswith(("---", "+++")):
+            continue
+        if line.startswith("-"):
+            removed.append(line[1:])
+        elif line.startswith("+"):
+            added.append(line[1:])
+    return removed, added
+
+
+def g1_claims(paths: list[str]) -> list[Claim]:
+    """Parse every G1 claim among the changed paths.
+
+    Args:
+        paths: Repository-relative changed paths.
+
+    Returns:
+        The parsed claims.
+
+    Raises:
+        ClaimError: If a claim is malformed. Malformed is REFUSED rather than
+            skipped: a claim the parser cannot read authorises nothing, and
+            skipping it would land the boundary edit with no record at all.
+    """
+    found: list[Claim] = []
+    for path in paths:
+        if not CLAIM_FILENAME.match(path):
+            continue
+        source = REPO_ROOT / path
+        if not source.exists():
+            continue
+        found.append(parse(path, source.read_text(encoding="utf-8")))
+    return found
+
+
+def claims_authorise(base: str, boundaries: list[str], paths: list[str]) -> list[str]:
+    """Check that G1 claims cover every boundary path touched.
+
+    Args:
+        base: A resolvable git ref.
+        boundaries: The boundary paths this change touches.
+        paths: Every changed path, searched for claims.
+
+    Returns:
+        The claim paths that authorise the change, or an empty list if none is
+        present at all.
+
+    Raises:
+        ClaimError: If a boundary path carries no claim, or a claim fails any of
+            clause 3's bounds.
+    """
+    claims = g1_claims(paths)
+    if not claims:
+        return []
+
+    by_target = {claim.target: claim for claim in claims}
+    uncovered = [path for path in boundaries if path not in by_target]
+    if uncovered:
+        raise ClaimError(
+            f"G1 claim(s) present but {uncovered} carry none. A claim authorises "
+            f"the file it names; it does not extend to a second boundary file "
+            f"edited in the same change."
+        )
+
+    for path in boundaries:
+        claim = by_target[path]
+        require_reversion_test(claim)
+        require_normative_invariance(claim)
+        removed, added = boundary_diff(base, path)
+        require_diff_is_declared(claim, removed, added)
+
+    return sorted(by_target[path].path for path in boundaries)
+
+
 def main() -> int:
     """Run the tier-gating check.
 
@@ -558,6 +672,27 @@ def main() -> int:
         sys.stdout.write(
             f"check_tier_gating: boundary change to {boundaries} is carried by "
             f"{ratified}. OK\n"
+        )
+        return 0
+
+    # Phase 3: GOVERNANCE.md 4.2.1 clause 3. A correction of a constitution's
+    # statement of FACT is Tier 2 and self-accepts, and file class does not
+    # escalate it. A claim authorises the exact lines it quotes and nothing else;
+    # scripts/_g1_claims.py holds the four bounds and why together they cannot be
+    # used to land a rule change.
+    try:
+        authorised = claims_authorise(base, boundaries, paths)
+    except ClaimError as exc:
+        sys.stderr.write(
+            f"check_tier_gating: G1 CLAIM REFUSED.\n\n{exc}\n\n"
+            "GOVERNANCE.md 4.2.1 clause 3 reaches a correction of FACT, "
+            "demonstrated. Anything else needs a ratified Tier 3+ ADR.\n"
+        )
+        return 1
+    if authorised:
+        sys.stdout.write(
+            f"check_tier_gating: boundary change to {boundaries} is carried by "
+            f"G1 claim(s) {authorised} under GOVERNANCE.md 4.2.1 clause 3. OK\n"
         )
         return 0
 
