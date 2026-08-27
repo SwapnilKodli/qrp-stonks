@@ -1,7 +1,7 @@
 # ADR-0025: `BOUNDARY_FILES` gates whole files, but the tier model gates changes
 
 - **Status:** Resolved by ruling G1 — 2026-08-12, Founder (S. Kodli)
-- **Tier:** 3 (`GOVERNANCE.md` §4.2 — it changes what the boundary gate governs)
+- **Tier:** 3 (`governance.md` §4.2 — it changes what the boundary gate governs)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
   unmade, so there is nothing to measure.** No option has been implemented and
   none should be before ratification; the same posture 0010, 0012 and 0024 took
@@ -11,7 +11,7 @@
   a constitution, and is much larger. **Measure at ratification, against the
   commit that implements whichever option is chosen.**
 - **Date:** 2026-08-07
-- **Raised at:** `ROADMAP.md` P6.1 (M6.1a), and again at M-GATE.1
+- **Raised at:** `roadmap.md` P6.1 (M6.1a), and again at M-GATE.1
 - **Decision requested:** *Decide whether `BOUNDARY_FILES` should continue to
   treat every edit to a constitution as a Tier 3 boundary change, or be narrowed
   to the parts of those files that actually define a boundary.*
@@ -52,10 +52,10 @@ BOUNDARY_FILES = frozenset({
 ```
 
 Touching any of them requires an accompanying ADR declaring **Tier 3 or 4** *and*
-`Status: Accepted`, which under `GOVERNANCE.md` §7.2 means Founder ratification
+`Status: Accepted`, which under `governance.md` §7.2 means Founder ratification
 before the change may land.
 
-**The gate is file-scoped. The tier model is change-scoped.** `GOVERNANCE.md`
+**The gate is file-scoped. The tier model is change-scoped.** `governance.md`
 §4.1 makes a *Primary technology selection* Tier 3. It does not make every
 sentence in `tech_stack.md` Tier 3. The gate cannot tell the two apart, because
 a path is all it sees.
@@ -83,7 +83,7 @@ document that is supposed to be authoritative.
 
 ### Why this is not simply a bug to fix
 
-Two rules in `GOVERNANCE.md` §4.2 pull opposite ways here:
+Two rules in `governance.md` §4.2 pull opposite ways here:
 
 - *"A boundary change is never below Tier 3, however few lines it touches."*
   Read strictly, a one-line edit to a constitution is a boundary change.
@@ -140,7 +140,7 @@ boundary file.
   risks the two halves disagreeing, which is the failure ADR-0021 is open about
   for `architecture.md` §20.
 
-## Three-lens checklist (`GOVERNANCE.md` §4.3)
+## Three-lens checklist (`governance.md` §4.3)
 
 - [ ] **Boundaries.** **Unsure — this is the question.** (a) and (c) change what
       counts as a boundary; (b) leaves it. Escalates.

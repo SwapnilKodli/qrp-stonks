@@ -12,7 +12,7 @@
   establishes.
 - **Date:** 2026-08-04
 - **Deciders:** Founder (directed in-session)
-- **Milestone:** Ratification sitting (out-of-band; not a `ROADMAP.md` phase)
+- **Milestone:** Ratification sitting (out-of-band; not a `roadmap.md` phase)
 - **Follows:** [ADR-0020](0020-mechanise-three-disciplines.md)
 
 > **A correction to this record's own premise.** The sitting was expected to be
@@ -23,7 +23,7 @@
 > `skill.md`, `architecture.md`, `governance.md` and `tech_stack.md`.
 >
 > So this record is **not** filed to satisfy a gate. It is filed because
-> `GOVERNANCE.md` §7 makes a decision record the point of an ADR, and a Founder
+> `governance.md` §7 makes a decision record the point of an ADR, and a Founder
 > ratification of two Tier 3 records with three riders attached is exactly the
 > kind of act that must leave a trace. The gate's silence is recorded rather than
 > glossed, because writing "the check blocked this" when it did not would be the
@@ -37,7 +37,7 @@
 
 Seven Tier 3–4 records awaited the Founder after the ADR-0018 triage. Two of them
 — [0012](0012-postgres-driver-and-migrations.md) and
-[0017](0017-postgres-age-pgvector-image.md) — jointly gate `ROADMAP.md` M3.3 and
+[0017](0017-postgres-age-pgvector-image.md) — jointly gate `roadmap.md` M3.3 and
 were flagged in `TIER-3-4-SHORTLIST.md` as one sitting rather than two, because
 0017 exists only because the 0012 brief surfaced the collision.
 
@@ -54,7 +54,7 @@ and its riders.
 | [ADR-0017](0017-postgres-age-pgvector-image.md) | **Accepted** — custom PG17 image with AGE and pgvector via PGDG; **projection in SQL**, AGE installed but not load-bearing |
 
 Both are stamped `Ratified: 2026-08-04 by the Founder` with the signatory named,
-per `GOVERNANCE.md` §7.2. Neither was ratified by its author.
+per `governance.md` §7.2. Neither was ratified by its author.
 
 ### Riders the Founder accepted explicitly
 
@@ -62,28 +62,28 @@ Recorded in the relevant Decision sections, not softened:
 
 1. **psycopg 3's core is LGPL-3.0** (against asyncpg's Apache-2.0), and
    `psycopg[binary]` bundles LGPL libpq bindings. Low-consequence for a platform
-   not distributed as a binary — but `TECH_STACK.md` §2's discipline is to *state*
+   not distributed as a binary — but `tech_stack.md` §2's discipline is to *state*
    licence posture rather than discover it later.
 2. **The AGE package for PG17 is `1.7.0~rc0`, a release candidate.** Accepted
    *specifically because* AGE is non-load-bearing under this decision. Had AGE
    been the projection engine, an RC on the most latency-sensitive read path would
    have been a materially different proposition.
-3. **`ARCHITECTURE.md` §20 requires amendment** — it states the projection *is*
+3. **`architecture.md` §20 requires amendment** — it states the projection *is*
    AGE. Filed as [ADR-0021](0021-architecture-20-sql-projection.md),
    **`Status: Proposed`**, and deliberately **not** amended here.
 
 ### Why ADR-0021 is `Proposed` and not `Accepted`
 
 This is the load-bearing procedural point of the sitting. Amending
-`ARCHITECTURE.md` is **Tier 4** (`GOVERNANCE.md` §4.1) and no agent may ratify a
+`architecture.md` is **Tier 4** (`governance.md` §4.1) and no agent may ratify a
 Tier 4 record (§11). The Founder ratified two **Tier 3** records; that
 authorisation does not extend to a constitutional amendment that one of them
 implies.
 
 Filing 0021 `Accepted` alongside them would have laundered a constitutional
 amendment through a Tier 3 sitting — **exactly the autonomy creep
-`GOVERNANCE.md` §10 names as the tier model's first failure mode.** So
-`ARCHITECTURE.md` §20 and ADR-0017 now disagree, on the record, visibly, until the
+`governance.md` §10 names as the tier model's first failure mode.** So
+`architecture.md` §20 and ADR-0017 now disagree, on the record, visibly, until the
 Founder signs 0021. That is the correct state under §8.6 (report conflicts, do not
 resolve them), not an oversight.
 
@@ -93,9 +93,9 @@ ADR-0017 §6 records a dissent with its own recommendation, favouring Option 5 �
 drop AGE outright, take stock `pgvector/pgvector:pg17`, write no Dockerfile. The
 measurements support it and it removes the RC dependency entirely. It was
 considered and declined: it forfeits Cypher for exploration and costs a §20 *and*
-`TECH_STACK.md` §3.12 amendment now, where Option 1 reaches the same performance
+`tech_stack.md` §3.12 amendment now, where Option 1 reaches the same performance
 position and leaves Option 5 available later at near-zero cost. The dissent is
-preserved in place per `GOVERNANCE.md` §7.6 rather than deleted.
+preserved in place per `governance.md` §7.6 rather than deleted.
 
 ### Reversal cost measured, not inherited
 
@@ -111,7 +111,7 @@ ADR-0017 already carried `files=2, lines=6` and was left as measured.
 ### The three-lens checklist
 
 - [x] **Boundaries.** Preserved. No `qrp/` change, no `.importlinter` change, no
-      module tree change. `ARCHITECTURE.md` deliberately untouched — see above.
+      module tree change. `architecture.md` deliberately untouched — see above.
 - [x] **Scientific guarantee.** Untouched. `skill.md` and `tech_stack.md`
       byte-identical. Neither decision affects the point-in-time law; ADR-0013's
       tension is explicitly unchanged by both.
@@ -123,12 +123,12 @@ ADR-0017 already carried `files=2, lines=6` and was left as measured.
 ### What this unblocks, and what it does not
 
 **M3.3 is not unblocked by these ratifications alone.** What they unblock is the
-preparatory work: adding `psycopg` to `TECH_STACK.md` §3.5, creating
+preparatory work: adding `psycopg` to `tech_stack.md` §3.5, creating
 `migrations/` at the repository root under the ADR-0006 precedent, and writing the
 two-line Dockerfile. M3.3 itself additionally needs that image built, and its
 projection written in SQL.
 
-**Where the Dockerfile lives is not decided.** `ARCHITECTURE.md` §3.1 lists no
+**Where the Dockerfile lives is not decided.** `architecture.md` §3.1 lists no
 `docker/` directory, and adding one touches the module tree — Tier 3 in its own
 right on the ADR-0004 and ADR-0006 precedent. Deferred to the milestone that
 builds the image.
@@ -141,9 +141,9 @@ builds the image.
   client-side `agtype` behaviour on PG17 is **inferred, not measured**; the
   sub-100 ms 2-hop against a real projection; pooling under AGE's per-session
   `LOAD`; and Alembic managing `create_graph`, now moot.
-- **`ARCHITECTURE.md` §20 is knowingly out of step with a ratified decision**
+- **`architecture.md` §20 is knowingly out of step with a ratified decision**
   until ADR-0021 is signed.
-- **Two constitutions still describe AGE as Primary.** `TECH_STACK.md` §3.12 lists
+- **Two constitutions still describe AGE as Primary.** `tech_stack.md` §3.12 lists
   AGE Primary and recursive CTEs as an Approved Alternative, which this decision
   inverts in practice. ADR-0021 asks whether to amend it; no answer is assumed.
 
@@ -157,7 +157,7 @@ signature:
 |---|---|---|
 | [0010](0010-order-fsm-missing-edges.md) | **4** | P7.1 — **non-delegable**, one gap is the risk veto |
 | [0013](0013-leakage-guard-placement.md) | 3 | P12 |
-| [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled; `ARCHITECTURE.md` §20 stays inconsistent until signed |
+| [0021](0021-architecture-20-sql-projection.md) | **4** | nothing scheduled; `architecture.md` §20 stays inconsistent until signed |
 | [0009](0009-value-object-idiom.md) | 3 | nothing |
 | [0008](0008-port-protocol-adapter-split.md) | 3 | nothing |
 | [0006](0006-configuration-code-data-split.md) | 3 | nothing |

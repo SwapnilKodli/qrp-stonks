@@ -1,6 +1,6 @@
 """Cleaning annotations: what a rule observed, never what it changed.
 
-`skill.md` §15 requires immutable raw data; `ARCHITECTURE.md` §6.3 requires that
+`skill.md` §15 requires immutable raw data; `architecture.md` §6.3 requires that
 corrections are new rows, never updates. Cleaning obeys the same law as corporate
 actions in 2.1: the raw series is never touched, and every decision is a
 **versioned, timestamped annotation applied at read time**.

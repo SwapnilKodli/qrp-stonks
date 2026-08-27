@@ -1,6 +1,6 @@
 """Baselines for ingestion throughput and gap detection.
 
-Recorded, **not budgeted**. `CONTRIBUTING.md` §19 requires optimisation to follow
+Recorded, **not budgeted**. `contributing.md` §19 requires optimisation to follow
 a profile, and a budget guessed before any hot path exists is a number pulled from
 the air. These establish what P4's feature pipeline and P8's event-driven engine
 will regress against, when there is something real to regress.

@@ -4,7 +4,7 @@
 - **Tier:** 4 (it records constitutional amendments to `governance.md`,
   `architecture.md` and `tech_stack.md`, and a standing governance ruling)
 - **Reversal-Cost:** files=6, lines=UNMEASURED — MEASURED by file count over the
-  sitting's own commit: `GOVERNANCE.md`, `ARCHITECTURE.md`, `TECH_STACK.md`, and
+  sitting's own commit: `governance.md`, `architecture.md`, `tech_stack.md`, and
   three derived documents (`docs/adr/README.md`,
   `docs/adr/TIER-3-4-SHORTLIST.md`, `STONKS.md`). The line count is not taken
   because reversing a *sitting* is not a text operation: each decision below
@@ -140,7 +140,7 @@ here: it belongs with the milestone that designs the table.
 **No CI run.** The sitting's first phase was to push `main` to a git remote and
 obtain the first CI run in the project's history. **The push did not complete** —
 no credential for the target account exists on this machine in a form a
-non-interactive shell can use. The count of CI runs remains **zero**, `ROADMAP.md`
+non-interactive shell can use. The count of CI runs remains **zero**, `roadmap.md`
 M0.1's *"CI < 10 min cold"* criterion remains **unmeasured on real CI hardware**,
 and ADR-0026 is held for that reason.
 

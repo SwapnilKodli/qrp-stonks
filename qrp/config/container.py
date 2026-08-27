@@ -4,11 +4,11 @@ Used at composition roots only — ``live``, ``paper``, ``backtesting``. No doma
 package imports it; import-linter contract 4 makes that unreachable. The container
 assembles the object graph once, at startup, and hands finished collaborators to
 constructors. It is never passed into the domain to be queried, which is what
-separates dependency injection from a service locator (CONTRIBUTING.md 8).
+separates dependency injection from a service locator (contributing.md 8).
 
 It is roughly a hundred lines of standard library. A DI framework would add a
 dependency, a metaclass, and a debugging surface to solve a problem this size
-(CONTRIBUTING.md 8, YAGNI).
+(contributing.md 8, YAGNI).
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ def discover_plugins(group: str = PLUGIN_GROUP) -> tuple[PluginDeclaration, ...]
     Only entry-point metadata is read. Loading is a separate, deliberate act by
     the composition root, so merely installing a package cannot execute its code —
     a broken or hostile plugin must not run just by being present on the path
-    (ROADMAP.md P1.2 T3).
+    (roadmap.md P1.2 T3).
 
     Args:
         group: Entry-point group to enumerate.

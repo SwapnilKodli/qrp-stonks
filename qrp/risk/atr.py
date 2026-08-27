@@ -90,7 +90,7 @@ class ATRSettings:
             raise InvariantViolationError(
                 f"risk per trade must be strictly positive; got "
                 f"{self.risk_per_trade}. A zero risk budget forbids every "
-                f"position, which is a kill switch and belongs in ROADMAP.md "
+                f"position, which is a kill switch and belongs in roadmap.md "
                 f"P7.1b rather than in a sizing parameter."
             )
 

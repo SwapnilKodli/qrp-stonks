@@ -291,7 +291,7 @@ def test_a_genuine_rewording_is_deliberately_not_clustered(
     Outlet C reports the same merger in different words. It forms its own
     cluster — a missed annotation, not a lost record, because nothing is ever
     merged. Catching it would need a similarity threshold, and a threshold is
-    where precision gets traded away quietly (`ARCHITECTURE.md` §19).
+    where precision gets traded away quietly (`architecture.md` §19).
     """
     result = news_ingestor.ingest(FEED)
 

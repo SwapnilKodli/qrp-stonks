@@ -1,5 +1,5 @@
 # Primary Hydra config. The `defaults` list below IS the layer order fixed by
-# ARCHITECTURE.md 13:
+# architecture.md 13:
 #
 #   defaults -> env profile -> strategy config -> risk profile -> runtime overrides
 #

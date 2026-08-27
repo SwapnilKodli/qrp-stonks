@@ -1,7 +1,7 @@
 # ADR-0030: Zero monetary expenditure until QRP demonstrates profitable trading
 
 - **Status:** Accepted — Founder-directed, 2026-08-12
-- **Tier:** 4 (a standing constraint binding every future `TECH_STACK.md` §10.1
+- **Tier:** 4 (a standing constraint binding every future `tech_stack.md` §10.1
   selection, and therefore the technology constitution itself)
 - **Reversal-Cost:** files=0, lines=0 — MEASURED at `2596cd0`. Nothing in
   `pyproject.toml`, `uv.lock`, `Cargo.lock` or `docker-compose.yml` charges at
@@ -34,7 +34,7 @@ hosted services or infrastructure — until QRP demonstrates profitable trading.
 necessary, superior, or the obvious choice does not authorise paying for it. The
 constraint is not a budget to be argued against; it is a precondition.
 
-### It binds `TECH_STACK.md` §10.1
+### It binds `tech_stack.md` §10.1
 
 Every future technology selection carries a new first filter, applied **before**
 technical merit:
@@ -56,7 +56,7 @@ Founder did not state. When the question becomes live it needs its own record,
 and `skill.md`'s existing standards for what counts as a demonstrated result are
 the obvious starting point.
 
-## Consequences identified in `TECH_STACK.md`
+## Consequences identified in `tech_stack.md`
 
 Named as identified, **not resolved**. Each needs its own assessment when it
 becomes live; none is decided here.
@@ -82,7 +82,7 @@ becomes live; none is decided here.
 - **GitHub Actions minutes beyond the free allowance.** CI is not yet running at
   all; when it does, the free tier is the budget.
 
-**This list is what could be identified from `TECH_STACK.md` at this sitting. It
+**This list is what could be identified from `tech_stack.md` at this sitting. It
 is not asserted to be complete**, and the filter above applies whether or not a
 cost appears on it.
 
@@ -103,7 +103,7 @@ cost appears on it.
 
 **Immediate:** ADR-0003 is filed, because its reserved trigger has fired.
 
-**Standing:** every `TECH_STACK.md` selection from this date carries the
+**Standing:** every `tech_stack.md` selection from this date carries the
 cost filter as its first test, and any candidate excluded by it is recorded as
 cost-excluded rather than technically rejected.
 

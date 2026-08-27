@@ -1,4 +1,4 @@
-# Ruff configuration — CONTRIBUTING.md 7.1 / 7.2.
+# Ruff configuration — contributing.md 7.1 / 7.2.
 # Rule selection is EXPLICIT. `select = ["ALL"]` is forbidden: it silently enables
 # new rules on upgrade, which turns a dependency bump into an unreviewed style change.
 
@@ -9,7 +9,7 @@ src = ["."]
 # Ruff formats Python code blocks embedded in Markdown. The governing documents at
 # the repository root (skill.md, architecture.md, roadmap.md, contributing.md,
 # tech_stack.md) are IMMUTABLE constitutions containing illustrative Protocol
-# snippets; reformatting them is forbidden (CONTRIBUTING.md 2.4). Markdown is prose
+# snippets; reformatting them is forbidden (contributing.md 2.4). Markdown is prose
 # here, not source, so it is excluded from Ruff entirely. Python linting and
 # formatting of qrp/ and tests/ is unaffected.
 extend-exclude = ["*.md"]
@@ -28,7 +28,7 @@ select = [
     "SIM",  # flake8-simplify
     "S",    # flake8-bandit
     "PT",   # flake8-pytest-style
-    "T20",  # flake8-print — no `print` in library code (CONTRIBUTING.md 7.1)
+    "T20",  # flake8-print — no `print` in library code (contributing.md 7.1)
     "RUF",  # Ruff-specific
 ]
 
@@ -36,7 +36,7 @@ select = [
 convention = "google"
 
 [lint.mccabe]
-# CONTRIBUTING.md 7.2: cyclomatic complexity 10 warns, 15 blocks. Ruff reports at 10;
+# contributing.md 7.2: cyclomatic complexity 10 warns, 15 blocks. Ruff reports at 10;
 # the hard block at 15 is a review gate, not a lint setting.
 max-complexity = 10
 
@@ -49,11 +49,11 @@ max-complexity = 10
 # it in-process would resolve `qrp` from the already-imported real package in
 # sys.modules and silently check the wrong tree. The argv is a resolved absolute
 # executable path plus a literal flag, with no user input and no shell. Scoped
-# here as configuration rather than an inline `# noqa`, which CONTRIBUTING.md 13
+# here as configuration rather than an inline `# noqa`, which contributing.md 13
 # forbids. See docs/adr/0005-contract-mutation-gate.md.
 "tests/architecture/_mutation.py" = ["S603"]
 # The gate-integrity meta-test invokes ruff and mypy on known-bad fixtures to
-# observe each gate actually fire (GOVERNANCE.md 8.1). Both executables are
+# observe each gate actually fire (governance.md 8.1). Both executables are
 # resolved from the running interpreter's own environment, never from untrusted
 # input, so S603's untrusted-argument concern does not apply.
 "tests/architecture/test_gate_integrity.py" = ["S603"]
@@ -78,8 +78,21 @@ max-complexity = 10
 # not carved out: `git` is resolved from PATH deliberately, as CI and local
 # developer environments install it in different places.
 "scripts/check_tier_gating.py" = ["S603", "S607"]
+# M-CI.2 U2. The citation-case gate shells out to `git ls-files` to scope itself
+# to TRACKED files -- an untracked scratch file is not part of the repository and
+# a gate failing on one would fail on something CI never sees. Its firing probes
+# also `git init` a fixture tree so the same scan path runs against it. Same
+# rationale as the carve-outs above: a literal executable, arguments constructed
+# here, git resolved from PATH deliberately.
+"tests/architecture/test_citations_resolve_case_sensitively.py" = ["S603", "S607"]
+
+# M-GATE.12 U1. The tier-gate scope tests build a real temporary git repository
+# so the diff, the base resolution and the header parsing are the ones the gate
+# uses in anger. Same rationale as the carve-outs above: a literal executable,
+# arguments constructed here, git resolved from PATH deliberately.
+"tests/architecture/test_tier_gate_scope.py" = ["S603", "S607"]
 # M-INFRA.1's ClickHouse runner. Two rules, both scoped here as configuration
-# rather than an inline `# noqa`, which CONTRIBUTING.md 13 forbids.
+# rather than an inline `# noqa`, which contributing.md 13 forbids.
 #
 # S310 (urlopen scheme audit) — the concern is real and is ANSWERED rather than
 # suppressed: Endpoint.__post_init__ refuses any URL whose scheme is not http or
@@ -153,13 +166,13 @@ max-complexity = 10
 # identifier the runner uses, for the same reason: SQL does not parameterise
 # table names, and ADR-0012 rejected the toolkit that would quote one.
 "tests/database/test_migrations.py" = ["S608"]
-# The cross-process determinism check (ROADMAP.md P4.1) re-computes a feature in
+# The cross-process determinism check (roadmap.md P4.1) re-computes a feature in
 # a fresh interpreter to prove no per-process state leaks into a value. The
 # executable is `sys.executable` and the script is a literal in this file, so
 # there is no untrusted input for S603 to be about. A dict ordering or hash seed
 # affecting a feature would show up here and nowhere else.
 "tests/features/test_registry_and_reporting.py" = ["S603"]
-# The strategy-definition determinism check (ROADMAP.md P5.1) re-fingerprints a
+# The strategy-definition determinism check (roadmap.md P5.1) re-fingerprints a
 # definition in a fresh interpreter, so a hash seed or dict ordering leaking into
 # a content hash shows up here and nowhere else. Same shape as the P4.1 case
 # above: `sys.executable` plus a literal script, no untrusted input.
@@ -179,7 +192,7 @@ max-complexity = 10
 # module constants, with no user input and no scheme that could be substituted.
 # S310 guards against an attacker-controlled scheme reaching urlopen; there is no
 # such input here. Scoped as configuration rather than an inline `# noqa`, which
-# CONTRIBUTING.md 13 forbids.
+# contributing.md 13 forbids.
 "tests/data/historical/test_minio_integration.py" = ["S310"]
 # The conformance-suite gate must run an assertion and classify *whatever* it
 # raises: an AssertionError means the assertion caught the defect by design, and
@@ -203,7 +216,7 @@ max-complexity = 10
 # `https://` before constructing the Request, and raises rather than upgrading,
 # so the check S310 asks for is already performed one line above the call. The
 # rule cannot see that. Scoped to the one adapter that performs outbound HTTP,
-# as configuration with the rationale recorded, which CONTRIBUTING.md 13
+# as configuration with the rationale recorded, which contributing.md 13
 # requires in place of an inline `# noqa`.
 "qrp/intelligence/filings/client.py" = ["S310"]
 # Cross-process determinism of the dissemination model must launch a fresh
@@ -218,7 +231,7 @@ max-complexity = 10
 # the repository root is put on sys.path before the import -- which is E402 by
 # construction, since the path must be set before the module can be found.
 # Scoped here as configuration with the rationale recorded, which
-# CONTRIBUTING.md 13 requires in place of an inline `# noqa`.
+# contributing.md 13 requires in place of an inline `# noqa`.
 "scripts/render_defect_map.py" = ["E402"]
 # The case-collision sweep shells out to `git ls-files` because git's index is
 # the authority on what is tracked -- walking the filesystem would miss the
@@ -234,7 +247,7 @@ max-complexity = 10
 # `EXEMPT` and `relax`. Renaming the field to satisfy the rule would make the
 # checker's vocabulary worse to silence a false positive.
 "tests/architecture/test_self_defeating_assertions.py" = ["S105"]
-# The gate-coverage check enumerates its claim surface from ARCHITECTURE.md and
+# The gate-coverage check enumerates its claim surface from architecture.md and
 # .importlinter, and reads MUTATION_CASES from the mutation suite to ask what is
 # covered. Deriving the surface from the tests instead would be circular -- it
 # would have reported the delimiter gap M-AUDIT.1 found as fully covered -- so
@@ -255,7 +268,7 @@ max-complexity = 10
 # here is a key, a token or a nonce, it is a deterministic reordering of a text
 # file in tmp_path.
 "tests/architecture/test_contract_pin.py" = ["S311"]
-# The cost model's docstrings quote skill.md 12 and ARCHITECTURE.md 8.2 in the
+# The cost model's docstrings quote skill.md 12 and architecture.md 8.2 in the
 # notation those documents use: `I ~ Y*sigma*sqrt(Q/V)` is written with a real
 # sigma, and Almgren-Chriss's permanent-impact coefficient with a real gamma.
 # RUF002 reads them as typos for `o` and `y`. Transliterating the formula would
@@ -275,7 +288,7 @@ max-complexity = 10
 # The learning-plane proof runs the REAL `lint-imports` in a subprocess against a
 # module it writes into qrp/learning. Asserting that contract 9 permits the
 # import by reading the contract would be checking the summary rather than the
-# source (GOVERNANCE.md 8.7), which is the whole point of the test. The
+# source (governance.md 8.7), which is the whole point of the test. The
 # executable is resolved from the running interpreter's own environment by
 # tests/architecture/_mutation.py::_lint_imports_executable, never from
 # untrusted input, so S603's concern does not apply. Same rationale as

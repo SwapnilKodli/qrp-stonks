@@ -34,7 +34,7 @@ NAMES: Final = ("momentum", "value")
 MARGIN: Final = BeatMargin(
     value=Decimal("0.001"),
     basis=(
-        "Placeholder pending ratification. GOVERNANCE.md 9 makes promotion "
+        "Placeholder pending ratification. governance.md 9 makes promotion "
         "non-delegable, so the real margin is the Founder's."
     ),
 )

@@ -25,7 +25,7 @@ from qrp.ml.labelling import (
 )
 
 START: Final = datetime(2026, 1, 1, tzinfo=UTC)
-BASIS: Final = "test fixture only; a real stop-loss is the Founder's (GOVERNANCE.md 9)."
+BASIS: Final = "test fixture only; a real stop-loss is the Founder's (governance.md 9)."
 
 BARRIERS: Final = Barriers(
     profit_taking=Decimal("0.05"),
@@ -341,7 +341,7 @@ def test_a_span_length_is_inclusive() -> None:
 
 
 def test_a_blank_barrier_basis_is_refused() -> None:
-    """GOVERNANCE.md 9 makes a stop-loss the Founder's, not a default."""
+    """governance.md 9 makes a stop-loss the Founder's, not a default."""
     with pytest.raises(InvariantViolationError, match="need a written basis"):
         Barriers(
             profit_taking=Decimal("0.05"),

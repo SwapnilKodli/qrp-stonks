@@ -7,7 +7,7 @@ that the comparison should be **impossible to get wrong**, not merely documented
 Why this lives in ``qrp.optimization``
 --------------------------------------
 
-`ROADMAP.md` M-BASELINE.1 U2.1 asked where the guarantee can hold at the type
+`roadmap.md` M-BASELINE.1 U2.1 asked where the guarantee can hold at the type
 level given contract 5's order. The answer is forced:
 
 * the baseline is :mod:`qrp.ml.baselines` — layer ``ml``
@@ -70,7 +70,7 @@ class BeatMargin:
     :class:`~qrp.optimization.gates.AcceptanceThresholds` refuses a blank basis
     for the same reason.
 
-    **Awaiting a signature.** `GOVERNANCE.md` §9 makes promotion non-delegable,
+    **Awaiting a signature.** `governance.md` §9 makes promotion non-delegable,
     so the number a model must clear is the Founder's. Until one is ratified,
     every construction of this type carries whatever basis its caller supplied,
     and no default exists to fall back on.
@@ -101,7 +101,7 @@ class BeatMargin:
             )
         if not self.basis.strip():
             raise InvariantViolationError(
-                "a beat margin has no basis. GOVERNANCE.md 9 makes promotion "
+                "a beat margin has no basis. governance.md 9 makes promotion "
                 "non-delegable, so the margin a model must clear is the "
                 "Founder's decision and must arrive with the reasoning that "
                 "produced it. A number with no recorded basis is "

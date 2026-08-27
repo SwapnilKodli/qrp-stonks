@@ -176,7 +176,7 @@ class ReconciliationReport:
             f"between this platform ({self.ours_checked} working orders) and the "
             f"broker ({self.theirs_checked}).",
             "NEITHER SIDE IS AUTHORITATIVE AND NOTHING HAS BEEN CHANGED.",
-            "ARCHITECTURE.md 10.2 requires safe re-sync before resuming; this is "
+            "architecture.md 10.2 requires safe re-sync before resuming; this is "
             "not that. A human resolves each item below.",
         ]
         for divergence in self.divergences:
@@ -291,7 +291,7 @@ def _unknown_at_venue(order: Order) -> Divergence:
             "Cancelling it assumes our book is right, and our book has just "
             "demonstrated it is missing something. Adopting it assumes the "
             "broker's is right, and adopting an order we never risk-approved "
-            "would put a position through no veto at all -- ARCHITECTURE.md 9.1."
+            "would put a position through no veto at all -- architecture.md 9.1."
         ),
         operator_action=(
             "Check whether a previous process placed it: recover from that "

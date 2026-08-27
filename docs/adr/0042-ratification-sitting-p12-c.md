@@ -14,7 +14,7 @@
   recorded on the individual records**, and aggregating them would produce a
   number that describes nothing.
 - **Date:** 2026-08-27
-- **Milestone:** ROADMAP.md P12.C
+- **Milestone:** roadmap.md P12.C
 - **Signatory:** Founder (S. Kodli)
 
 > Follows the precedent of [ADR-0022](0022-ratification-sitting-0012-0017.md) and

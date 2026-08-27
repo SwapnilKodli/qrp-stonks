@@ -1,6 +1,6 @@
 # ADR-0015: Python client for the Redpanda / Kafka-API durable log
 
-**Status: Accepted** · **Tier: 2** (`GOVERNANCE.md` §4.2)
+**Status: Accepted** · **Tier: 2** (`governance.md` §4.2)
 
 > **Retro-accepted under [ADR-0018](0018-governance-model.md).** Tier 2 records
 > self-accept at authorship. What is accepted here is the **deferral** and the
@@ -8,21 +8,21 @@
 > recommendation, and selecting it is a separate decision to be taken against
 > P13's measured volumes. Reversal cost is nil: no dependency was added.
 
-**Date:** 2026-08-03 · **Milestone:** `ROADMAP.md` P2.3 · **Supersedes:** none
+**Date:** 2026-08-03 · **Milestone:** `roadmap.md` P2.3 · **Supersedes:** none
 
 ## Context
 
-`TECH_STACK.md` §3.15 selects **Redpanda** as the durable replayable event log,
+`tech_stack.md` §3.15 selects **Redpanda** as the durable replayable event log,
 explicitly "for operational simplicity (single C++ binary, no JVM/ZooKeeper/GC)
 and Kafka-API reversibility, **not** latency claims", with Apache Kafka (KRaft) as
 the approved alternative and the Kafka wire protocol named as the streaming seam.
 
-It names **no Python client library**, and none is in `uv.lock`. `TECH_STACK.md`
+It names **no Python client library**, and none is in `uv.lock`. `tech_stack.md`
 §10 requires any new dependency to be justified before use, so P2.3 could not
 simply pick one — the same situation P2.1 met with the absent Postgres driver,
 which became ADR-0012.
 
-`ROADMAP.md` P2.3 needs a transport behind
+`roadmap.md` P2.3 needs a transport behind
 :class:`~qrp.core.ports.data.RealTimeDataPort`. That port was declared at M1.1
 and returns an ``AsyncIterator[Event]``, which turns out to be the decisive
 constraint.
@@ -48,7 +48,7 @@ model into the ingestion path** — with its own ordering guarantees, its own
 shutdown semantics, and its own interaction with the bounded queue and
 backpressure policy P2.3 builds. None of that is what M2.3 is for, none of it is
 currently tested, and introducing it under a milestone whose centrepiece is the
-`ExecutionPort` conformance suite is exactly the scope creep `ROADMAP.md` sizing
+`ExecutionPort` conformance suite is exactly the scope creep `roadmap.md` sizing
 warns against. If librdkafka throughput turns out to matter, it should arrive as
 a deliberate performance decision with a benchmark behind it, not as a side
 effect of picking a client early.
@@ -60,7 +60,7 @@ recommends it. But three things are genuinely unresolved:
 1. **Throughput headroom is unmeasured.** P13's monitoring and control-plane
    volumes are unspecified. Whether pure-Python asyncio suffices is an empirical
    question nobody has asked yet, and the answer changes the recommendation.
-2. **NATS is deferred but coming** (P13, `TECH_STACK.md` §3.15). If a single
+2. **NATS is deferred but coming** (P13, `tech_stack.md` §3.15). If a single
    client strategy across both transports is worth having, that argues for
    deciding both together rather than fixing one now.
 3. **The client choice inherits the seam's optionality.** Redpanda was chosen
@@ -143,7 +143,7 @@ depends on which side of it is real.
 
 ## Decision requested
 
-Select the Kafka-API client for `TECH_STACK.md` §3.15 — `aiokafka` recommended —
+Select the Kafka-API client for `tech_stack.md` §3.15 — `aiokafka` recommended —
 or direct that the selection wait for P13's measured throughput requirements. In
 either case, confirm that the local transport is an acceptable adapter for
 P2.3–P4.

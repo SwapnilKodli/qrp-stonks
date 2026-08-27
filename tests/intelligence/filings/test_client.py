@@ -1,6 +1,6 @@
 """SEC fair access, enforced in code rather than by politeness.
 
-`ARCHITECTURE.md` §19 makes these access **conditions**: exceeding ten requests a
+`architecture.md` §19 makes these access **conditions**: exceeding ten requests a
 second, or omitting a descriptive operator ``User-Agent``, gets the operator's IP
 blocked from a public data source the whole intelligence layer depends on. A
 convention that everyone remembers is not enforcement; a token bucket is.
@@ -90,7 +90,7 @@ def test_twenty_rapid_requests_are_capped_at_ten_per_second() -> None:
     elapsed = clock.now() - start
     assert elapsed >= timedelta(seconds=1.0), (
         f"20 requests completed in {elapsed}, which exceeds 10/s and would "
-        f"trigger an SEC IP block (ARCHITECTURE.md 19)"
+        f"trigger an SEC IP block (architecture.md 19)"
     )
 
 

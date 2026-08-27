@@ -1,6 +1,6 @@
 """Durable-log transports behind :class:`~qrp.core.ports.data.RealTimeDataPort`.
 
-The Kafka wire protocol is the seam (`TECH_STACK.md` §3.15), so a Redpanda
+The Kafka wire protocol is the seam (`tech_stack.md` §3.15), so a Redpanda
 adapter and the in-process :class:`LocalTransport` are interchangeable without
 any change above this package. ADR-0015 requests the Kafka client selection that
 the Redpanda adapter needs.

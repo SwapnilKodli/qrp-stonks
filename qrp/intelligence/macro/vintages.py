@@ -7,7 +7,7 @@ later, sometimes by more than the quarter's entire growth rate. A backtest readi
 the revised number is reading a value that did not exist on the day it trades on
 it, and every macro-conditioned result built on it is invalid.
 
-`skill.md` §8 names this as the canonical point-in-time trap. `ARCHITECTURE.md`
+`skill.md` §8 names this as the canonical point-in-time trap. `architecture.md`
 §19 requires ALFRED vintages for exactly this reason.
 
 The model
@@ -21,7 +21,7 @@ Two timestamps, and neither is the other:
     The **vintage date**: when that value was first published. This is the
     knowability leg.
 
-A revision is a **new version, never an overwrite** (`ARCHITECTURE.md` §6.3), the
+A revision is a **new version, never an overwrite** (`architecture.md` §6.3), the
 same discipline M3.1 applies to a 10-K/A. Q1 GDP published in April and revised in
 May produces *two* observations sharing an ``event_ts`` and differing in
 ``available_ts``. An as-of read in April returns the April value; the same read

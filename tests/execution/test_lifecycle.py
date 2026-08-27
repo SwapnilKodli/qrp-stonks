@@ -58,7 +58,7 @@ def test_the_fsm_is_imported_not_reimplemented() -> None:
     assert tables == [], (
         f"qrp.execution.lifecycle binds these collections: {tables}. A second "
         f"copy of the transition relation is a second thing that can drift from "
-        f"ARCHITECTURE.md 10.1, and only the one in qrp.core.order is compared "
+        f"architecture.md 10.1, and only the one in qrp.core.order is compared "
         f"against the diagram."
     )
     assert lifecycle.transition.__module__ == "qrp.core.order"
@@ -173,7 +173,7 @@ def test_the_managed_order_delegates_rather_than_deciding() -> None:
     created = ManagedOrder(order=order_from(intent()))
 
     with pytest.raises(
-        InvalidOrderStateTransitionError, match=r"ARCHITECTURE\.md 10\.1 permits"
+        InvalidOrderStateTransitionError, match=r"architecture\.md 10\.1 permits"
     ):
         created.advance(OrderState.SUBMITTED)
 
@@ -231,7 +231,7 @@ def test_every_state_is_reachable_from_created(quantity: int) -> None:
 
 
 def test_no_order_reaches_submitted_without_passing_risk_approved() -> None:
-    """The structural half of ARCHITECTURE.md 9.1, read off the table itself."""
+    """The structural half of architecture.md 9.1, read off the table itself."""
     predecessors = {
         source
         for source, targets in LEGAL_TRANSITIONS.items()

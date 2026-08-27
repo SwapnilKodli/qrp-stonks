@@ -1,6 +1,6 @@
 """Causal feature engineering with offline/online parity from one path.
 
-Implements ``qrp.core.ports.research.FeaturePort`` (`ROADMAP.md` P4.1).
+Implements ``qrp.core.ports.research.FeaturePort`` (`roadmap.md` P4.1).
 
 Three invariants, each made structural rather than merely tested:
 

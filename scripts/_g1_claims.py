@@ -1,6 +1,6 @@
 """Ruling G1's claim form: the one way a boundary file changes without an ADR.
 
-``GOVERNANCE.md`` 4.2.1 (ruling G1, ratified 2026-08-12 by the Founder, Tier 4)
+``governance.md`` 4.2.1 (ruling G1, ratified 2026-08-12 by the Founder, Tier 4)
 
 clause 3:
 
@@ -202,6 +202,36 @@ def normative_tokens(text: str) -> list[str]:
     return sorted(" ".join(match.split()).lower() for match in _NORMATIVE.findall(text))
 
 
+def _unfence(quoted: str) -> str:
+    """Undo Markdown's code-span padding.
+
+    CommonMark: *"if the resulting string both begins and ends with a space
+    character, but does not consist entirely of space characters, a single space
+    character is removed from the front and back."* That padding is not optional
+    for a constitution line which itself STARTS or ENDS with a backtick --
+    without it the fence is ambiguous and the renderer swallows the backtick.
+
+    Implemented here because a claim quotes text verbatim and is compared against
+    a diff verbatim. M-CI.2 U2 hit it on a governance.md line beginning with a
+    backticked filename: the claim was correct, the parser was returning the
+    padding along with it, and the gate reported a declared line as undeclared.
+
+    Args:
+        quoted: The text captured between the fences.
+
+    Returns:
+        The line as it appears in the file.
+    """
+    if (
+        len(quoted) >= 2
+        and quoted.startswith(" ")
+        and quoted.endswith(" ")
+        and quoted.strip()
+    ):
+        return quoted[1:-1]
+    return quoted
+
+
 @dataclass(frozen=True, slots=True)
 class Correction:
     """One exact line replacement.
@@ -281,7 +311,7 @@ def parse(path: str, text: str) -> Claim:
                 f"{path} declares no `{name}:` field. Every G1 claim names the "
                 f"boundary file it authorises, the test that fails if the "
                 f"correction is reverted, and the measurement that makes the old "
-                f"text false (GOVERNANCE.md 4.2.1)."
+                f"text false (governance.md 4.2.1)."
             )
 
         fields[name] = " ".join(match.group(1).split())
@@ -294,9 +324,9 @@ def parse(path: str, text: str) -> Claim:
             f"false, not by asserting that it is."
         )
 
-    was = [match.group(2) for match in _WAS.finditer(text)]
+    was = [_unfence(match.group(2)) for match in _WAS.finditer(text)]
 
-    now = [match.group(2) for match in _NOW.finditer(text)]
+    now = [_unfence(match.group(2)) for match in _NOW.finditer(text)]
 
     if not was:
         raise ClaimError(
@@ -385,7 +415,7 @@ def require_normative_invariance(claim: Claim) -> None:
                 f"is not a correction of fact:\n"
                 f"    was: {correction.was!r}  -> {before}\n"
                 f"    now: {correction.now!r}  -> {after}\n\n"
-                f"GOVERNANCE.md 4.2.1 clause 3 reaches a constitution's statement "
+                f"governance.md 4.2.1 clause 3 reaches a constitution's statement "
                 f"of FACT. A change that adds, removes or alters a rule, a "
                 f"threshold, a tier or a delegation boundary is clause 1's, and "
                 f"clause 1 keeps it at Tier 3 or above."

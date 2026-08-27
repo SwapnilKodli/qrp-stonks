@@ -1,7 +1,7 @@
 """Signal generation: a pure, causal function of features at a decision instant.
 
 A signal is **directional intent with conviction, and nothing else.** It carries
-no size, no order, no venue. `ARCHITECTURE.md` §3.2 rule 3 forbids
+no size, no order, no venue. `architecture.md` §3.2 rule 3 forbids
 ``qrp.strategies`` from importing ``qrp.risk`` or ``qrp.execution`` — enforced by
 import-linter contract 3 and its mutation cases — so a strategy structurally
 cannot reach around the veto or place an order. Sizing is P6, the veto is P7,
@@ -75,7 +75,7 @@ class SignalDirection(StrEnum):
     """Which way a strategy wants to be positioned.
 
     Deliberately not a number. A signed float invites a caller to read magnitude
-    as size, and size is not a strategy's to give (`ARCHITECTURE.md` §4.8: side
+    as size, and size is not a strategy's to give (`architecture.md` §4.8: side
     from the strategy, size from the meta-model).
     """
 
@@ -88,7 +88,7 @@ class SignalDirection(StrEnum):
 class Signal:
     """A strategy's directional intent, with conviction and knowability.
 
-    The concrete type for ``qrp.core.ports._payloads.Signal`` (`ROADMAP.md`
+    The concrete type for ``qrp.core.ports._payloads.Signal`` (`roadmap.md`
     P5.1).
 
     Attributes:
@@ -128,7 +128,7 @@ class Signal:
                 f"{self.strategy_key}: conviction must lie in [0, 1]; got "
                 f"{self.conviction}. Conviction is not a position size — a value "
                 f"outside the unit interval suggests it is being used as one, "
-                f"which is P6's job and behind the risk veto (ARCHITECTURE.md 4.8)."
+                f"which is P6's job and behind the risk veto (architecture.md 4.8)."
             )
         require_utc(self.asof, "asof")
         require_utc(self.available_ts, "available_ts")

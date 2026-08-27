@@ -1,6 +1,6 @@
 # The strategy framework
 
-`qrp/strategies/` implements `StrategyPort` (`ROADMAP.md` P5.1). It is a plugin
+`qrp/strategies/` implements `StrategyPort` (`roadmap.md` P5.1). It is a plugin
 framework in which the economic rationale and the retirement criteria are
 **registration-time constraints**, not documentation.
 
@@ -10,7 +10,7 @@ framework in which the economic rationale and the retirement criteria are
 
 `skill.md` Axiom 2 requires a strategy to state **why an inefficiency exists
 before any backtest is trusted**, and `skill.md` §1 puts the null hypothesis at
-"no edge" with the burden of proof on the strategy. `ARCHITECTURE.md` §6 already
+"no edge" with the burden of proof on the strategy. `architecture.md` §6 already
 makes `edge_rationale` a mandatory field.
 
 Making it mandatory *at registration* is what turns it from a field somebody may
@@ -35,7 +35,7 @@ harvesting. That failure is silent at the moment it happens.
 **It cannot verify a rationale is true.** No mechanism can. It verifies a claim
 was *made*: present, not a placeholder, long enough to be a sentence.
 
-That is the same limit `GOVERNANCE.md` §8.8 states for measured reversal cost —
+That is the same limit `governance.md` §8.8 states for measured reversal cost —
 enforcing form is not enforcing truth — and it is written into the validator's
 docstring rather than left for a reader to discover. A test asserts the docstring
 says so, because a validator that implied it had verified the rationale would be
@@ -46,7 +46,7 @@ the exact overclaim the §8.0 discipline audit found elsewhere.
 ## 2. Retirement criteria are fixed, and there is no path to relax them
 
 `skill.md` §14 fixes retirement criteria **before** deployment and forbids
-relaxing them while a strategy is losing. `GOVERNANCE.md` §9 makes limit-widening
+relaxing them while a strategy is losing. `governance.md` §9 makes limit-widening
 non-delegable.
 
 **The structural consequence:** `RetirementCriteria` is a frozen dataclass whose

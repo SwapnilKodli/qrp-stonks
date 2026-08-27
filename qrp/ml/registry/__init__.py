@@ -1,6 +1,6 @@
 """The model registry client — challenger only, and champion by nobody.
 
-`ARCHITECTURE.md` §3.1 places the *registry client* here in `ml/` and MLflow
+`architecture.md` §3.1 places the *registry client* here in `ml/` and MLflow
 *tracking* in `experiment_tracking/`. This package is the registry half. It
 reuses that package's endpoint type rather than declaring a second one, which
 `.importlinter` contract 5 permits because `ml` sits directly above
@@ -27,7 +27,7 @@ What cannot happen here
 registry is the obvious place for one to be introduced by accident.
 
 **The `@champion` alias cannot be written at all** — absent, not gated. The
-gated design `ROADMAP.md` P12.4 §0.3 asked for was attempted and is not honestly
+gated design `roadmap.md` P12.4 §0.3 asked for was attempted and is not honestly
 achievable today; :mod:`qrp.ml.registry.aliases` records both blockers. Rollback
 is absent with it, so the pair stays symmetric.
 """

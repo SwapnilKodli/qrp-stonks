@@ -1,7 +1,7 @@
 """Deterministic append-only cleaning: dedup, outlier flags, timezone norms.
 
 Cleaning **annotates; it never mutates**. Raw data is immutable (`skill.md` §15),
-corrections are new rows (ARCHITECTURE.md §6.3), and every decision is a
+corrections are new rows (architecture.md §6.3), and every decision is a
 versioned, timestamped annotation applied at read time — exactly as corporate
 actions are in P2.1.
 

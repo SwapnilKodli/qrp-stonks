@@ -181,7 +181,7 @@ def test_no_validation_gate_accepts_a_screen_result() -> None:
 
     assert not offenders, (
         f"these gate-shaped callables accept a ScreenResult: {offenders}. "
-        f"ARCHITECTURE.md 8.1: the vectorized screen is NEVER used for go/no-go, "
+        f"architecture.md 8.1: the vectorized screen is NEVER used for go/no-go, "
         f"and the event-driven engine is the only engine whose results feed "
         f"DSR/PBO gates."
     )

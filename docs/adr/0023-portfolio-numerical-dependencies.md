@@ -1,16 +1,16 @@
 # ADR-0023: scikit-learn and SciPy for portfolio allocation
 
 - **Status:** Accepted
-- **Tier:** 2 (`GOVERNANCE.md` §4.2)
+- **Tier:** 2 (`governance.md` §4.2)
 
-> Tier 2 records self-accept at authorship (`GOVERNANCE.md` §7.1). This is not a
-> technology *selection* — `TECH_STACK.md` §3.9 already names scikit-learn
+> Tier 2 records self-accept at authorship (`governance.md` §7.1). This is not a
+> technology *selection* — `tech_stack.md` §3.9 already names scikit-learn
 > **Primary** and §8 lists it **Production Approved**. Under the §10.1 decision
 > tree this is the "approved tech already covers it" branch, which terminates at
 > "use it, no new dependency". The record exists because the packages were not
 > yet in `uv.lock`, not because a choice was made.
 
-**Date:** 2026-08-07 · **Milestone:** `ROADMAP.md` P6.1 (M6.1a) · **Supersedes:** none
+**Date:** 2026-08-07 · **Milestone:** `roadmap.md` P6.1 (M6.1a) · **Supersedes:** none
 
 ## Context
 
@@ -32,7 +32,7 @@ both; it is not part of this decision.
 
 ### Why this is not a technology selection
 
-`TECH_STACK.md` §3.9 lists **scikit-learn** as Primary and §8 as Production
+`tech_stack.md` §3.9 lists **scikit-learn** as Primary and §8 as Production
 Approved. The §10.1 tree asks first whether approved technology already covers
 the capability. It does. The remaining branches — alternatives, licence review,
 measured comparison against an incumbent — are for the "no" path and are not
@@ -73,14 +73,14 @@ only by `qrp/portfolio`.
 Resolved versions: scikit-learn 1.9.0, scipy 1.18.0, plus joblib 1.5.3 and
 threadpoolctl 3.6.0 transitively.
 
-## New Dependency Justification (`TECH_STACK.md` §10.2)
+## New Dependency Justification (`tech_stack.md` §10.2)
 
 - **Dependency & version:** `scikit-learn>=1.5` (resolved 1.9.0); `scipy>=1.14`
   (resolved 1.18.0)
 - **Category:** §3.9 Machine Learning Framework & Baselines
 - **Engineering problem solved:** `skill.md` §9 requires Ledoit-Wolf shrinkage,
   factor-model covariance and HRP as the defenses against estimation error, and
-  bans mean-variance optimization. `ROADMAP.md` P6.1 T1–T2 implements them.
+  bans mean-variance optimization. `roadmap.md` P6.1 T1–T2 implements them.
 - **Why existing approved tech is insufficient:** Polars and pyarrow are
   columnar data structures, not numerical estimators. Nothing in the lockfile
   implements shrinkage estimation or hierarchical clustering.
@@ -107,11 +107,11 @@ threadpoolctl 3.6.0 transitively.
   that is **UNVERIFIED** here rather than claimed. SBOM impact is four added
   packages (two direct, two transitive).
 - **ADR link:** this record.
-- **Four-eyes reviewer:** not applicable — `GOVERNANCE.md` §3 discards the
+- **Four-eyes reviewer:** not applicable — `governance.md` §3 discards the
   four-eyes ceremony for a one-human team, replacing it with the §4.3 three-lens
   checklist below.
 
-## Three-lens checklist (`GOVERNANCE.md` §4.3)
+## Three-lens checklist (`governance.md` §4.3)
 
 - [x] **Boundaries.** Preserved. `qrp/portfolio` imports only `qrp.core` and
       third-party numerics; `lint-imports` reports 9/9 and contract 6 keeps
@@ -139,14 +139,14 @@ threadpoolctl 3.6.0 transitively.
 - The three estimators `skill.md` §9 names, without novel numerical code on an
   allocation path.
 
-## Note on `TECH_STACK.md` §3.9
+## Note on `tech_stack.md` §3.9
 
 The M6.1a prompt directed a one-line clarification to §3.9 naming SciPy as
 scikit-learn's substrate. **That edit was not made, and the reason is a gate.**
 
 `scripts/check_tier_gating.py` lists `tech_stack.md` in `BOUNDARY_FILES`, so
 *any* edit to it — clarification or not — requires an accompanying ADR declaring
-tier 3 or 4 *and* `Status: Accepted`, which under `GOVERNANCE.md` §7.2 means
+tier 3 or 4 *and* `Status: Accepted`, which under `governance.md` §7.2 means
 Founder ratification before the code may land. This record is tier 2. Making the
 edit would therefore have required either escalating a dependency addition that
 is genuinely tier 2, or working around a standing gate — forbidden at any tier.

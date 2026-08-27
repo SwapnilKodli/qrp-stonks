@@ -1,6 +1,6 @@
 # The execution contract
 
-`ROADMAP.md` P2.3 T3, `ARCHITECTURE.md` §5.2/§5.3/§16, `skill.md` §16.
+`roadmap.md` P2.3 T3, `architecture.md` §5.2/§5.3/§16, `skill.md` §16.
 
 `skill.md` §16 names **research-to-production skew** as the most costly
 engineering failure in a quant platform, because it invalidates every validated
@@ -51,7 +51,7 @@ Re-submitting an accepted order is reported as a duplicate and does not
 double-book. Without this, a simulator that double-books and a broker that
 deduplicates would both pass — and a strategy validated against the simulator
 would trade twice as much in production as it did in the backtest. A reconnect is
-exactly when a re-submission happens (`ARCHITECTURE.md` §10.2).
+exactly when a re-submission happens (`architecture.md` §10.2).
 
 ### 5. Submission order is observable and preserved
 
@@ -119,7 +119,7 @@ identically if every assertion were `assert True`.
 exactly one clause in the way a real implementation plausibly would, and asserts
 each is caught by **the specific assertion that guards it** — not merely that
 "some test fails". This is the discipline of the import-contract mutation gate
-(`ROADMAP.md` M0.2) applied to the execution contract.
+(`roadmap.md` M0.2) applied to the execution contract.
 
 | Stub | Defect | Caught by |
 |---|---|---|

@@ -16,7 +16,7 @@
   one-way door. The measurable half is small; the unmeasurable half is that a
   wrong column set becomes a migration rather than an edit.
 - **Date:** 2026-08-19
-- **Milestone:** ROADMAP.md P8.3a
+- **Milestone:** roadmap.md P8.3a
 - **Deciders:** Founder (Architecture Authority)
 
 ## Context

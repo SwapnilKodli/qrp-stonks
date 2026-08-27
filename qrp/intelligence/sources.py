@@ -1,6 +1,6 @@
 """A rate-limited JSON source, shared by every intelligence adapter.
 
-Built on ROADMAP.md P3.1's primitives —
+Built on roadmap.md P3.1's primitives —
 :class:`~qrp.intelligence.filings.client.RateLimiter`,
 :class:`~qrp.intelligence.filings.client.HttpFetcher` and
 :class:`~qrp.intelligence.filings.client.HttpResponse` — rather than beside them.
@@ -111,7 +111,7 @@ class SourceSession:
             raise InvariantViolationError(
                 f"a descriptive User-Agent is mandatory for source {self.name!r}: "
                 f"it identifies the operator to a third party and several sources "
-                f"refuse requests without one (ARCHITECTURE.md 19)"
+                f"refuse requests without one (architecture.md 19)"
             )
         if any(marker in agent.lower() for marker in SECRET_MARKERS):
             raise InvariantViolationError(

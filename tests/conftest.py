@@ -5,7 +5,7 @@ and the golden-master comparison scaffold. Fixtures defined here are visible to
 every test module; package-local ``conftest.py`` files add narrower ones.
 
 Determinism is the standing rule. Nothing here reads a wall clock or draws
-randomness without a fixed seed. CONTRIBUTING.md 17 gives flaky tests zero
+randomness without a fixed seed. contributing.md 17 gives flaky tests zero
 tolerance: an intermittent failure in this suite is a defect in the platform, not
 a test to be retried.
 """
@@ -33,7 +33,7 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[1]
 
 # --- The tree-wide outbound-network guard -----------------------------------
 #
-# GOVERNANCE.md 8.4. This guard began in tests/intelligence/filings, was widened
+# governance.md 8.4. This guard began in tests/intelligence/filings, was widened
 # to tests/intelligence in M3.2, and is here now for the same reason both earlier
 # moves happened: a new suite should inherit it by default rather than by someone
 # remembering. The ADR-0019 audit found its scope was still one package, not the
@@ -45,7 +45,7 @@ REPO_ROOT: Final = Path(__file__).resolve().parents[1]
 # added, and the edit that is forgotten is silent. A destination rule needs no
 # maintenance and still refuses every real host.
 
-#: Hosts a test may reach: local containers only (ROADMAP.md P2 integration
+#: Hosts a test may reach: local containers only (roadmap.md P2 integration
 #: suites). Anything else is a third party with rate limits and terms of use.
 #: The unspecified address is deliberately absent — it is a bind address, not a
 #: destination, so including it would widen the allowlist for no reachable case.
@@ -86,7 +86,7 @@ def refuse_network(
     served from committed data. It exists because the failure it prevents is
     expensive and *delayed* — a suite that reaches a public source on every run
     eventually gets the operator blocked, long after the commit that caused it.
-    Rate limits and terms of use are access **conditions** (`ARCHITECTURE.md`
+    Rate limits and terms of use are access **conditions** (`architecture.md`
     §19), not performance settings.
 
     ``urllib.request.urlopen`` is the chokepoint: it is the only path the stdlib
@@ -118,7 +118,7 @@ def refuse_network(
             f"({', '.join(sorted(LOOPBACK_HOSTS))}) are permitted. Source rate "
             f"limits and terms are conditions of use, and a suite that reaches "
             f"out on every run eventually gets the operator blocked "
-            f"(ARCHITECTURE.md 19). Mark the test `live` if it genuinely must."
+            f"(architecture.md 19). Mark the test `live` if it genuinely must."
         )
 
     monkeypatch.setattr("urllib.request.urlopen", _guarded)
@@ -189,7 +189,7 @@ class FakeClock:
         if delta < timedelta(0):
             raise ValueError(
                 f"cannot move a Clock backwards by {delta}; event time is monotonic "
-                f"(ARCHITECTURE.md 8.3)"
+                f"(architecture.md 8.3)"
             )
         self.current = self.current + delta
         return self.current
@@ -223,11 +223,11 @@ class CapturingLogger:
 
 @dataclass(frozen=True, slots=True)
 class GoldenMaster:
-    """Scaffold for golden-master comparison (ARCHITECTURE.md 12).
+    """Scaffold for golden-master comparison (architecture.md 12).
 
     Records a canonical serialisation and diffs it against a committed file. The
     first real golden master is the bit-for-bit reproducible backtest at
-    ROADMAP.md P8.1; this milestone ships the harness only, with no content.
+    roadmap.md P8.1; this milestone ships the harness only, with no content.
 
     Updating is deliberately awkward — it requires ``QRP_UPDATE_GOLDEN=1`` — so
     that a golden file is never refreshed reflexively to make a red test green.

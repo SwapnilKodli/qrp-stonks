@@ -1,6 +1,6 @@
 # The ratified PostgreSQL schemas
 
-`ROADMAP.md` P12.C U1. Six migrations, applied against a live database, for the
+`roadmap.md` P12.C U1. Six migrations, applied against a live database, for the
 six records the Founder ratified on 2026-08-27
 ([ADR-0042](adr/0042-ratification-sitting-p12-c.md)).
 
@@ -40,7 +40,7 @@ not the same table:
 ADR-0032 cites §18 but never §6.4, so the collision was not visible in the record
 accepted as filed. Choosing which specification the name refers to is a
 stored-data schema decision twice over, and it sits on the promotion path
-`GOVERNANCE.md` §9 makes non-delegable — so it is reported rather than resolved
+`governance.md` §9 makes non-delegable — so it is reported rather than resolved
 by assumption (§8.6). Filed as
 [ADR-0043](adr/0043-validation-history-name-collision.md).
 
@@ -62,7 +62,7 @@ SELECT count(*) FROM edgelog.kg_edge_events;  -> 0
 ```
 
 The whole log, gone, past a guard reporting it was protected. That is the
-project's most-repeated defect shape (`GOVERNANCE.md` §8.1) arriving in the
+project's most-repeated defect shape (`governance.md` §8.1) arriving in the
 schema layer.
 
 `0007` adds a statement-level `BEFORE TRUNCATE` trigger and revokes `TRUNCATE`.
@@ -142,7 +142,7 @@ shadow | canary | promoted | rejected`, exactly as §6.4 specifies.
 
 The consequence is stated in the migration rather than hidden: **this table
 cannot by itself prevent a single write from advancing a candidate to a promotion
-state.** `architecture.md` §18.2's four-eyes gate and `GOVERNANCE.md` §9's
+state.** `architecture.md` §18.2's four-eyes gate and `governance.md` §9's
 non-delegable red line are what stand there. If that proves too thin, option (b)
 is still on the record.
 

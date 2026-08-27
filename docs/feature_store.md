@@ -1,6 +1,6 @@
 # The feature store
 
-`qrp/features/` implements `FeaturePort` (`ROADMAP.md` P4.1). It computes
+`qrp/features/` implements `FeaturePort` (`roadmap.md` P4.1). It computes
 point-in-time features with **structural** offline/online parity, a mandatory
 `asof` on every path, and causal transforms.
 
@@ -11,7 +11,7 @@ where it was not, this document says so.
 
 ## 1. Parity is a property of the call graph, not of a test
 
-`ARCHITECTURE.md` §7 requires offline and online features to be computed from the
+`architecture.md` §7 requires offline and online features to be computed from the
 same transformation code. The defect it exists to prevent is **train/serve
 skew** — a model trained on one computation and served another — and its
 signature is that *nothing fails*. The backtest is clean. Validation passes. The
@@ -217,9 +217,9 @@ A narrow four-method seam (`cache.py`) with two adapters: a bounded LRU
 `InProcessFeatureCache` and a `NullFeatureCache` that makes "no caching" an
 explicit configuration rather than a `None` threaded through the store.
 
-**No Valkey adapter ships in this milestone.** `TECH_STACK.md` selects Valkey as
+**No Valkey adapter ships in this milestone.** `tech_stack.md` selects Valkey as
 the online store and **no Valkey client is in the lockfile**; adding one is a
-`TECH_STACK.md` §10 dependency decision, which this milestone's rules do not
+`tech_stack.md` §10 dependency decision, which this milestone's rules do not
 approve and which should not be taken under milestone pressure. So this follows
 the **ADR-0015 precedent**: ship the seam and a genuine adapter, defer the
 client. `InProcessFeatureCache` satisfies the whole contract rather than standing

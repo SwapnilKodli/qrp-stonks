@@ -1,4 +1,4 @@
-"""News ingestion with a defensible knowability model (`ROADMAP.md` P3.2).
+"""News ingestion with a defensible knowability model (`roadmap.md` P3.2).
 
 EDGAR gave M3.1 one authoritative dissemination anchor. **News gives none.**
 Publisher timestamps are rounded, sometimes backdated on edit, occasionally

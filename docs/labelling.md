@@ -7,7 +7,7 @@ weights, sequential bootstrap)"*. Pure computation; nothing here is persisted.
     P8.2 recorded this task as **P12.1 T2** in `qrp/ml/validation/__init__.py`
     and `docs/validation.md`. P12.1 T2 is *"write a prediction record for every
     signal"*; the quoted text is **P12.4 T2**'s. Corrected at M12.A under
-    `GOVERNANCE.md` §4.2.1 ruling G1 — a correction of fact, Tier 2, and neither
+    `governance.md` §4.2.1 ruling G1 — a correction of fact, Tier 2, and neither
     file is a boundary file.
 
 ## Two halves of one correction
@@ -56,7 +56,7 @@ expired without either level being reached, and a labelling module that reported
 
 ## Knowability: a label knows its outcome when the barrier is touched
 
-`ARCHITECTURE.md` §5.2 makes `asof ≡ decision_ts`. **A label timestamped at the
+`architecture.md` §5.2 makes `asof ≡ decision_ts`. **A label timestamped at the
 event bar is look-ahead by construction** — at the event bar nobody knows which
 barrier will be touched.
 
@@ -76,7 +76,7 @@ InvariantViolationError: this label claims to have been knowable at
 2026-01-01T00:00:00+00:00, before the barrier was touched at
 2026-01-04T00:00:00+00:00. A label timestamped at or before its event is
 look-ahead by construction: at the event bar nobody knows which barrier will be
-touched (ARCHITECTURE.md 5.2, asof is the decision instant).
+touched (architecture.md 5.2, asof is the decision instant).
 ```
 
 ### The guard is `qrp/knowability`'s, in both directions
@@ -202,7 +202,7 @@ module's runtime surface.
 
 **Nothing fits a model.** Training, the registry client and drift wiring are
 P12.4's, and the registry half sits behind the Governance Gate
-(`ARCHITECTURE.md` §18.2) rather than behind an import.
+(`architecture.md` §18.2) rather than behind an import.
 
 **Nothing is persisted.** ADR-0032 is unratified, so no trial count is stored and
 `validation_history` is untouched.

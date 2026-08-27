@@ -144,7 +144,7 @@ def test_the_evaluation_package_declares_no_threshold() -> None:
 
     assert not numeric, (
         f"these module-level constants are numeric thresholds in all but name: "
-        f"{numeric}. GOVERNANCE.md 9 makes a retirement threshold the Founder's."
+        f"{numeric}. governance.md 9 makes a retirement threshold the Founder's."
     )
 
 

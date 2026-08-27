@@ -1,6 +1,6 @@
 """The parity gate: offline and online must be the same computation.
 
-`ARCHITECTURE.md` §7 requires one transformation path. These tests are the
+`architecture.md` §7 requires one transformation path. These tests are the
 *second* line of defence, and it is worth being clear about why they are not the
 first.
 
@@ -64,7 +64,7 @@ def test_execute_never_reads_the_context() -> None:
         f"qrp.features.parity.execute reads `context` at line(s) "
         f"{[n.lineno for n in reads]}. The context is carried for lineage and "
         f"must never steer the computation: a branch here makes offline and "
-        f"online two implementations, which is exactly what ARCHITECTURE.md 7 "
+        f"online two implementations, which is exactly what architecture.md 7 "
         f"forbids and what a feature store exists to prevent."
     )
 

@@ -6,7 +6,7 @@ else**. No interpolation, no last-value carry-forward, no synthetic bar, no
 back-fill. A fabricated observation is indistinguishable downstream from a real
 one — it has the same shape, the same timestamps, and no marker a feature pipeline
 would notice — so it corrupts every backtest that reads it, permanently and
-silently (`skill.md` §15; `ARCHITECTURE.md` §4.3).
+silently (`skill.md` §15; `architecture.md` §4.3).
 
 Annotations reuse the P2.2 model (:class:`~qrp.data.cleaning.CleaningAnnotation`)
 rather than a parallel one. A gap and a bad tick are the same kind of fact — an

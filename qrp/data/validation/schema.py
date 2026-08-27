@@ -1,6 +1,6 @@
 """Schema, range and monotonicity validation.
 
-The gatekeeper between ingestion and features (ARCHITECTURE.md 4.5). Every check
+The gatekeeper between ingestion and features (architecture.md 4.5). Every check
 appends a :class:`~qrp.data.validation.result.Violation` rather than raising, so
 one pass reports everything wrong with a frame.
 

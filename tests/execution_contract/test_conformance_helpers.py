@@ -70,7 +70,7 @@ def test_unresolvable_annotations_are_reported_as_absent() -> None:
 
     # Assigned rather than written as a literal annotation: a source-level
     # forward reference to a non-existent type is a lint error, and silencing it
-    # inline is forbidden (CONTRIBUTING.md 13). This produces the same
+    # inline is forbidden (contributing.md 13). This produces the same
     # unresolvable annotation `get_type_hints` would meet in the wild.
     probe.__annotations__ = {"order": "NotAReticulatedType", "return": "None"}
 

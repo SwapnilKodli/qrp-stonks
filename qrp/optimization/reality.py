@@ -235,7 +235,7 @@ def aligned_returns(
             f"recorded: {sorted(supplied - expected)}. A multiple-testing "
             f"correction computed over a subset of the search corrects for a "
             f"search that did not happen -- which is the inflation "
-            f"ARCHITECTURE.md 4.15 calls SILENT multiple testing, arriving "
+            f"architecture.md 4.15 calls SILENT multiple testing, arriving "
             f"through the matrix instead of through the count."
         )
     if len(expected) < MIN_CONFIGURATIONS:

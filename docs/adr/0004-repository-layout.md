@@ -1,16 +1,16 @@
 # ADR-0004: Repository layout (decision D2)
 
 - **Status:** Accepted
-- **Tier:** 2 (`GOVERNANCE.md` §4.2)
+- **Tier:** 2 (`governance.md` §4.2)
 - **Date:** 2026-08-02
-- **Raised at:** `ROADMAP.md` P0 M0.1; deferred through 0.2, 1.1, 1.2
-- **Decision requested:** *Ratify the as-built flat layout — `qrp/` is the Python package, with `config/`, `tests/`, `scripts/`, `docs/`, `assets/`, `examples/` and `rust/` as its siblings at the repository root — and amend `ARCHITECTURE.md` §3.1's indentation to match; or direct a move to `src/qrp/` now, before P2 populates `data/`.*
+- **Raised at:** `roadmap.md` P0 M0.1; deferred through 0.2, 1.1, 1.2
+- **Decision requested:** *Ratify the as-built flat layout — `qrp/` is the Python package, with `config/`, `tests/`, `scripts/`, `docs/`, `assets/`, `examples/` and `rust/` as its siblings at the repository root — and amend `architecture.md` §3.1's indentation to match; or direct a move to `src/qrp/` now, before P2 populates `data/`.*
 
 
-> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `GOVERNANCE.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
+> **Retro-accepted under [ADR-0018](0018-governance-model.md).** This record is Tier 2 by the `governance.md` §4.2 gating test, and Tier 1-2 records self-accept at authorship. Its decision is unchanged; only its status is. The original authorship date above stands.
 ## Context
 
-`ARCHITECTURE.md` §3.1 draws a single tree rooted at `qrp/` that contains both the
+`architecture.md` §3.1 draws a single tree rooted at `qrp/` that contains both the
 Python packages (`core/`, `data/`, … `research_memory/`) **and** non-package
 directories (`config/`, `tests/`, `scripts/`, `docs/`, `assets/`, `examples/`,
 `rust/`).
@@ -22,7 +22,7 @@ submodules. The only coherent reading is that `qrp/` in the §3.1 diagram denote
 subtree. The indentation makes the two look like one thing.
 
 Milestone 0.1 built the flat layout — `qrp/` as the package, everything else as a
-sibling at root — because `ROADMAP.md` M0.1's own task list (T2) enumerates
+sibling at root — because `roadmap.md` M0.1's own task list (T2) enumerates
 `config/`, `tests/`, `scripts/`, `docs/`, `assets/`, `examples/`, `rust/` without
 the `qrp/` prefix, and its *Files to Create* names `rust/Cargo.toml` and
 `ADR/0001…md` at root. The ambiguity was reported at 0.1 and has been carried
@@ -40,7 +40,7 @@ unresolved since.
 
 ## Decision
 
-Ratify the as-built flat layout, and amend `ARCHITECTURE.md` §3.1 so the tree
+Ratify the as-built flat layout, and amend `architecture.md` §3.1 so the tree
 distinguishes the repository root from the `qrp/` package — a one-line indentation
 change, not a restructuring.
 
@@ -49,8 +49,8 @@ change, not a restructuring.
 ### Positive
 
 - Zero code change. Everything built through Milestone 1.2 already assumes it.
-- `ARCHITECTURE.md` §3.1 stops being self-contradictory.
-- `rust/` sits beside `qrp/`, which is where `ROADMAP.md` M0.1 and the Cargo
+- `architecture.md` §3.1 stops being self-contradictory.
+- `rust/` sits beside `qrp/`, which is where `roadmap.md` M0.1 and the Cargo
   workspace both expect it.
 
 ### Negative — and this is the substance of the dissent
@@ -70,7 +70,7 @@ layout would have surfaced as an obvious "package not installed" instead.
 A `src/` layout forces the test suite to exercise the *installed* artifact, which
 is what CI ships and what production imports. That is the same
 research-to-production-skew argument the platform applies everywhere else
-(`ARCHITECTURE.md` §1.2): test what you deploy.
+(`architecture.md` §1.2): test what you deploy.
 
 **Cost of deferring.** Today the move is a directory rename plus five
 configuration lines (`mypy.ini`, `.importlinter`, `pyproject.toml`,
@@ -96,7 +96,7 @@ hazard is therefore mitigated, if not eliminated.
 
 ## References
 
-- `ARCHITECTURE.md` §3.1, §1.2
-- `ROADMAP.md` P0 M0.1 T2 and *Files to Create*
+- `architecture.md` §3.1, §1.2
+- `roadmap.md` P0 M0.1 T2 and *Files to Create*
 - [ADR-0005](0005-contract-mutation-gate.md) — records the same coupling
-- `CONTRIBUTING.md` §2.4
+- `contributing.md` §2.4

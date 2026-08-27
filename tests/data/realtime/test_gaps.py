@@ -5,7 +5,7 @@ deliberate hole in it, the number of events reaching a consumer must be exactly
 the number that arrived — not one more. An interpolated bar, a carried-forward
 last price, a back-filled record: each is indistinguishable downstream from a
 real observation, and each corrupts every backtest that reads it, permanently and
-without a symptom (`skill.md` §15; `ARCHITECTURE.md` §4.3).
+without a symptom (`skill.md` §15; `architecture.md` §4.3).
 
 Annotations reuse the P2.2 model rather than a parallel one, which is asserted
 here rather than assumed: two annotation models would mean two review workflows

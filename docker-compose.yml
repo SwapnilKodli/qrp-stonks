@@ -1,20 +1,20 @@
-# Local development infrastructure (ARCHITECTURE.md 2, TECH_STACK.md 3.19).
+# Local development infrastructure (architecture.md 2, tech_stack.md 3.19).
 #
-# Provisioning ONLY. ROADMAP.md P0 M0.1 creates no schema, no DDL and no init SQL —
+# Provisioning ONLY. roadmap.md P0 M0.1 creates no schema, no DDL and no init SQL —
 # schemas arrive with their owning milestones in P2+.
 #
 # Every credential is read from .env. The `:?` form makes a missing variable fail
 # loudly at `docker compose up` rather than silently defaulting to a well-known
-# password (CONTRIBUTING.md 20). Copy .env.example to .env to get started; .env is
+# password (contributing.md 20). Copy .env.example to .env to get started; .env is
 # git-ignored and must never be committed.
 #
-# Image tags are pinned by version. Redis is deliberately absent: TECH_STACK.md
+# Image tags are pinned by version. Redis is deliberately absent: tech_stack.md
 # 3.14 lists Redis 8.x as Prohibited on licensing grounds and Valkey is Primary.
 
 name: qrp
 
 services:
-  # System of record — entities, orders, experiments, audit (ARCHITECTURE.md 6.1).
+  # System of record — entities, orders, experiments, audit (architecture.md 6.1).
   postgres:
     # ADR-0017: custom PG17 image carrying Apache AGE and pgvector as PGDG apt
     # packages. AGE is installed for Cypher exploration and is NOT load-bearing --
@@ -36,7 +36,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Analytical tier — bars, features, prediction history (ARCHITECTURE.md 6.4).
+  # Analytical tier — bars, features, prediction history (architecture.md 6.4).
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
     environment:
@@ -53,7 +53,7 @@ services:
     volumes:
       - clickhouse-data:/var/lib/clickhouse
 
-  # Online feature cache and hot state. Valkey, not Redis (TECH_STACK.md 3.14).
+  # Online feature cache and hot state. Valkey, not Redis (tech_stack.md 3.14).
   valkey:
     image: valkey/valkey:8.0-alpine
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:?VALKEY_PASSWORD is required; copy .env.example to .env}"]
@@ -62,7 +62,7 @@ services:
     volumes:
       - valkey-data:/data
 
-  # Durable, replayable event log over the Kafka API (ARCHITECTURE.md 2.7).
+  # Durable, replayable event log over the Kafka API (architecture.md 2.7).
   redpanda:
     image: redpandadata/redpanda:v24.2.12
     command:
@@ -80,7 +80,7 @@ services:
     volumes:
       - redpanda-data:/var/lib/redpanda/data
 
-  # Low-latency control-plane signals: kill switch, health (ARCHITECTURE.md 2.7).
+  # Low-latency control-plane signals: kill switch, health (architecture.md 2.7).
   nats:
     image: nats:2.10-alpine
     command: ["--jetstream", "--store_dir=/data"]
@@ -90,7 +90,7 @@ services:
     volumes:
       - nats-data:/data
 
-  # S3-compatible object store for the Parquet lake and ArcticDB (ARCHITECTURE.md 2.8).
+  # S3-compatible object store for the Parquet lake and ArcticDB (architecture.md 2.8).
   minio:
     image: minio/minio:RELEASE.2024-11-07T00-52-20Z
     command: ["server", "/data", "--console-address", ":9001"]
@@ -103,9 +103,9 @@ services:
     volumes:
       - minio-data:/data
 
-  # Experiment tracking and the model registry (ROADMAP.md P12.4 T5).
+  # Experiment tracking and the model registry (roadmap.md P12.4 T5).
   #
-  # TECH_STACK.md 3 ratifies self-hosted MLflow with @champion/@challenger
+  # tech_stack.md 3 ratifies self-hosted MLflow with @champion/@challenger
   # aliases, registry on our Postgres. Stages are deprecated since MLflow 2.9.0;
   # this platform uses aliases only.
   #

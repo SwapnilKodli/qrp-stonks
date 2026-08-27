@@ -1,7 +1,7 @@
 """Survivorship-free universe reconstruction from membership history.
 
 Membership is an **append-only assert/retract history**, never a mutable list of
-current members (CONTRIBUTING.md 11). That distinction is the whole point: a
+current members (contributing.md 11). That distinction is the whole point: a
 current-members list cannot answer "who was in the index on this date in 2019",
 because the names that have since delisted are simply gone from it.
 

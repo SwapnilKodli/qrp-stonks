@@ -1,6 +1,6 @@
 """Property and unit tests for exact monetary arithmetic.
 
-Property-based testing is mandatory for ``core`` (CONTRIBUTING.md 17). ``Money``
+Property-based testing is mandatory for ``core`` (contributing.md 17). ``Money``
 is where it earns its keep: an arithmetic defect here does not crash, it quietly
 mis-values every position for as long as it goes unnoticed (skill.md 17).
 """

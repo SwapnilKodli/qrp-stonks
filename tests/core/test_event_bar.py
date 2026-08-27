@@ -3,7 +3,7 @@
 ``available_ts < event_ts`` is the shape look-ahead takes when it enters through
 the data layer: an artifact claiming to have been knowable before it happened.
 Making that unrepresentable as a value is what "structural impossibility of
-look-ahead" means in practice (ARCHITECTURE.md 8.3).
+look-ahead" means in practice (architecture.md 8.3).
 
 Variants are built with :func:`dataclasses.replace` from a known-good baseline, so
 every mutation stays type-checked and ``__post_init__`` re-runs on each one.

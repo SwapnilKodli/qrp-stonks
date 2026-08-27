@@ -3,7 +3,7 @@
 The three lineage fields are what make a log line joinable back to the run,
 configuration and causal chain that produced it. A record without them is an
 orphan, so they are mandatory at the type level and asserted here on the rendered
-output (CONTRIBUTING.md 21).
+output (contributing.md 21).
 """
 
 from __future__ import annotations
@@ -174,7 +174,7 @@ def test_bootstrap_selects_the_configured_sink() -> None:
 def test_an_active_span_adds_trace_correlation_fields() -> None:
     """Records emitted inside a span carry its trace and span ids.
 
-    This is the seam exporters plug into at ROADMAP.md P13.1: with these fields a
+    This is the seam exporters plug into at roadmap.md P13.1: with these fields a
     log line joins to the trace that produced it. A local ``TracerProvider`` is
     used rather than the global one so the test mutates no process-wide state.
     """

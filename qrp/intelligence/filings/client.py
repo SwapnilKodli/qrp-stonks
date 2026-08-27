@@ -1,6 +1,6 @@
 """The EDGAR client: rate limiting, identification, and the HTTP seam.
 
-`ARCHITECTURE.md` §19 pins SEC fair-access terms. They are **access conditions,
+`architecture.md` §19 pins SEC fair-access terms. They are **access conditions,
 not performance tuning**, and violating them gets the operator's IP blocked from a
 public data source the platform depends on:
 
@@ -26,7 +26,7 @@ production hands them to a sleeper.
 
 **No HTTP library type crosses this module's boundary.** :class:`HttpFetcher` is a
 three-field seam over "make a GET, get bytes back", satisfied here by a stdlib
-``urllib`` adapter. Swapping in ``httpx`` later — which `TECH_STACK.md` §10 would
+``urllib`` adapter. Swapping in ``httpx`` later — which `tech_stack.md` §10 would
 require an ADR for — changes one class and nothing above it, the same discipline
 P2.3 applied to the Kafka transport.
 """
@@ -111,7 +111,7 @@ class UrllibFetcher:
 
     Stdlib rather than a third-party client because EDGAR needs a GET with a
     custom header and JSON back, which ``urllib`` does without a dependency
-    (`TECH_STACK.md` §10, which names no outbound HTTP client). If streaming,
+    (`tech_stack.md` §10, which names no outbound HTTP client). If streaming,
     connection pooling or HTTP/2 ever matter, the seam above makes that an ADR
     and one class — not a rewrite.
 
@@ -193,7 +193,7 @@ class RateLimiter:
                 f"rate limit must be strictly positive; got per_second="
                 f"{self.per_second}, capacity={self.capacity}. There is no "
                 f"unlimited setting: SEC fair access is a condition of use "
-                f"(ARCHITECTURE.md 19)."
+                f"(architecture.md 19)."
             )
         self.tokens = self.capacity
 
@@ -266,7 +266,7 @@ class EdgarSession:
             raise InvariantViolationError(
                 "a descriptive User-Agent identifying the operator is mandatory: "
                 "EDGAR returns 403 without one, and SEC fair access requires "
-                "contactability (ARCHITECTURE.md 19). Set "
+                "contactability (architecture.md 19). Set "
                 "`intelligence.edgar.user_agent` in configuration."
             )
         if "@" not in agent or len(agent) < 10:
@@ -372,7 +372,7 @@ class EdgarClient:
                 f"EDGAR asked us to slow down: HTTP {response.status} on {url!r}, "
                 f"Retry-After {self.retry_after(response)}. Honour it before "
                 f"retrying; repeated disregard triggers an IP block "
-                f"(ARCHITECTURE.md 19)."
+                f"(architecture.md 19)."
             )
         if response.status != 200:
             raise EdgarClientError(f"HTTP {response.status} fetching {url!r}")
@@ -481,7 +481,7 @@ class EdgarClient:
         """Emit one structured request record.
 
         The User-Agent is **not** logged. It is not a secret, but it is personal
-        contact data, and CONTRIBUTING.md 21 asks for what is needed to trace a
+        contact data, and contributing.md 21 asks for what is needed to trace a
         request, which the URL and status already give.
 
         Args:

@@ -196,7 +196,7 @@ forbids every position, which is `HALT_NEW` expressed as a limit.
 
 !!! danger "Reaching `FLATTEN` does not flatten anything"
     The state records that positions **should** be flattened. Flattening
-    requires order submission, which is **ROADMAP.md P9** and does not exist —
+    requires order submission, which is **roadmap.md P9** and does not exist —
     there is no `ExecutionPort` implementation, no order, and nothing here
     stubs one.
 

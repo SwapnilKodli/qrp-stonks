@@ -41,7 +41,7 @@ LIVE_REASON: Final = (
     f"{DSN_ENVIRONMENT} is not set; a local Postgres is required. Run "
     f"`docker compose up -d postgres` and export the DSN. Skipped rather than "
     f"retried: a container-dependent test that flakes is a defect, not something "
-    f"to paper over (CONTRIBUTING.md 17)."
+    f"to paper over (contributing.md 17)."
 )
 
 live = pytest.mark.skipif(not os.environ.get(DSN_ENVIRONMENT), reason=LIVE_REASON)

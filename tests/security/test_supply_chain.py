@@ -1,6 +1,6 @@
 """SBOM determinism and scan-report parsing, entirely offline.
 
-`GOVERNANCE.md` §8.4 forbids an outbound call from the default suite, and a
+`governance.md` §8.4 forbids an outbound call from the default suite, and a
 vulnerability scanner exists to fetch an advisory database. Those two facts are
 reconciled the only honest way: **the scan is a script and a CI step, never a
 test**, and everything tested here runs against committed fixtures.
@@ -60,7 +60,7 @@ def _fixture(name: str) -> dict[str, Any]:
 def test_the_sbom_is_byte_identical_across_generations() -> None:
     """The property the whole SBOM-diff mechanism rests on.
 
-    `TECH_STACK.md` §6 asks for a *continuous* watch via automated SBOM diff. A
+    `tech_stack.md` §6 asks for a *continuous* watch via automated SBOM diff. A
     generator that emitted a timestamp or a random serial would produce a diff on
     every run, and the signal would be gone by the second week.
     """
@@ -143,7 +143,7 @@ def test_the_two_packages_that_entered_unscanned_are_in_the_sbom() -> None:
 def test_a_known_vulnerable_fixture_produces_findings() -> None:
     """The scanner was observed reporting, not merely running.
 
-    `GOVERNANCE.md` §8.1: a scanner that has only ever returned "no findings" has
+    `governance.md` §8.1: a scanner that has only ever returned "no findings" has
     not been shown to work. This fixture is real osv-scanner output against
     pyyaml 5.3.1 and requests 2.19.1.
     """
@@ -190,7 +190,7 @@ def test_findings_are_ordered_stably() -> None:
 
 
 def test_the_report_states_it_is_not_a_gate() -> None:
-    """`GOVERNANCE.md` §8.0's failure class: a convention described as a mechanism.
+    """`governance.md` §8.0's failure class: a convention described as a mechanism.
 
     Calling this enforcement when nothing blocks would be the same mistake as an
     import contract reporting KEPT while enforcing nothing.
@@ -244,7 +244,7 @@ def test_the_scanner_version_and_checksum_are_pinned() -> None:
 def test_no_network_is_reachable_from_this_suite() -> None:
     """The autouse guard is active here, as everywhere.
 
-    `GOVERNANCE.md` §8.4's fixture is not weakened or exempted for these tests —
+    `governance.md` §8.4's fixture is not weakened or exempted for these tests —
     which is why the scan itself is a script and the fixtures are committed.
     """
     import urllib.error

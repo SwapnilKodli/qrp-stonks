@@ -1,13 +1,13 @@
 """The order entity, its lifecycle FSM, and deterministic idempotency keys.
 
-The state machine is transcribed from ARCHITECTURE.md 10.1 exactly. It is encoded
+The state machine is transcribed from architecture.md 10.1 exactly. It is encoded
 as a single explicit mapping rather than scattered conditionals so that the legal
 transitions can be read off in one place and diffed against the diagram.
 
 Why the FSM matters beyond bookkeeping: the path to a venue runs
 ``CREATED -> VALIDATED -> RISK_APPROVED -> SUBMITTED``. An order that could skip a
 state could reach a broker without ``RISK_APPROVED``, which is exactly the bypass
-the Risk Engine exists to make impossible (ARCHITECTURE.md 9.1). The guard here is
+the Risk Engine exists to make impossible (architecture.md 9.1). The guard here is
 structural; the runtime check that every order path invokes the Risk Engine is the
 standing gate in ``tests/architecture/test_no_order_bypasses_risk.py``.
 """
@@ -31,7 +31,7 @@ from qrp.core.instrument import Instrument, InstrumentId
 from qrp.core.money import Money
 
 # Deterministic, venue-facing order identifier used for idempotent retries
-# (ARCHITECTURE.md 10.2): a duplicate submit carrying the same id is a no-op.
+# (architecture.md 10.2): a duplicate submit carrying the same id is a no-op.
 ClientOrderId = NewType("ClientOrderId", str)
 
 
@@ -61,7 +61,7 @@ class TimeInForce(StrEnum):
 
 
 class OrderState(StrEnum):
-    """Order lifecycle states, exactly as drawn in ARCHITECTURE.md 10.1.
+    """Order lifecycle states, exactly as drawn in architecture.md 10.1.
 
     ``VETOED`` and ``REJECTED`` are deliberately distinct terminals: a veto is
     *our* refusal, a rejection is the *venue's*. See :data:`LEGAL_TRANSITIONS`.
@@ -79,7 +79,7 @@ class OrderState(StrEnum):
     VETOED = "VETOED"
 
 
-#: States from which no further transition is legal (ARCHITECTURE.md 10.1).
+#: States from which no further transition is legal (architecture.md 10.1).
 TERMINAL_STATES: Final[frozenset[OrderState]] = frozenset(
     {
         OrderState.FILLED,
@@ -90,7 +90,7 @@ TERMINAL_STATES: Final[frozenset[OrderState]] = frozenset(
 )
 
 #: The complete legal-transition relation, transcribed edge for edge from the
-#: ARCHITECTURE.md 10.1 state diagram. Note that ACKED reaches FILLED both
+#: architecture.md 10.1 state diagram. Note that ACKED reaches FILLED both
 #: directly and via PARTIALLY_FILLED, and that REJECTED is reachable only from
 #: SUBMITTED.
 #:
@@ -101,7 +101,7 @@ TERMINAL_STATES: Final[frozenset[OrderState]] = frozenset(
 #:
 #: Kept as one explicit mapping rather than scattered conditionals so the relation
 #: can be read off in a single place and diffed against the diagram
-#: (CONTRIBUTING.md 7.2). Adding VETOED as a branch inside ``transition`` would
+#: (contributing.md 7.2). Adding VETOED as a branch inside ``transition`` would
 #: have been smaller and would have put the veto rule somewhere a reader of this
 #: table could not see it.
 LEGAL_TRANSITIONS: Final[dict[OrderState, frozenset[OrderState]]] = {
@@ -191,7 +191,7 @@ class OrderIdentity:
         order_type: Execution instruction type.
         limit_price: Limit price where the order type requires one.
         decision_ts: The decision instant, equal to ``asof`` on the decision path
-            (ARCHITECTURE.md 6.3).
+            (architecture.md 6.3).
         sequence: Monotone counter disambiguating two otherwise identical orders
             intended as distinct at the same instant.
     """
@@ -303,7 +303,7 @@ def transition(order: Order, to_state: OrderState) -> Order:
         A new :class:`Order` in ``to_state``.
 
     Raises:
-        InvalidOrderStateTransitionError: If ARCHITECTURE.md 10.1 does not connect the
+        InvalidOrderStateTransitionError: If architecture.md 10.1 does not connect the
             current state to ``to_state``.
     """
     allowed = LEGAL_TRANSITIONS[order.state]
@@ -311,7 +311,7 @@ def transition(order: Order, to_state: OrderState) -> Order:
         permitted = sorted(s.value for s in allowed) or ["<terminal: none>"]
         raise InvalidOrderStateTransitionError(
             f"order {order.client_order_id} cannot move "
-            f"{order.state.value} -> {to_state.value}; ARCHITECTURE.md 10.1 permits "
+            f"{order.state.value} -> {to_state.value}; architecture.md 10.1 permits "
             f"only {permitted} from {order.state.value}"
         )
     return dataclasses.replace(order, state=to_state)

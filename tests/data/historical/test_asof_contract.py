@@ -1,6 +1,6 @@
 """The as-of contract, asserted reflectively over the adapter's public surface.
 
-`ROADMAP.md` M2.1's acceptance criterion is literally *"no code path can read
+`roadmap.md` M2.1's acceptance criterion is literally *"no code path can read
 without an ``asof``"*. Asserting it by inspecting the class rather than by
 exercising the methods one by one means a read method added later — by a
 milestone that has not been written yet — is covered the moment it appears.
@@ -8,7 +8,7 @@ milestone that has not been written yet — is covered the moment it appears.
 Also asserted here: the storage choice does not leak. No ArcticDB type appears on
 the public surface, and no package outside ``qrp/data/historical`` imports
 ``arcticdb``. Together those keep the Apache Iceberg fallback named in
-`TECH_STACK.md` §3.7 a bounded adapter swap while ADR-0003's licensing question
+`tech_stack.md` §3.7 a bounded adapter swap while ADR-0003's licensing question
 stays open.
 """
 
@@ -74,7 +74,7 @@ def test_every_read_requires_a_mandatory_asof(
 
     A defaulted ``asof`` is a read of the present wearing a disguise: the caller
     omits it, the store returns everything it currently knows, and the backtest
-    silently trades on the future (ARCHITECTURE.md 6.3).
+    silently trades on the future (architecture.md 6.3).
     """
     signature = inspect.signature(method)
     assert "asof" in signature.parameters, f"{name} takes no asof"
@@ -86,7 +86,7 @@ def test_every_read_requires_a_mandatory_asof(
 def test_no_method_advertises_a_read_of_the_present() -> None:
     """No ``latest``/``current``/``now`` convenience method exists.
 
-    ARCHITECTURE.md 6.3 says there is no "latest" default; the absence has to be
+    architecture.md 6.3 says there is no "latest" default; the absence has to be
     structural, because a convenience method is exactly what a hurried caller
     reaches for.
     """

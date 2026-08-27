@@ -42,7 +42,7 @@ check_performance_budgets: ENVIRONMENT MISMATCH - REFUSING TO COMPARE.
 
   A median measured on another machine is not a measurement of this one.
   Comparing across them would produce a pass or a fail that means nothing,
-  so the check refuses rather than misleads (GOVERNANCE.md 8.3).
+  so the check refuses rather than misleads (governance.md 8.3).
 ```
 
 **On a CI runner this job will report exactly that and exit 2.** It is wired so
@@ -189,3 +189,111 @@ latest run agrees with whatever it measures, which is not a gate.
   rather than silently assumed, which is the honest version of not knowing.
 - The budgets describe **one machine on one day**. Re-run `--study 7` after any
   change to the environment fields, because the gate will refuse until you do.
+
+## What the first CI run revealed — recorded, not decided
+
+M-CI.1 pushed to `main` and GitHub Actions run **33057577883** executed the gate
+chain on real CI hardware for the first time. Job 9 failed, **by design**:
+
+```
+check_performance_budgets: ENVIRONMENT MISMATCH - REFUSING TO COMPARE.
+  budgets were measured on: Windows10-3.13.7-db313553fa2bc3fa
+  this machine is:          Linux6.17.0-1022-azure-3.12.3-50282b7015a949bf
+  differing fields:         system/python
+```
+
+**M-GATE.12 U3 closed this.** What follows is the record of why it was left
+red first, and what it took to close it honestly.
+
+**Job 9 was left red and nothing about it was changed at the time.** The budgets were not
+re-derived on the runner, no second environment entry was pinned, and the
+structure was not altered under time pressure. A gate refusing to compare across
+machines is doing exactly what M-PERF.1 built it to do, and a green tick bought
+by re-deriving in a hurry would have been worth less than the refusal.
+
+### A second divergence, surfaced by the fingerprint and decided by nobody
+
+The mismatch names **two** differing fields, and the second one is not about
+performance at all:
+
+| | local | CI runner |
+|---|---|---|
+| system | `Windows10` | `Linux6.17.0-1022-azure` |
+| **python** | **3.13.7** | **3.12.3** |
+
+Nothing else in the chain reports this. `pyproject.toml` sets
+`requires-python = ">=3.12"` — a **floor, not a pin** — `mypy.ini` targets
+`python_version = 3.12`, and there is no `.python-version` file. So local
+development type-checks and runs on 3.13.7 while CI does both on 3.12.3, and
+every gate in between has been green on two different interpreters.
+
+That is **permitted by the specification as written**. Whether it should be is a
+question this page does not answer: pinning an interpreter is a `tech_stack.md`
+decision, and `tech_stack.md` is a boundary file. Recorded here because the
+environment fingerprint is the only mechanism in the repository that noticed, and
+a finding nobody writes down is one the next session re-discovers.
+
+## Two environments, each answering only for itself
+
+M-GATE.12 U3 derived a second budget set **on the runner**, by dispatched run
+`33074338341`, from the same seven-repeat study and the same invocation.
+
+```
+Windows10-3.13.7-db313553fa2bc3fa                  25 budgets
+Linux6.17.0-1022-azure-3.12.3-50282b7015a949bf     25 budgets
+```
+
+`check()` now **selects** the set whose fingerprint matches the machine it runs
+on, rather than refusing the moment any budget carries a foreign one. That is a
+selection, not a relaxation, and the difference is the whole point:
+
+- a budget is still compared **only** against a report from the environment it
+  was measured on;
+- an environment with **no** budgets still refuses, because silence is not a
+  pass;
+- the two sets must cover **exactly the same benchmarks**, so one machine cannot
+  quietly enforce less than the other.
+
+That last rule is stronger than what it replaced. The old assertion was *one
+machine* — true while one existed, and useless once CI ran. A set that silently
+covered less on one machine would be the cross-machine dishonesty this gate
+exists to prevent, wearing different clothes.
+
+!!! warning "The Windows entry was not touched"
+    Not loosened, not deleted, not re-derived. The two sets sit side by side and
+    the developer host still answers to the numbers measured on it.
+
+### The runner is a different machine in more than one way
+
+```
+                Windows host        CI runner
+system          Windows10           Linux6.17.0-1022-azure
+python          3.13.7              3.12.3
+processor       Intel64 Family 6    x86_64
+```
+
+The Python divergence is recorded above and remains **decided by nobody**.
+Deriving a second budget set does not resolve it — it makes it visible in two
+places instead of one.
+
+### A transcription hazard, avoided rather than survived
+
+The study's table truncates benchmark names to 46 characters. That already bit
+once: M-PERF.1 pinned three budgets from truncated names, and the gate refused
+rather than silently enforcing 22 of 25 —
+`test_a_budgeted_benchmark_missing_from_the_report_is_not_a_pass` records it.
+
+The CI budgets were therefore **not transcribed**. Each truncated row was matched
+by unique prefix against the benchmark names already in `BUDGETS`, and the match
+was asserted to be one-to-one before anything was written: 25 rows, 25 unique
+matches, none `UNBUDGETED`, none missing.
+
+### What is still unbudgeted
+
+The study measured **55 benchmarks**. Only **25** carry budgets, on either
+machine. *"All 25 carry budgets"* above was true when M-PERF.1 wrote it and now
+reads as more than it says: thirty benchmarks added since — by P8.3b, P9.1 and
+P12.4 — have no ceiling on any machine.
+
+Recorded, not fixed. Choosing what to enforce is a decision about which paths
+matter, not a mechanical gap to close, and it is the Founder's.

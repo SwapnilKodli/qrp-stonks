@@ -1,11 +1,11 @@
 # G1 claims — correcting a constitution without an ADR
 
-`ROADMAP.md` P12.4 U3. The one route by which a boundary file changes without a
+`roadmap.md` P12.4 U3. The one route by which a boundary file changes without a
 ratified Tier 3+ record, and the four bounds that keep it from being a bypass.
 
 ## The gap this closes
 
-`GOVERNANCE.md` §4.2.1 — **ruling G1**, ratified 2026-08-12 by the Founder,
+`governance.md` §4.2.1 — **ruling G1**, ratified 2026-08-12 by the Founder,
 Tier 4 — clause 3:
 
 > A change that strictly *strengthens* a gate, **or corrects a constitution's
@@ -41,7 +41,7 @@ docs/g1/NNNN-slug.md
 ```
 
 ```markdown
-- **Ruling:** GOVERNANCE.md 4.2.1 clause 3 — correction of fact
+- **Ruling:** governance.md 4.2.1 clause 3 — correction of fact
 - **File:** governance.md
 - **Reversion-Test:** tests/architecture/test_activation_points_are_factual.py
 - **Measurement:** <the measurement that makes the old text false>
@@ -106,7 +106,7 @@ one of those tokens. Measured against real cases:
 ```
 check_tier_gating: boundary change to ['governance.md'] is carried by
 G1 claim(s) ['docs/g1/0001-governance-9-3-activation-points.md']
-under GOVERNANCE.md 4.2.1 clause 3. OK
+under governance.md 4.2.1 clause 3. OK
 ```
 
 ### Refusing a rule change dressed as a correction
@@ -123,7 +123,7 @@ force, so it is not a correction of fact:
     was: 'collected. Deleting either is a §10 tripwire, not a cleanup.**'  -> []
     now: 'collected. Deleting either may be a §10 tripwire, not a cleanup.**'  -> ['may']
 
-GOVERNANCE.md 4.2.1 clause 3 reaches a constitution's statement of FACT. A change
+governance.md 4.2.1 clause 3 reaches a constitution's statement of FACT. A change
 that adds, removes or alters a rule, a threshold, a tier or a delegation boundary
 is clause 1's, and clause 1 keeps it at Tier 3 or above.
 ```
@@ -154,3 +154,52 @@ serious of the two errors.
 
 Both measurements were recorded in `CLAUDE.md`'s enforcement list, items 3 and 4,
 where they sat for three milestones while §9.3 could not be edited.
+
+## Two limits M-CI.2 found by using the route in anger
+
+G1-0001 was one correction to one file. M-CI.2 corrected **1,659 citations across
+317 files**, five of them boundary files, and that scale found what a single
+claim could not.
+
+### A claim names one `File:`, and `BOUNDARY_PREFIXES` is a directory
+
+`scripts/check_tier_gating.py` treats **two** things as boundary changes: the
+named `BOUNDARY_FILES`, and anything under `BOUNDARY_PREFIXES` — today
+`qrp/core/`. A claim declares a single `File:`, so it can carry the first and
+**cannot express the second**.
+
+M-CI.2's sweep corrected docstring citations in **19 `qrp/core/` modules**. Every
+one is a boundary change by path, none changes an interface, and no claim can
+name them. Ruling G1's own logic applies — *"`BOUNDARY_FILES` remains the
+mechanism that detects a boundary edit; it is not the thing that decides its
+tier"* — but the claim form implements only the file half.
+
+**Recorded, not fixed.** Extending the form to a path prefix is a change to the
+one mechanism that lets a constitution move without an ADR, and that is not a
+thing to design under time pressure.
+
+### A boundary file can be corrected more than once
+
+`governance.md` now carries **two** claims: 0001 for §9.3's activation points and
+0004 for the citation case. `claims_authorise` built its lookup with a dict
+comprehension, which silently kept one and then refused the change because that
+claim did not declare the other's lines.
+
+The fix is that the **highest-numbered claim for a target authorises**. An older
+claim's corrections are already applied and therefore absent from the diff, so
+requiring their union to match would fail on precisely the corrections that
+already succeeded. The older claims stay in `docs/g1/` as the record of what they
+authorised at the time.
+
+### And one that was not a G1 limit at all
+
+The tier gate **passed the real run without consulting a single claim.** Phase 2
+accepts *any* ratified Tier 3+ ADR present in the changed set, and the mechanical
+citation fix incidentally touched 22 of them. The G1 route was verified
+separately by calling `claims_authorise` directly.
+
+That is the project's signature defect — a gate reporting green while measuring
+something other than what it claims — in the gate that guards the constitutions.
+It predates the G1 route: phase 2's rule has never required the ADR to be *about*
+the boundary change. **Reported, not changed**, because tightening it is a
+gate-semantics decision rather than a fix.

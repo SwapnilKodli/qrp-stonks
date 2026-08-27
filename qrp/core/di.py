@@ -3,14 +3,14 @@
 Only the Protocol and value types live here. The concrete container, and the
 entry-point plugin discovery that populates it, are composition concerns and live
 in ``qrp.config``: a wired container resolves adapters, and ``qrp.core`` may never
-import an adapter (ARCHITECTURE.md 3.2 rule 4).
+import an adapter (architecture.md 3.2 rule 4).
 
 The container is used at **composition roots only** — ``live``, ``paper``,
 ``backtesting``. No domain package imports it. That restriction is what keeps this
 a dependency-injection container rather than a service locator: a domain object
 that can reach into a registry to fetch its own collaborators has hidden
 dependencies that no signature discloses and no test can substitute
-(CONTRIBUTING.md 8). Import-linter contract 4 makes the alternative unreachable.
+(contributing.md 8). Import-linter contract 4 makes the alternative unreachable.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ class PluginDeclaration:
     """A discovered plugin entry point that has **not** been imported.
 
     Discovery reads the metadata only. Loading is a separate, explicit step, so
-    installing a package cannot by itself execute its code (ROADMAP.md P1.2 T3).
+    installing a package cannot by itself execute its code (roadmap.md P1.2 T3).
 
     Attributes:
         name: Entry-point name.
@@ -87,7 +87,7 @@ class PluginDeclaration:
 class ContainerPort(Protocol):
     """Registry of port-to-implementation bindings for a composition root.
 
-    Implemented by ``qrp.config.container`` (ROADMAP.md P1.2).
+    Implemented by ``qrp.config.container`` (roadmap.md P1.2).
     """
 
     def register(self, registration: Registration) -> None:

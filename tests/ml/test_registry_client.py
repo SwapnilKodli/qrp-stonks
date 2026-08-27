@@ -3,7 +3,7 @@
 The refusals are the point. A registry is the obvious place for a partial pass
 to be introduced by accident — *"it cleared two of three, register it as a
 challenger and we will look at the third later"* — and that is the
-multiple-testing inflation ROADMAP.md P8.3a exists to stop, arriving one layer
+multiple-testing inflation roadmap.md P8.3a exists to stop, arriving one layer
 up.
 
 Note which tests need a server and which do not. The verdict refusal fires
@@ -32,7 +32,7 @@ LIVE_REASON: Final = (
     f"{URL_ENVIRONMENT} is not set; a local MLflow server is required. Run "
     f"`docker compose up -d mlflow` and export the URL. Skipped rather than "
     f"retried: a container-dependent test that flakes is a defect, not something "
-    f"to paper over (CONTRIBUTING.md 17)."
+    f"to paper over (contributing.md 17)."
 )
 
 live = pytest.mark.skipif(not os.environ.get(URL_ENVIRONMENT), reason=LIVE_REASON)

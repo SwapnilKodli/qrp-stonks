@@ -176,7 +176,7 @@ def test_a_diagnostic_supports_no_arithmetic() -> None:
     assert isinstance(reading, Diagnostic)
     # `operator.add` rather than the `+` spelling: the point is that the runtime
     # refuses, and writing the operator inline would need a `type: ignore` that
-    # CONTRIBUTING.md 13 forbids.
+    # contributing.md 13 forbids.
     with pytest.raises(TypeError):
         operator.add(reading, reading)
     # Ordering: `dataclass` emits comparison dunders only under `order=True`,

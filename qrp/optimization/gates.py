@@ -129,7 +129,7 @@ class AcceptanceThresholds:
         ):
             if not basis.strip():
                 raise InvariantViolationError(
-                    f"{name} is blank. GOVERNANCE.md 9 makes promotion "
+                    f"{name} is blank. governance.md 9 makes promotion "
                     f"non-delegable, so an acceptance threshold is the Founder's "
                     f"decision and must arrive with the reasoning that produced "
                     f"it. A number with no recorded basis is indistinguishable "

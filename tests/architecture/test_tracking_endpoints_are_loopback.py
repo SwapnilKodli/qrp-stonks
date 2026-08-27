@@ -8,7 +8,7 @@ Why this gate exists, stated as a measurement rather than a worry
 dependency bringing its own transport would not be caught here, and this fixture
 would need extending."*
 
-ROADMAP.md P12.4 U1.4 measured that dependency arriving. The MLflow client uses
+roadmap.md P12.4 U1.4 measured that dependency arriving. The MLflow client uses
 ``requests``, and a full round trip -- create experiment, create run, log
 parameters, log metrics, terminate, read back -- was observed against a live
 server with **zero** interceptions at the guard's chokepoint. That measurement is
@@ -16,7 +16,7 @@ asserted directly in
 ``tests/experiment_tracking/test_client.py::test_the_mlflow_client_does_not_pass_through_the_network_guard``.
 
 Widening ``refuse_network`` itself is ADR-0027, which is **Tier 4 and Proposed**;
-it also amends ``GOVERNANCE.md`` 8.4, so it is not available without a signature.
+it also amends ``governance.md`` 8.4, so it is not available without a signature.
 This gate closes the specific exposure P12.4 opens without touching either: it
 makes a non-loopback tracking endpoint **unrepresentable in the suite**, so there
 is no value the unguarded transport could carry outward.
@@ -136,7 +136,7 @@ def candidate_count(root: Path = TESTS_ROOT) -> int:
 
     A gate over an empty scope passes vacuously -- it reports green having
     checked nothing, which is indistinguishable from success and is the reason
-    the failure mode survives (``GOVERNANCE.md`` 8.1).
+    the failure mode survives (``governance.md`` 8.1).
 
     Args:
         root: Tree to scan.
@@ -174,7 +174,7 @@ def test_no_test_points_a_tracking_endpoint_outside_loopback() -> None:
     assert not offenders, (
         f"a test constructs a tracking endpoint outside loopback: {offenders}. "
         f"The MLflow client uses `requests`, which tests/conftest.py's "
-        f"refuse_network guard does not intercept -- measured at ROADMAP.md "
+        f"refuse_network guard does not intercept -- measured at roadmap.md "
         f"P12.4 U1.4 -- so such a call would leave the machine unobserved. "
         f"Permitted hosts: {sorted(LOOPBACK_HOSTS)}."
     )

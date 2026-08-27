@@ -27,7 +27,7 @@ active since M12.A.
 The queue half of P12.C U2 is NOT here, and that is a stop
 -----------------------------------------------------------
 
-``ROADMAP.md`` P12.6 T1 and ADR-0038 put the ``research_queue`` write in this
+``roadmap.md`` P12.6 T1 and ADR-0038 put the ``research_queue`` write in this
 plane, and ``qrp/core/ports/learning.py`` declares ``ResearchSchedulerPort`` as
 *"Implemented by qrp.learning.scheduler"*. But
 ``tests/architecture/test_evaluation_proposes_never_disposes.py`` forbids the

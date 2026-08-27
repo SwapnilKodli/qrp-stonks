@@ -1,13 +1,13 @@
 """Proves every import-linter contract fails, by name, on the edge it governs.
 
 ``lint-imports`` reporting "9 kept, 0 broken" only means no violation exists
-today. It does not mean the contracts would catch one. During ROADMAP.md P0 M0.1
+today. It does not mean the contracts would catch one. During roadmap.md P0 M0.1
 two contracts were authored with ``:`` (which *permits* sibling imports) where
 ``|`` (independent) was meant; both reported ``KEPT`` while enforcing nothing, and
 only a hand-injected violation exposed them.
 
 This module converts that one-off manual probe into a standing gate. For every
-forbidden edge in ARCHITECTURE.md 3.2 it injects the import into a disposable copy
+forbidden edge in architecture.md 3.2 it injects the import into a disposable copy
 of the tree and asserts the **named** contract responsible reports ``BROKEN``.
 
 Asserting only a non-zero exit code would be insufficient: a single injected
@@ -52,7 +52,7 @@ CONTRACT_RESEARCH_PLANE = "8-production-must-not-depend-on-the-learning-plane"
 CONTRACT_LEARNING_INWARD = "9-learning-plane-imports-only-core-and-itself"
 
 
-# Every forbidden edge from ARCHITECTURE.md 3.2. Cases 10-16 defend contract 8,
+# Every forbidden edge from architecture.md 3.2. Cases 10-16 defend contract 8,
 # the software encoding of skill.md Core Axiom 6 and 18: the production system
 # never modifies itself directly. A silently-permissive contract 8 would leave the
 # platform's central guarantee unenforced while CI displayed green.
@@ -69,7 +69,7 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
         contract_id=CONTRACT_CORE_PURE,
         summary="core-imports-features",
     ),
-    # A submodule of core, not just its __init__. ROADMAP.md P1.1 populated
+    # A submodule of core, not just its __init__. roadmap.md P1.1 populated
     # qrp/core with real modules including the ports subpackage, so this edge
     # became expressible for the first time. It matters because ports are where a
     # concrete adapter type would most plausibly be imported by mistake.
@@ -165,7 +165,7 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
     ),
     # A genuine two-package cycle: data imports features (upward, forbidden) while
     # features imports data (downward, permitted). Together they form the cycle
-    # that ARCHITECTURE.md 3.2 rule 5 exists to make unrepresentable.
+    # that architecture.md 3.2 rule 5 exists to make unrepresentable.
     MutationCase(
         rule=5,
         edges=(("data", "qrp.features"), ("features", "qrp.data")),
@@ -273,7 +273,7 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
         contract_id=CONTRACT_NO_CYCLES,
         summary="strategies-imports-portfolio",
     ),
-    # --- The knowability package (ROADMAP.md P2.5, ratified ADR-0013 Option B) --
+    # --- The knowability package (roadmap.md P2.5, ratified ADR-0013 Option B) --
     #
     # The guard moved out of qrp.data so the learning plane could reach it
     # without contract 9 being weakened. The move is only safe while the
@@ -309,7 +309,7 @@ MUTATION_CASES: tuple[MutationCase, ...] = (
         summary="core-imports-knowability",
     ),
     # --- Composition-layer cases ----------------------------------------------
-    # ROADMAP.md P1.2 added qrp.config, the first package holding real adapters
+    # roadmap.md P1.2 added qrp.config, the first package holding real adapters
     # (the OTel logger, the DI container). These edges became expressible with it.
     #
     # The exhaustive layers contract already did its job here: adding qrp.config
@@ -415,14 +415,14 @@ def test_forbidden_edge_breaks_its_named_contract(
     expected_name = contract_names[case.contract_id]
 
     assert report.exit_code != 0, (
-        f"ARCHITECTURE.md 3.2 rule {case.rule}: injecting {case.summary} left "
+        f"architecture.md 3.2 rule {case.rule}: injecting {case.summary} left "
         f"lint-imports passing.\n{report.output}"
     )
     assert expected_name in report.statuses, (
         f"contract {case.contract_id!r} was not reported at all.\n{report.output}"
     )
     assert report.statuses[expected_name] == BROKEN, (
-        f"ARCHITECTURE.md 3.2 rule {case.rule}: contract {case.contract_id!r} "
+        f"architecture.md 3.2 rule {case.rule}: contract {case.contract_id!r} "
         f"reported KEPT despite {case.summary}. The contract is permissive and "
         f"enforces nothing. Check the layer delimiters: `|` makes siblings "
         f"independent, `:` lets them import each other.\n{report.output}"
@@ -443,7 +443,7 @@ def test_permitted_edge_keeps_every_contract(
     report = _run_against_copy(tmp_path, contract_names, (edge,))
 
     assert report.exit_code == 0, (
-        f"{edge[0]} -> {edge[1]} is permitted by ARCHITECTURE.md 3.2 but a "
+        f"{edge[0]} -> {edge[1]} is permitted by architecture.md 3.2 but a "
         f"contract rejected it.\n{report.output}"
     )
     assert report.broken_count == 0

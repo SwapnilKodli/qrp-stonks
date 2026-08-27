@@ -2,7 +2,7 @@
 
 Every transform here is **pure and deterministic** — identical inputs give
 identical outputs, in this process and any other. None reads a wall clock; time
-enters the platform through the injected ``Clock`` (`ARCHITECTURE.md` §4.6) and
+enters the platform through the injected ``Clock`` (`architecture.md` §4.6) and
 never through ``datetime.now()``.
 
 Every transform is **causal**: no window extends past the row it transforms.

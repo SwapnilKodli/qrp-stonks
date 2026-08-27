@@ -2,7 +2,7 @@
 
 Implements :class:`~qrp.core.ports.learning.ResearchMemoryPort`, which
 ``qrp/core/ports/learning.py`` already declares as *"Implemented by
-``qrp.research_memory.store`` at ROADMAP.md P12.3"*.
+``qrp.research_memory.store`` at roadmap.md P12.3"*.
 
 Why the connection string is injected
 --------------------------------------

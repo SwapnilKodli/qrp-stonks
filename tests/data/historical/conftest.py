@@ -2,7 +2,7 @@
 
 Every test here runs against ArcticDB's **LMDB** backend in ``tmp_path``: real
 ArcticDB, real versioning, real as-of semantics, but hermetic and with no
-container. That keeps the suite deterministic, which `CONTRIBUTING.md` §17
+container. That keeps the suite deterministic, which `contributing.md` §17
 requires — a container-dependent test that flakes is not retried here, it is a
 defect.
 

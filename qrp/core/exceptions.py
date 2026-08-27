@@ -8,7 +8,7 @@ values. That matters more here than anywhere else in the platform: these message
 are read by whoever trips the guard, often years from now, and a message that says
 only "invalid" forces them to re-derive the rule from source.
 
-CONTRIBUTING.md 7.1 forbids bare ``except`` and silently swallowed errors. In a
+contributing.md 7.1 forbids bare ``except`` and silently swallowed errors. In a
 quant system a caught-and-suppressed error is a money leak (skill.md 17).
 """
 
@@ -51,7 +51,7 @@ class CurrencyMismatchError(DomainError):
 class InvalidOrderStateTransitionError(DomainError):
     """An order was moved between states the lifecycle FSM does not connect.
 
-    The legal transitions are fixed by ARCHITECTURE.md 10.1. An order that could
+    The legal transitions are fixed by architecture.md 10.1. An order that could
     skip states could reach a venue without having passed the Risk Engine.
     """
 
@@ -59,7 +59,7 @@ class InvalidOrderStateTransitionError(DomainError):
 class MonotonicityViolationError(DomainError):
     """Event time moved backwards.
 
-    The platform runs on a single monotonic event clock (ARCHITECTURE.md 8.3).
+    The platform runs on a single monotonic event clock (architecture.md 8.3).
     Out-of-order time is how look-ahead enters a backtest unnoticed.
     """
 
@@ -69,6 +69,6 @@ class LeakageError(DomainError):
 
     Raised when ``available_ts`` precedes ``event_ts``, or when a read would
     return data whose ``available_ts`` is later than the requested ``asof``.
-    This is the structural look-ahead guard of ARCHITECTURE.md 8.3, and the
-    reason ``asof`` is mandatory on every historical read (ARCHITECTURE.md 6.3).
+    This is the structural look-ahead guard of architecture.md 8.3, and the
+    reason ``asof`` is mandatory on every historical read (architecture.md 6.3).
     """

@@ -310,7 +310,7 @@ def test_every_table_a_migration_creates_is_named_in_a_ratified_adr() -> None:
     unmapped = [name for name in created if name not in RATIFYING_ADRS]
     assert not unmapped, (
         f"these migrations create tables named in no ratified ADR: {unmapped}. "
-        f"GOVERNANCE.md 4.2 makes any stored-data schema Tier 3 regardless of "
+        f"governance.md 4.2 makes any stored-data schema Tier 3 regardless of "
         f"line count, because durable data is the one-way door. Add the record, "
         f"get it ratified, then add it to RATIFYING_ADRS — in that order."
     )
@@ -327,7 +327,7 @@ def test_every_table_a_migration_creates_is_named_in_a_ratified_adr() -> None:
 
     assert not unratified, (
         f"a migration creates a table whose record is not ratified: {unratified}. "
-        f"GOVERNANCE.md 7.2: a Tier 3-4 record requires Founder ratification "
+        f"governance.md 7.2: a Tier 3-4 record requires Founder ratification "
         f"BEFORE code depends on it. Landing the table beside a Proposed record "
         f"would make the ratification retroactive."
     )
@@ -411,7 +411,7 @@ pytestmark_reason = (
     f"{DSN_ENVIRONMENT} is not set; a local Postgres is required. Run "
     f"`docker compose up -d postgres` and export the DSN. Skipped rather than "
     f"retried: a container-dependent test that flakes is a defect, not something "
-    f"to paper over (CONTRIBUTING.md 17)."
+    f"to paper over (contributing.md 17)."
 )
 
 

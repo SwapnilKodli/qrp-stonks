@@ -327,7 +327,7 @@ def test_a_selection_cannot_be_built_without_the_mark() -> None:
     assert "search" in marks, (
         "Selection no longer carries the uncounted-search mark. The exposure "
         "would then be invisible to everything holding a selection, which is "
-        "the silence ARCHITECTURE.md 4.15 names."
+        "the silence architecture.md 4.15 names."
     )
     assert marks["search"].default is dataclasses.MISSING
     assert marks["search"].default_factory is dataclasses.MISSING

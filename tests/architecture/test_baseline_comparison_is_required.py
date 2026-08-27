@@ -1,7 +1,7 @@
 """Standing gate: a model's net returns cannot be carried without a baseline.
 
 `skill.md` §6 makes complex ML **conditional on beating a parsimonious
-baseline**. `ROADMAP.md` M-BASELINE.1 U2 asks for that condition made mechanical
+baseline**. `roadmap.md` M-BASELINE.1 U2 asks for that condition made mechanical
 rather than documented — the same pattern as M6.1a's unrepresentable MVO,
 P8.1d's screen isolation and P8.3a's raw Sharpe, where the affordance is absent
 instead of guarded.
@@ -27,7 +27,7 @@ The residual, stated rather than implied
 This gate sees **declared fields on classes**. A result computed and printed as a
 bare ``Decimal``, or passed positionally through a function and never stored, is
 outside what it can reach — and outside what any type-level guarantee could reach
-either. `ROADMAP.md` M-BASELINE.1 U2.1 asked for that residual precisely: the
+either. `roadmap.md` M-BASELINE.1 U2.1 asked for that residual precisely: the
 guarantee holds for every type that *stores* a model result, and does not extend
 to arithmetic performed and discarded in a single expression.
 
@@ -135,7 +135,7 @@ def candidate_count(root: Path = PACKAGE_ROOT) -> int:
     """Return how many result-carrying types this gate inspects.
 
     A gate over an empty scope passes VACUOUSLY — green having checked nothing,
-    indistinguishable from success (`GOVERNANCE.md` §8.1). The exempt comparison
+    indistinguishable from success (`governance.md` §8.1). The exempt comparison
     is counted: it is a real type in scope, and excluding it would let the count
     reach zero while the walk still had something to look at.
 

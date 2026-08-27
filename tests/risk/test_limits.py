@@ -134,7 +134,7 @@ def test_a_limit_is_frozen(limit_type: type[Limit]) -> None:
 
     # `setattr` rather than `limit.maximum = ...`: the inline spelling is a
     # static error mypy reports on a frozen dataclass, and silencing it would
-    # need a `type: ignore` that CONTRIBUTING.md 13 forbids. The runtime refusal
+    # need a `type: ignore` that contributing.md 13 forbids. The runtime refusal
     # is what this test is about.
     bound_field = "maximum"
     with pytest.raises(dataclasses.FrozenInstanceError):
@@ -287,7 +287,7 @@ def test_no_control_in_the_book_has_a_default() -> None:
     """Every limit is required, so a missing one fails at construction.
 
     Asserted by inspecting the fields rather than by omitting one at a call
-    site: the omission spelling needs a `type: ignore` CONTRIBUTING.md 13
+    site: the omission spelling needs a `type: ignore` contributing.md 13
     forbids, and this is the stronger claim anyway — it holds for every field
     including ones added later, not just the one a test remembered to drop.
     """

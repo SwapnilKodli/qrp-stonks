@@ -48,7 +48,7 @@ LIVE_REASON: Final = (
     f"{URL_ENVIRONMENT} is not set; a local ClickHouse is required. Run "
     f"`docker compose up -d clickhouse` and export the URL. Skipped rather than "
     f"retried: a container-dependent test that flakes is a defect, not something "
-    f"to paper over (CONTRIBUTING.md 17)."
+    f"to paper over (contributing.md 17)."
 )
 
 live = pytest.mark.skipif(not os.environ.get(URL_ENVIRONMENT), reason=LIVE_REASON)

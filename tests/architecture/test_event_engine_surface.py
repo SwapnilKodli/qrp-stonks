@@ -236,7 +236,7 @@ def test_no_wall_clock_read_exists_anywhere_in_the_crate(pattern: str) -> None:
     ]
 
     assert not offenders, (
-        f"wall-clock read {pattern!r} found at {offenders}. ARCHITECTURE.md 8.3 "
+        f"wall-clock read {pattern!r} found at {offenders}. architecture.md 8.3 "
         f"gives the engine a SINGLE monotonic event clock; a second time source "
         f"makes a replay depend on when it was run."
     )

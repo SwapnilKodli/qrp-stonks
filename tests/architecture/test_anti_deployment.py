@@ -3,16 +3,16 @@
 Governing rules:
     - skill.md Core Axiom 6 and 18: generative models and the learning plane may
       PROPOSE but never DISPOSE; the production system never modifies itself.
-    - ARCHITECTURE.md 18.1: the Learning plane may NOT "write to any model or
+    - architecture.md 18.1: the Learning plane may NOT "write to any model or
       registry alias". Only the Deployment plane reassigns ``@challenger`` and
       ``@champion``, and only behind the Governance Gate and four-eyes review
-      (ARCHITECTURE.md 18.2).
-    - CONTRIBUTING.md 12 and 17: the anti-deployment test is one of the five
+      (architecture.md 18.2).
+    - contributing.md 12 and 17: the anti-deployment test is one of the five
       mandatory, non-negotiable CI gates.
 
 Activation:
-    **ACTIVATED at M12.A U3**, corrected from ROADMAP.md P12.6 T7 on measured
-    evidence. The gate was authored in ROADMAP.md P0 M0.1 and skipped because
+    **ACTIVATED at M12.A U3**, corrected from roadmap.md P12.6 T7 on measured
+    evidence. The gate was authored in roadmap.md P0 M0.1 and skipped because
     qrp/evaluation, qrp/learning and qrp/research_memory held nothing but
     docstrings — twelve files and, as M-GATE.2 measured, **zero call
     expressions**. :func:`require_non_vacuous` refuses a zero-candidate scope by
@@ -27,8 +27,8 @@ Activation:
 
     P12.6 T7 remains the milestone that closes the loop this guard protects;
     what changed is that the guard itself no longer waits for it. The correction
-    is Tier 2 under GOVERNANCE.md 4.2.1 ruling G1 — a strictly strengthening
-    change, demonstrated. **GOVERNANCE.md 9.3 still says P12.6 and is a boundary
+    is Tier 2 under governance.md 4.2.1 ruling G1 — a strictly strengthening
+    change, demonstrated. **governance.md 9.3 still says P12.6 and is a boundary
     file: reported, not edited.**
 
 Note that the import-graph half of this guarantee is already ACTIVE: ``.importlinter``
@@ -46,11 +46,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# ARCHITECTURE.md 3.1: the three research-side packages of the Learning plane.
+# architecture.md 3.1: the three research-side packages of the Learning plane.
 RESEARCH_SIDE_PACKAGES = ("evaluation", "learning", "research_memory")
 
 # MLflow client methods that move or remove a registry alias, plus the deprecated
-# stage transition it replaced (deprecated in MLflow 2.9.0 per TECH_STACK.md 2).
+# stage transition it replaced (deprecated in MLflow 2.9.0 per tech_stack.md 2).
 ALIAS_WRITING_CALLS = frozenset(
     {
         "set_registered_model_alias",
@@ -133,7 +133,7 @@ def require_non_vacuous(root: Path = REPO_ROOT) -> None:
     """Refuse to report a pass over an empty scope.
 
     A guard that examines nothing and reports green is the project's
-    most-repeated defect shape (GOVERNANCE.md 8.1), and it is invisible because
+    most-repeated defect shape (governance.md 8.1), and it is invisible because
     it is indistinguishable from success. This is the same refusal
     ``check_gate_parity.main()`` makes when an extractor returns nothing.
 
@@ -168,7 +168,7 @@ def test_no_research_side_package_writes_a_registry_alias() -> None:
 
     assert not offenders, (
         f"research-side packages must never write an MLflow registry alias, but "
-        f"found: {offenders}. Promotion is legal only via the ARCHITECTURE.md 18.2 "
+        f"found: {offenders}. Promotion is legal only via the architecture.md 18.2 "
         f"path: immutable validation_history row -> Governance Gate with an "
         f"independent reviewer and four-eyes -> @challenger -> shadow -> canary -> "
         f"@champion, with armed rollback. See skill.md Core Axiom 6."
@@ -178,7 +178,7 @@ def test_no_research_side_package_writes_a_registry_alias() -> None:
 def test_the_guard_fires_on_the_shipped_registry_client_in_the_learning_plane(
     tmp_path: Path,
 ) -> None:
-    """ROADMAP.md P12.4 U2: the guard meets real alias-writing code at last.
+    """roadmap.md P12.4 U2: the guard meets real alias-writing code at last.
 
     Until now this gate had only ever been proved against a HAND-WRITTEN fixture
     module -- one authored to be caught. M12.A said so plainly, and it was the
@@ -226,7 +226,7 @@ def test_the_guard_passes_on_the_real_tree_with_alias_code_present() -> None:
     registry alias, so the guard passed over a tree with no offenders available
     anywhere. It now passes over a tree that DOES contain alias-writing code --
     in ``qrp/ml/registry``, outside the learning plane -- which is the
-    arrangement ARCHITECTURE.md 18.1 requires and the first time this gate has
+    arrangement architecture.md 18.1 requires and the first time this gate has
     distinguished the two.
     """
     registry = REPO_ROOT / "qrp" / "ml" / "registry" / "client.py"

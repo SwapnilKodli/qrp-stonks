@@ -2,7 +2,7 @@
 
 Everything here is deterministic. ``qrp.core`` reads no clock and draws no
 randomness, so its tests must not either: a nondeterministic kernel test is a
-defect in the kernel, not a flaky test to be retried (CONTRIBUTING.md 17).
+defect in the kernel, not a flaky test to be retried (contributing.md 17).
 """
 
 from __future__ import annotations
@@ -94,7 +94,7 @@ def set_attribute(target: object, name: str, value: object) -> None:
 
     Routed through a helper because writing ``obj.field = value`` directly would
     be a static type error on a frozen dataclass, and suppressing that would need
-    an inline ``type: ignore`` that CONTRIBUTING.md 13 forbids.
+    an inline ``type: ignore`` that contributing.md 13 forbids.
 
     Args:
         target: The object to mutate.

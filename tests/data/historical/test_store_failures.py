@@ -1,6 +1,6 @@
 """Failure paths: the store fails loudly, and never through an ArcticDB type.
 
-`ROADMAP.md` M2.1 lists "MinIO unreachable (must fail loudly)" among the edge
+`roadmap.md` M2.1 lists "MinIO unreachable (must fail loudly)" among the edge
 cases. Failing loudly matters more here than in most adapters: a store that
 returned an empty frame on a connection error would be indistinguishable from a
 store correctly reporting "nothing was knowable then", and the backtest would run

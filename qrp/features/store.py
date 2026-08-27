@@ -1,6 +1,6 @@
 """The feature store: two execution contexts over one transformation.
 
-Implements ``qrp.core.ports.research.FeaturePort`` (`ROADMAP.md` P4.1).
+Implements ``qrp.core.ports.research.FeaturePort`` (`roadmap.md` P4.1).
 
 The offline path reads history and computes over it. The online path consults a
 cache and, on a miss, computes over the same history with the same code. Neither
@@ -8,7 +8,7 @@ path contains a transform call: both delegate to
 :func:`qrp.features.parity.execute`, which is the package's only transform call
 site. **That is the parity guarantee** — not a test, a call graph.
 
-`ARCHITECTURE.md` §7 also warns that a feature store guarantees *schema* parity
+`architecture.md` §7 also warns that a feature store guarantees *schema* parity
 but not *freshness* parity. This store makes freshness explicit rather than
 implicit: every value carries the ``available_ts`` at which it became knowable,
 so a consumer can tell a fresh value from a stale one instead of assuming.
@@ -50,7 +50,7 @@ FEATURE_FRAME_COLUMNS = (
 class HistorySource(Protocol):
     """Supplies the input rows a feature is computed from.
 
-    A package-local seam, **not** a `core` port. `ARCHITECTURE.md` §3.2 puts
+    A package-local seam, **not** a `core` port. `architecture.md` §3.2 puts
     ports in `core` for cross-plane contracts; this is narrower — it exists so
     the store can be driven by the bitemporal store, by an artifact table, or by
     a fixture, without any of those types crossing ``FeaturePort``. Keeping it
@@ -94,7 +94,7 @@ class FeatureStore:
         history: Reads input rows for an instrument as of a decision instant.
         clock: Injected time source. Present for lineage stamping; **never** used
             to supply a default ``asof`` — there is no default anywhere on this
-            path (`ARCHITECTURE.md` §8.3).
+            path (`architecture.md` §8.3).
         cache: The online cache. Defaults to one that never retains, so an
             unconfigured store recomputes rather than silently serving stale
             values.

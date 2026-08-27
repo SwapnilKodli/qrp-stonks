@@ -1,7 +1,7 @@
 # The database substrate
 
 PostgreSQL 17 carrying Apache AGE and pgvector, plus a versioned-SQL migration
-runner. This is `ROADMAP.md` M3.0 — the infrastructure prerequisite M3.3 needs.
+runner. This is `roadmap.md` M3.0 — the infrastructure prerequisite M3.3 needs.
 
 **Two already-ratified decisions, implemented. No new ADR was authored.**
 

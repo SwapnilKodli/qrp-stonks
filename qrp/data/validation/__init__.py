@@ -1,10 +1,10 @@
 """Schema, range, freshness, and leakage guards at the ingestion boundary.
 
 The Validation / Leakage Guard stage of the canonical pipeline
-(ARCHITECTURE.md §5): Market Data → Cleaning → **Validation** → Storage.
+(architecture.md §5): Market Data → Cleaning → **Validation** → Storage.
 
 The knowability guard **used to live here** and moved to :mod:`qrp.knowability`
-at ROADMAP.md P2.5, implementing ratified ADR-0013 Option B: contract 9 made it
+at roadmap.md P2.5, implementing ratified ADR-0013 Option B: contract 9 made it
 unreachable from the learning plane while it sat inside ``qrp.data``.
 
 **It is deliberately not re-exported from this package.** One guard, one import

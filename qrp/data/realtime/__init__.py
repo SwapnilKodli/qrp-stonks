@@ -1,6 +1,6 @@
 """Real-time ingestion: normalise, sequence, detect gaps, replay deterministically.
 
-The `ARCHITECTURE.md` §4.3 module. Three laws hold here, and each is enforced by a
+The `architecture.md` §4.3 module. Three laws hold here, and each is enforced by a
 test rather than by convention:
 
 **Streaming preserves knowability.** ``available_ts`` is the instant *this
@@ -21,7 +21,7 @@ waiting for a volatile day.
 
 The transport behind the port is currently the in-process
 :class:`~qrp.data.realtime.transport.LocalTransport`. The Kafka wire protocol is
-the seam (`TECH_STACK.md` §3.15), and ADR-0015 requests the client selection the
+the seam (`tech_stack.md` §3.15), and ADR-0015 requests the client selection the
 Redpanda adapter needs; swapping one for the other changes nothing above
 :mod:`qrp.data.realtime.transport`.
 """

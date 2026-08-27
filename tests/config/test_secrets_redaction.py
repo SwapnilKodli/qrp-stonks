@@ -8,7 +8,7 @@ from a log store.
 Redaction is fail-closed by design: anything the filter cannot positively
 determine to be non-sensitive is replaced. An over-redacted line costs an engineer
 minutes; a leaked broker credential costs capital, and deleting it from a log
-store does not un-leak it (CONTRIBUTING.md 20).
+store does not un-leak it (contributing.md 20).
 """
 
 from __future__ import annotations

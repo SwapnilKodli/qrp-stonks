@@ -1,9 +1,9 @@
-# ADR-0026: Move `GOVERNANCE.md` §8.0's 8.5 row from Partial to Enforced
+# ADR-0026: Move `governance.md` §8.0's 8.5 row from Partial to Enforced
 
 - **Status:** Proposed — **held pending a green CI run** (2026-08-12)
-- **Tier:** 4 (constitutional — it edits `GOVERNANCE.md` §8)
+- **Tier:** 4 (constitutional — it edits `governance.md` §8)
 - **Reversal-Cost:** files=1, lines=2 — **measured** by inspection of the change
-  this record requests: one table row in `GOVERNANCE.md` §8.0, being the status
+  this record requests: one table row in `governance.md` §8.0, being the status
   cell and its mechanism cell. The harness itself is not part of the reversal:
   `scripts/verify_cold_clone.py` is new, additive, imported by nothing in `qrp/`,
   and deleting it changes no production behaviour. Reverting the constitutional
@@ -36,7 +36,7 @@ green.
 
 ## Context
 
-`GOVERNANCE.md` §8.0 records discipline **8.5 — Fresh-clone Definition of Done**
+`governance.md` §8.0 records discipline **8.5 — Fresh-clone Definition of Done**
 as **Partial**, with this reason:
 
 > Every CI job runs `actions/checkout` + `uv sync --locked`, so the suite is
@@ -111,7 +111,7 @@ local-only.
   conditions cleared and come back. That is exactly the follow-through the
   ratification backlog showed this project is bad at.
 
-## Three-lens checklist (`GOVERNANCE.md` §4.3)
+## Three-lens checklist (`governance.md` §4.3)
 
 - [x] **Boundaries.** No module tree, Plane or dependency contract is touched.
       The harness imports nothing from `qrp/` and nothing imports it.
@@ -122,7 +122,7 @@ local-only.
       would weaken what "Enforced" means everywhere else in §8.0 — and that word
       is load-bearing across the whole verification model.
 
-One "unsure" escalates; combined with editing `GOVERNANCE.md` itself, the record
+One "unsure" escalates; combined with editing `governance.md` itself, the record
 is Tier 4.
 
 ## Why M-CI.1 did not simply make the edit

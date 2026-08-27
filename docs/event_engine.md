@@ -185,7 +185,7 @@ Measured on Windows 10 / Python 3.13.7 / rustc 1.97.1, this machine.
 
 !!! note "The criterion half of T7 was not implemented"
     It would need two things this milestone should not take: **`criterion` as a
-    new Rust dev-dependency**, which is a `TECH_STACK.md` record and that file is
+    new Rust dev-dependency**, which is a `tech_stack.md` record and that file is
     a boundary file no ADR may be authored for here; and **`crate-type = ["rlib"]`
     plus bench-only accessors** on the engine, because a `cdylib` cannot be linked
     from a bench target. The second is the worse cost: it widens the engine's Rust

@@ -11,7 +11,7 @@ sibling task started under another does not inherit it by accident.
 
 Where OpenTelemetry fits. When a span is active, its trace and span ids are
 attached to the record so logs join to traces in the backend. No exporter is wired
-and no network egress happens here; exporters are ROADMAP.md P13.1. This module is
+and no network egress happens here; exporters are roadmap.md P13.1. This module is
 the seam they will plug into.
 
 Nothing is configured at import time. :func:`bootstrap_logging` is an explicit

@@ -6,7 +6,7 @@ deploys, monitors and retires strategies while making look-ahead bias, data
 leakage, overfitting and cost-blind backtesting structurally impossible.
 
 !!! note "Current state"
-    `ROADMAP.md` **P3 M3.1**. Phase 2 is complete — the bitemporal store (P2.1),
+    `roadmap.md` **P3 M3.1**. Phase 2 is complete — the bitemporal store (P2.1),
     non-destructive cleaning and the platform-wide leakage guard (P2.2), and
     real-time ingestion plus the `ExecutionPort` conformance suite (P2.3) — and
     Phase 3 opens with SEC EDGAR point-in-time ingestion (P3.1). Every
@@ -72,30 +72,30 @@ recoverable from the code, the ADRs or a commit message alone.
 ## The constitutions
 
 Four immutable documents govern this repository. Amending any of them requires an
-ADR plus tri-Authority sign-off (`CONTRIBUTING.md` §2.4).
+ADR plus tri-Authority sign-off (`contributing.md` §2.4).
 
 | Document | Governs |
 |---|---|
 | `skill.md` | Research constitution — what an edge is, statistical hurdles, the Learning Loop |
-| `ARCHITECTURE.md` | Engineering blueprint — stack, module tree, dependency contracts, the Five Planes |
-| `ROADMAP.md` | Execution plan — 13 phases, ~70 milestones |
-| `CONTRIBUTING.md` | Engineering constitution — standards, review policy, Definition of Done |
-| `TECH_STACK.md` | Technology constitution — approved tools, maturity tiers, tripwires |
+| `architecture.md` | Engineering blueprint — stack, module tree, dependency contracts, the Five Planes |
+| `roadmap.md` | Execution plan — 13 phases, ~70 milestones |
+| `contributing.md` | Engineering constitution — standards, review policy, Definition of Done |
+| `tech_stack.md` | Technology constitution — approved tools, maturity tiers, tripwires |
 
 ## The enforcement gates
 
 The platform's guarantees are mechanical, not cultural.
 
 1. **import-linter contracts** — nine named contracts in `.importlinter` encoding
-   `ARCHITECTURE.md` §3.2. Active now; a violation fails the build.
+   `architecture.md` §3.2. Active now; a violation fails the build.
 2. **Contract mutation gate** — injects every forbidden edge and asserts the
    *named* contract breaks, so a permissive contract cannot hide behind another
    that happens to catch the same edge. Active; see
    [ADR-0005](adr/0005-contract-mutation-gate.md) (Proposed).
 3. **Anti-deployment test** — no research-side package writes an MLflow registry
-   alias. Collected and skipped; activates at `ROADMAP.md` P12.6.
+   alias. Collected and skipped; activates at `roadmap.md` P12.6.
 4. **No-order-bypasses-Risk test** — every order path traverses the Risk Engine.
-   Collected and skipped; activates at `ROADMAP.md` P7.1.
+   Collected and skipped; activates at `roadmap.md` P7.1.
 
 The most important of these is dependency contract 8: the production trading
 system can never modify itself. Generative models may **propose but never
@@ -104,4 +104,4 @@ dispose**.
 ## API reference
 
 Not applicable at P0 M0.1 — there is no public API yet. `qrp/core` declares the
-domain kernel and its ports at `ROADMAP.md` P1.1; API documentation begins there.
+domain kernel and its ports at `roadmap.md` P1.1; API documentation begins there.

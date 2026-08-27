@@ -1,6 +1,6 @@
 """The tier parser, and proof that it fires on every input it is meant to refuse.
 
-`GOVERNANCE.md` §8.1: a gate must be **observed to fail on a known-bad input**
+`governance.md` §8.1: a gate must be **observed to fail on a known-bad input**
 before it is trusted. This suite is that observation for
 ``scripts/check_tier_gating.py``'s header parsing.
 
@@ -34,7 +34,7 @@ from check_tier_gating import (
 LIST_FORM = """# ADR-9001: A record in the list form
 
 - **Status:** Accepted
-- **Tier:** 2 (`GOVERNANCE.md` §4.2)
+- **Tier:** 2 (`governance.md` §4.2)
 - **Date:** 2026-08-07
 
 ## Context
@@ -46,7 +46,7 @@ Body text.
 #: parser, which anchored `Tier` to the start of a line.
 INLINE_FORM = """# ADR-9002: A record in the inline form
 
-**Status: Accepted** · **Tier: 3** (`GOVERNANCE.md` §4.2)
+**Status: Accepted** · **Tier: 3** (`governance.md` §4.2)
 
 - **Reversal-Cost:** files=2, lines=6 — measured with git diff --numstat.
 
@@ -89,7 +89,7 @@ def test_the_inline_form_is_read() -> None:
 #: parser against the fixture instead of assuming.)
 PROSE_MENTIONS_ANOTHER_TIER = """# ADR-9003: A tier 2 record that discusses higher tiers
 
-**Status: Accepted** · **Tier: 2** (`GOVERNANCE.md` §4.2)
+**Status: Accepted** · **Tier: 2** (`governance.md` §4.2)
 
 ## Note on the boundary gate
 
@@ -109,7 +109,7 @@ def test_prose_naming_another_tier_does_not_reclassify_the_record() -> None:
 
 
 def test_the_old_parser_really_did_misclassify_this_fixture() -> None:
-    """Prove the fixture reproduces the defect (`GOVERNANCE.md` §8.1).
+    """Prove the fixture reproduces the defect (`governance.md` §8.1).
 
     Without this, a fixture that the *old* parser also handled correctly would
     make the test above pass while locking down nothing — a probe that has never
@@ -242,7 +242,7 @@ def test_a_declared_reversal_cost_in_the_header_is_accepted() -> None:
 
 
 def test_a_tier_three_record_with_no_reversal_cost_is_refused() -> None:
-    """GOVERNANCE.md 7.5 — the field is mandatory at Tier 3 and above."""
+    """governance.md 7.5 — the field is mandatory at Tier 3 and above."""
     missing = """# ADR-9009: No cost
 
 - **Status:** Proposed
@@ -263,7 +263,7 @@ def test_a_hand_waved_reversal_cost_is_refused(hand_wave: str) -> None:
     """The ADR-0004 failure: a rhetorical claim in place of a countable one.
 
     Args:
-        hand_wave: A word GOVERNANCE.md 8.8 rejects by name.
+        hand_wave: A word governance.md 8.8 rejects by name.
     """
     waved = f"""# ADR-9010: Hand-waved
 
@@ -370,7 +370,7 @@ def test_boundary_files_membership_is_unchanged() -> None:
     """ADR-0025 asks the Founder to decide this list's scope; until then it is fixed.
 
     Pinned so that narrowing it — which would be a loosening, and Tier 4 under
-    GOVERNANCE.md 8.10 — cannot happen quietly as a side effect of another change.
+    governance.md 8.10 — cannot happen quietly as a side effect of another change.
     """
     from check_tier_gating import BOUNDARY_FILES, BOUNDARY_PREFIXES
 
@@ -506,7 +506,7 @@ def test_main_runs_to_completion_against_the_real_repository() -> None:
 def test_main_refuses_an_unresolvable_base_rather_than_passing() -> None:
     """A check that cannot see the diff proves nothing, so it exits 2.
 
-    GOVERNANCE.md 8.3: report the actual result, never a claim of success.
+    governance.md 8.3: report the actual result, never a claim of success.
     """
     import sys
 

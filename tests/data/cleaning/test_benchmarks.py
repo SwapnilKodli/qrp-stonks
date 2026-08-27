@@ -1,7 +1,7 @@
 """Baselines for a cleaning pass and an annotated as-of read.
 
 Recorded, **not budgeted**. A budget guessed before any hot path exists is a
-number pulled from the air; `CONTRIBUTING.md` §19 is explicit that optimisation
+number pulled from the air; `contributing.md` §19 is explicit that optimisation
 follows a profile. These establish what P4's feature pipeline and P8's backtest
 engine will regress against, when there is something real to regress.
 

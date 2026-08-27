@@ -1,9 +1,9 @@
-"""Parsimonious regularized linear baselines — `ROADMAP.md` P12.4 T3.
+"""Parsimonious regularized linear baselines — `roadmap.md` P12.4 T3.
 
 `skill.md` §6 makes complex ML **conditional on beating a parsimonious
 baseline**. Until this module existed that condition was unenforceable: a
 sentence in a constitution with nothing behind it, which is the *conventional
-versus mechanical* distinction `GOVERNANCE.md` §8.0 is built on. `grep` for
+versus mechanical* distinction `governance.md` §8.0 is built on. `grep` for
 ``Ridge|Lasso|ElasticNet|LinearRegression`` across the tree returned nothing.
 
 **Built to win, not to lose.** `skill.md` §6 warns that in low signal-to-noise
@@ -21,7 +21,7 @@ is not a performance claim, it has no threshold, and no callable in this module
 returns anything a go/no-go gate consumes. `skill.md` §11's rule that a raw
 Sharpe cannot decide is upheld by there being no Sharpe here at all.
 
-**Nothing here counts a trial.** See ``docs/baselines.md``: `ROADMAP.md` P12.4
+**Nothing here counts a trial.** See ``docs/baselines.md``: `roadmap.md` P12.4
 U1.3 requires every fit to increment P8.3a's trial ledger, and that is **not
 achievable today** — `TrialLedger.evaluate` accepts only a ``NetReturnSeries``,
 which only ``net_of_cost`` may construct, which requires an event-driven
@@ -180,7 +180,7 @@ class RegularisationGrid:
 class FittedBaseline:
     """One fitted model, with the coefficients that make it inspectable.
 
-    `ROADMAP.md` P12.4 U1.6: parsimony is the point, and a baseline whose
+    `roadmap.md` P12.4 U1.6: parsimony is the point, and a baseline whose
     coefficients nobody can read has given up the one advantage it has over the
     complex model.
 
@@ -238,8 +238,8 @@ class FittedBaseline:
 class UncountedSearch:
     """The mark every baseline selection carries: this search was not counted.
 
-    `ROADMAP.md` P12.4 U1.3 requires every fit to increment P8.3a's trial ledger.
-    It cannot today, and `ROADMAP.md` M-BASELINE.1 §0.3 accepted the finding:
+    `roadmap.md` P12.4 U1.3 requires every fit to increment P8.3a's trial ledger.
+    It cannot today, and `roadmap.md` M-BASELINE.1 §0.3 accepted the finding:
     ``TrialLedger.evaluate`` is the only appending method, it takes a
     ``NetReturnSeries``, only ``net_of_cost`` may construct one, and that
     requires an event-driven ``ReferenceRun`` which nothing turns a model's
@@ -250,7 +250,7 @@ class UncountedSearch:
     the work is *silent*. A note in a docstring is silent to every consumer; a
     mandatory field is not. There is deliberately **no counted variant** — this
     type has one meaning, so it cannot be set to say the search was counted, and
-    a boolean here would be exactly the consumer-set flag `ROADMAP.md`
+    a boolean here would be exactly the consumer-set flag `roadmap.md`
     M-BASELINE.1 forbids.
 
     What it costs, stated rather than implied: a selection carrying this mark
@@ -289,7 +289,7 @@ class UncountedSearch:
             )
         if not self.reason.strip():
             raise InvariantViolationError(
-                "an uncounted search carries no reason. ARCHITECTURE.md 4.15 "
+                "an uncounted search carries no reason. architecture.md 4.15 "
                 "calls this silent multiple testing, and a mark that does not "
                 "say why is the silence it exists to break."
             )
@@ -558,7 +558,7 @@ def select(
 ) -> Selection:
     """Select a regularization strength by purged, embargoed cross-validation.
 
-    **The strength is selected, not chosen.** `ROADMAP.md` P12.4 U1.2: a
+    **The strength is selected, not chosen.** `roadmap.md` P12.4 U1.2: a
     hyperparameter tuned on a leaking split is the defect M8.2 exists to
     prevent, arriving through the baseline. The splits come from the M8.2
     splitters and nothing here slices indices by hand.

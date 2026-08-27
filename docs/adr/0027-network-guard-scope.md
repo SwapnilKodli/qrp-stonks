@@ -1,7 +1,7 @@
 # ADR-0027: `refuse_network`'s stated bound is breached — widen it, or accept it
 
 - **Status:** Proposed — **delegable under G1 on demonstration** (2026-08-12)
-- **Tier:** 4 (it changes a standing gate's scope and amends `GOVERNANCE.md` §8.4)
+- **Tier:** 4 (it changes a standing gate's scope and amends `governance.md` §8.4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **nothing has been
   implemented, deliberately.** Widening a standing gate's scope is not a Tier 2
   act and M-GATE.2 recorded the breach rather than closing it. What is bounded:
@@ -12,7 +12,7 @@
   **Measure at ratification, against the commit that implements it.**
 - **Date:** 2026-08-07
 - **Milestone:** M-GATE.2
-- **Decision requested:** *`GOVERNANCE.md` §8.4 states a bound that is now
+- **Decision requested:** *`governance.md` §8.4 states a bound that is now
   demonstrably breached. Widen the guard to cover it, or amend §8.4 to state the
   narrower guarantee it actually provides?*
 
@@ -42,7 +42,7 @@ work, not awaiting a signature.
 
 ## Context
 
-`GOVERNANCE.md` §8.4 describes the zero-network discipline and, unusually and
+`governance.md` §8.4 describes the zero-network discipline and, unusually and
 creditably, states its own limit in the document:
 
 > `urllib.request.urlopen` is the chokepoint only because no other HTTP client is
@@ -88,7 +88,7 @@ it does, and the document says what it does not do. Nothing is broken; a
 
 Three transport-capable packages have been locked for milestones without
 incident, so this is not urgent. It is exactly the kind of quietly-narrowing
-guarantee `GOVERNANCE.md` §8.7 exists to surface — and the reason to decide it
+guarantee `governance.md` §8.7 exists to surface — and the reason to decide it
 now is that P9 brings broker adapters, which is when a real outbound call becomes
 plausible rather than hypothetical.
 
@@ -135,7 +135,7 @@ subprocesses and native clients are out of scope by construction.
 - **Against:** the largest change, and the table is a maintenance burden that
   will drift unless something tests the table too.
 
-## Three-lens checklist (`GOVERNANCE.md` §4.3)
+## Three-lens checklist (`governance.md` §4.3)
 
 - [x] **Boundaries.** No module tree, Plane or dependency contract is touched by
       any option. `tests/conftest.py` is not a boundary file; §8.4 is.
@@ -147,7 +147,7 @@ subprocesses and native clients are out of scope by construction.
       work and gets disabled; (c) adds a table that itself needs guarding. (b)
       is maintainable and closes nothing. Escalates.
 
-One "unsure", plus an amendment to `GOVERNANCE.md` itself: Tier 4.
+One "unsure", plus an amendment to `governance.md` itself: Tier 4.
 
 ## Consequences of leaving it open
 

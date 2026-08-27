@@ -16,7 +16,7 @@ and silently early.
 ======================  ====================================================
 
 ``available_ts`` is the earliest **public dissemination** instant, derived here
-from ``acceptanceDateTime`` and the form type (`ARCHITECTURE.md` §19):
+from ``acceptanceDateTime`` and the form type (`architecture.md` §19):
 
 - accepted **at or before 17:30 ET** on a business day → disseminated same day;
 - accepted **after 17:30 ET**, or on a non-business day → next business day,
@@ -277,7 +277,7 @@ def observed_federal_holidays(year: int) -> frozenset[date]:
     **Maintenance burden, stated plainly:** Congress creating or abolishing a
     federal holiday requires a change here. That has happened once since 1983
     (Juneteenth, 2021). There is no way to avoid this without taking a dependency
-    on a maintained calendar package, which `TECH_STACK.md` §10 would require an
+    on a maintained calendar package, which `tech_stack.md` §10 would require an
     ADR for and which this milestone declined to add.
 
     This calendar deliberately tracks **federal** holidays, not NYSE trading

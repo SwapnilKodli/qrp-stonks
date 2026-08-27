@@ -1,10 +1,10 @@
-# Pre-commit hooks (CONTRIBUTING.md 20).
+# Pre-commit hooks (contributing.md 20).
 #
 # Install once per clone:  uv run pre-commit install
 #
 # Ruff and mypy run as `local` hooks through uv so they use the EXACT versions
 # resolved in uv.lock. A separately pinned mirror would drift from the lockfile,
-# and CONTRIBUTING.md 7.1 requires the mypy version to be pinned because the
+# and contributing.md 7.1 requires the mypy version to be pinned because the
 # --strict flag set "may change over time".
 #
 # gitleaks is a fast, offline secret scanner that blocks a leak BEFORE it enters
@@ -31,7 +31,7 @@ repos:
         files: *mkdocs
         args: [--unsafe]
       - id: detect-private-key
-      # The governing documents are IMMUTABLE (CONTRIBUTING.md 2.4). These two
+      # The governing documents are IMMUTABLE (contributing.md 2.4). These two
       # hooks rewrite files in place, so they are scoped away from the
       # constitutions. gitleaks below still scans them.
       - id: end-of-file-fixer
@@ -69,7 +69,7 @@ repos:
         require_serial: true
 
       - id: lint-imports
-        name: lint-imports (ARCHITECTURE.md 3.2 dependency contracts)
+        name: lint-imports (architecture.md 3.2 dependency contracts)
         entry: uv run --no-sync lint-imports
         language: system
         types: [python]

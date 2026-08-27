@@ -1,6 +1,6 @@
 """Exhaustive cover of the registration validator and the lifecycle mapping.
 
-`ROADMAP.md` P5.1 pins coverage floors on these two, and the reason is the same
+`roadmap.md` P5.1 pins coverage floors on these two, and the reason is the same
 one that governed M4.1's leakage boundary: both decide whether something may
 proceed, and an uncovered branch is a path on which the decision is not made.
 

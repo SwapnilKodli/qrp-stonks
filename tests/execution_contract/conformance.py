@@ -2,7 +2,7 @@
 
 `skill.md` §16 names research-to-production skew as the most costly engineering
 failure in a quant platform, because it invalidates every validated result
-without announcing itself. `ARCHITECTURE.md` §5.2/§5.3 answer it with one claim:
+without announcing itself. `architecture.md` §5.2/§5.3 answer it with one claim:
 the live and backtest sequences are identical apart from the adapter, and
 ``Strategy``, ``Portfolio``, ``Risk`` and ``ExecutionPort`` are byte-identical
 across all three runtimes.
@@ -13,7 +13,7 @@ can, or an adapter raising a vendor exception the domain has never heard of. Thi
 module makes the claim mechanical: **divergence between backtest, paper and live
 becomes a test failure rather than a production surprise.**
 
-Consuming it — for ROADMAP.md P8.1, P10.1 and P11.1
+Consuming it — for roadmap.md P8.1, P10.1 and P11.1
 --------------------------------------------------
 
 Subclass, supply the implementation, and inherit every assertion::
@@ -339,7 +339,7 @@ class ExecutionPortConformance:
         assert raised is not None, (
             "submitting an order that has not passed the Risk Engine must raise; "
             "accepting it silently is the bypass the veto exists to prevent "
-            "(ARCHITECTURE.md 9.1)"
+            "(architecture.md 9.1)"
         )
         assert isinstance(raised, QRPError), (
             f"submit raised {type(raised).__name__}, which is not a "

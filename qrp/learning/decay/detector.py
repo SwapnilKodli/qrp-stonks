@@ -189,7 +189,7 @@ class DecayAssessment:
                 f"criterion/criteria ({named}) over {self.decided_events} decided "
                 f"event(s) of {self.observations} attributed, with "
                 f"{self.absent_events} closing on the vertical barrier. "
-                f"ARCHITECTURE.md 21.2 launches research on a crossing and never "
+                f"architecture.md 21.2 launches research on a crossing and never "
                 f"deploys; this is a request that a person look, and nothing "
                 f"else. A crossing is not proof the edge has gone -- skill.md "
                 f"19.5 is the open question it does not answer."

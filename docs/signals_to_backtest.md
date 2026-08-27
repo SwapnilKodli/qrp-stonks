@@ -1,6 +1,6 @@
 # The signals-to-backtest pipeline — a scoping report
 
-`ROADMAP.md` M-BASELINE.1 U4. **This is a report. Nothing here is built**, and
+`roadmap.md` M-BASELINE.1 U4. **This is a report. Nothing here is built**, and
 its output is the input to its own milestone.
 
 It exists because M-BASELINE.1 hit a wall that is not about baselines: **nothing
@@ -118,7 +118,7 @@ produce results the gates accept and the discipline does not.
   `GoNoGo`, because `evaluate_gates` consumes metrics built from
   `NetReturnSeries`. That is not a baseline limitation; it applies to the
   gradient-boosted candidate as much as to Ridge.
-- **P12.4 T5's champion half** — indirectly. `ARCHITECTURE.md` §18.2's promotion
+- **P12.4 T5's champion half** — indirectly. `architecture.md` §18.2's promotion
   path begins with *"Validation plane writes an immutable `validation_history`
   row (pass, with DSR/PBO/t-stat/trial_count)"*, and nothing can write that row
   for a model until a model can produce those statistics.

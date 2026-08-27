@@ -1,33 +1,33 @@
 """Standing gate: every order path must traverse the independent Risk Engine.
 
 Governing rules:
-    - ARCHITECTURE.md 9.1: "The Risk Engine is a separate module with veto
+    - architecture.md 9.1: "The Risk Engine is a separate module with veto
       authority, invoked by the runtime around every order. Strategies cannot
       import or disable it."
-    - ARCHITECTURE.md 4.10: strategies and portfolio NEVER import risk; the
+    - architecture.md 4.10: strategies and portfolio NEVER import risk; the
       runtime routes every order through it. "Property test: no order path
       bypasses ``evaluate``."
     - skill.md 10 and 16: survival dominates growth, and the risk veto is never
       inside the strategy code path so it can always say no.
-    - CONTRIBUTING.md 12 and 17: the no-order-bypasses-Risk test is one of the
+    - contributing.md 12 and 17: the no-order-bypasses-Risk test is one of the
       five mandatory, non-negotiable CI gates.
 
 Activation:
-    **ACTIVE since ROADMAP.md P8.1c.** Authored in P0 M0.1 against empty packages
+    **ACTIVE since roadmap.md P8.1c.** Authored in P0 M0.1 against empty packages
     and skipped-but-collected for eight milestones. P7.1b corrected the
     documented activation point from P7.1 to P8.1 on measured evidence, and
     P8.1c is where ``qrp/backtesting/execution.py`` -- the backtest
     ``ExecutionPort``, routed through ``RiskPort`` -- finally gave the guard
     something real to inspect.
 
-    **The activation was earned in the order GOVERNANCE.md 8.1 requires, not the
+    **The activation was earned in the order governance.md 8.1 requires, not the
     reverse.** ``candidate_count()`` moved 0 -> 1 on the real tree; the guard was
     then observed FAILING on a bypassing execution fixture; and only then
     observed passing on real code. A gate switched on without anyone seeing it
     fire is a gate nobody knows works, and this one had sat green-because-empty
     since P0.
 
-    GOVERNANCE.md 9.3 still names P7.1 and is a BOUNDARY_FILES entry, so that
+    governance.md 9.3 still names P7.1 and is a BOUNDARY_FILES entry, so that
     sentence remains REPORTED and untouched; correcting it needs a ratified
     Tier 3+ ADR.
 
@@ -47,12 +47,12 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# The runtime packages permitted to submit orders at all (ARCHITECTURE.md 5.2/5.3):
+# The runtime packages permitted to submit orders at all (architecture.md 5.2/5.3):
 # live and paper wiring, and the backtester, which shares the same ExecutionPort.
 ORDER_SUBMITTING_PACKAGES = ("live", "paper", "backtesting", "execution")
 
 # Sentinels for the single execution abstraction and the risk veto. These are the
-# names declared as Protocols in qrp/core/ports.py by ROADMAP.md P1.1 T4.
+# names declared as Protocols in qrp/core/ports.py by roadmap.md P1.1 T4.
 EXECUTION_SUBMIT_MARKER = "ExecutionPort"
 RISK_EVALUATE_MARKER = "RiskPort"
 
@@ -186,6 +186,6 @@ def test_every_order_submitting_module_also_invokes_risk() -> None:
         f"these modules reach {EXECUTION_SUBMIT_MARKER} without reaching "
         f"{RISK_EVALUATE_MARKER}: {sorted(bypassing)}. The Risk Engine holds a "
         f"non-bypassable veto and is invoked by the runtime around every order "
-        f"(ARCHITECTURE.md 9.1). Route the order through Risk; do not widen the "
+        f"(architecture.md 9.1). Route the order through Risk; do not widen the "
         f"limit and do not add an exemption."
     )

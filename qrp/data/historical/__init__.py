@@ -3,7 +3,7 @@
 The ArcticDB adapter behind :class:`~qrp.core.ports.data.HistoricalDataPort`. This
 is the only package in the platform that imports ``arcticdb``, and no ArcticDB
 type crosses the port boundary — both asserted by test, so the Apache Iceberg
-fallback in `TECH_STACK.md` §3.7 stays a bounded adapter swap.
+fallback in `tech_stack.md` §3.7 stays a bounded adapter swap.
 
 Every read applies **two** temporal legs: ArcticDB ``as_of`` for transaction time,
 and an explicit ``available_ts <= asof`` predicate for knowability. See

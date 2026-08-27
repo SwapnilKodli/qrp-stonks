@@ -144,7 +144,7 @@ class Barriers:
         if not self.basis.strip():
             raise InvariantViolationError(
                 "triple-barrier levels need a written basis. A stop-loss is a "
-                "risk parameter and GOVERNANCE.md 9 makes those non-delegable; "
+                "risk parameter and governance.md 9 makes those non-delegable; "
                 "a level that arrived without anyone choosing it decides when a "
                 "training label calls a position a loss."
             )
@@ -301,7 +301,7 @@ class TripleBarrierLabel:
                 f"touched at {self.touch_ts.isoformat()}. A label timestamped "
                 f"at or before its event is look-ahead by construction: at the "
                 f"event bar nobody knows which barrier will be touched "
-                f"(ARCHITECTURE.md 5.2, asof is the decision instant)."
+                f"(architecture.md 5.2, asof is the decision instant)."
             )
 
     @property

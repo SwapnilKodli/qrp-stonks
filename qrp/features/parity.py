@@ -1,6 +1,6 @@
 """The single execution path. Offline and online are contexts over it, not copies.
 
-`ARCHITECTURE.md` §7 makes this module's job precise: **the same transformation
+`architecture.md` §7 makes this module's job precise: **the same transformation
 code serves training and serving.** Everything here exists so that sentence is a
 property of the call graph rather than a claim in a docstring.
 

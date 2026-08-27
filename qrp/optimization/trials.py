@@ -299,7 +299,7 @@ class TrialUniverse:
         if len(self.trials) < MIN_TRIALS:
             raise InvariantViolationError(
                 f"a trial universe needs at least {MIN_TRIALS} trial; got "
-                f"{len(self.trials)}. ARCHITECTURE.md 4.15 makes the trial count "
+                f"{len(self.trials)}. architecture.md 4.15 makes the trial count "
                 f"a first-class, non-optional output, and a universe of zero "
                 f"would deflate a Sharpe by nothing at all -- which is exactly "
                 f"the inflation contributing.md 9 item 6 warns about, wearing "

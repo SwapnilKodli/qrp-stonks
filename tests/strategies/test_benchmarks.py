@@ -1,6 +1,6 @@
 """Benchmarks for the strategy framework.
 
-**Recorded, not budgeted.** `ROADMAP.md` P5.1 asks for measurements and sets no
+**Recorded, not budgeted.** `roadmap.md` P5.1 asks for measurements and sets no
 target; inventing one here would create a gate nobody agreed to. These exist so
 P6, P8 and P12 inherit a baseline rather than a guess.
 """

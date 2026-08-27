@@ -4,7 +4,7 @@
 - **Tier:** 3
 - **Reversal-Cost:** files=5, lines=310 — MEASURED against the working tree at M12.B U3, and **higher than a PostgreSQL table's**. `scripts/migrate.py` applies `migrations/NNNN_*.sql` to PostgreSQL and nothing else; there is **no ClickHouse migration mechanism in this repository**, so adopting this table means building one. Counted: the DDL file, a ClickHouse migration runner beside `scripts/migrate.py` (~120 lines, scaled from that file's measured 32-line shape plus a client and a schema-version table), a repository module (~150 lines, scaled from `qrp/evaluation/records/prediction.py`'s measured 255 lines for 6 fields), its package `__init__.py`, and the doc paragraph replacing the "nothing is persisted" statement. Reversing removes the code; **it does not remove rows already written**, which is why §4.2 makes this Tier 3 regardless of the count.
 - **Date:** 2026-08-26
-- **Milestone:** ROADMAP.md P12.1 T1
+- **Milestone:** roadmap.md P12.1 T1
 - **Deciders:** Founder (Architecture Authority)
 
 ## Context
@@ -69,7 +69,7 @@ not because it is cheap.
 
 ## Three-lens checklist (`governance.md` §4.3)
 
-- [x] **Boundaries.** Preserves the module tree; `qrp/evaluation` exists and contract 9 is unaffected. A ClickHouse client is a new adapter, and `TECH_STACK.md` already names ClickHouse.
+- [x] **Boundaries.** Preserves the module tree; `qrp/evaluation` exists and contract 9 is unaffected. A ClickHouse client is a new adapter, and `tech_stack.md` already names ClickHouse.
 - [x] **Scientific guarantee.** It **records** the point-in-time law rather than threatening it. `feature_snapshot_hash` is what makes the §21.1 look-ahead test possible; without the table that test has no subject.
 - [x] **Maintainability.** Reversible in code, **not in data**. §4.2's standing rule exists for exactly that asymmetry.
 

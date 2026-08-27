@@ -339,7 +339,7 @@ DEFECTS: Final[tuple[Defect, ...]] = (
     ),
     Defect(
         25,
-        "writing `GOVERNANCE.md` on a case-insensitive filesystem would have "
+        "writing `governance.md` on a case-insensitive filesystem would have "
         "destroyed the 37KB review that justified it",
         "filename check",
         Bucket.COVERED,

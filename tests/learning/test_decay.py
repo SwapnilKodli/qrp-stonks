@@ -43,7 +43,7 @@ COMMITTED: Final = DecayThreshold(
     maximum_consecutive_misses=3,
     minimum_observations=6,
     basis=(
-        "a fixture only. A real level is the Founder's: GOVERNANCE.md 9 makes "
+        "a fixture only. A real level is the Founder's: governance.md 9 makes "
         "the disposition of a live signal non-delegable."
     ),
 )

@@ -1,11 +1,11 @@
 # ADR-0019: Governance cleanup — cross-links, naming, and discipline enforcement audit
 
 - **Status:** Accepted
-- **Tier:** 4 (constitutional — it edits `ARCHITECTURE.md` and `GOVERNANCE.md`)
+- **Tier:** 4 (constitutional — it edits `architecture.md` and `governance.md`)
 - **Reversal-Cost:** files=7, lines=275 — MEASURED with `git show --numstat 166d0b5` (275 added, 10 removed). All documentation; `architecture.md` additive-only at 13 added / 0 removed. Reverts by `git revert` of one commit.
 - **Date:** 2026-08-04
 - **Deciders:** Founder (directed in-session)
-- **Milestone:** Governance cleanup (out-of-band; not a `ROADMAP.md` phase)
+- **Milestone:** Governance cleanup (out-of-band; not a `roadmap.md` phase)
 - **Follows:** [ADR-0018](0018-governance-model.md)
 
 > **Why this record exists.** `scripts/check_tier_gating.py` refused the change
@@ -22,10 +22,10 @@ deliberately unresolved, under its own discipline §8.6 (report conflicts, do no
 resolve them):
 
 1. The governance review's §5 edit table directs a cross-link from
-   `ARCHITECTURE.md`'s CI-gates section to the standing verification disciplines,
-   and deletion of `ROADMAP.md`'s `§0 PRE-FLIGHT` backlog-restatement mechanism.
+   `architecture.md`'s CI-gates section to the standing verification disciplines,
+   and deletion of `roadmap.md`'s `§0 PRE-FLIGHT` backlog-restatement mechanism.
    The restructure's own scope forbade modifying either file.
-2. The review names the new constitution `GOVERNANCE.md`. This repository's
+2. The review names the new constitution `governance.md`. This repository's
    constitutions are lowercase on disk, and a 37,232-byte `governance.md` — the
    review itself — already occupied that name on a case-insensitive filesystem.
 
@@ -34,24 +34,24 @@ that accompanied them.
 
 ## Decision
 
-1. **`ARCHITECTURE.md` §12.3 added** — a cross-reference to `governance.md` §8 and
+1. **`architecture.md` §12.3 added** — a cross-reference to `governance.md` §8 and
    to the two meta-gates. **Purely additive: 13 lines added, 0 removed.** No gate
    description altered, nothing renumbered, no discipline restated there.
 
-2. **`ROADMAP.md` unchanged.** The `§0 PRE-FLIGHT` mechanism **is not described in
-   `ROADMAP.md`**. A search for `PRE-FLIGHT`, `pre-flight`, `unratified`,
+2. **`roadmap.md` unchanged.** The `§0 PRE-FLIGHT` mechanism **is not described in
+   `roadmap.md`**. A search for `PRE-FLIGHT`, `pre-flight`, `unratified`,
    `ratification`, `ADR backlog` and `open decision` returns nothing; the file
    mentions ADRs only as milestone deliverables (`ADR-0001` at M0.1, "ADRs" as a
    task in the final phase). The convention lives only in the milestone prompt
    templates. There was nothing to remove, and nothing was invented to remove.
 
 3. **Naming fixed and made permanent.** Two Markdown links in `contributing.md`
-   pointed at `GOVERNANCE.md`; both would 404 on a case-sensitive host while
-   resolving silently on Windows. Repaired to `governance.md`. `GOVERNANCE.md §N`
+   pointed at `governance.md`; both would 404 on a case-sensitive host while
+   resolving silently on Windows. Repaired to `governance.md`. `governance.md §N`
    in *prose* is retained — it matches `CLAUDE.md`'s citation convention, under
    which every constitution is cited uppercase and stored lowercase.
-   **`GOVERNANCE.md` §11.1** now records the rule and the hazard permanently:
-   *cite as `GOVERNANCE.md`, link as `governance.md`, never create a case
+   **`governance.md` §11.1** now records the rule and the hazard permanently:
+   *cite as `governance.md`, link as `governance.md`, never create a case
    variant* — because on a case-insensitive filesystem creating one does not add
    a file, it silently overwrites the existing one.
 
@@ -59,7 +59,7 @@ that accompanied them.
    sign-off and listed ADR-0005 as `Proposed`. Both fixed; the two new gates and a
    `governance.md` row added to the document map.
 
-5. **`GOVERNANCE.md` §8.0 added — the enforcement audit.** See below. This is the
+5. **`governance.md` §8.0 added — the enforcement audit.** See below. This is the
    substantive finding of this record.
 
 ### The discipline enforcement audit
@@ -90,13 +90,13 @@ Three specific overclaims, now corrected in place:
 
 **This is the point of the audit.** A discipline believed to be mechanical but
 which is only convention is the same failure class as an import contract
-reporting `KEPT` while enforcing nothing — the defect `GOVERNANCE.md §8.1` was
+reporting `KEPT` while enforcing nothing — the defect `governance.md §8.1` was
 written from. Discovering it inside the discipline list itself is the model
 working on its own text.
 
 ### The three-lens checklist
 
-- [x] **Boundaries.** Preserved. `ARCHITECTURE.md` is additive-only (13/0); no
+- [x] **Boundaries.** Preserved. `architecture.md` is additive-only (13/0); no
       module tree, Plane or dependency contract is touched; `qrp/` unchanged.
 - [x] **Scientific guarantee.** Unthreatened. `skill.md` and `tech_stack.md` are
       byte-identical (blob hashes verified). No statistical standard is altered.
@@ -115,7 +115,7 @@ working on its own text.
 | **Data migrated** | **none** |
 
 **5 files, all text.** Reverts by `git revert` of one commit — a two-way door,
-Tier 4 only because of the surface it governs (`GOVERNANCE.md §4.2` clause 4).
+Tier 4 only because of the surface it governs (`governance.md §4.2` clause 4).
 
 ## Consequences
 
@@ -141,7 +141,7 @@ Tier 4 only because of the surface it governs (`GOVERNANCE.md §4.2` clause 4).
 
 ### Benefits
 
-- A reader of `ARCHITECTURE.md`'s gate list now reaches the disciplines that keep
+- A reader of `architecture.md`'s gate list now reaches the disciplines that keep
   those gates honest.
 - The case-collision hazard that nearly destroyed the governance review is
   recorded where a future session will encounter it.

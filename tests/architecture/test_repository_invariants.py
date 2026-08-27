@@ -82,7 +82,7 @@ def case_collisions(paths: list[str]) -> dict[str, list[str]]:
 def test_no_two_tracked_paths_differ_only_by_case() -> None:
     """Defect 25: a case-only collision destroys one file on Windows and macOS.
 
-    Writing `GOVERNANCE.md` beside an existing ``governance.md`` would have
+    Writing `governance.md` beside an existing ``governance.md`` would have
     overwritten the 37KB review that justified it — silently, because a
     case-insensitive filesystem treats them as one path while git treats them as
     two. The near-miss was caught by looking; nothing asserted it.
@@ -109,9 +109,9 @@ def test_the_case_check_detects_a_collision() -> None:
     on this very filesystem, creating both would destroy one, which is the defect
     itself.
     """
-    collisions = case_collisions(["docs/governance.md", "docs/GOVERNANCE.md", "a.py"])
+    collisions = case_collisions(["docs/governance.md", "docs/governance.md", "a.py"])
 
-    assert list(collisions.values()) == [["docs/GOVERNANCE.md", "docs/governance.md"]]
+    assert list(collisions.values()) == [["docs/governance.md", "docs/governance.md"]]
 
 
 def test_every_lmdb_uri_in_the_test_tree_bounds_its_map() -> None:

@@ -3,14 +3,14 @@
 - **Status:** Accepted
 - **Date:** 2026-08-02
 - **Deciders:** Architecture Authority, Research Authority, Engineering Authority
-- **Milestone:** ROADMAP.md P0 M0.1
+- **Milestone:** roadmap.md P0 M0.1
 
 ## Context
 
 The Quantitative Research Platform (QRP) is a greenfield system whose stated
 purpose is to industrialise the discovery, validation, deployment, monitoring and
 retirement of statistically repeatable inefficiencies with positive expected value
-net of all frictions (ARCHITECTURE.md 1.1).
+net of all frictions (architecture.md 1.1).
 
 The motivating evidence is that research-to-production skew and backtest
 overfitting destroy more institutional capital than bad ideas do. McLean & Pontiff
@@ -34,14 +34,14 @@ logic exists.
 ## Decision
 
 We adopt the following as the architectural baseline. None may be changed without
-a superseding ADR and Architecture Authority approval (CONTRIBUTING.md 2.2, 2.3).
+a superseding ADR and Architecture Authority approval (contributing.md 2.2, 2.3).
 
 ### 1. A modular monolith with seams pre-cut for extraction
 
 The system is one deployable Python control plane with Rust hot paths, organised
-into the package tree of ARCHITECTURE.md 3.1, not a set of microservices.
-Kubernetes and service extraction are deferred (ARCHITECTURE.md 2.13). The cost
-accepted is coarser independent scaling initially (ARCHITECTURE.md 1.5).
+into the package tree of architecture.md 3.1, not a set of microservices.
+Kubernetes and service extraction are deferred (architecture.md 2.13). The cost
+accepted is coarser independent scaling initially (architecture.md 1.5).
 
 ### 2. Clean Architecture + DDD + Hexagonal ports and adapters + SOLID
 
@@ -53,7 +53,7 @@ vocabulary and is used verbatim.
 
 ### 3. Dependency rules enforced mechanically, not by convention
 
-The nine dependency rules of ARCHITECTURE.md 3.2 are encoded as nine named
+The nine dependency rules of architecture.md 3.2 are encoded as nine named
 import-linter contracts in `.importlinter`, and are a blocking CI gate from commit
 number one. The load-bearing contracts are:
 
@@ -61,7 +61,7 @@ number one. The load-bearing contracts are:
   strategy can never reach around the independent Risk Engine.
 - **Contract 8** — `evaluation`, `learning` and `research_memory` may never be
   imported by `strategies`, `risk`, `execution`, `live` or `paper`. This is the
-  software encoding of skill.md Core Axiom 6 and ARCHITECTURE.md 18: the
+  software encoding of skill.md Core Axiom 6 and architecture.md 18: the
   production trading system can never modify itself.
 
 Contracts were authored against empty packages deliberately. Authoring them now
@@ -84,13 +84,13 @@ dependency management; Ruff, mypy `--strict` and import-linter for static
 analysis; pytest with Hypothesis and pytest-benchmark; GitHub Actions; Docker and
 Compose provisioning PostgreSQL 17, ClickHouse, Valkey, Redpanda, NATS and MinIO;
 MkDocs Material for documentation. Substitutions require an ADR
-(TECH_STACK.md 10). Valkey is used rather than Redis on licensing grounds
-(TECH_STACK.md 3.14).
+(tech_stack.md 10). Valkey is used rather than Redis on licensing grounds
+(tech_stack.md 3.14).
 
 ### 6. Trunk-based development with Conventional Commits and SemVer 2.0.0
 
 Short-lived branches, squash-merge through a merge queue, trunk always green
-(CONTRIBUTING.md 14).
+(contributing.md 14).
 
 ## Consequences
 
@@ -100,13 +100,13 @@ Short-lived branches, squash-merge through a merge queue, trunk always green
   by convention. A boundary breach fails CI with a message naming the rule.
 - The self-modification failure mode is closed structurally, satisfying the
   independent-validation and "effective challenge" principles of SR 11-7 and its
-  successor SR 26-2 (ARCHITECTURE.md 18.2).
+  successor SR 26-2 (architecture.md 18.2).
 - Strict typing costs almost nothing on a greenfield repo and compounds
   thereafter; the expensive path of retrofitting strictness is avoided
-  (CONTRIBUTING.md 25.5).
+  (contributing.md 25.5).
 - Ports and adapters mean a broker or data vendor can be swapped without the
   domain noticing, which is the structural mitigation for vendor concentration
-  risk (TECH_STACK.md 3.23).
+  risk (tech_stack.md 3.23).
 
 ### Negative — accepted knowingly
 
@@ -120,32 +120,32 @@ Short-lived branches, squash-merge through a merge queue, trunk always green
 - **Empty packages now exist.** The tree carries ~22 top-level packages with no
   code, which reads as over-structure until P1–P13 populate them. The alternative
   — growing the tree organically — is what produces `utils/` and God-modules
-  (CONTRIBUTING.md 23).
+  (contributing.md 23).
 
 ### Neutral
 
-- The layer ordering among packages that ARCHITECTURE.md 3.2 does not explicitly
+- The layer ordering among packages that architecture.md 3.2 does not explicitly
   constrain (for example `optimization` above `backtesting`, and
   `experiment_tracking` below `ml`) was chosen to match the module descriptions in
-  ARCHITECTURE.md 4.14 and 3.1. These placements are the most likely to need an
+  architecture.md 4.14 and 3.1. These placements are the most likely to need an
   amending ADR as real code arrives.
 
 ## Open items
 
-- **ADR-0002 (proposed, not yet authored): Rust toolchain floor.** ROADMAP.md P0
-  M0.1 *Failure Modes* says "pin Rust >= 1.64"; TECH_STACK.md 3.1 says PyO3 0.29+
+- **ADR-0002 (proposed, not yet authored): Rust toolchain floor.** roadmap.md P0
+  M0.1 *Failure Modes* says "pin Rust >= 1.64"; tech_stack.md 3.1 says PyO3 0.29+
   requires Rust >= 1.83. The workspace pins **1.83**, the only value that cannot
-  violate either document. Amending ROADMAP.md requires tri-Authority sign-off
-  (CONTRIBUTING.md 2.4) and is out of scope for this milestone. See
+  violate either document. Amending roadmap.md requires tri-Authority sign-off
+  (contributing.md 2.4) and is out of scope for this milestone. See
   `docs/adr/README.md`.
 - ADR-0003 (ArcticDB licensing), ADR-0007 (Dagster to Prefect), ADR-0011 (SR 26-2
   citations), ADR-0014 (Astral vendor risk) and ADR-0016 (secrets/IaC posture) are
-  flagged by TECH_STACK.md *Recommendations* and are not blocked by this ADR.
+  flagged by tech_stack.md *Recommendations* and are not blocked by this ADR.
 
 ## References
 
 - `skill.md` — Core Axiom 6, 16, 17, 18
-- `ARCHITECTURE.md` — 1.3, 1.4, 2, 3.1, 3.2, 9, 12, 18
-- `ROADMAP.md` — P0 M0.1, section 3 (Learning-Safety Lifecycle)
-- `CONTRIBUTING.md` — 1, 2.3, 6.2, 7, 12, 14, 17, 22
-- `TECH_STACK.md` — 3.1, 3.2, 3.14, 3.19, 3.20, 3.21, 3.26, 10
+- `architecture.md` — 1.3, 1.4, 2, 3.1, 3.2, 9, 12, 18
+- `roadmap.md` — P0 M0.1, section 3 (Learning-Safety Lifecycle)
+- `contributing.md` — 1, 2.3, 6.2, 7, 12, 14, 17, 22
+- `tech_stack.md` — 3.1, 3.2, 3.14, 3.19, 3.20, 3.21, 3.26, 10

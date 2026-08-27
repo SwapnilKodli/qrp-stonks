@@ -1,6 +1,6 @@
 """Cold-clone verification: prove the repository builds and passes from nothing.
 
-GOVERNANCE.md 8.5 asks that a Definition of Done be demonstrable end-to-end from
+governance.md 8.5 asks that a Definition of Done be demonstrable end-to-end from
 a clean checkout. It was written from a real defect: the Phase-0 DoD had never
 been demonstrable, and passed only against accumulated local state. Two later
 defects had the same shape -- a malformed MinIO URI that surfaced three
@@ -8,7 +8,7 @@ milestones after it was written, and LMDB exhausting the disk at suite scale.
 Neither was visible to a developer whose working tree already carried the state
 that hid them.
 
-GOVERNANCE.md 8.0 recorded that discipline as *Partial*, on the grounds that
+governance.md 8.0 recorded that discipline as *Partial*, on the grounds that
 every CI job runs `actions/checkout` plus `uv sync --locked`. That reasoning
 describes the WORKFLOW FILE. There is no git remote and no CI run has ever
 executed, so nothing had ever observed this repository building from cold. This
@@ -26,7 +26,7 @@ Two cache modes, because they answer different questions:
 
 * ``--cache warm`` reuses the developer's uv cache. This is what a rebuild costs.
 * ``--cache cold`` points ``UV_CACHE_DIR`` at an empty directory, so every wheel
-  is fetched. **This is the number ROADMAP.md M0.1's "CI < 10 min cold"
+  is fetched. **This is the number roadmap.md M0.1's "CI < 10 min cold"
   criterion is about**, and it is the only honest way to answer it.
 
 What it does NOT prove, stated plainly
@@ -112,7 +112,7 @@ class Result:
     detail: str = ""
 
 
-#: Every gate, in the order ROADMAP.md M0.1 requires:
+#: Every gate, in the order roadmap.md M0.1 requires:
 #: sync -> ruff -> mypy -> lint-imports -> pytest -> cargo -> maturin.
 #:
 #: CI runs the independent Rust jobs alongside the Python chain to stay inside
@@ -266,6 +266,30 @@ STAGES: Final[tuple[Stage, ...]] = (
     ),
     Stage(
         "4ao",
+        "every citation resolves case-sensitively",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_citations_resolve_case_sensitively.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4ap",
+        "a carrying ADR declares the boundary it carries",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_tier_gate_scope.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4aq",
         "a baseline search is marked uncounted",
         (
             "uv",
@@ -277,7 +301,7 @@ STAGES: Final[tuple[Stage, ...]] = (
         "4d. tier gating",
     ),
     Stage(
-        "4ap",
+        "4ar",
         "a model result carries its baseline comparison",
         (
             "uv",
@@ -399,7 +423,7 @@ STAGES: Final[tuple[Stage, ...]] = (
     ),
     Stage(
         "4x",
-        "the SLO table matches ARCHITECTURE.md 11.1",
+        "the SLO table matches architecture.md 11.1",
         ("uv", "run", "pytest", "tests/monitoring/test_slo.py", "-q"),
         "4d. tier gating",
     ),
@@ -702,7 +726,20 @@ _RUST_STAGES: Final = frozenset({"6a", "6b", "6c", "7"})
 #: CI jobs with no local equivalent, with the reason. `wheels` is the only one:
 #: it runs inside PyO3/maturin-action on manylinux, which is a container image
 #: this harness deliberately does not pull.
-_CI_JOBS_WITHOUT_A_LOCAL_STAGE: Final[dict[str, str]] = {}
+_CI_JOBS_WITHOUT_A_LOCAL_STAGE: Final[dict[str, str]] = {
+    # M-GATE.12 U3. A seven-repeat variance study, dispatch-only, whose whole
+    # purpose is to measure THE RUNNER. Reproducing it in the cold-clone harness
+    # would measure the developer's machine instead -- which the harness already
+    # does whenever someone runs `--study 7` locally, and which is why
+    # CLAUDE.md lists it under "on demand, not in the default chain".
+    #
+    # Mirroring it here would also add several minutes to every cold run for a
+    # number that changes only when the environment does.
+    "13. performance study (dispatch only)": (
+        "measures the CI runner by design; a local stage would measure the "
+        "developer's machine and answer a different question"
+    ),
+}
 
 
 @dataclass(slots=True)
@@ -885,7 +922,7 @@ def drift() -> tuple[list[str], list[str]]:
     """Compare the harness's stage list against CI's job list.
 
     A cold-run harness that silently omits a gate is the same defect class as a
-    gate that reports green while measuring nothing — GOVERNANCE.md 8.1 applied
+    gate that reports green while measuring nothing — governance.md 8.1 applied
     to the harness itself.
 
     Returns:

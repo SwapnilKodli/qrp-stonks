@@ -3,15 +3,15 @@
 Every model sets ``extra="forbid"``. A typo'd key is an error, never a silent
 no-op: a mistyped ``max_grosss_exposure`` that is quietly ignored leaves the
 platform running on a default nobody chose, and the failure surfaces as unexpected
-behaviour rather than as a load error (CONTRIBUTING.md 7.1).
+behaviour rather than as a load error (contributing.md 7.1).
 
 Models are frozen. A configuration that can be mutated after resolution no longer
 matches the ``config_hash`` bound to the run's lineage records, which would break
-reproducibility silently (ARCHITECTURE.md 13).
+reproducibility silently (architecture.md 13).
 
 **Secrets are never inline values.** Credential-bearing fields hold a Vault
 *reference* (``vault://path#field``); the value is resolved at runtime and never
-persisted, logged, or hashed (ARCHITECTURE.md 14.2).
+persisted, logged, or hashed (architecture.md 14.2).
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ class Environment(StrEnum):
 
 
 class Plane(StrEnum):
-    """One of the Five Independent Planes (ARCHITECTURE.md 18).
+    """One of the Five Independent Planes (architecture.md 18).
 
     Each plane runs as its own process group with its own service account and
     secrets scope, so the plane a process declares determines what it may read.
@@ -73,7 +73,7 @@ class Plane(StrEnum):
 class LogSink(StrEnum):
     """Where structured records are written.
 
-    Exporter-backed sinks arrive at ROADMAP.md P13.1; this milestone writes JSON
+    Exporter-backed sinks arrive at roadmap.md P13.1; this milestone writes JSON
     lines to a stream and performs no network egress.
     """
 
@@ -91,7 +91,7 @@ class StreamOverflowPolicy(StrEnum):
 
     There is deliberately no "grow the queue" option. An unbounded queue is an
     out-of-memory failure waiting for a volatile day, and it fails at the worst
-    possible moment (`ARCHITECTURE.md` §4.3, burst overload).
+    possible moment (`architecture.md` §4.3, burst overload).
     """
 
     #: Stop reading the transport until the consumer catches up. **The default.**
@@ -149,7 +149,7 @@ class DataStoreSettings(_StrictModel):
 
 
 class HistoricalStoreSettings(_StrictModel):
-    """Where the bitemporal point-in-time store lives (ROADMAP.md P2.1).
+    """Where the bitemporal point-in-time store lives (roadmap.md P2.1).
 
     The URI is assembled by the composition root from these parts rather than
     written as one string, so a credential can never be embedded in it: the
@@ -171,7 +171,7 @@ class HistoricalStoreSettings(_StrictModel):
 
 
 class DataQualitySettings(_StrictModel):
-    """Cleaning and validation thresholds (ROADMAP.md P2.2).
+    """Cleaning and validation thresholds (roadmap.md P2.2).
 
     Every value here is configuration rather than a constant in code. A daily-bar
     pipeline and a minute-bar pipeline disagree about what "stale" means, and a
@@ -194,7 +194,7 @@ class DataQualitySettings(_StrictModel):
 
 
 class FeatureStoreSettings(_StrictModel):
-    """Feature store configuration (ROADMAP.md P4.1).
+    """Feature store configuration (roadmap.md P4.1).
 
     Every value here is configuration rather than a constant in code, for the
     reason `skill.md` §5 gives: an information-driven bar threshold that suits a
@@ -238,7 +238,7 @@ class FeatureStoreSettings(_StrictModel):
 
 
 class RealTimeSettings(_StrictModel):
-    """Streaming ingestion configuration (ROADMAP.md P2.3).
+    """Streaming ingestion configuration (roadmap.md P2.3).
 
     Every value is configuration rather than a constant in code. A tick feed and a
     daily-bar feed disagree about every threshold here, and one hardcoded for
@@ -250,7 +250,7 @@ class RealTimeSettings(_StrictModel):
         topic_prefix: Prefix applied to every topic, so environments sharing a
             cluster cannot consume each other's streams.
         queue_capacity: Bound on the ingestion queue. Strictly positive; an
-            unbounded queue is forbidden (`ARCHITECTURE.md` §4.3).
+            unbounded queue is forbidden (`architecture.md` §4.3).
         overflow_policy: What happens when a burst exceeds the bound.
         reorder_window: How far behind the highest sequence number an arrival may
             be and still count as ordinary network reordering.
@@ -271,10 +271,10 @@ class RealTimeSettings(_StrictModel):
 
 
 class EdgarSettings(_StrictModel):
-    """SEC EDGAR access configuration (ROADMAP.md P3.1).
+    """SEC EDGAR access configuration (roadmap.md P3.1).
 
     Every field here is an **access condition**, not a tuning knob
-    (`ARCHITECTURE.md` §19). Exceeding the rate ceiling or omitting the
+    (`architecture.md` §19). Exceeding the rate ceiling or omitting the
     ``User-Agent`` gets the operator's IP blocked from a public data source the
     platform depends on.
 
@@ -300,10 +300,10 @@ class EdgarSettings(_StrictModel):
 
 
 class NewsSettings(_StrictModel):
-    """News feed access configuration (ROADMAP.md P3.2).
+    """News feed access configuration (roadmap.md P3.2).
 
     Scope is GDELT or committed fixtures. Commercial vendors are out of scope:
-    their licensing is unresolved, and `TECH_STACK.md` §3.23 isolates them behind
+    their licensing is unresolved, and `tech_stack.md` §3.23 isolates them behind
     adapters for a later milestone.
 
     Attributes:
@@ -320,7 +320,7 @@ class NewsSettings(_StrictModel):
 
 
 class MacroSettings(_StrictModel):
-    """ALFRED vintage access configuration (ROADMAP.md P3.2).
+    """ALFRED vintage access configuration (roadmap.md P3.2).
 
     Attributes:
         base_url: ALFRED origin.
@@ -342,7 +342,7 @@ class MacroSettings(_StrictModel):
 
 
 class IntelligenceSettings(_StrictModel):
-    """Market-intelligence sources (ROADMAP.md P3).
+    """Market-intelligence sources (roadmap.md P3).
 
     Attributes:
         edgar: SEC EDGAR access configuration (P3.1).
@@ -358,7 +358,7 @@ class IntelligenceSettings(_StrictModel):
 class StrategySettings(_StrictModel):
     """The strategy-configuration layer.
 
-    A placeholder group at ROADMAP.md P1.2: it establishes the layer's position in
+    A placeholder group at roadmap.md P1.2: it establishes the layer's position in
     the composition order so P5.1 can populate it without re-ordering anything.
 
     Attributes:
@@ -404,7 +404,7 @@ class SizingSettings(_StrictModel):
 
 
 class ATRSizingSettings(_StrictModel):
-    """Wilder's ATR sizing parameters (ROADMAP.md P7.1 T3, `architecture.md` §9.2).
+    """Wilder's ATR sizing parameters (roadmap.md P7.1 T3, `architecture.md` §9.2).
 
     Method parameters rather than risk limits, but configured on the same terms:
     no field has a default, because the stop distance decides the position size.
@@ -421,7 +421,7 @@ class ATRSizingSettings(_StrictModel):
 
 
 class TailSettings(_StrictModel):
-    """The EVT tail-estimation parameters (ROADMAP.md P7.1 T2).
+    """The EVT tail-estimation parameters (roadmap.md P7.1 T2).
 
     ``fraction`` is the parameter of the threshold-selection *method*, not a risk
     limit: the method is a fixed upper-tail fraction of the order statistics,
@@ -452,7 +452,7 @@ class RiskLimitSettings(_StrictModel):
     Founder's to authorise.
 
     Circuit breakers and the kill-switch thresholds are **not** here: they are
-    ROADMAP.md P7.1b.
+    roadmap.md P7.1b.
 
     Attributes:
         position: Largest single position, as a share of equity.
@@ -478,7 +478,7 @@ class RiskLimitSettings(_StrictModel):
 
 
 class KillSwitchSettings(_StrictModel):
-    """The kill-switch breaker policy (ROADMAP.md P7.1b, `architecture.md` §9.3).
+    """The kill-switch breaker policy (roadmap.md P7.1b, `architecture.md` §9.3).
 
     **No field has a default**, on the same standing as ``RiskLimitSettings``:
     `skill.md` §14 fixes these before deployment, when the operator is calm, so
@@ -511,7 +511,7 @@ class KillSwitchSettings(_StrictModel):
 class RiskProfileSettings(_StrictModel):
     """The risk-profile layer.
 
-    Complete as of ROADMAP.md P7.1b: sizing, the control table, and the
+    Complete as of roadmap.md P7.1b: sizing, the control table, and the
     kill-switch breaker policy.
 
     Attributes:
@@ -543,11 +543,11 @@ class QRPSettings(BaseSettings):
         plane: The plane this process belongs to.
         logging: Structured-logging configuration.
         datastores: Store connection settings.
-        historical_store: Point-in-time store location (ROADMAP.md P2.1).
-        data_quality: Cleaning and validation thresholds (ROADMAP.md P2.2).
-        realtime: Streaming ingestion configuration (ROADMAP.md P2.3).
-        features: Feature store configuration (ROADMAP.md P4.1).
-        intelligence: Market-intelligence sources (ROADMAP.md P3.1).
+        historical_store: Point-in-time store location (roadmap.md P2.1).
+        data_quality: Cleaning and validation thresholds (roadmap.md P2.2).
+        realtime: Streaming ingestion configuration (roadmap.md P2.3).
+        features: Feature store configuration (roadmap.md P4.1).
+        intelligence: Market-intelligence sources (roadmap.md P3.1).
         strategy: Strategy-configuration layer.
         risk_profile: Risk-profile layer.
     """

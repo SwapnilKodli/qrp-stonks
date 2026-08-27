@@ -1,6 +1,6 @@
 """Exhaustive cover of the leakage boundary and fractional differentiation.
 
-`ROADMAP.md` P4.1 requires 100% branch coverage on these two, and the reason is
+`roadmap.md` P4.1 requires 100% branch coverage on these two, and the reason is
 specific rather than ceremonial. Both decide whether a value is contaminated by
 information nobody had, and both fail **silently** when they are wrong: an
 uncovered branch in the leakage boundary is a path on which a look-ahead check

@@ -8,7 +8,7 @@ Every observation entering the platform carries two distinct timestamps:
     When the platform could first have known it.
 
 Keeping them separate is the structural defence against look-ahead
-(ARCHITECTURE.md 8.3). A 10-K's period of report and its EDGAR dissemination time
+(architecture.md 8.3). A 10-K's period of report and its EDGAR dissemination time
 are weeks apart; a macro series is revised long after the period it describes. A
 backtest that filters on ``event_ts`` silently trades on information nobody had.
 
@@ -54,7 +54,7 @@ def require_utc(value: Timestamp, field_name: str) -> Timestamp:
     if value.utcoffset() != UTC.utcoffset(None):
         raise InvariantViolationError(
             f"{field_name} must be UTC; got offset {value.utcoffset()}. The platform "
-            f"runs on a single monotonic UTC event clock (ARCHITECTURE.md 8.3)."
+            f"runs on a single monotonic UTC event clock (architecture.md 8.3)."
         )
     return value
 
@@ -65,7 +65,7 @@ class Event:
 
     This is the one sanctioned single-level inheritance in the domain kernel
     outside the exception hierarchy: a ``Bar`` and a ``Fill`` *are* events on the
-    bus (ARCHITECTURE.md 4.1, 5.2). CONTRIBUTING.md 8 forbids *deep* hierarchies,
+    bus (architecture.md 4.1, 5.2). contributing.md 8 forbids *deep* hierarchies,
     not the ubiquitous language's own taxonomy.
 
     Attributes:
@@ -88,7 +88,7 @@ class Event:
             raise LeakageError(
                 f"available_ts {self.available_ts.isoformat()} precedes event_ts "
                 f"{self.event_ts.isoformat()}: the platform cannot have known this "
-                f"before it happened. See ARCHITECTURE.md 8.3."
+                f"before it happened. See architecture.md 8.3."
             )
 
     def is_available_at(self, asof: Timestamp) -> bool:
@@ -96,7 +96,7 @@ class Event:
 
         Args:
             asof: The decision timestamp, equal to ``decision_ts``
-                (ARCHITECTURE.md 6.3).
+                (architecture.md 6.3).
 
         Returns:
             ``True`` if ``available_ts <= asof``.

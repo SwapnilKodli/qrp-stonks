@@ -49,7 +49,7 @@ There are no other engineers, no PR queue, no committees.
 | **`skill_extension.md`** | §18–§22 of the research constitution — Adaptive Intelligence, Market Intelligence, the Learning Loop, and register entries 6–9. |
 | **`architecture_extension.md`** | §18–§22 of the blueprint plus labelled surgical amendments — the software implementation of the Learning Loop. |
 
-> **Note on filenames.** The repository uses lowercase (`skill.md`, `architecture.md`, …). The citation convention in `CLAUDE.md` still writes them uppercase (`skill.md §N`, `ARCHITECTURE.md §N`); both refer to the same files.
+> **Note on filenames.** The repository uses lowercase (`skill.md`, `architecture.md`, …). The citation convention in `CLAUDE.md` still writes them uppercase (`skill.md §N`, `architecture.md §N`); both refer to the same files.
 
 ---
 

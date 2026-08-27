@@ -1,1 +1,1 @@
-"""Supply-chain tests (ROADMAP-adjacent: CONTRIBUTING.md 20)."""
+"""Supply-chain tests (ROADMAP-adjacent: contributing.md 20)."""

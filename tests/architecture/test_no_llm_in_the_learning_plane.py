@@ -52,7 +52,7 @@ SCANNED_PACKAGES: Final = (
 #: implied absent.
 DECLARED_EXCEPTIONS: Final[dict[str, str]] = {
     "qrp/learning/hypotheses": (
-        "ARCHITECTURE.md 3.1 describes this package as 'hypothesis generation "
+        "architecture.md 3.1 describes this package as 'hypothesis generation "
         "from research memory (LLM-assisted, gated)'. That is the "
         "architecture's own decision and a test may not overturn it; the gate "
         "on it is 18.1's plane rights and 18.2's promotion path, not this "
@@ -213,7 +213,7 @@ def test_no_module_in_scope_reaches_a_language_model() -> None:
 
         assert not findings, (
             f"{_named(path)} reaches a language "
-            f"model: {list(findings)}. skill.md Core Axiom 6 and TECH_STACK.md "
+            f"model: {list(findings)}. skill.md Core Axiom 6 and tech_stack.md "
             f"3.9 forbid it, and there is no exception for summarising, "
             f"explaining or ranking -- a summariser that ranks strategies is a "
             f"promotion decision wearing prose."
@@ -298,7 +298,7 @@ def test_the_declared_exceptions_are_named_and_justified() -> None:
     """
     assert DECLARED_EXCEPTIONS, (
         "DECLARED_EXCEPTIONS is empty, which claims the scan covers every "
-        "module in every package it names. ARCHITECTURE.md 3.1 sanctions one "
+        "module in every package it names. architecture.md 3.1 sanctions one "
         "LLM-assisted package, so that is not true."
     )
     for path, reason in DECLARED_EXCEPTIONS.items():
@@ -307,7 +307,7 @@ def test_the_declared_exceptions_are_named_and_justified() -> None:
             f"that is not there hides nothing and would hide something if the "
             f"path came back under a different name."
         )
-        assert "ARCHITECTURE.md" in reason, path
+        assert "architecture.md" in reason, path
         assert len(reason.strip()) > 80, path
 
 
@@ -324,7 +324,7 @@ def test_the_excluded_package_is_still_empty() -> None:
 
     assert not modules, (
         f"qrp/learning/hypotheses now holds {[p.name for p in modules]}, and "
-        f"this scan does not read it. ARCHITECTURE.md 18.2's promotion path is "
+        f"this scan does not read it. architecture.md 18.2's promotion path is "
         f"P12.6's and does not exist yet, so an LLM-assisted generator arriving "
         f"before its gate is a finding rather than progress."
     )

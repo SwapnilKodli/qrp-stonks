@@ -1,13 +1,13 @@
-# TECH_STACK.md — The Technology Constitution of the Quantitative Research Platform (QRP)
+# tech_stack.md — The Technology Constitution of the Quantitative Research Platform (QRP)
 
 > **Status:** Accepted (v1.0) · **Owner:** CTO / Distinguished Architect / Principal Infrastructure Engineer / Quant Platform Lead · **Date:** 2 August 2026
-> **Binding on:** all contributors and Claude Code. Subordinate to `skill.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CONTRIBUTING.md`. This document is the **evidence base *behind* `ARCHITECTURE.md §2`**, not a licence to contradict it; where independent research indicates a presumptive choice is suboptimal, this document says so plainly and recommends a specific ADR rather than silently substituting.
+> **Binding on:** all contributors and Claude Code. Subordinate to `skill.md`, `architecture.md`, `roadmap.md`, `contributing.md`. This document is the **evidence base *behind* `architecture.md §2`**, not a licence to contradict it; where independent research indicates a presumptive choice is suboptimal, this document says so plainly and recommends a specific ADR rather than silently substituting.
 
 ---
 
 ## TL;DR
 
-- **The stack is validated, with two material amendments flagged for ADR.** The `ARCHITECTURE.md §2` presumptive choices (Python 3.12 + Rust/PyO3, PostgreSQL 17, ClickHouse + ArcticDB, Valkey, Redpanda + NATS, Polars/DuckDB, PyTorch + sklearn/XGBoost/LightGBM baselines, self-hosted MLflow with `@champion`/`@challenger` aliases, Apache AGE + pgvector, Dagster + Temporal, Keycloak, Vault, OTel/Prometheus/Grafana/Loki) are objectively defensible on 2025–2026 evidence. The two changes requiring an ADR are (1) **Dagster Labs' acquisition by Prefect, announced 13 July 2026**, and (2) **ArcticDB's paid-production-licence requirement**.
+- **The stack is validated, with two material amendments flagged for ADR.** The `architecture.md §2` presumptive choices (Python 3.12 + Rust/PyO3, PostgreSQL 17, ClickHouse + ArcticDB, Valkey, Redpanda + NATS, Polars/DuckDB, PyTorch + sklearn/XGBoost/LightGBM baselines, self-hosted MLflow with `@champion`/`@challenger` aliases, Apache AGE + pgvector, Dagster + Temporal, Keycloak, Vault, OTel/Prometheus/Grafana/Loki) are objectively defensible on 2025–2026 evidence. The two changes requiring an ADR are (1) **Dagster Labs' acquisition by Prefect, announced 13 July 2026**, and (2) **ArcticDB's paid-production-licence requirement**.
 - **Every category ships with a pre-documented fallback because the base rate of disruption is high.** In the last 24 months Redis relicensed, KuzuDB was acquired by Apple and archived (10 Oct 2025), Tecton was absorbed by Databricks (22 Aug 2025), Weights & Biases was bought by CoreWeave for **$1.7 billion** (closed 5 May 2025), and Astral (uv/Ruff/ty) was acquired by OpenAI (19 Mar 2026). This document treats those as the empirical justification for the three-tier structure, not as edge cases.
 - **The load-bearing hedges are reversibility seams, not latency bets.** Redpanda is chosen for operational simplicity and is reversible via the Kafka API; Valkey/OpenBao/OpenTofu are license-safe forks; Apache AGE co-locates the knowledge graph in Postgres so a fallback to recursive CTEs is cheap. Contested vendor benchmarks are explicitly discounted throughout.
 
@@ -29,7 +29,7 @@
 
 This is a **hedging document, not a preference list**. Every category carries three tiers — **Primary**, **Approved Alternative(s)**, **Rejected** — so a license change, acquisition, abandonment, or superior new entrant has a pre-documented fallback with rationale already written.
 
-**Selection philosophy (`CONTRIBUTING.md`):** correctness > cleverness; architecture before implementation; evidence before opinion. No technology is selected for popularity, familiarity, trendiness, or GitHub stars. Every selection solves a stated engineering problem traced to a constitution section.
+**Selection philosophy (`contributing.md`):** correctness > cleverness; architecture before implementation; evidence before opinion. No technology is selected for popularity, familiarity, trendiness, or GitHub stars. Every selection solves a stated engineering problem traced to a constitution section.
 
 **Two orthogonal axes.** The **Primary / Approved-Alternative / Rejected** axis answers *"which tool for this job?"*. The **maturity tier** axis (§8: Production Approved · Conditionally Approved · Experimental · Research Only · Deprecated · Prohibited) answers *"how far into the Five Planes may it run?"*. A Primary Choice for a research-only category can be only Conditionally/Research-tier in production (e.g., Python free-threading).
 
@@ -45,12 +45,12 @@ This is a **hedging document, not a preference list**. Every category carries th
 | **Astral (uv/Ruff/ty) → OpenAI** | Announced 19 Mar 2026; tools remain MIT/Apache-2.0; regulatory approval pending at announcement. | uv/Ruff remain Primary with a named vendor tripwire (§6). |
 | **ArangoDB → BSL 1.1 / Memgraph BSL / Neo4j GPLv3** | ArangoDB relicensed at v3.12; Memgraph BSL 1.1; Neo4j Community GPLv3/AGPLv3 + commercial Enterprise. | All **Rejected** as embedded KG for a permissively-licensed monolith. |
 | **kdb+ DeWitt clause** | Licence forbids publishing benchmarks. | **Rejected** for TSDB — benchmark opacity + licensing violate our transparency requirement. |
-| **MLflow stages deprecated** | Deprecated since MLflow 2.9.0 in favour of aliases/tags. | We use `@champion`/`@challenger` aliases (`ARCHITECTURE.md §18`). |
+| **MLflow stages deprecated** | Deprecated since MLflow 2.9.0 in favour of aliases/tags. | We use `@champion`/`@challenger` aliases (`architecture.md §18`). |
 | **Polygon.io → Massive** | Rebrand effective 30 Oct 2025; `api.polygon.io` and `api.massive.com` run in parallel; old endpoints to be phased out with notice. | Refer to "Massive (formerly Polygon.io)". |
 | **Databento live-data model** | Usage-based pricing discontinued for **live** data (US equities 13 Jan 2025; CME 16 Apr 2025; OPRA 3 Jun 2025); live now subscription-only, historical remains usage-based; **DBN** is the normalized default encoding across all APIs. | Budget live as fixed subscription; historical as usage-based. |
 | **Temporal Worker Versioning** | Pre-2025 experimental Worker Versioning removed from Temporal Server March 2026; new Worker Versioning GA'd (changelog 30 Mar 2026). | Use the new GA Worker Versioning + patching only. |
 | **Airflow 3.x GA** | 3.0.0 GA 22 Apr 2025; latest 3.3.0 (6 Jul 2026); SubDAGs & SLAs removed; Task Execution API, DAG versioning, FastAPI `/api/v2`. | Sanctioned alternative orchestrator. |
-| **Dagster Labs → Prefect** | Acquisition announced 13 Jul 2026; products keep names/licenses/roadmaps; combined company under the Prefect name from Aug 2026. | **Material change vs `ARCHITECTURE.md §21`** → ADR-0007 required. |
+| **Dagster Labs → Prefect** | Acquisition announced 13 Jul 2026; products keep names/licenses/roadmaps; combined company under the Prefect name from Aug 2026. | **Material change vs `architecture.md §21`** → ADR-0007 required. |
 | **Apache AGE PG18** | AGE supports PostgreSQL 11–18; PG18 support added 2025; Azure offers AGE managed. | AGE on PG17/18 viable. |
 | **SR 26-2** | Issued 17 Apr 2026 by Fed/OCC/FDIC; supersedes SR 11-7 and SR 21-8; risk-based/proportional; **GenAI & agentic AI explicitly out of scope**; most relevant to banks > $30B assets. | Update model-risk references SR 11-7 → SR 26-2. |
 | **Python free-threading** | 3.13 experimental; **3.14 (Oct 2025) officially supported (PEP 779)**; single-thread penalty cut from ~40% (3.13) to ~5–10% (3.14); not default until later this decade. | Free-threaded builds **Research Only**; default GIL build is Production. |
@@ -60,31 +60,31 @@ This is a **hedging document, not a preference list**. Every category carries th
 Each category follows the required schema (Purpose · Requirements · Criteria · Candidates · Advantages/Disadvantages · Performance · Scalability · Ops · Community · Licensing · Security · Maintenance · Migration · Why selected · Why rejected · Future risks · Confidence) and terminates in the three tiers. Abbreviated for density; the tier decisions and rationale are complete.
 
 #### 3.1 Programming Language(s) & Runtime
-**Purpose/Requirements:** control-plane (Python), latency-critical hot paths (Rust), vendor-mandated SDKs (C++) — `ARCHITECTURE.md §2, §8`; `skill.md §17` (correctness > speed; vectorize then compile only where profiling proves a bottleneck). **Confidence: High.**
+**Purpose/Requirements:** control-plane (Python), latency-critical hot paths (Rust), vendor-mandated SDKs (C++) — `architecture.md §2, §8`; `skill.md §17` (correctness > speed; vectorize then compile only where profiling proves a bottleneck). **Confidence: High.**
 - **Primary:** Python 3.12+ control plane + **Rust** hot paths via PyO3/maturin (PyO3 0.29+ requires Rust ≥1.83; supports abi3 and free-threaded abi3t).
 - **Approved Alternatives:** **C++** only behind a mandated vendor SDK adapter (Primary *for that adapter only*; migration low — already port-isolated). **Cython/Numba** for small numeric hot paths (preferred when a full Rust crate is unjustified; lower perf ceiling).
-- **Rejected:** **Julia** (thin production-ops ecosystem — *would win* for a research-only numerics shop); **Go** (weak ML/numeric ecosystem — *would win* for a network-services-first platform); **pure-C++ platform** (unsafe-by-default contradicts correctness-first — *would win* only in true HFT co-location, out of scope per `ARCHITECTURE.md §1`).
+- **Rejected:** **Julia** (thin production-ops ecosystem — *would win* for a research-only numerics shop); **Go** (weak ML/numeric ecosystem — *would win* for a network-services-first platform); **pure-C++ platform** (unsafe-by-default contradicts correctness-first — *would win* only in true HFT co-location, out of scope per `architecture.md §1`).
 
 #### 3.2 Package & Dependency Management
-**Purpose/Requirements:** reproducible lockfile-pinned envs binding to `config_hash` (`ARCHITECTURE.md §13`; `CONTRIBUTING.md`). **Confidence: High** (function), **Medium** (uv vendor independence post-OpenAI).
+**Purpose/Requirements:** reproducible lockfile-pinned envs binding to `config_hash` (`architecture.md §13`; `contributing.md`). **Confidence: High** (function), **Medium** (uv vendor independence post-OpenAI).
 - **Primary:** **uv** (Python) + **Cargo** (Rust). Per Astral's benchmark, "uv is 8-10x faster than pip and pip-tools without caching, and 80-115x faster when running with a warm cache"; independent Real Python testing measured ~8× (JupyterLab install: pip 21.4s vs uv 2.6s). Lockfiles committed; resolved digests feed `config_hash`.
 - **Approved Alternatives:** **Poetry** — becomes Primary if uv governance degrades post-acquisition (license change or agent-agenda skew); migration moderate. **Pixi** for CUDA/native scientific stacks.
 - **Rejected:** **pip+pip-tools alone** (too slow at CI scale — *would win* for a tiny zero-tooling project); **Conda/mamba as primary** (channel-license ambiguity — *would win* for GPU/CUDA-first science); **PDM** (smaller community).
 
 #### 3.3 Backend & API Framework
-**Requirements:** `/v1`-versioned, idempotent, `asof`-mandatory services across the Five Planes (`ARCHITECTURE.md §18, §22`). **Confidence: High.**
+**Requirements:** `/v1`-versioned, idempotent, `asof`-mandatory services across the Five Planes (`architecture.md §18, §22`). **Confidence: High.**
 - **Primary:** **FastAPI** + Pydantic v2 (Uvicorn/Gunicorn).
 - **Approved Alternatives:** **Litestar** (Primary if DI/msgspec throughput becomes a measured bottleneck; migration moderate, shared Pydantic models ease it); **Rust `axum`** for APIs on a Rust hot path.
 - **Rejected:** **Django REST** (ORM-monolith conflicts with our adapter split — *would win* for batteries-included CRUD/admin); **Flask** (sync-first, manual OpenAPI).
 
 #### 3.4 Frontend, Desktop & Mobile
-**Requirements:** research/monitoring/governance-gate UI, not a discretionary trading GUI (`ARCHITECTURE.md §1`). **Confidence: High.**
+**Requirements:** research/monitoring/governance-gate UI, not a discretionary trading GUI (`architecture.md §1`). **Confidence: High.**
 - **Primary:** **React + TypeScript + Vite**.
 - **Approved Alternatives:** **SvelteKit** (Primary if bundle/render latency dominate; migration high — rewrite); **Vue 3**; **Tauri** for any future desktop shell. Mobile out of scope (responsive web + Grafana).
 - **Rejected:** **Electron** (RAM/security surface — *would win* for deep-OS-integration desktop apps); **Angular** (heavier for a small UI team); native mobile (no requirement).
 
 #### 3.5 Relational Database (System of Record)
-**Requirements:** bitemporal SoR; hosts AGE, pgvector, `research_memory`, `validation_history`, `model_drift_history`, `research_queue`; append-only audit; `asof` mandatory (`ARCHITECTURE.md §6, §6.4`). **Confidence: High.**
+**Requirements:** bitemporal SoR; hosts AGE, pgvector, `research_memory`, `validation_history`, `model_drift_history`, `research_queue`; append-only audit; `asof` mandatory (`architecture.md §6, §6.4`). **Confidence: High.**
 - **Primary:** **PostgreSQL 17** (single SoR hosting AGE + pgvector).
 - **Approved Alternatives:** **PostgreSQL 18** — promote once all extensions are green in CI (tripwire); migration low (`pg_upgrade`). **TimescaleDB-on-Postgres** if tiers consolidate.
 - **Rejected:** **MySQL/MariaDB** (no AGE/pgvector — *would win* for simple OLTP with existing MySQL ops); **CockroachDB/Yugabyte** (BSL/complexity — *would win* for global multi-writer OLTP); **Oracle/SQL Server** (cost/lock-in).
@@ -96,19 +96,19 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 - **Rejected:** **kdb+/KDB-X** (DeWitt clause + licensing — *would win* in HFT tick analytics, out of scope); **InfluxDB** (v3 churn, weaker SQL — *would win* for pure DevOps metrics); **DuckDB as the TSDB** (embedded, not concurrent server — but Primary for SQL-on-Parquet).
 
 #### 3.7 Versioned PIT Research Store, Data Lake & Object Storage
-**Requirements:** versioned PIT DataFrames with time-travel (`ARCHITECTURE.md §6`; `skill.md §8, §15`). **License caution:** ArcticDB uses a BSL-style Software License Agreement; **production/commercial use requires a paid license** (it powers Man Group's front-office analytics) → **ADR-0003**. **Confidence: High** (fit), **Medium** (licensing cost).
+**Requirements:** versioned PIT DataFrames with time-travel (`architecture.md §6`; `skill.md §8, §15`). **License caution:** ArcticDB uses a BSL-style Software License Agreement; **production/commercial use requires a paid license** (it powers Man Group's front-office analytics) → **ADR-0003**. **Confidence: High** (fit), **Medium** (licensing cost).
 - **Primary:** **ArcticDB** on **S3/MinIO** with **Parquet/Arrow**; relational SoR in Postgres.
 - **Approved Alternatives:** **Apache Iceberg + Parquet on S3 via DuckDB/Polars** — Primary if ArcticDB's licence terms are unacceptable or vendor risk materializes (tripwire: quote > budget or cadence stall); migration moderate-high (reimplement versioning via Iceberg snapshots + catalog). **LanceDB/Lance** (versioned columnar + embeddings; Conditionally Approved). **Delta Lake** where Spark exists.
 - **Rejected:** **home-grown Parquet versioning** (reinvents the above poorly); **HDFS** (anachronism — *would win* only in legacy Hadoop estates); **legacy Arctic (MongoDB-backed)** (superseded — ArcticDB has no MongoDB dependency).
 
 #### 3.8 DataFrame / Compute Engine
-**Requirements:** feature transforms with offline/online parity from one code path (`ARCHITECTURE.md §7`). Polars/DuckDB are an order of magnitude faster than Dask/PySpark on Polars' PDS-H (TPC-H-derived) benchmark; independent ETL tests report ~3–10× over pandas. **Confidence: High.**
+**Requirements:** feature transforms with offline/online parity from one code path (`architecture.md §7`). Polars/DuckDB are an order of magnitude faster than Dask/PySpark on Polars' PDS-H (TPC-H-derived) benchmark; independent ETL tests report ~3–10× over pandas. **Confidence: High.**
 - **Primary:** **Polars** (primary engine) + **DuckDB** (SQL-on-Parquet) + **pandas** (research boundary/interop only).
 - **Approved Alternatives:** **DuckDB as primary transform** where naturally SQL (migration trivial — both Arrow-native); **Dask/Ray** only past single-node memory that streaming can't handle (tripwire).
 - **Rejected:** **pandas as primary compute** (single-threaded, no optimizer, OOM — *would win* for small-data prototyping); **PySpark** (JVM cluster overhead — *would win* for genuine multi-TB distributed ETL); **Vaex** (stagnant).
 
 #### 3.9 Machine Learning Framework & Baselines
-**Requirements:** complex ML only if it beats parsimonious regularized linear baselines under purged CV (`skill.md §6`); no LLM in validation/promotion/sizing/risk-veto (`skill.md`, `ARCHITECTURE.md §22.7`). **Confidence: High.**
+**Requirements:** complex ML only if it beats parsimonious regularized linear baselines under purged CV (`skill.md §6`); no LLM in validation/promotion/sizing/risk-veto (`skill.md`, `architecture.md §22.7`). **Confidence: High.**
 - **Primary:** **PyTorch** + **scikit-learn + XGBoost + LightGBM** as mandatory
   baselines.
 - **SciPy** ships as scikit-learn's required substrate and is used directly by
@@ -122,19 +122,19 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 - **Rejected:** **TensorFlow/Keras** (declining research mindshare/API churn — *would win* for TPU/TF-Serving shops); **any LLM in validation/promotion/sizing/risk-veto** (**Prohibited** — generative models propose, never dispose).
 
 #### 3.10 Experiment Tracking & Model Registry
-**Requirements:** `@champion`/`@challenger` aliases feeding the Governance Gate (`ARCHITECTURE.md §18`); stages deprecated since MLflow 2.9.0. **Confidence: High.**
+**Requirements:** `@champion`/`@challenger` aliases feeding the Governance Gate (`architecture.md §18`); stages deprecated since MLflow 2.9.0. **Confidence: High.**
 - **Primary:** **Self-hosted MLflow** with aliases; registry on our Postgres.
 - **Approved Alternatives:** **Aim** or **Neptune (self-hosted)** (Primary if MLflow registry ergonomics block us; moderate migration); **DVC** for pointer-based data/model versioning.
 - **Rejected:** **Weights & Biases** (SaaS + CoreWeave acquisition, $1.7B, → residency/roadmap risk — *would win* for best hosted UX outside regulatory constraints); **Comet/ClearML SaaS** (lock-in).
 
 #### 3.11 Feature Store
-**Requirements:** offline/online parity from one transformation module; PIT-correct, leakage-tested; CPCV structurally enforced (`ARCHITECTURE.md §7`; `skill.md §8`). **Confidence: High** (build-on-primitives), **Medium** (Feast fit).
+**Requirements:** offline/online parity from one transformation module; PIT-correct, leakage-tested; CPCV structurally enforced (`architecture.md §7`; `skill.md §8`). **Confidence: High** (build-on-primitives), **Medium** (Feast fit).
 - **Primary:** **In-house feature store on our own primitives** (offline: ArcticDB/ClickHouse; online: Valkey; one transformation code path) — maximizes control over non-negotiable PIT/leakage semantics.
 - **Approved Alternatives:** **Feast** (Apache-2.0, PIT-correct joins, contributors from NVIDIA/Shopify/Walmart) — Primary if in-house maintenance exceeds Feast integration and its PIT passes our leakage CI; moderate migration.
 - **Rejected:** **Tecton** — Databricks acquisition (22 Aug 2025) + SaaS lock-in conflict with on-prem governance; **would win** for a Databricks-native shop needing turnkey serving (Databricks cites "Sub-10 ms latency, sub-100ms freshness, and 99.99% uptime"). **Hopsworks** (heavier footprint).
 
 #### 3.12 Knowledge Graph Database
-**Requirements:** as-of projection over an append-only event-sourced edge log; **no "latest" method exists**; sub-100ms 2-hop as-of traversal (`ARCHITECTURE.md §20, §6.4`). AGE supports PG 11–18; parent Bitnine → "SKAI Worldwide" pivot (2025) is a cadence risk. **Confidence: High** (fit/license), **Medium** (cadence).
+**Requirements:** as-of projection over an append-only event-sourced edge log; **no "latest" method exists**; sub-100ms 2-hop as-of traversal (`architecture.md §20, §6.4`). AGE supports PG 11–18; parent Bitnine → "SKAI Worldwide" pivot (2025) is a cadence risk. **Confidence: High** (fit/license), **Medium** (cadence).
 > **AMENDED 2026-08-12 — ADR-0021, ratified by Founder (S. Kodli), Tier 4.**
 > **The Primary and the Approved Alternative below are SWAPPED.** The as-of
 > projection is **Postgres SQL over the append-only edge log**; **Apache AGE is
@@ -142,7 +142,7 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 > 2-hop as-of traversal took **0.95 ms** via recursive CTE at 100k nodes / 1M
 > edges, against AGE's **39.27 ms** at one-hundredth that scale. The §3.12
 > tripwire below — *"2-hop as-of traversal misses sub-100ms SLO"* — is what
-> fired, before AGE was ever load-bearing. Moves with `ARCHITECTURE.md` §20.
+> fired, before AGE was ever load-bearing. Moves with `architecture.md` §20.
 
 - **Primary:** **Postgres recursive CTEs** over the append-only edge log, in the
   same PostgreSQL 17 instance. Measured 0.95 ms median, 2-hop, 1M edges.
@@ -154,7 +154,7 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 - **Rejected:** **KuzuDB** (archived 10 Oct 2025 — dead for new work; *would have won* for embedded OLAP graph pre-archival — its fate is why we default to a Postgres extension); **Neo4j** (GPLv3/commercial, JVM, separate ops — *would win* for a graph-first product needing GDS's 500+ algorithms); **Memgraph/ArangoDB** (BSL, not OSI-open — *would win* for in-memory ultra-low-latency or multi-model where BSL is acceptable); **Neptune/TigerGraph** (managed lock-in).
 
 #### 3.13 Vector Database
-**Requirements:** similarity search over `research_memory` at current corpus scale; pgvector chosen over a dedicated vector DB (`ARCHITECTURE.md §22.8`). **Confidence: High** at current scale.
+**Requirements:** similarity search over `research_memory` at current corpus scale; pgvector chosen over a dedicated vector DB (`architecture.md §22.8`). **Confidence: High** at current scale.
 - **Primary:** **pgvector** with HNSW (co-located in the SoR — one datastore, transactional consistency with `research_memory` rows).
 - **Approved Alternatives:** **Qdrant** (Apache-2.0) — Primary if corpus/ANN latency exceeds pgvector's envelope (tripwire: HNSW recall/latency SLO breach); migration moderate (dual-write, backfill). **LanceDB** for vectors + versioned columnar.
 - **Rejected:** **Milvus** (ops heft — *would win* at billions of vectors with GPU ANN); **Pinecone** (SaaS lock-in — *would win* for zero-ops managed scale); any dedicated DB now (contradicts §22.8 at current scale).
@@ -166,55 +166,55 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 - **Rejected:** **Redis 8.x** (AGPLv3/SSPL/RSALv2 — *would win* only if a Redis-Ltd-only module were mandated and licensed); **Hazelcast** (JVM, heavier).
 
 #### 3.15 Message Queue & Streaming Platform
-**Requirements:** durable replayable event log (crash recovery, order-lifecycle FSM — `ARCHITECTURE.md §5, §10`) + low-latency control signals. **Benchmark conflict:** Redpanda claims "at least 10x faster tail latencies…with up to 3x fewer nodes," but Vanlightly found Redpanda's p99.99 spiked "as high as 26s" after 12h of sustained load (NVMe write degradation) and concluded "Apache Kafka might deliver higher throughput and lower end-to-end latency…It all depends on the workload"; an April 2026 identical-VM test found Kafka higher throughput (211K vs 89K rec/s) in that config. **We select Redpanda for operational simplicity (single C++ binary, no JVM/ZooKeeper/GC) and Kafka-API reversibility, not latency claims.** **Confidence: High** (roles), **Medium** (Redpanda vs Kafka pick — reversible).
+**Requirements:** durable replayable event log (crash recovery, order-lifecycle FSM — `architecture.md §5, §10`) + low-latency control signals. **Benchmark conflict:** Redpanda claims "at least 10x faster tail latencies…with up to 3x fewer nodes," but Vanlightly found Redpanda's p99.99 spiked "as high as 26s" after 12h of sustained load (NVMe write degradation) and concluded "Apache Kafka might deliver higher throughput and lower end-to-end latency…It all depends on the workload"; an April 2026 identical-VM test found Kafka higher throughput (211K vs 89K rec/s) in that config. **We select Redpanda for operational simplicity (single C++ binary, no JVM/ZooKeeper/GC) and Kafka-API reversibility, not latency claims.** **Confidence: High** (roles), **Medium** (Redpanda vs Kafka pick — reversible).
 - **Primary:** **Redpanda** (durable Kafka-API log) + **NATS** (control signals).
 - **Approved Alternatives:** **Apache Kafka (KRaft, Apache-2.0)** — Primary if we need the full ecosystem (Connect/ksqlDB), if Redpanda's BSL feature-gating blocks us, or if sustained throughput/stability regresses (tripwire, per Vanlightly); **migration low precisely because Redpanda is Kafka-API compatible — this compatibility is the core hedge**. **Valkey Streams** for lightweight intra-service queues.
 - **Rejected:** **RabbitMQ** (not a replayable log — *would win* for task-queue/RPC routing); **Pulsar** (ops complexity — *would win* for geo-replicated multi-tenant messaging); **NATS as the durable log** (JetStream durability weaker than a log-structured broker for our audit/replay needs).
 
 #### 3.16 Workflow Orchestration
-**Requirements:** launch research automatically, **deploy never** (`ARCHITECTURE.md §21`); durable governance workflows; data-lineage-aware ML pipelines. **Confidence: High** (role split), **Medium** (Dagster post-acquisition).
+**Requirements:** launch research automatically, **deploy never** (`architecture.md §21`); durable governance workflows; data-lineage-aware ML pipelines. **Confidence: High** (role split), **Medium** (Dagster post-acquisition).
 - **Primary:** **Dagster** (asset-based Software-Defined Assets → lineage/freshness/partitions first-class; excellent local dev) for data/ML pipelines + **Temporal** (event-sourced durable execution) for governance workflows (Research→Production gate, four-eyes, armed rollback). **ADR-0007 required** to record the Prefect acquisition (announced 13 Jul 2026) and re-affirm.
 - **Approved Alternatives:** **Apache Airflow 3.x** (Apache-2.0, ASF-governed; 3.0 GA 22 Apr 2025, latest 3.3.0; Task Execution API, DAG versioning, FastAPI `/api/v2`; SubDAGs/SLAs removed) — Primary orchestrator if Dagster's post-Prefect roadmap/licensing degrades (tripwire: OSS license change, cadence stall, or forced Dagster+ dependency); migration moderate-high (SDA→DAG re-modelling). **Prefect** as a lighter dynamic-flow alternative.
 - **Rejected:** **Airflow as the *lineage* tool** (task-centric — *would win* as Primary for pure scheduled batch ETL with the largest hiring pool); **Temporal for data pipelines** (not a data orchestrator); **cron/Argo Workflows** (no lineage/durability — *would win* for simple K8s-native job scheduling).
 
 #### 3.17 Configuration & Secrets Management
-**Requirements:** content-hashed composable configs binding `config_hash`; Vault-referenced secrets with per-plane scopes (`ARCHITECTURE.md §13, §18`). **Confidence: High.**
+**Requirements:** content-hashed composable configs binding `config_hash`; Vault-referenced secrets with per-plane scopes (`architecture.md §13, §18`). **Confidence: High.**
 - **Primary:** **Hydra + Pydantic Settings** (config) + **HashiCorp Vault** (secrets, referenced not inlined).
 - **Approved Alternatives:** **OpenBao** (MPL-2.0 Vault fork) — Primary if Vault's BSL terms become unacceptable; migration low (API-compatible). **SOPS + age**; **Dynaconf** (config).
 - **Rejected:** **raw .env as SoR** (no composition/audit — *would win* for a single-container toy); **AWS Secrets Manager as sole store** (cloud lock-in — *would win* in an all-AWS deployment); **Consul KV for secrets** (not purpose-built).
 
 #### 3.18 Observability (Logging · Metrics · Tracing · Monitoring · Alerting)
-**Requirements:** structured JSON logs carrying `run_id`/`config_hash`/`correlation_id`; SLOs incl. continuous-research; burn-rate alerting (`ARCHITECTURE.md §11, §16`). **Confidence: High.**
+**Requirements:** structured JSON logs carrying `run_id`/`config_hash`/`correlation_id`; SLOs incl. continuous-research; burn-rate alerting (`architecture.md §11, §16`). **Confidence: High.**
 - **Primary:** **OpenTelemetry** → **Prometheus** (metrics) + **Loki** (logs) + **Tempo/Jaeger** (traces) + **Grafana** (dashboards) + **Alertmanager** (burn-rate).
 - **Approved Alternatives:** **VictoriaMetrics** (Primary if Prometheus cardinality/retention costs dominate; migration low — Prometheus-compatible); **Grafana Mimir**; **SigNoz** (ClickHouse-backed; Conditionally Approved since we already run ClickHouse).
 - **Rejected:** **Datadog/New Relic/Splunk** (SaaS cost/residency — *would win* for turnkey ops); **Elasticsearch/ELK** (SSPL + heavy — *would win* for full-text-log-search-heavy needs; OpenSearch Apache-2.0 fork noted).
 
 #### 3.19 Containerization, Orchestration, IaC & Cloud
-**Requirements:** reproducible deployment of separate process groups per plane; Kubernetes deferred (`ARCHITECTURE.md §2, §18`). **Confidence: High.**
+**Requirements:** reproducible deployment of separate process groups per plane; Kubernetes deferred (`architecture.md §2, §18`). **Confidence: High.**
 - **Primary:** **Docker** (+ compose) now; **OpenTofu** (MPL-2.0) for IaC; **cloud-neutral** with S3/MinIO as the portability seam (AWS/GCP/Azure/on-prem).
 - **Approved Alternatives:** **Kubernetes** (+ Helm/Argo CD) — promote past single-node/compose limits (tripwire: autoscaling, multi-node HA, or the Temporal Worker Controller K8s operator); migration moderate. **Terraform** if enterprise tooling forces it (accept BSL). **Nomad** as a lighter scheduler.
 - **Rejected:** **Kubernetes now** (premature complexity per §2 — *would win* immediately at multi-team/multi-node scale); **Terraform as default** (BSL — OpenTofu preferred); **serverless-first** (stateful-plane mismatch — *would win* for spiky stateless workloads); **Podman** (fine, Docker's ecosystem parity keeps it Primary).
 
 #### 3.20 CI/CD, Testing, Property Testing & Benchmarking
-**Requirements:** mandatory gates — leakage, as-of graph replay determinism, prediction-resolution idempotency, anti-deployment, no-order-bypasses-Risk (`ARCHITECTURE.md §12`; `CONTRIBUTING.md`); coverage as a gap-finder not a KPI (Inozemtseva & Holmes 2014). **Confidence: High.**
+**Requirements:** mandatory gates — leakage, as-of graph replay determinism, prediction-resolution idempotency, anti-deployment, no-order-bypasses-Risk (`architecture.md §12`; `contributing.md`); coverage as a gap-finder not a KPI (Inozemtseva & Holmes 2014). **Confidence: High.**
 - **Primary:** **GitHub Actions + uv**; **pytest + Hypothesis + pytest-benchmark**; **cargo test + criterion** (Rust); gitleaks pre-commit + trufflehog scheduled; SBOM + SLSA provenance.
 - **Approved Alternatives:** **GitLab CI / self-hosted runners / Dagger** (Primary on residency/cost grounds; migration moderate); **nox/tox** for local matrices.
 - **Rejected:** **Jenkins** (plugin maintenance — *would win* for complex on-prem legacy); **unittest-only** (no property testing); **Travis/CircleCI** (no advantage here).
 
 #### 3.21 Static Analysis, Formatting, Linting, Type Checking, Docs
-**Requirements:** Ruff (explicit `select`), mypy `--strict`, import-linter contracts, complexity limits, Rust clippy `-D warnings` (`CONTRIBUTING.md`; `ARCHITECTURE.md §3`). **Confidence: High** (function), **Medium** (Astral vendor independence).
+**Requirements:** Ruff (explicit `select`), mypy `--strict`, import-linter contracts, complexity limits, Rust clippy `-D warnings` (`contributing.md`; `architecture.md §3`). **Confidence: High** (function), **Medium** (Astral vendor independence).
 - **Primary:** **Ruff** + **mypy --strict** + **import-linter** + **clippy** (Rust) + **MkDocs Material** (docs); ADRs in Nygard format.
 - **Approved Alternatives:** **Pyright** (Primary if mypy speed/inference blocks us; low migration); **ty** once GA (Conditionally Approved); **Sphinx** for autodoc/PDF; **flake8+black** as an emergency fallback if Ruff governance degrades (tripwire; low migration — Ruff is a superset).
 - **Rejected:** **Pylint as primary** (slow — *would win* where its unique checks are mandated); **black+isort+flake8 stack** (Ruff replaces all three faster); **no import-linter** (non-negotiable).
 
 #### 3.22 Backtesting Engine
-**Requirements:** two-tier — vectorized screen (never for go/no-go) + event-driven high-fidelity Rust engine; structural impossibility of look-ahead; ONE execution abstraction across backtest/paper/live (`ARCHITECTURE.md §8, §5`; `skill.md §16`). **Confidence: High.**
+**Requirements:** two-tier — vectorized screen (never for go/no-go) + event-driven high-fidelity Rust engine; structural impossibility of look-ahead; ONE execution abstraction across backtest/paper/live (`architecture.md §8, §5`; `skill.md §16`). **Confidence: High.**
 - **Primary:** **In-house Rust event-driven engine** (via PyO3) + **Polars-based vectorized screen** (screen never gates go/no-go).
 - **Approved Alternatives:** **NautilusTrader** (Rust/Python, event-driven, LGPL) — Primary for the event engine if in-house maintenance exceeds its integration cost *and* it can wrap behind our single `ExecutionPort` (tripwire); migration high. **vectorbt** for research-only exploration.
 - **Rejected:** **backtrader** (unmaintained, look-ahead footguns — *would win* for quick retail prototyping); **Zipline/zipline-reloaded** (dated, US-equity-centric — *would win* for classic daily US-equity research); **any engine with a separate live path** (violates the single-execution-abstraction rule).
 
 #### 3.23 Market-Data & Broker Interfaces
-**Requirements:** PIT-correct ingestion (`skill.md §8`; `ARCHITECTURE.md §19` — SEC EDGAR 10 req/s + mandatory User-Agent, ALFRED vintages, CIK/LEI/FIGI resolution) and order routing behind a Hexagonal port. **Confidence: High.**
+**Requirements:** PIT-correct ingestion (`skill.md §8`; `architecture.md §19` — SEC EDGAR 10 req/s + mandatory User-Agent, ALFRED vintages, CIK/LEI/FIGI resolution) and order routing behind a Hexagonal port. **Confidence: High.**
 - **Primary (data):** **Databento** (DBN normalized encoding; live subscription, historical usage-based) + **Norgate** (survivorship-free EOD), all behind adapters. **Primary (broker/exec):** **Interactive Brokers**; **Alpaca** (equities); **CCXT** (crypto).
 - **Approved Alternatives:** **Massive (formerly Polygon.io)** — Primary data vendor if Databento's subscription economics or coverage don't fit (tripwire); migration low (adapter swap). **Refinitiv** where mandated (accept C++ SDK). Multiple broker adapters coexist by design.
 - **Rejected as *sole* dependency:** any single vendor (concentration risk); **kdb+-tick** (licensing). Vendor lock-in is mitigated structurally by ports/adapters — no vendor is "rejected" so much as **isolated**.
@@ -232,19 +232,19 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 - **Rejected:** **matplotlib as primary interactive** (static — retained for publication figures); **Tableau/PowerBI** (SaaS/licensing, weak code-first reproducibility — *would win* for analyst self-serve BI).
 
 #### 3.26 Build System (Mixed Python + Rust) & Plugin Architecture
-**Requirements:** one reproducible build across Python+Rust; Hexagonal ports as the plugin seam; import-linter enforces boundaries (`ARCHITECTURE.md §3`). **Confidence: High.**
+**Requirements:** one reproducible build across Python+Rust; Hexagonal ports as the plugin seam; import-linter enforces boundaries (`architecture.md §3`). **Confidence: High.**
 - **Primary:** **maturin + Cargo + uv**; plugins via entry points + `typing.Protocol` adapters behind ports.
 - **Approved Alternatives:** **setuptools-rust** (Primary if a complex mixed C/C++/Rust build outgrows maturin; moderate migration); **pluggy** for a richer plugin registry.
 - **Rejected:** **Bazel** (hermetic but heavy for our size — *would win* at multi-language megascale monorepos); **hand-rolled build scripts** (non-reproducible).
 
 #### 3.27 Authentication & Authorization
-**Requirements:** OIDC/MFA, RBAC with separation of duties, four-eyes for live promotion, immutable hash-chained audit (`ARCHITECTURE.md §14`). **Confidence: High.**
+**Requirements:** OIDC/MFA, RBAC with separation of duties, four-eyes for live promotion, immutable hash-chained audit (`architecture.md §14`). **Confidence: High.**
 - **Primary:** **Keycloak** (OIDC + OAuth2 + RBAC + MFA; Apache-2.0), with app-level four-eyes and hash-chained audit.
 - **Approved Alternatives:** **Ory (Hydra/Kratos)** (Primary for headless API-first identity; moderate migration); **Authentik** (lighter).
 - **Rejected:** **Auth0/Okta/Cognito** (SaaS lock-in/residency — *would win* for cloud-first zero-ops identity); **home-grown auth** (never — security anti-pattern).
 
 #### 3.28 Backup & Disaster Recovery
-**Requirements:** immutable append-only audit; crash recovery from the event log; reproducibility by construction (`ARCHITECTURE.md §5, §10, §14`). **Confidence: High.**
+**Requirements:** immutable append-only audit; crash recovery from the event log; reproducibility by construction (`architecture.md §5, §10, §14`). **Confidence: High.**
 - **Primary:** **pgBackRest** (Postgres WAL + PITR) + **versioned S3/MinIO with Object Lock (WORM)** + **Redpanda tiered storage** (replayable recovery source) + **mandatory scheduled restore drills** (a backup is not a backup until a restore is tested); documented RPO/RTO.
 - **Approved Alternatives:** **Barman** (Postgres backup alt; low migration); **Velero** if/when Kubernetes is adopted; **restic** for file-level.
 - **Rejected:** **pg_dump as sole strategy** (no PITR — *would win* only for small dev DBs); **snapshot-only with no restore testing**; **single-region only** (no DR).
@@ -326,13 +326,13 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 - **pgvector:** HNSW recall/latency SLO breach at target corpus → adopt Qdrant.
 - **Valkey:** governance/cadence regression → evaluate Dragonfly.
 - **Python free-threading:** promote from Research Only when the full C-extension set (NumPy, PyArrow, PyTorch, Polars, PyO3 modules) is verified GIL-free and the single-thread penalty is negligible.
-- **Scope creep to HFT:** if scope ever expands to true HFT (contradicting `ARCHITECTURE.md §1`), re-open TSDB and language decisions.
+- **Scope creep to HFT:** if scope ever expands to true HFT (contradicting `architecture.md §1`), re-open TSDB and language decisions.
 
 ### 7. Versioning Policy
 
 - **Pinning:** uv lockfile + `Cargo.lock` committed; images pinned by digest. Resolved lock digests feed `config_hash`, so a result is reproducible from (code, data `asof`, model, config, **trial count**) per `skill.md §15`.
 - **Updates:** Renovate/Dependabot PRs batched weekly; security patches expedited.
-- **Breaking changes:** SemVer 2.0.0; deprecation ≥ 2 MINOR releases overlap, removal only on MAJOR (`CONTRIBUTING.md`). An ADR is required to change any core technology.
+- **Breaking changes:** SemVer 2.0.0; deprecation ≥ 2 MINOR releases overlap, removal only on MAJOR (`contributing.md`). An ADR is required to change any core technology.
 - **LTS bias:** prefer LTS/stable channels for production planes; experimental builds confined to Research Only.
 - **Reproducibility binding:** any dependency change that alters `config_hash` invalidates cached validation results and requires re-running the promotion gate.
 
@@ -351,7 +351,7 @@ Each category follows the required schema (Purpose · Requirements · Criteria �
 
 ### 9. Interoperability, Topology & Diagrams
 
-**Seams:** Arrow/Parquet is the universal zero-copy data boundary (Polars ↔ DuckDB ↔ ArcticDB ↔ PyTorch ↔ ClickHouse). Databento **DBN** normalizes market data at ingest; entity resolution to CIK/LEI/FIGI (`ARCHITECTURE.md §19`). The Kafka wire protocol is the streaming seam (Redpanda↔Kafka interchangeable). OIDC (Keycloak) + OTel are cross-cutting. Every historical read requires `asof` (`ARCHITECTURE.md §6`).
+**Seams:** Arrow/Parquet is the universal zero-copy data boundary (Polars ↔ DuckDB ↔ ArcticDB ↔ PyTorch ↔ ClickHouse). Databento **DBN** normalizes market data at ingest; entity resolution to CIK/LEI/FIGI (`architecture.md §19`). The Kafka wire protocol is the streaming seam (Redpanda↔Kafka interchangeable). OIDC (Keycloak) + OTel are cross-cutting. Every historical read requires `asof` (`architecture.md §6`).
 
 **Compatibility matrix (load-bearing):** Python 3.12 ↔ PyO3 0.29+/maturin (abi3) ↔ Rust ≥1.83; Apache AGE ↔ PostgreSQL 11–18; pgvector ↔ PostgreSQL 13+; Polars/DuckDB ↔ Arrow; MLflow registry ↔ Postgres backend.
 
@@ -396,7 +396,7 @@ flowchart LR
   POL -->|Arrow| RUST[Rust hot path via PyO3]
 ```
 
-### 10. Claude Code Guidance (binding, per `CONTRIBUTING.md`)
+### 10. Claude Code Guidance (binding, per `contributing.md`)
 
 Claude Code **must**: (1) use only technologies approved here; (2) never introduce a new dependency without a written justification (template below); (3) never replace a core technology without updating this document via an **ADR** (Nygard format, Proposed→Accepted; never deleted); (4) always evaluate existing approved solutions before proposing new ones.
 
@@ -424,7 +424,7 @@ flowchart TD
 ## New Dependency Justification
 - Dependency & version:
 - Category (this doc §):
-- Engineering problem solved (cite skill.md/ARCHITECTURE.md/ROADMAP.md/CONTRIBUTING.md §):
+- Engineering problem solved (cite skill.md/architecture.md/roadmap.md/contributing.md §):
 - Why existing approved tech is insufficient:
 - License (OSI? copyleft? BSL/SSPL?) & acquisition/abandonment risk:
 - Alternatives considered (incl. Approved Alternatives here) & why rejected:
@@ -440,7 +440,7 @@ flowchart TD
 
 ## Recommendations
 
-**Stage 0 — enforce from Phase 0 (per `ROADMAP.md`, `ARCHITECTURE.md §12`).** Wire import-linter dependency contracts, the anti-deployment CI test, and the no-order-bypasses-Risk CI test before any feature work. These are non-negotiable and cheap to add first. *Benchmark that changes this: none — these are permanent invariants.*
+**Stage 0 — enforce from Phase 0 (per `roadmap.md`, `architecture.md §12`).** Wire import-linter dependency contracts, the anti-deployment CI test, and the no-order-bypasses-Risk CI test before any feature work. These are non-negotiable and cheap to add first. *Benchmark that changes this: none — these are permanent invariants.*
 
 **Stage 1 — open the five flagged ADRs now (this week):**
 - **ADR-0003 — ArcticDB licensing:** obtain a production-use license quote; if it exceeds budget or terms are unacceptable, execute the Iceberg+Parquet fallback. *Trigger to switch: quote > allocated data-infra budget, or upstream release cadence stalls > 2 quarters.*
@@ -449,7 +449,7 @@ flowchart TD
 - **ADR-0014 — Astral vendor risk:** record OpenAI ownership; confirm MIT/Apache-2.0 fork viability; set the governance tripwire.
 - **ADR-0016 — Secrets/IaC posture:** adopt OpenBao/OpenTofu as defaults; Vault/Terraform only on enterprise-feature necessity.
 
-**Stage 2 — build order (follows `ROADMAP.md` P0→P13).** Stand up PostgreSQL 17 (with AGE + pgvector) + S3/MinIO + Valkey + Redpanda/NATS first (Core Infra); then market data (Databento/Norgate adapters) and the Market-Intelligence/KG layer; then the feature store (in-house on primitives), strategies, portfolio, risk, the two-tier backtester (Rust engine), execution/broker adapters, paper, live-small, and finally the continuous-research/monitoring planes. *Benchmark that changes ordering: none — the spine is fixed by architecture; only tool substitutions inside a category are ADR-driven.*
+**Stage 2 — build order (follows `roadmap.md` P0→P13).** Stand up PostgreSQL 17 (with AGE + pgvector) + S3/MinIO + Valkey + Redpanda/NATS first (Core Infra); then market data (Databento/Norgate adapters) and the Market-Intelligence/KG layer; then the feature store (in-house on primitives), strategies, portfolio, risk, the two-tier backtester (Rust engine), execution/broker adapters, paper, live-small, and finally the continuous-research/monitoring planes. *Benchmark that changes ordering: none — the spine is fixed by architecture; only tool substitutions inside a category are ADR-driven.*
 
 **Stage 3 — promotion/demotion discipline.** Keep free-threaded Python, LanceDB, Dragonfly, and ArcadeDB in Experimental/Research Only until they pass the §8 promotion requirements on *our* workloads. Promote PostgreSQL 18 the moment AGE + pgvector + our extension set are green in CI. *Threshold to promote free-threading: full C-extension GIL-free verification + negligible single-thread penalty.*
 

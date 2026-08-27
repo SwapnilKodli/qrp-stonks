@@ -1,7 +1,7 @@
 # ADR-0024: Who owns position sizing — `portfolio` or `risk`?
 
 - **Status:** Accepted — **Option C** — ratified 2026-08-12 by Founder (S. Kodli)
-- **Tier:** 4 (`GOVERNANCE.md` §4.2 clause 4)
+- **Tier:** 4 (`governance.md` §4.2 clause 4)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
   unmade, so there is no change to measure.** Nothing has been built either way:
   M6.1a stopped at relative weights precisely so that no code would have to be
@@ -12,7 +12,7 @@
   stays plausible while being wrong. **Measure at ratification, against the
   commit that implements it.**
 - **Date:** 2026-08-07
-- **Raised at:** `ROADMAP.md` P6.1 (M6.1a), on reading `ARCHITECTURE.md` §4.9
+- **Raised at:** `roadmap.md` P6.1 (M6.1a), on reading `architecture.md` §4.9
   against §9.2
 - **Decision requested:** *Name the single module that owns fractional Kelly,
   hard position caps, ATR-based sizing and volatility targeting — and amend the
@@ -69,7 +69,7 @@ Tier 2. This record's per-option analysis said what `SizedIntent` would *carry*;
 it did not ask **when in the chain** sizing happens, and that is the open
 question.
 
-## Implementation note — 2026-08-13, ROADMAP.md P6.1b (PARTIAL)
+## Implementation note — 2026-08-13, roadmap.md P6.1b (PARTIAL)
 
 **The `core` half of Option C is built. The `risk` half is not.** Recorded here
 rather than in a new record: this is a ratified decision being carried out, the
@@ -141,7 +141,7 @@ number — P&L, attribution, transaction-cost analysis, the CVaR budget — stay
 plausible while resting on a position that neither module believes it authorised.
 `CLAUDE.md` forbids duplicate logic for exactly this reason.
 
-It is also **non-delegable**. `GOVERNANCE.md` §4.2 clause 4 makes anything
+It is also **non-delegable**. `governance.md` §4.2 clause 4 makes anything
 touching position sizing **Tier 4**, and §9 names production safety — "the risk
 veto, promotion, sizing" — one of the two red lines no AI may cross at any tier.
 Neither Claude Code nor Claude Chat may resolve this by picking the reading it
@@ -203,7 +203,7 @@ the Founder**; this option only removes the possibility of two *definitions*.
   `core` type before either consumer exists, which is close to building an
   abstraction for later. And `core` changes are themselves boundary changes.
 
-## Three-lens checklist (`GOVERNANCE.md` §4.3)
+## Three-lens checklist (`governance.md` §4.3)
 
 - [ ] **Boundaries.** **Unsure — this is the question.** Option (b) leaves the
       module tree as built; (a) and (c) move a responsibility, and (c) adds a

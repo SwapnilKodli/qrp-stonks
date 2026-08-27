@@ -367,7 +367,7 @@ class Assessment:
                 f"{self.behaviour.observations} observations as of "
                 f"{self.behaviour.asof.isoformat()}. skill.md 14 fixed these "
                 f"before deployment, when the operator was calm. This is a "
-                f"request that a person look, and nothing else: GOVERNANCE.md 9 "
+                f"request that a person look, and nothing else: governance.md 9 "
                 f"makes the disposition non-delegable."
             )
             action = ProposedAction.REQUEST_HUMAN_REVIEW

@@ -1,6 +1,6 @@
 """Pure signal-generating strategies; no I/O, no risk, no execution.
 
-Implements ``qrp.core.ports.research.StrategyPort`` (`ROADMAP.md` P5.1).
+Implements ``qrp.core.ports.research.StrategyPort`` (`roadmap.md` P5.1).
 
 Four invariants, each made structural where that was possible:
 

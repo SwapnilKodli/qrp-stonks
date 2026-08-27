@@ -116,7 +116,7 @@ class ResolvedPrediction:
                 f"{self.available_ts.isoformat()}, before the prediction that "
                 f"anticipated it was made at {self.asof.isoformat()}. A "
                 f"resolution written back against the prediction's own timestamp "
-                f"reads perfectly and is look-ahead (ARCHITECTURE.md 5.2)."
+                f"reads perfectly and is look-ahead (architecture.md 5.2)."
             )
 
     @property

@@ -1,6 +1,6 @@
 """Scan the SBOM against the OSV advisory database and report what it finds.
 
-CONTRIBUTING.md 20 requires dependency and vulnerability scanning; TECH_STACK.md
+contributing.md 20 requires dependency and vulnerability scanning; tech_stack.md
 6 asks for a continuous license/CVE watch. This is that scan.
 
 **THIS IS A REPORT, NOT A GATE, AND THE DISTINCTION IS DELIBERATE.**
@@ -8,7 +8,7 @@ CONTRIBUTING.md 20 requires dependency and vulnerability scanning; TECH_STACK.md
 A finding does not fail the build. That is not laziness, it is the honest
 position given where this project actually is: there is no CI, no remote, and no
 triage process, so a blocking gate would be one nobody can see fire and nobody
-is on hand to triage. GOVERNANCE.md 8.0 exists because a discipline *believed*
+is on hand to triage. governance.md 8.0 exists because a discipline *believed*
 mechanical but only conventional is the same failure class as an import contract
 reporting ``KEPT`` while enforcing nothing — and describing this as enforcement
 would be exactly that mistake, one layer over.
@@ -138,7 +138,7 @@ def parse_findings(report: dict[str, Any]) -> list[Finding]:
     """Convert an osv-scanner JSON report into findings.
 
     Pure, so the whole report shape can be tested against committed fixtures
-    offline. GOVERNANCE.md 8.4 forbids a network call in the default suite, and
+    offline. governance.md 8.4 forbids a network call in the default suite, and
     the parsing is the part worth testing anyway — the scanner's own correctness
     is not this repository's to assert.
 

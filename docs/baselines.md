@@ -1,6 +1,6 @@
 # Parsimonious baselines, and the condition they make enforceable
 
-`ROADMAP.md` P12.4 T3 and M-BASELINE.1. Ridge, Lasso and Elastic Net over the
+`roadmap.md` P12.4 T3 and M-BASELINE.1. Ridge, Lasso and Elastic Net over the
 existing feature and label machinery — and the comparison that makes `skill.md`
 §6 mechanical rather than conventional.
 
@@ -10,7 +10,7 @@ existing feature and label machinery — and the comparison that makes `skill.md
 baseline**. Before this milestone, `grep` for `Ridge|Lasso|ElasticNet|LinearRegression`
 across `qrp/ml` and `qrp/strategies` returned **nothing**. The condition was a
 sentence in a constitution with no code behind it — the *conventional versus
-mechanical* distinction `GOVERNANCE.md` §8.0 is built on.
+mechanical* distinction `governance.md` §8.0 is built on.
 
 §6 also warns that in low signal-to-noise settings a regularized linear model
 frequently **is** the best model rather than a strawman. So these are **built to
@@ -44,7 +44,7 @@ last places, the same bound `docs/performance.md` records for budgets.
 
 ## The searches are UNCOUNTED. Here is what that costs.
 
-`ROADMAP.md` P12.4 U1.3 required every fit to increment P8.3a's trial ledger.
+`roadmap.md` P12.4 U1.3 required every fit to increment P8.3a's trial ledger.
 **It does not, and cannot today.** The chain is closed at every link:
 
 ```
@@ -125,7 +125,7 @@ innermost layer that can name all three in one signature.
 
 ### The margin awaits a signature
 
-`GOVERNANCE.md` §9 makes promotion non-delegable, so **how much better** a model
+`governance.md` §9 makes promotion non-delegable, so **how much better** a model
 must be is the Founder's decision. `BeatMargin` therefore has **no default**;
 every construction supplies a value and a non-blank basis, exactly as
 `AcceptanceThresholds` does for the DSR and PBO levels at P7.1a. The value in use

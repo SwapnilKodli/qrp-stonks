@@ -1,11 +1,11 @@
 # ADR-0018: Tier-based governance replaces category-based approval
 
 - **Status:** Accepted
-- **Tier:** 4 (constitutional — `GOVERNANCE.md §4.1`)
+- **Tier:** 4 (constitutional — `governance.md §4.1`)
 - **Reversal-Cost:** files=23, lines=2105 — MEASURED with `git diff --numstat 88db373 452e015` across the two commits carrying this change (2105 added, 86 removed). All text and tests; no stored data, no schema, no external contract. Reverts by `git revert` of two commits.
 - **Date:** 2026-08-04
 - **Deciders:** Founder
-- **Milestone:** Governance restructure (out-of-band; not a `ROADMAP.md` phase)
+- **Milestone:** Governance restructure (out-of-band; not a `roadmap.md` phase)
 
 > **On this record's own status.** Every ADR authored in this repository before
 > today was filed `Proposed`, because ratification is the Founder's act and no
@@ -18,7 +18,7 @@
 ## Context
 
 The platform has run fifteen milestones under the governance model in
-`CONTRIBUTING.md §2`: three named Authorities, tri-Authority sign-off for
+`contributing.md §2`: three named Authorities, tri-Authority sign-off for
 constitutional amendments, `CODEOWNERS` mapped to the module tree, four-eyes on
 risk and promotion, a four-rung escalation path, and ADRs filed `Proposed`
 pending ratification.
@@ -39,7 +39,7 @@ checkpoint that is never exercised is not a safeguard; it is latency with a
 ceremony attached.
 
 **The three Authorities are one person.** With a Founder and two AI roles, the
-separation `CONTRIBUTING.md §2.1` encodes is fictional. A control that appears to
+separation `contributing.md §2.1` encodes is fictional. A control that appears to
 provide separation of duties but does not is worse than an honest acknowledgement
 that one human holds final authority, because it invites reliance on a safeguard
 that is not there.
@@ -70,21 +70,21 @@ The full argument, its sources, and its caveats are in
 
 ## Decision
 
-**Adopt the tier-based governance model set out in `GOVERNANCE.md`.** Concretely:
+**Adopt the tier-based governance model set out in `governance.md`.** Concretely:
 
-1. **Create `GOVERNANCE.md`** as the single constitutional-authority document:
+1. **Create `governance.md`** as the single constitutional-authority document:
    roles, decision tiers, ownership map, adversarial review, ADR lifecycle, the
    standing verification disciplines, production-safety red lines, tripwires, and
    its own amendment procedure. It is itself Tier 4.
 
-2. **Reduce `CONTRIBUTING.md` to a mechanical engineering handbook.** Its §2 is
+2. **Reduce `contributing.md` to a mechanical engineering handbook.** Its §2 is
    replaced by a pointer. The three Authorities, the tri-Authority sign-off, the
    four-rung escalation path and the one-business-day review SLA are deleted. The
    ≤ 400 LOC ceiling is kept and re-founded on DORA's small-batch finding rather
    than review-queue fairness. `CODEOWNERS` survives only as a review router.
 
 3. **Gate on measured reversal cost and irreversibility, not decision category.**
-   Four tiers (`GOVERNANCE.md §4`), with two overrides that no measurement can
+   Four tiers (`governance.md §4`), with two overrides that no measurement can
    defeat: a boundary change is never below Tier 3, and any schema or
    stored-data migration is Tier 3 regardless of line count.
 
@@ -92,7 +92,7 @@ The full argument, its sources, and its caveats are in
    are filed `Proposed` pending Founder ratification. An ADR is a record of a
    decision, not an approval gate; conflating the two is what stranded ten.
 
-5. **Codify the nine standing verification disciplines** as `GOVERNANCE.md §8`,
+5. **Codify the nine standing verification disciplines** as `governance.md §8`,
    each stated with the defect it actually caught. They were previously scattered
    across milestone prompts, where a hurried session could silently drop one.
 
@@ -104,7 +104,7 @@ The full argument, its sources, and its caveats are in
 
 7. **Preserve the two non-delegable red lines without exception.** Production
    safety and deployment to live capital remain Founder-only. The `skill.md`
-   axioms are restated **verbatim** in `GOVERNANCE.md §9.1` and are unchanged.
+   axioms are restated **verbatim** in `governance.md §9.1` and are unchanged.
 
 ### The three-lens checklist
 
@@ -123,7 +123,7 @@ The full argument, its sources, and its caveats are in
 
 ### Measured reversal cost
 
-Measured, not estimated — GOVERNANCE.md §8.8 exists because an estimate in this
+Measured, not estimated — governance.md §8.8 exists because an estimate in this
 repository was once wrong by ~37×.
 
 Measured with `git diff --cached --numstat` over the two commits that carry this
@@ -131,8 +131,8 @@ change.
 
 | Reversal | Measured cost |
 |---|---|
-| Delete `GOVERNANCE.md` | 567 lines, 1 file |
-| Restore `CONTRIBUTING.md` §2, the review SLA and the four-eyes text | 63 added / 43 removed, 1 file |
+| Delete `governance.md` | 567 lines, 1 file |
+| Restore `contributing.md` §2, the review SLA and the four-eyes text | 63 added / 43 removed, 1 file |
 | Delete this ADR, the shortlist and the review | 639 lines, 3 files |
 | Restore the four retro-accepted statuses and unstamp 11 tiers | ≤ 7 lines each, 11 files |
 | Restore `docs/adr/README.md` | 65 added / 34 removed, 1 file |
@@ -164,7 +164,7 @@ itself.
   A shared blind spot — a wrong prior both inherit — will not be caught by having
   one review the other. This is unresolved. The mitigations (mechanical
   model-independent gates, the Founder on the two red lines, per-phase spot
-  audits) are mitigations, not a proof. `GOVERNANCE.md §6` states this in the
+  audits) are mitigations, not a proof. `governance.md §6` states this in the
   document itself rather than burying it here.
 - **The AI-as-independent-reviewer evidence is thin and largely vendor-authored.**
   SOC 2 CC8.1 and financial maker-checker norms still assume a human checker for
@@ -190,7 +190,7 @@ itself.
 - The verification disciplines become durable and auditable instead of living in
   prompt text.
 - Two previously unautomatable tripwires become mechanical checks.
-- `CONTRIBUTING.md` and `GOVERNANCE.md` now answer one question each.
+- `contributing.md` and `governance.md` now answer one question each.
 
 ### What would reverse this decision
 
@@ -203,7 +203,7 @@ Recorded so that reversal is a triggered act rather than a mood:
 - Adversarial AI review demonstrably misses a class of error **twice** →
   escalate that class to mandatory Founder review.
 - **Either non-delegable red line is crossed by an AI acting alone** → governance
-  has failed at its one irreducible job; work halts (`GOVERNANCE.md §10.2`).
+  has failed at its one irreducible job; work halts (`governance.md §10.2`).
 
 ## Related
 

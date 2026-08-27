@@ -30,10 +30,10 @@ What is enforced here
 
 1. Every sibling group in every ``layers`` contract has a named mutation case.
 2. Every contract has at least one case.
-3. Every ``-. FORBIDDEN .-x`` arrow in `ARCHITECTURE.md` §3.2 has a case naming a
+3. Every ``-. FORBIDDEN .-x`` arrow in `architecture.md` §3.2 has a case naming a
    contract that forbids it -- and is expressed by some contract at all.
 
-The surface is enumerated from `ARCHITECTURE.md` and ``.importlinter``, **never
+The surface is enumerated from `architecture.md` and ``.importlinter``, **never
 from the test file**. A completeness check that derives its expectations from the
 tests it checks is circular, and would have reported the delimiter gap as fully
 covered.
@@ -72,7 +72,7 @@ from tests.architecture.test_contract_mutations import MUTATION_CASES
 #: contract-level checks above already exercise. Pinned so the number cannot
 #: quietly fall; raising it is welcome, lowering it is a weakening.
 #:
-#: RATCHETED 28 -> 29 and 172 -> 173 at ROADMAP.md P2.5, when ratified ADR-0013
+#: RATCHETED 28 -> 29 and 172 -> 173 at roadmap.md P2.5, when ratified ADR-0013
 #: added qrp.knowability to contract 1's forbidden list. The new pair carries a
 #: firing proof (case core-imports-knowability), so both numbers moved together.
 PAIR_COVERAGE_FLOOR: Final = 29
@@ -149,7 +149,7 @@ def unexpressed_architecture_edges() -> list[str]:
     """
     pairs = declared_pairs()
     return [
-        f"{importer} -> {imported}: ARCHITECTURE.md 3.2 marks this FORBIDDEN and "
+        f"{importer} -> {imported}: architecture.md 3.2 marks this FORBIDDEN and "
         f"NO import-linter contract expresses it."
         for importer, imported in architecture_forbidden_edges()
         if (importer, imported) not in pairs
@@ -263,7 +263,7 @@ def main() -> int:
             f"pairwise coverage fell to {covered}/{total}; it was "
             f"{PAIR_COVERAGE_FLOOR}/{PAIR_SURFACE} when measured. A case was "
             f"removed or a contract widened. Lowering the floor is a weakening "
-            f"(GOVERNANCE.md 8.10), never a fix."
+            f"(governance.md 8.10), never a fix."
         )
 
     if findings:
@@ -277,7 +277,7 @@ def main() -> int:
                 "file and Tier 3.\n  Report it; do not add the contract.\n"
             )
         sys.stderr.write(
-            "\n  GOVERNANCE.md 8.1: a gate never observed to fail on a known-bad\n"
+            "\n  governance.md 8.1: a gate never observed to fail on a known-bad\n"
             "  input is not a gate. An edge with no case has never been "
             "anything.\n"
         )

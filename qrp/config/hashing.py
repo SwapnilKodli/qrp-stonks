@@ -3,7 +3,7 @@
 ``config_hash`` is the configuration leg of the reproducibility tuple — code,
 data ``asof``, model, config, and trial count (skill.md 15). It is bound to every
 experiment, backtest and order lineage record, so a result can be reproduced from
-the exact configuration that produced it (ARCHITECTURE.md 13). An unreproducible
+the exact configuration that produced it (architecture.md 13). An unreproducible
 result cannot pass a promotion gate (skill.md 11), which makes this function
 load-bearing for the whole validation pipeline.
 

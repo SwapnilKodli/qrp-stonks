@@ -7,7 +7,7 @@ that is silent at the time it happens:
 strategy that backtests beautifully, ships, and decays on schedule with nobody
 able to say which inefficiency it was harvesting.
 
-**No relaxing retirement criteria** (`skill.md` §14, `GOVERNANCE.md` §9). The
+**No relaxing retirement criteria** (`skill.md` §14, `governance.md` §9). The
 failure prevented is a threshold quietly widened during the drawdown it was
 written to catch.
 """
@@ -105,7 +105,7 @@ def test_a_real_rationale_registers() -> None:
 def test_the_check_cannot_verify_truth_and_says_so() -> None:
     """The docstring states the limit rather than overclaiming.
 
-    `GOVERNANCE.md` §8.8's precedent: enforcing form is not enforcing truth, and
+    `governance.md` §8.8's precedent: enforcing form is not enforcing truth, and
     a validator that implied otherwise would be the same overclaim the discipline
     audit found in §8.2 and §8.4.
     """
@@ -154,7 +154,7 @@ def test_no_public_api_relaxes_retirement_criteria() -> None:
     ]
     assert offenders == [], (
         f"these look like paths to weaken a retirement criterion: {offenders}. "
-        f"skill.md 14 fixes criteria before deployment; GOVERNANCE.md 9 makes "
+        f"skill.md 14 fixes criteria before deployment; governance.md 9 makes "
         f"limit-widening non-delegable. The moment somebody wants to move a "
         f"threshold is the moment it is about to trigger."
     )

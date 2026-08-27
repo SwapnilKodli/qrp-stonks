@@ -1,6 +1,6 @@
 """Baselines for dissemination derivation and a full ingestion pass.
 
-Recorded, **not budgeted**. `CONTRIBUTING.md` §19 requires optimisation to follow
+Recorded, **not budgeted**. `contributing.md` §19 requires optimisation to follow
 a profile, and a budget guessed before any hot path exists is a number pulled
 from the air. These establish what P3.3's knowledge graph and P4's feature
 pipeline will regress against, when there is something real to regress.

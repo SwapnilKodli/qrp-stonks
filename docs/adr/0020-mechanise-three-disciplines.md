@@ -1,7 +1,7 @@
 # ADR-0020: Make the coverage, network and reversal-cost disciplines mechanical
 
 - **Status:** Accepted
-- **Tier:** 4 (constitutional — it edits `GOVERNANCE.md` §8)
+- **Tier:** 4 (constitutional — it edits `governance.md` §8)
 - **Reversal-Cost:** files=23, lines=929 — MEASURED with
   `git show --numstat c4b1b30` (929 added, 100 removed). All documentation,
   scripts and tests; no `qrp/` code, no stored data, no schema. Reverts by
@@ -18,7 +18,7 @@
 > catch it; the gate cannot. §8.8 says so, and now this record does too.
 - **Date:** 2026-08-04
 - **Deciders:** Founder (directed in-session)
-- **Milestone:** Discipline mechanisation (out-of-band; not a `ROADMAP.md` phase)
+- **Milestone:** Discipline mechanisation (out-of-band; not a `roadmap.md` phase)
 - **Follows:** [ADR-0019](0019-governance-cleanup-cross-links.md)
 
 > **The ADR-0019 precedent applies again.** `scripts/check_tier_gating.py` blocks
@@ -56,7 +56,7 @@ a known-bad input before being trusted**.
 Nine per-path coverage floors, checked against `coverage.json` in a blocking CI
 step. **Not a repository-wide number**: a blanket `fail_under=100` pressures
 contributors toward assertion-free tests that execute lines without asserting
-anything, which `CONTRIBUTING.md` §17 already rejects on the Inozemtseva & Holmes
+anything, which `contributing.md` §17 already rejects on the Inozemtseva & Holmes
 (ICSE 2014) evidence that coverage weakly predicts suite effectiveness once suite
 size is controlled for.
 
@@ -67,7 +67,7 @@ The path list was **derived from prior commitments in the record**, not invented
 | ADR-0009 "`qrp/core` reaches 100%", ADR-0010 "the kernel at 100% branch coverage" | `qrp/core/` |
 | `docs/data_cleaning.md` "100% on `qrp/data/validation` and `qrp/data/cleaning`" | both packages |
 | ADR-0015 transport "exercised hermetically and at 100% branch coverage" | `qrp/data/realtime/` |
-| `GOVERNANCE.md` §8.2 by name: rate limiting, dissemination, vintages, knowability | `sources.py`, `dissemination.py`, `client.py`, `vintages.py`, `knowability.py` |
+| `governance.md` §8.2 by name: rate limiting, dissemination, vintages, knowability | `sources.py`, `dissemination.py`, `client.py`, `vintages.py`, `knowability.py` |
 
 Every floor is **measured, then pinned where it was found**. Eight are at 100%.
 
@@ -123,7 +123,7 @@ verify a number is *true*; nothing short of performing the reversal could. It
 verifies that a **countable claim** was made instead of a rhetorical one. A
 structured field would not have caught ADR-0004's wrong number — but it would
 have forced a checkable claim, and being checkable is how the truth was
-eventually found. **Enforcing form is not enforcing truth**, and `GOVERNANCE.md`
+eventually found. **Enforcing form is not enforcing truth**, and `governance.md`
 §8.8 now says so rather than overclaiming a second time.
 
 Applied to all nine Tier 3+ records. **The four the shortlist named unmeasured
@@ -171,7 +171,7 @@ which took the checked set from 185 files to 187 with no new errors.
 - **The network guard's chokepoint is `urllib.request.urlopen` only.** That works
   because no other HTTP client is in the lockfile's reach. A future dependency
   bringing its own transport would not be caught, and the fixture would need
-  extending. Stated in `GOVERNANCE.md` §8.4 so it is not rediscovered as a
+  extending. Stated in `governance.md` §8.4 so it is not rediscovered as a
   surprise.
 - **Coverage now runs in CI's pytest step**, which lengthens it. Measured at
   ~2m30s with `--cov` against ~2m without — one suite run, not two.

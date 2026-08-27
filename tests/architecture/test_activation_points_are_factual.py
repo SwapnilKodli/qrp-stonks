@@ -64,7 +64,7 @@ def section() -> str:
     assert match is not None, (
         "governance.md 9.3 could not be located. Every assertion in this module "
         "reads that section, so a failure to find it would make them all pass "
-        "over an empty string -- the vacuity GOVERNANCE.md 8.1 names."
+        "over an empty string -- the vacuity governance.md 8.1 names."
     )
     return match.group(1)
 

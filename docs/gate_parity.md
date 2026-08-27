@@ -66,7 +66,7 @@ check_critical_coverage: COVERAGE INVOCATION MISMATCH.
 
   Every floor below is a percentage produced by the first command. Under a
   different one they measure something else.
-  Re-measure and re-pin; do not assume they carry over (GOVERNANCE.md 8.8).
+  Re-measure and re-pin; do not assume they carry over (governance.md 8.8).
 ```
 
 **Changing CI's coverage flags breaks this on purpose.** The floors must be
@@ -138,12 +138,12 @@ claimed four floors were pinned when three were.
 ### Declared absences
 
 Some cited paths are legitimately not on disk and are declared with reasons
-rather than silently skipped: `ARCHITECTURE.md`'s forward-looking
+rather than silently skipped: `architecture.md`'s forward-looking
 `evaluation/ports.py` and siblings for packages still empty at P12, the
 `NNNN-title.md` filename template, and `qrp/core/ports.py` which became a package
 at M1.1.
 
-**Three are real gaps, not false positives.** `CONTRIBUTING.md` cites
+**Three are real gaps, not false positives.** `contributing.md` cites
 `.github/pull_request_template.md`, `examples/model_card.md` and
 `examples/preregistration.md`; none exists and `examples/` is empty. They are
 declared so the audit stays green on everything else, and reported here because

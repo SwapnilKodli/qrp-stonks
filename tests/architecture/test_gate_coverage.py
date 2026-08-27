@@ -42,7 +42,7 @@ from tests.architecture.test_contract_mutations import MUTATION_CASES
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[2]
 
-#: Measured by M-GATE.4 against ARCHITECTURE.md 3.2 and .importlinter. Pinned so
+#: Measured by M-GATE.4 against architecture.md 3.2 and .importlinter. Pinned so
 #: a surface that stops being enumerable fails loudly rather than reporting full
 #: coverage of a smaller claim.
 EXPECTED_CONTRACTS: Final = 9
@@ -76,7 +76,7 @@ def test_the_surface_comes_from_the_architecture_not_the_tests() -> None:
         f"tests it checks is circular and would report the delimiter gap as "
         f"fully covered."
     )
-    assert ARCHITECTURE.name == "ARCHITECTURE.md"
+    assert ARCHITECTURE.name == "architecture.md"
     assert CONTRACTS.name == ".importlinter"
 
 
@@ -109,7 +109,7 @@ def test_an_unreadable_architecture_refuses_rather_than_returning_nothing(
     """
     from tests.architecture import claim_surface
 
-    empty = tmp_path / "ARCHITECTURE.md"
+    empty = tmp_path / "architecture.md"
     empty.write_text("# no graph here\n", encoding="utf-8")
     monkeypatch.setattr(claim_surface, "ARCHITECTURE", empty)
 

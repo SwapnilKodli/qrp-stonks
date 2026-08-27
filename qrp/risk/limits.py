@@ -240,7 +240,7 @@ class Limit(ABC):
                 f"{type(self).__name__} was given a negative maximum "
                 f"({self.maximum}). A negative ceiling is not a tighter limit, it "
                 f"is an unsatisfiable one that vetoes every book including a flat "
-                f"one, and a permanent veto is a kill switch — ROADMAP.md P7.1b, "
+                f"one, and a permanent veto is a kill switch — roadmap.md P7.1b, "
                 f"not a limit."
             )
 
@@ -274,7 +274,7 @@ class Limit(ABC):
         if maximum >= self.maximum:
             raise InvariantViolationError(
                 f"{type(self).__name__}.tighten() refuses {maximum}: the current "
-                f"bound is {self.maximum}, and tighten only tightens. ROADMAP.md "
+                f"bound is {self.maximum}, and tighten only tightens. roadmap.md "
                 f"P7.1 names intraday limit-widening as a failure mode and "
                 f"skill.md 14 fixes these thresholds before deployment, when the "
                 f"operator is calm. Widening is not expressible on this type."
@@ -555,7 +555,7 @@ class CVaRBudget(Limit):
         if maximum >= self.maximum:
             raise InvariantViolationError(
                 f"CVaRBudget.tighten() refuses {maximum}: the current budget is "
-                f"{self.maximum}, and tighten only tightens. ROADMAP.md P7.1 "
+                f"{self.maximum}, and tighten only tightens. roadmap.md P7.1 "
                 f"names intraday limit-widening as a failure mode."
             )
         return type(self)(maximum, self.measure)
@@ -573,7 +573,7 @@ class LimitBook:
     The `architecture.md` §9.2 rows **not** here are named rather than silently
     absent:
 
-    * *Circuit breakers* — ROADMAP.md P7.1b, with the kill-switch FSM.
+    * *Circuit breakers* — roadmap.md P7.1b, with the kill-switch FSM.
     * *Fractional Kelly + hard caps* — built in M6.1b and **imported**, not
       rebuilt; see :mod:`qrp.risk.sizing`.
     * *ATR-based sizing* — :mod:`qrp.risk.atr`, which composes M6.1b's

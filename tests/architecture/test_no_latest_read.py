@@ -161,7 +161,7 @@ def candidate_count(root: Path = REPO_ROOT) -> int:
     """Return how many historical reads this gate actually inspects.
 
     A gate over an empty scope passes vacuously — it reports green having checked
-    nothing, which is indistinguishable from success (``GOVERNANCE.md`` 8.1).
+    nothing, which is indistinguishable from success (``governance.md`` 8.1).
 
     Args:
         root: Tree to scan.

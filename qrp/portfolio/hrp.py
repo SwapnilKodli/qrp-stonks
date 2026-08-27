@@ -95,7 +95,7 @@ def _canonical_order(assets: tuple[str, ...]) -> NDArray[np.intp]:
 
     That is a reproducibility defect rather than a modelling choice. A backtest
     and a live run that receive the same universe in different orders must hold
-    the same portfolio, and `ARCHITECTURE.md` §5's single execution abstraction
+    the same portfolio, and `architecture.md` §5's single execution abstraction
     is the reason. Sorting to a canonical order first makes the allocation a
     function of the *set* of assets and their covariance, which is what it was
     always supposed to be.

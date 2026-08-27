@@ -1,6 +1,6 @@
 """Standing gate: a baseline selection cannot be carried without its uncounted mark.
 
-`ROADMAP.md` P12.4 U1.3 requires every fit in a hyperparameter search to
+`roadmap.md` P12.4 U1.3 requires every fit in a hyperparameter search to
 increment P8.3a's trial ledger. It cannot today, and M-BASELINE.1 §0.3 accepted
 why: ``TrialLedger.evaluate`` is the only appending method, it takes a
 ``NetReturnSeries``, only ``net_of_cost`` may construct one, and that demands an
@@ -151,7 +151,7 @@ def candidate_count(root: Path = PACKAGE_ROOT) -> int:
     """Return how many selection-carrying types this gate inspects.
 
     A gate over an empty scope passes VACUOUSLY — green having checked nothing,
-    indistinguishable from success (`GOVERNANCE.md` §8.1).
+    indistinguishable from success (`governance.md` §8.1).
 
     Args:
         root: Tree to scan.
@@ -197,7 +197,7 @@ def test_the_mark_is_mandatory_on_the_selection_itself() -> None:
         f"Selection's uncounted mark is {marks}, expected exactly "
         f"[('{MARK_FIELD}', False)] — one field, no default. A default would let "
         f"a selection be constructed without declaring that its search was never "
-        f"counted, which is the silence ARCHITECTURE.md 4.15 names."
+        f"counted, which is the silence architecture.md 4.15 names."
     )
 
 
@@ -240,7 +240,7 @@ def test_no_type_carries_a_selection_without_the_mark() -> None:
 
     assert not offenders, (
         f"these carry a baseline Selection without its {MARK_TYPE}: {offenders}. "
-        f"ARCHITECTURE.md 4.15 calls an uncounted hyperparameter search silent "
+        f"architecture.md 4.15 calls an uncounted hyperparameter search silent "
         f"multiple testing; the mark is what stops it being silent, so a type "
         f"that holds the selection and drops the mark has restored the silence."
     )

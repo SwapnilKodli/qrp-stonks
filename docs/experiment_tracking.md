@@ -1,9 +1,9 @@
 # Experiment tracking
 
-`ROADMAP.md` P12.4 U1. Self-hosted MLflow, and the lineage every run carries
+`roadmap.md` P12.4 U1. Self-hosted MLflow, and the lineage every run carries
 before it is allowed to exist.
 
-`TECH_STACK.md` §3 already ratifies **self-hosted MLflow with `@champion` /
+`tech_stack.md` §3 already ratifies **self-hosted MLflow with `@champion` /
 `@challenger` aliases, registry on our Postgres** as Primary and Production
 Approved, so this implements a decision rather than taking one. **No ADR is
 authored for it.**
@@ -34,7 +34,7 @@ ordinary substrate — `cryptography`, `gitpython`, `cloudpickle`, `sqlparse`,
 
 | package | why it is here | why it is not a §10.1 decision |
 |---|---|---|
-| `fastapi`, `uvicorn`, `starlette` | declared by `mlflow-skinny` | FastAPI is already **Production Approved** in `TECH_STACK.md` §8 |
+| `fastapi`, `uvicorn`, `starlette` | declared by `mlflow-skinny` | FastAPI is already **Production Approved** in `tech_stack.md` §8 |
 | `databricks-sdk` | a **hard** dependency of `mlflow-skinny` | nothing selected Databricks; §10.1's tree governs *choosing* a capability, and this is the irreducible closure of an already-ratified Primary — the same branch `pyproject.toml` records for scipy |
 | `google-auth` | pulled by `databricks-sdk` | as above |
 
@@ -63,7 +63,7 @@ recorded without them.
 
 ### Why the trial count arrives with a digest
 
-`ROADMAP.md` P8.3a built a trial ledger precisely so a Deflated Sharpe could
+`roadmap.md` P8.3a built a trial ledger precisely so a Deflated Sharpe could
 never be computed against a count somebody remembered. Recording a run without
 one would put that defect back **through a different door**: the number reaches
 the store, the store is later read to reconstruct a result, and the deflation is
@@ -114,7 +114,7 @@ all.** Its own docstring anticipates exactly this:
 > this fixture would need extending.
 
 That extension is **ADR-0027**, which is **Tier 4 and Proposed** and also amends
-`GOVERNANCE.md` §8.4. It is not available without a signature and was not taken.
+`governance.md` §8.4. It is not available without a signature and was not taken.
 
 **The guard is not weakened or exempted.** The exposure is closed from the other
 side:
@@ -148,9 +148,9 @@ redirected; exceptions propagate normally.
 
 ## The registry is somewhere else
 
-`ARCHITECTURE.md` §3.1 puts *"MLflow integration, trial registry"* in
+`architecture.md` §3.1 puts *"MLflow integration, trial registry"* in
 `experiment_tracking/` and the **registry client** in `ml/`. This package writes
-**no registry alias**, and that is not tidiness: `ARCHITECTURE.md` §18.1 forbids
+**no registry alias**, and that is not tidiness: `architecture.md` §18.1 forbids
 the Learning plane from writing one at all, and the narrower this package's
 rights, the smaller the surface that guarantee rests on.
 

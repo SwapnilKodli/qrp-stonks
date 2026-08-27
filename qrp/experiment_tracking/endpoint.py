@@ -11,7 +11,7 @@ Why this is a type and not a comment
 
 ``mlflow-skinny`` declares ``databricks-sdk`` as a **hard** dependency, so the
 Databricks client is in the resolved environment whether or not anything uses it.
-That is not a technology selection -- ``TECH_STACK.md`` 10.1's decision tree
+That is not a technology selection -- ``tech_stack.md`` 10.1's decision tree
 governs choosing a capability, and nothing here chose Databricks -- but leaving
 it merely unused is weaker than making it unreachable.
 
@@ -37,7 +37,7 @@ from qrp.core.exceptions import InvariantViolationError
 
 #: The only schemes a tracking endpoint may carry. Not a default and not a
 #: preference: every other scheme MLflow accepts is either a local store that
-#: fails silently or a vendor outside TECH_STACK.md.
+#: fails silently or a vendor outside tech_stack.md.
 PERMITTED_SCHEMES: Final = frozenset({"http", "https"})
 
 
@@ -64,7 +64,7 @@ class TrackingEndpoint:
                 f"{self.uri!r} is not an HTTP tracking endpoint (scheme "
                 f"{parts.scheme!r}). MLflow also resolves 'file:' and 'sqlite:', "
                 f"which record runs to a local store nothing else reads, and "
-                f"'databricks:', a hosted service TECH_STACK.md does not select. "
+                f"'databricks:', a hosted service tech_stack.md does not select. "
                 f"Permitted: {sorted(PERMITTED_SCHEMES)}."
             )
         if not parts.netloc:

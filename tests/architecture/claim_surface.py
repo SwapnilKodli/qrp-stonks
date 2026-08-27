@@ -6,7 +6,7 @@ stopped enforcing and the gate built for exactly that defect did not notice.
 
 The cause was not a bug in the gate. Nine of twenty-eight cases named a layers
 contract, and every sibling-independence case joined a group *other* than the one
-`ROADMAP.md` P0 M0.1 actually got wrong. `CLAUDE.md` states the rule as *"adding
+`roadmap.md` P0 M0.1 actually got wrong. `CLAUDE.md` states the rule as *"adding
 a contract without a mutation case leaves it unverified"*, and that is the wrong
 granularity: **the unit is the forbidden edge, not the contract.**
 
@@ -20,7 +20,7 @@ tests covered every group the tests knew about.
 So the surface comes from two places, both of which are `BOUNDARY_FILES` and are
 **read, never written**:
 
-* ``ARCHITECTURE.md`` §3.2 — the ``-. FORBIDDEN .-x`` arrows in the second
+* ``architecture.md`` §3.2 — the ``-. FORBIDDEN .-x`` arrows in the second
   Mermaid graph, parsed mechanically rather than transcribed. Transcribing is how
   the Order FSM lost two edges (defect 20).
 * ``.importlinter`` — every contract, and in a ``layers`` contract every sibling
@@ -39,10 +39,10 @@ from pathlib import Path
 from typing import Final
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[2]
-ARCHITECTURE: Final = REPO_ROOT / "ARCHITECTURE.md"
+ARCHITECTURE: Final = REPO_ROOT / "architecture.md"
 CONTRACTS: Final = REPO_ROOT / ".importlinter"
 
-#: A `X -. FORBIDDEN .-x Y` arrow in ARCHITECTURE.md 3.2's second Mermaid graph.
+#: A `X -. FORBIDDEN .-x Y` arrow in architecture.md 3.2's second Mermaid graph.
 _FORBIDDEN_ARROW: Final = re.compile(
     r"^\s*(\w+)\s*-\.\s*FORBIDDEN\s*\.-x\s*(\w+)\s*$", re.MULTILINE
 )
@@ -184,7 +184,7 @@ class Contract:
 
 
 def architecture_forbidden_edges() -> tuple[tuple[str, str], ...]:
-    """Extract the explicit FORBIDDEN arrows from ``ARCHITECTURE.md`` §3.2.
+    """Extract the explicit FORBIDDEN arrows from ``architecture.md`` §3.2.
 
     Returns:
         ``(importer, imported)`` as lower-cased package names.
@@ -202,7 +202,7 @@ def architecture_forbidden_edges() -> tuple[tuple[str, str], ...]:
     )
     if not edges:
         raise SurfaceError(
-            "ARCHITECTURE.md 3.2 yielded no `-. FORBIDDEN .-x` arrows. Either the "
+            "architecture.md 3.2 yielded no `-. FORBIDDEN .-x` arrows. Either the "
             "graph moved or its syntax changed; a claim surface derived from "
             "nothing reports complete coverage of nothing."
         )

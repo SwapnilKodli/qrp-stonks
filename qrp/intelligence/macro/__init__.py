@@ -1,4 +1,4 @@
-"""Vintage-correct macro ingestion (`ROADMAP.md` P3.2).
+"""Vintage-correct macro ingestion (`roadmap.md` P3.2).
 
 FRED serves **revised** series; ALFRED serves **vintages** — the values as
 published at a past date. Reading a revised value in a historical context is

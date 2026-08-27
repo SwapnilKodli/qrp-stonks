@@ -4,7 +4,7 @@
 
 ## TL;DR
 - **The current governance model is miscalibrated to the team it governs.** Its verification disciplines are excellent and must be kept and strengthened; its human-approval ceremony (tri-Authority sign-off, ADR ratification, four-eyes, CODEOWNERS, PR-review SLAs) is dead weight — a 0% ratification rate over 15 milestones proves the approval layer is a queue, not a control. Replace category-based approval with **reversal-cost/irreversibility-based gating**, make ADRs **`Accepted`-at-authorship**, and preserve *effective challenge* through structured adversarial review between Claude Chat and Claude Code.
-- **Create a new `GOVERNANCE.md`** as the single constitutional-authority document (who decides what, the decision tiers, the ADR lifecycle, the standing verification disciplines). Strip `CONTRIBUTING.md` back to a mechanical engineering handbook. This split is load-bearing, not cosmetic.
+- **Create a new `governance.md`** as the single constitutional-authority document (who decides what, the decision tiers, the ADR lifecycle, the standing verification disciplines). Strip `contributing.md` back to a mechanical engineering handbook. This split is load-bearing, not cosmetic.
 - **The empirical record is decisive and generalizable.** DORA's *Accelerate State of DevOps 2019* found that formal external-approval processes (a CAB or senior manager) have a negative impact on delivery performance, with survey respondents 2.6× more likely to be low performers, and no evidence of lower change-fail rates. Anthropic's own engineering telemetry ("How we contain Claude across products") reports users approved *roughly 93% of permission prompts*, with attention degrading as prompts accumulate. Both point the same way — **rigor belongs in verification, not in approval theatre.**
 
 ## Key Findings
@@ -25,11 +25,11 @@
 
 The current model was written, in its authors' own framing, as "the internal engineering handbook of an elite quantitative research firm." It is a high-quality artifact aimed at the wrong target. The critique below is deliberately unsparing, including where the work was clearly done with care.
 
-**1.1 The three Authorities are one person wearing three hats.** `CONTRIBUTING.md` §2.1 names Architecture, Research, and Engineering as separate Authorities, and §2.4 requires tri-Authority sign-off for constitutional amendments. With a Founder + two AI roles, this separation is fictional. The *ceremony* is real; the *independence* it is supposed to encode is not. This is not harmless — a control that appears to provide separation of duties but does not is worse than an honest acknowledgement that one human holds final authority, because it invites the reviewer to trust a safeguard that isn't there. This is precisely the failure DORA warns of and the SR 11-7 → SR 26-2 lineage guards against: effective challenge requires *objective, informed parties who can identify limitations*; a single person cannot be organizationally independent of themselves.
+**1.1 The three Authorities are one person wearing three hats.** `contributing.md` §2.1 names Architecture, Research, and Engineering as separate Authorities, and §2.4 requires tri-Authority sign-off for constitutional amendments. With a Founder + two AI roles, this separation is fictional. The *ceremony* is real; the *independence* it is supposed to encode is not. This is not harmless — a control that appears to provide separation of duties but does not is worse than an honest acknowledgement that one human holds final authority, because it invites the reviewer to trust a safeguard that isn't there. This is precisely the failure DORA warns of and the SR 11-7 → SR 26-2 lineage guards against: effective challenge requires *objective, informed parties who can identify limitations*; a single person cannot be organizationally independent of themselves.
 
 **1.2 The ratification process is a queue mislabeled as governance.** Twelve ADRs filed, exactly one `Accepted` (the baseline), ten stranded `Proposed`, three eventually blocking scheduled work. The Founder ratified nothing across 15 milestones. Under DORA's evidence this is entirely predictable: heavyweight external approval doesn't improve stability, it just accumulates latency. The `§0 PRE-FLIGHT` sections that grew in every milestone prompt to restate the unratified backlog are the compounding interest on that debt.
 
-**1.3 The dead-letter provisions.** The following `CONTRIBUTING.md` provisions have no referent in a one-human/two-AI team and should be cut or rewritten:
+**1.3 The dead-letter provisions.** The following `contributing.md` provisions have no referent in a one-human/two-AI team and should be cut or rewritten:
 - **CODEOWNERS mapped to the module tree** — there is exactly one owner. CODEOWNERS can survive only as a *machine-readable review-router that assigns Claude Chat as mandatory reviewer*, which is a different mechanism with a different justification.
 - **PR size ≤400 LOC** — keep, but re-found it: the justification is not review-queue fairness, it is DORA's small-batch finding, which becomes *more* important under AI-assisted development. DORA's *2024* report found a 25% increase in AI adoption associated with an estimated 1.5% decrease in delivery throughput and a 7.2% decrease in delivery stability, driven substantially by larger batch sizes as AI inflates change volume.
 - **Review response within one business day** — a human-SLA fiction; the reviewer is an AI available on demand. Delete.
@@ -51,9 +51,9 @@ The redesign rests on one empirically-grounded principle drawn directly from the
 |---|---|---|---|---|
 | **Research decisions** (statistical standards, estimators) | Claude Chat (Head of Research) | Claude Code via investigation tasks + empirical probes | Founder, on Claude Chat recommendation | Yes — these are `skill.md`-level scientific guarantees |
 | **Architecture decisions** (module tree, planes, dependency contracts) | Claude Chat (Chief Architect) | Claude Code adversarial review | Founder for boundary-changing; Claude Chat autonomous for boundary-*preserving* | Only if a boundary/plane/contract changes |
-| **Engineering decisions** (patterns, libraries within a tier) | Claude Chat (Eng Manager) | Claude Code | Claude Chat autonomous within `TECH_STACK.md` tiers | No, unless it changes a tier |
+| **Engineering decisions** (patterns, libraries within a tier) | Claude Chat (Eng Manager) | Claude Code | Claude Chat autonomous within `tech_stack.md` tiers | No, unless it changes a tier |
 | **Implementation** (code, tests, refactors) | Claude Code | Automated gates + Claude Chat review | Claude Code autonomous | No |
-| **Constitutional changes** (`skill.md`, `ARCHITECTURE.md` invariants, `GOVERNANCE.md` itself) | Claude Chat drafts ADR | Claude Code adversarial review | Founder | **Yes — always** |
+| **Constitutional changes** (`skill.md`, `architecture.md` invariants, `governance.md` itself) | Claude Chat drafts ADR | Claude Code adversarial review | Founder | **Yes — always** |
 | **Technology selection** (core tech, new dependency) | Claude Chat recommends | Claude Code benchmarks/investigates | Claude Chat within Approved tier; Founder to add/replace a *Primary* or *core* tech | Yes for core/Primary changes; No within Approved-Alternative |
 | **Production safety** (the "production system never modifies itself" law; risk veto; sizing) | — | — | Founder + automated gate; never an AI alone | **Yes — always, non-delegable** |
 | **Deployment approval** (promotion to live capital) | Claude Chat prepares | Automated promotion gate + Claude Code | Founder | **Yes — always, non-delegable** |
@@ -75,10 +75,10 @@ flowchart TD
     E -- No --> T1[TIER 1 — IMPLEMENTATION\nClaude Code autonomous; no ADR;\ncovered by standing verification gates]
 ```
 
-- **Tier 1 — Implementation (Claude Code autonomous, no approval, no ADR).** Bug fixes, implementation details, tests, docstrings, internal refactors that preserve public interfaces, performance improvements that preserve behavior, code cleanup, formatting, naming, folder structure within a module, logging-library *usage*, utility functions, boilerplate. Boundary: must pass all standing verification gates; must not change a public interface, a dependency contract, or a `TECH_STACK.md` tier; must not touch risk/promotion/sizing.
+- **Tier 1 — Implementation (Claude Code autonomous, no approval, no ADR).** Bug fixes, implementation details, tests, docstrings, internal refactors that preserve public interfaces, performance improvements that preserve behavior, code cleanup, formatting, naming, folder structure within a module, logging-library *usage*, utility functions, boilerplate. Boundary: must pass all standing verification gates; must not change a public interface, a dependency contract, or a `tech_stack.md` tier; must not touch risk/promotion/sizing.
 - **Tier 2 — Engineering (Claude Chat autonomous, `Accepted` ADR auto-filed, Founder notified with post-hoc veto).** New Approved-Alternative-tier dependency, small dependency version bumps, cross-module refactors preserving boundaries, new internal public interfaces, choice of logging library among approved options, architecture-*preserving* improvements.
 - **Tier 3 — Structural (Claude Chat drafts, Founder ratifies, ADR mandatory with measured reversal cost).** Any change to the module tree, a Plane boundary, an import-linter dependency contract, or promotion of a technology to/from Primary. Requires the ADR to contain a *measured* (not estimated) reversal cost.
-- **Tier 4 — Constitutional / Safety (Founder sign-off mandatory, non-delegable).** Amendments to `skill.md`, to `ARCHITECTURE.md` invariants (`asof ≡ decision_ts`), to `GOVERNANCE.md`; anything touching production safety, the risk veto, position sizing, or deployment to live capital.
+- **Tier 4 — Constitutional / Safety (Founder sign-off mandatory, non-delegable).** Amendments to `skill.md`, to `architecture.md` invariants (`asof ≡ decision_ts`), to `governance.md`; anything touching production safety, the risk veto, position sizing, or deployment to live capital.
 
 **2.3 The gating criterion (the concrete test).** A change escalates a tier if **any** of the following is true:
 1. **Irreversibility:** it is a one-way door — reversing it would require rewriting data written to durable storage, breaking a published external contract, or cannot be reverted by `git revert` + redeploy. This directly applies Bezos's 2015 doctrine that only genuine one-way doors warrant slow, deliberate treatment.
@@ -126,7 +126,7 @@ Any "no" or "unsure" escalates one tier. This converts three fictional *roles* i
 | Code cleanup, formatting, naming, folder layout | Weakening or skipping any standing verification gate (**never permitted**) |
 | Utility functions, boilerplate | Deployment / promotion to live capital (**never — non-delegable**) |
 
-**3.3 The four-eyes redesign.** For risk/promotion/sizing (`CONTRIBUTING.md`'s original four-eyes scope): eye 1 = author (either AI); eye 2 = the *other* AI's mandatory adversarial review; **plus** a mechanical automated gate that must be *observed to fire*; **plus** Founder signature for the promotion/deployment act itself. The human is retained exactly where the reversal cost is unbounded and nowhere else.
+**3.3 The four-eyes redesign.** For risk/promotion/sizing (`contributing.md`'s original four-eyes scope): eye 1 = author (either AI); eye 2 = the *other* AI's mandatory adversarial review; **plus** a mechanical automated gate that must be *observed to fire*; **plus** Founder signature for the promotion/deployment act itself. The human is retained exactly where the reversal cost is unbounded and nowhere else.
 
 ### 4. ADR Workflow Going Forward
 
@@ -160,24 +160,24 @@ stateDiagram-v2
 
 | Document | Section | Action | Rationale |
 |---|---|---|---|
-| **`GOVERNANCE.md`** | (new file) | **CREATE** | Single home for authority, tiers, ADR lifecycle, verification disciplines (§6 outline) |
-| `CONTRIBUTING.md` | §2.1 (three Authorities) | **MOVE → `GOVERNANCE.md`**, rewrite as one Founder + two AI roles with three review *lenses* | The three-Authority separation is fictional |
-| `CONTRIBUTING.md` | §2.3 (ADR lifecycle) | **MOVE → `GOVERNANCE.md`** and amend to `Accepted`-at-authorship default | Kills the queue |
-| `CONTRIBUTING.md` | §2.4 (tri-Authority sign-off) | **DELETE**, replace with three-lens checklist + tier gating | Ceremony without separation |
-| `CONTRIBUTING.md` | CODEOWNERS mandate | **REWRITE** as auto-router assigning Claude Chat as mandatory reviewer | One owner; keep the routing function only |
-| `CONTRIBUTING.md` | PR size ≤400 LOC | **KEEP**, re-justify on DORA small-batch / AI-instability grounds | Correct rule, wrong original reason |
-| `CONTRIBUTING.md` | 1-business-day review SLA | **DELETE** | AI reviewer is on-demand |
-| `CONTRIBUTING.md` | Four-eyes for risk/promotion/sizing | **REWRITE** per §3.3 (agent adversarial review + gate + Founder signature) | Can't be two humans |
-| `CONTRIBUTING.md` | 4-rung escalation path | **DELETE**, replace with 2-rung: agent-review → Founder | One person, two AIs |
-| `CONTRIBUTING.md` | trunk-based dev, Conventional Commits | **KEEP** | Mechanical, sound, team-size-independent |
-| `ARCHITECTURE.md` | CI gates section | **CROSS-LINK** to `GOVERNANCE.md` verification-disciplines section; elevate the disciplines to first-class | They caught every real defect; must not live only in prompts |
-| `TECH_STACK.md` | ADR-required-for-core-tech rule | **KEEP**, cross-reference the tier model (Primary change = Tier 3/4; Approved-Alternative = Tier 2) | Aligns tech gating with the new tiers |
+| **`governance.md`** | (new file) | **CREATE** | Single home for authority, tiers, ADR lifecycle, verification disciplines (§6 outline) |
+| `contributing.md` | §2.1 (three Authorities) | **MOVE → `governance.md`**, rewrite as one Founder + two AI roles with three review *lenses* | The three-Authority separation is fictional |
+| `contributing.md` | §2.3 (ADR lifecycle) | **MOVE → `governance.md`** and amend to `Accepted`-at-authorship default | Kills the queue |
+| `contributing.md` | §2.4 (tri-Authority sign-off) | **DELETE**, replace with three-lens checklist + tier gating | Ceremony without separation |
+| `contributing.md` | CODEOWNERS mandate | **REWRITE** as auto-router assigning Claude Chat as mandatory reviewer | One owner; keep the routing function only |
+| `contributing.md` | PR size ≤400 LOC | **KEEP**, re-justify on DORA small-batch / AI-instability grounds | Correct rule, wrong original reason |
+| `contributing.md` | 1-business-day review SLA | **DELETE** | AI reviewer is on-demand |
+| `contributing.md` | Four-eyes for risk/promotion/sizing | **REWRITE** per §3.3 (agent adversarial review + gate + Founder signature) | Can't be two humans |
+| `contributing.md` | 4-rung escalation path | **DELETE**, replace with 2-rung: agent-review → Founder | One person, two AIs |
+| `contributing.md` | trunk-based dev, Conventional Commits | **KEEP** | Mechanical, sound, team-size-independent |
+| `architecture.md` | CI gates section | **CROSS-LINK** to `governance.md` verification-disciplines section; elevate the disciplines to first-class | They caught every real defect; must not live only in prompts |
+| `tech_stack.md` | ADR-required-for-core-tech rule | **KEEP**, cross-reference the tier model (Primary change = Tier 3/4; Approved-Alternative = Tier 2) | Aligns tech gating with the new tiers |
 | `skill.md` | Axioms (self-modification; propose-not-dispose) | **NO CHANGE** — reaffirm verbatim as hard constraints | These are correct and non-negotiable |
-| `ROADMAP.md` | `§0 PRE-FLIGHT` backlog restatement | **DELETE** the mechanism | Debt disappears once ADRs self-accept |
+| `roadmap.md` | `§0 PRE-FLIGHT` backlog restatement | **DELETE** the mechanism | Debt disappears once ADRs self-accept |
 
-### 6. `GOVERNANCE.md` — Yes, and the Complete Outline
+### 6. `governance.md` — Yes, and the Complete Outline
 
-**Verdict: yes, create it.** Governance rules belong in **`GOVERNANCE.md`, not `CONTRIBUTING.md`, with `CONTRIBUTING.md` retained for mechanical engineering process.** Rationale: (1) *audience* — `GOVERNANCE.md` answers "who has authority and how are constitutional decisions made"; `CONTRIBUTING.md` answers "how do I make a well-formed change." Conflating them is what produced a contributing guide impersonating a firm's org chart. (2) *stability* — governance changes rarely and is Tier 4; contributing mechanics change often and are Tier 1. (3) DORA's *2025 State of AI-assisted Software Development* names "a clear and communicated AI stance" as the first of seven capabilities that amplify AI's value — a single authoritative document *is* that stance. (4) The standing verification disciplines are currently scattered in prompts and therefore fragile; a governance document makes them durable and auditable.
+**Verdict: yes, create it.** Governance rules belong in **`governance.md`, not `contributing.md`, with `contributing.md` retained for mechanical engineering process.** Rationale: (1) *audience* — `governance.md` answers "who has authority and how are constitutional decisions made"; `contributing.md` answers "how do I make a well-formed change." Conflating them is what produced a contributing guide impersonating a firm's org chart. (2) *stability* — governance changes rarely and is Tier 4; contributing mechanics change often and are Tier 1. (3) DORA's *2025 State of AI-assisted Software Development* names "a clear and communicated AI stance" as the first of seven capabilities that amplify AI's value — a single authoritative document *is* that stance. (4) The standing verification disciplines are currently scattered in prompts and therefore fragile; a governance document makes them durable and auditable.
 
 **Proposed section-by-section outline:**
 1. **Purpose & Scope** — what this document governs; its own Tier 4 status.
@@ -194,7 +194,7 @@ stateDiagram-v2
 
 ### 7. Preserving & Strengthening the Verification Disciplines
 
-These caught **every** real defect and must be elevated from scattered prompt-text into a numbered, mandatory section of `GOVERNANCE.md` (§8 above). This aligns with Anthropic's own top Claude Code principle — *give the agent an executable way to verify its work*: "Give Claude something that produces a pass or fail, and the loop closes on its own." It also matches DORA's finding that automated detection, not approval, is what protects stability. Codify at minimum:
+These caught **every** real defect and must be elevated from scattered prompt-text into a numbered, mandatory section of `governance.md` (§8 above). This aligns with Anthropic's own top Claude Code principle — *give the agent an executable way to verify its work*: "Give Claude something that produces a pass or fail, and the loop closes on its own." It also matches DORA's finding that automated detection, not approval, is what protects stability. Codify at minimum:
 
 - [ ] **Prove-the-gate-fires (deliberate-violation probe):** every new gate must be *observed* to fail on a known-bad input before it is trusted. (Caught the import-linter delimiter inversion.)
 - [ ] **Genuine-100%-coverage on critical paths:** money arithmetic, enum branches, comparison/division paths. (Caught the `StrEnum`-is-`str` unreached branch.)
@@ -235,11 +235,11 @@ This platform trades real capital; loosening governance has asymmetric downside.
 **Stage 1 — Immediate (this session; specification-approved next session).**
 1. Adopt `Accepted`-at-authorship for ADRs; stop filing anything as `Proposed` except Tier 3–4.
 2. Triage the ten-ADR backlog per §8: retro-accept Tier 1–2 now; Founder decides the three blockers by blast radius using the existing Ratification Brief.
-3. Draft `GOVERNANCE.md` to the §6 outline (Founder ratifies as a Tier 4 act).
+3. Draft `governance.md` to the §6 outline (Founder ratifies as a Tier 4 act).
 
 **Stage 2 — Structural (next 1–2 milestones).**
-4. Migrate authority/ADR/verification content out of `CONTRIBUTING.md` per the §5 edit table; reduce `CONTRIBUTING.md` to mechanical process.
-5. Codify the standing verification disciplines as `GOVERNANCE.md` §8 and add the gate-integrity meta-test to CI.
+4. Migrate authority/ADR/verification content out of `contributing.md` per the §5 edit table; reduce `contributing.md` to mechanical process.
+5. Codify the standing verification disciplines as `governance.md` §8 and add the gate-integrity meta-test to CI.
 6. Implement the tier-gating CI checks (boundary-file diffs require a linked Tier 3 ADR).
 
 **Stage 3 — Steady state.**

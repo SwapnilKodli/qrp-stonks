@@ -75,7 +75,7 @@ def test_no_public_computation_accepts_a_default_asof() -> None:
     assert offenders == [], (
         f"these accept a default asof: {offenders}. A feature computed without "
         f"an explicit decision instant is computed against all of history, "
-        f"which is look-ahead by construction (ARCHITECTURE.md 8.3)."
+        f"which is look-ahead by construction (architecture.md 8.3)."
     )
 
 
