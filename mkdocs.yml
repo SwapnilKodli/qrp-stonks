@@ -111,6 +111,8 @@ nav:
   - Backtest execution and fills: backtesting.md
   - Purged validation and CPCV: validation.md
   - Labelling and sample weighting: labelling.md
+  - Parsimonious baselines: baselines.md
+  - The signals-to-backtest pipeline: signals_to_backtest.md
   - The evaluation plane: evaluation_plane.md
   - Calibration: calibration.md
   - Attribution and decay: attribution_and_decay.md

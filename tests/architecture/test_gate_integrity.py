@@ -364,6 +364,27 @@ STANDING_GATES = (
         "the ratified schemas hold at the database level",
         "tests/database/test_schema_p12c.py",
     ),
+    # M-BASELINE.1 U1.7. P12.4 U1.3 required every baseline fit to increment
+    # P8.3a's trial ledger and could not: the ledger accepts only a
+    # NetReturnSeries, only net_of_cost builds one, and that needs an
+    # event-driven run nothing produces from a model. ARCHITECTURE.md 4.15 calls
+    # an uncounted search SILENT multiple testing, so the mark that breaks the
+    # silence is a standing gate rather than a suite test -- inside the suite it
+    # would be one `-k` away from not running.
+    StandingGate(
+        "4ao",
+        "a baseline search is marked uncounted",
+        "tests/architecture/test_baseline_search_is_marked_uncounted.py",
+    ),
+    # M-BASELINE.1 U2.2. skill.md 6 makes complex ML conditional on beating a
+    # parsimonious baseline. The comparison type cannot be built wrongly, but
+    # nothing in a type system stops a NEW type carrying a model's returns with
+    # no baseline beside it -- that half is this walk.
+    StandingGate(
+        "4ap",
+        "a model result carries its baseline comparison",
+        "tests/architecture/test_baseline_comparison_is_required.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

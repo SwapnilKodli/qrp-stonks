@@ -202,6 +202,17 @@ jobs:
       # anywhere, and answers: only challenger.
       - name: Assert no code writes or removes the champion alias
         run: uv run pytest tests/architecture/test_champion_is_unwritable.py -q
+      # ARCHITECTURE.md 4.15 calls an uncounted hyperparameter search silent
+      # multiple testing. P12.4 U1.3's counting is not achievable until the
+      # signals-to-backtest pipeline exists, so the mark that makes the exposure
+      # visible is checked on every run.
+      - name: Assert a baseline search is marked uncounted
+        run: uv run pytest tests/architecture/test_baseline_search_is_marked_uncounted.py -q
+      # skill.md 6: complex ML is conditional on beating a parsimonious
+      # baseline. A result presented without one is a claim the condition was
+      # never applied to.
+      - name: Assert a model result carries its baseline comparison
+        run: uv run pytest tests/architecture/test_baseline_comparison_is_required.py -q
       # GOVERNANCE.md 4.2.1 clause 3 lets a correction of FACT change a
       # constitution without an ADR. That is only defensible while the route
       # stays narrow, so its four bounds are checked on every run.
