@@ -28,6 +28,7 @@ from check_performance_budgets import (
     MEASURED_ON,
     MEASURED_ON_CI,
     PerformanceBudget,
+    _render_study,
     check,
     ci_benchmark_invocation,
     coefficient_of_variation,
@@ -156,14 +157,34 @@ def test_the_fingerprint_is_stable_across_calls() -> None:
 # --- the gate fires ---------------------------------------------------------
 
 
+def _applicable() -> tuple[PerformanceBudget, ...]:
+    """The budgets ``check`` will actually select on this machine.
+
+    Scaling a report off every budget in the file was correct while one
+    environment existed. With two, the dict is keyed by benchmark name and the
+    second environment's entry silently overwrites the first -- so a report
+    "inflated above every ceiling" was built from the OTHER machine's ceilings
+    and landed comfortably under this one's. ``test_a_slow_path_is_caught``
+    stopped catching a slow path the moment the CI set was pinned beside the
+    host set, which is the probe failing to probe.
+
+    Returns:
+        This machine's budgets.
+    """
+    here = environment_fingerprint()
+    return tuple(budget for budget in BUDGETS if budget.environment == here)
+
+
 def test_a_slow_path_is_caught(tmp_path: Path) -> None:
     """PROBE 1. A path exceeding its ceiling fails, naming the overrun.
 
     Args:
         tmp_path: pytest temporary directory.
     """
-    inflated = {b.benchmark: b.ceiling_us * 1.5 for b in BUDGETS}
+    mine = _applicable()
+    inflated = {b.benchmark: b.ceiling_us * 1.5 for b in mine}
 
+    assert mine, "no budgets for this machine; the probe would prove nothing"
     assert check(_report(tmp_path / "slow.json", inflated), BUDGETS) == 1
 
 
@@ -173,8 +194,10 @@ def test_a_path_within_budget_passes(tmp_path: Path) -> None:
     Args:
         tmp_path: pytest temporary directory.
     """
-    within = {b.benchmark: b.ceiling_us * 0.5 for b in BUDGETS}
+    mine = _applicable()
+    within = {b.benchmark: b.ceiling_us * 0.5 for b in mine}
 
+    assert mine, "no budgets for this machine; the probe would prove nothing"
     assert check(_report(tmp_path / "fast.json", within), BUDGETS) == 0
 
 
@@ -478,3 +501,74 @@ def test_the_environment_flag_prints_the_fingerprint_and_its_parts(
     assert f"fingerprint: {environment_fingerprint()}" in printed
     assert "python:" in printed
     assert "system:" in printed
+
+
+# --- the study table is the evidence, so it is tested like one ---------------
+
+
+def test_a_non_positive_ceiling_is_refused() -> None:
+    """A ceiling of zero would pass every report ever produced."""
+    with pytest.raises(ValueError, match="ceiling must be positive"):
+        PerformanceBudget(
+            "x",
+            0.0,
+            "why",
+            measured_under=BENCHMARK_INVOCATION,
+            environment=MEASURED_ON,
+        )
+
+
+def test_a_degenerate_sample_has_no_spread() -> None:
+    """One observation, or a nonsensical mean, must not divide by it."""
+    assert coefficient_of_variation([5.0]) == 0.0
+    assert coefficient_of_variation([0.0, 0.0]) == 0.0
+
+
+def test_the_study_table_reports_cold_warm_and_the_ratio() -> None:
+    """U1.3. The warm/cold spread is the evidence for cold-only derivation.
+
+    It has to survive as a rendered artifact rather than as folklore, so the
+    renderer is asserted rather than eyeballed in a CI log.
+    """
+    rendered = _render_study({"test_quiet_path": [100.0, 101.0, 99.0, 100.5]})
+
+    assert "ceiling = cold x (1 + 3 x CV)" in rendered
+    assert "cold" in rendered
+    assert "w/c" in rendered
+    assert "test_quiet_path" in rendered
+
+
+def test_the_study_table_marks_an_unbudgetable_path_rather_than_omitting_it() -> None:
+    """U1.4. An honest gap is recorded; a silently missing row is not a gap.
+
+    ``ledoit_wolf_estimation`` reached CV 0.376 on the developer host at
+    M-PERF.2 U2 and was dropped from both environments. It has to appear in the
+    table saying so, or the reason for the drop lives only in a commit message.
+    """
+    rendered = _render_study({"test_wild_path": [10.0, 100.0, 5.0, 200.0, 8.0]})
+
+    assert "UNBUDGETED" in rendered
+    assert "test_wild_path" in rendered
+
+
+def test_the_machine_readable_block_carries_the_full_benchmark_name() -> None:
+    """The table truncates at 46 characters; this block must not.
+
+    M-PERF.1 pinned three budgets from truncated names and the gate refused
+    rather than silently enforcing 22 of 25. The pinning step prefix-matches
+    against these lines, so a truncated name here would reintroduce exactly
+    that hazard one layer down.
+    """
+    long_name = "test_online_single_feature_lookup_on_a_cache_miss_with_a_long_tail"
+    assert len(long_name) > 46
+
+    rendered = _render_study({long_name: [100.0, 101.0, 99.0, 100.5]})
+
+    machine_readable = [
+        line for line in rendered.splitlines() if line.strip().startswith(long_name)
+    ]
+
+    assert machine_readable, "the full name never appears; prefix-matching would fail"
+    assert machine_readable[0].count("|") == 2
+    assert "cold " in machine_readable[0]
+    assert "warm/cold " in machine_readable[0]

@@ -500,7 +500,18 @@ jobs:
       # The schema must exist before the tests that read it, or they fail rather
       # than skip -- and a skip is what the floors were pinned around.
       - name: Apply the migrations the floors were measured against
+        # `.env` is read by docker compose, NOT by the migration scripts -- those
+        # read the process environment and refuse rather than guess a connection.
+        # Run 33372774695 failed job 5 here on exactly that: `migrate-clickhouse:
+        # REFUSED. these environment variables are unset: ['CLICKHOUSE_USER',
+        # 'CLICKHOUSE_PASSWORD', 'CLICKHOUSE_DB']`. The refusal is the script
+        # working; the step was not giving it what it asked for. `set -a` exports
+        # what the file defines instead of restating the values in a second place
+        # for them to drift from.
         run: |
+          set -a
+          . ./.env
+          set +a
           uv run python scripts/migrate.py
           uv run python scripts/migrate_clickhouse.py
       - name: pytest

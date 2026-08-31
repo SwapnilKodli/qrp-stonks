@@ -161,6 +161,12 @@ All values in microseconds.
 
 ## Nothing was left unbudgeted, and that is worth stating precisely
 
+!!! warning "Superseded at M-PERF.2 U2 — one path is now unbudgeted"
+    This section records M-PERF.1's study under the **p95** rule and is left as
+    written. Under the cold rule, `ledoit_wolf_estimation` reaches CV 0.376 on the
+    developer host and is unbudgeted on **both** environments; the budgeted set is
+    **24, not 25**. See *M-PERF.2 U2* below.
+
 The rule leaves a path unbudgeted when its CV exceeds 0.35. **No path reached
 that.** The noisiest is the online cache-hit lookup at CV 0.256; the quietest is
 dissemination derivation at 0.016. All 25 carry budgets.
@@ -429,3 +435,78 @@ fired unconditionally would be indistinguishable from one that fires correctly.
 5 MEASURES — the run with no containers"*. Job 5 had never been green, so that
 number was **predicted, not measured**, and the run with no containers actually
 reads 31.48%. Landed is not worked, in a floor this time.
+
+## M-PERF.2 U2 — both environments re-derived under the cold rule
+
+Two re-derivations were forced at once, and it matters that they are separable:
+the **rule** changed (p95 anchor → cold anchor), and the **CI fingerprint** changed
+because M-BASELINE.1 U2 pinned `.python-version` to 3.13.7 and the runner honours
+it. Either alone would have required this; both together mean no number below
+survives from M-PERF.1.
+
+| | fingerprint | budgets |
+|---|---|---|
+| developer host | `Windows10-3.13.7-db313553fa2bc3fa` | 24 |
+| CI runner | `Linux6.17.0-1022-azure-3.13.7-d08639caba957e44` | 24 |
+
+Derived by dispatched run `33372774695` (CI) and a local seven-repeat study
+(host), **under the same rule** — the comparison between them means nothing
+otherwise. Names were **prefix-matched, not transcribed**: 25 declared names, 25
+one-to-one matches asserted before anything was written.
+
+### A discarded measurement, and why
+
+The first host study ran while CI polling, a docs build and a container stack
+were live. It returned CV **0.376–0.617** on eight paths against **0.008–0.089**
+on the quiet re-run, and would have left eight of the twenty-five unbudgeted.
+Those numbers were **discarded, not pinned**. A measurement taken under known
+contention is not a measurement of the path, and pinning it would have been the
+same error as comparing across machines — with the added insult of being known
+at the time.
+
+### `ledoit_wolf_estimation` is dropped from both, to 24
+
+It is quiet on the runner (CV 0.006, w/c 1.00) and genuinely noisy on the host
+(CV **0.376**, w/c **0.52** — the warm runs are half the cold one, so it really
+does warm up). Over `MAX_USABLE_CV`, so U1.4 leaves it unbudgeted rather than
+stretching a ceiling to cover noise.
+
+It is dropped from **both** environments, not just the host. Budgeting it on one
+machine only would break the invariant that the two sets cover exactly the same
+benchmarks, and a set that silently covers less on one machine is the
+cross-machine dishonesty this gate exists to prevent. The budgeted set is
+therefore **24, not 25** — narrowed with the number recorded, never widened.
+
+### Per-path cold measurement, ceiling and warm/cold spread
+
+`w/c` is warm-mean ÷ cold. Near 1.00 means the path does not warm up, so the
+seven repeats are near-independent cold samples. The runner is uniformly near
+1.00; the host is not, which is the machine and not the code.
+
+| benchmark | win cold | win CV | win w/c | win ceiling | CI cold | CI CV | CI w/c | CI ceiling |
+|---|---|---|---|---|---|---|---|---|
+| `annotated_asof_read_baseline` | 11652.9 | 0.156 | 0.79 | 17111.2 | 5816.5 | 0.008 | 0.99 | 5960.9 |
+| `bar_construction_baseline` | 6.0 | 0.115 | 0.94 | 8.1 | 3.9 | 0.035 | 0.92 | 4.3 |
+| `black_litterman_blend` | 454.2 | 0.244 | 0.59 | 786.4 | 172.4 | 0.010 | 1.00 | 177.5 |
+| `cleaning_pass_baseline` | 3926.5 | 0.092 | 0.81 | 5004.9 | 2434.9 | 0.003 | 1.00 | 2456.1 |
+| `definition_fingerprinting` | 6.9 | 0.070 | 0.87 | 8.3 | 3.6 | 0.010 | 1.01 | 3.7 |
+| `dissemination_derivation_baseline` | 26093.8 | 0.102 | 0.79 | 34079.7 | 14960.6 | 0.011 | 0.98 | 15458.9 |
+| `dollar_bar_construction` | 7312.6 | 0.086 | 0.88 | 9189.0 | 4760.6 | 0.005 | 1.00 | 4834.5 |
+| `end_to_end_ingestion_baseline` | 15129.4 | 0.036 | 0.95 | 16760.3 | 7670.4 | 0.008 | 1.00 | 7860.9 |
+| `fractional_differentiation` | 166004.6 | 0.117 | 0.92 | 224370.0 | 138410.8 | 0.007 | 0.99 | 141498.2 |
+| `frame_materialisation_baseline` | 293.9 | 0.054 | 0.92 | 341.7 | 221.2 | 0.004 | 1.01 | 223.7 |
+| `gap_detection_baseline` | 9221.3 | 0.176 | 0.92 | 14088.2 | 5328.8 | 0.013 | 0.99 | 5531.7 |
+| `hrp_allocation` | 4989.5 | 0.341 | 0.50 | 10092.1 | 1591.0 | 0.008 | 1.00 | 1630.9 |
+| `ingestion_throughput_baseline` | 36633.9 | 0.179 | 0.88 | 56339.6 | 19439.9 | 0.018 | 0.98 | 20500.9 |
+| `money_addition_baseline` | 1.9 | 0.076 | 0.88 | 2.3 | 1.0 | 0.067 | 1.09 | 1.2 |
+| `money_construction_baseline` | 1.4 | 0.071 | 0.93 | 1.7 | 0.8 | 0.054 | 0.99 | 0.9 |
+| `offline_batch_compute` | 5559.4 | 0.139 | 0.74 | 7874.4 | 3340.9 | 0.005 | 1.00 | 3394.0 |
+| `online_single_feature_lookup_on_a_cache_hit` | 17.5 | 0.093 | 0.87 | 22.4 | 8.4 | 0.008 | 0.98 | 8.6 |
+| `online_single_feature_lookup_on_a_cache_miss` | 2271.5 | 0.109 | 0.83 | 3014.3 | 1543.4 | 0.007 | 1.00 | 1573.8 |
+| `signal_knowability_over_a_representative_universe` | 77.4 | 0.154 | 0.95 | 113.1 | 41.2 | 0.013 | 1.01 | 42.8 |
+| `single_symbol_asof_read_baseline` | 4373.2 | 0.233 | 0.67 | 7436.0 | 1943.9 | 0.007 | 0.99 | 1986.3 |
+| `strategy_registration` | 350.2 | 0.133 | 0.93 | 489.7 | 185.9 | 0.008 | 0.99 | 190.4 |
+| `stream_recording_baseline` | 13372.4 | 0.131 | 0.75 | 18609.9 | 7494.8 | 0.009 | 0.99 | 7706.5 |
+| `submissions_parse_baseline` | 246.8 | 0.072 | 0.88 | 299.8 | 124.2 | 0.014 | 0.99 | 129.4 |
+| `universe_reconstruction_baseline` | 8599.9 | 0.109 | 0.82 | 11424.0 | 4893.3 | 0.006 | 0.99 | 4975.8 |
+| `ledoit_wolf_estimation` **(dropped)** | 4324.5 | **0.376** | 0.52 | UNBUDGETED | 2039.1 | 0.006 | 1.00 | 2074.2 |
