@@ -348,6 +348,30 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
         "4d. tier gating",
     ),
+    Stage(
+        "4av",
+        "a market-data response is shape-checked, not trusted",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/data/market/test_ecb.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4aw",
+        "a survivorship mark travels with the result",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_survivorship_mark_travels.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
     # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
     Stage(
         "4am",

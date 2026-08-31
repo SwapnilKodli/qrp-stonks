@@ -441,6 +441,26 @@ STANDING_GATES = (
         "every baseline fit reaches the trial ledger",
         "tests/optimization/test_counting.py",
     ),
+    # M-DATA.1 U3. A status code is not evidence of content: the survey found
+    # BSE answering HTTP 200 with an HTML error page, which anything trusting
+    # the status parses as data. Three shape failures, each observed and each
+    # DISTINGUISHABLE by a `kind` field -- a web page, an empty body, half a
+    # file -- plus the fixing-time knowability that stops a rate dated D being
+    # read at the start of D.
+    StandingGate(
+        "4av",
+        "a market-data response is shape-checked, not trusted",
+        "tests/data/market/test_ecb.py",
+    ),
+    # M-DATA.1 U4. skill.md 11 names survivorship as one of the two biases that
+    # flatter every result they touch. The mark is undroppable and has no clean
+    # variant, and this walk asserts it reaches the RESULT rather than stopping
+    # at the universe -- the number is what gets read and acted on.
+    StandingGate(
+        "4aw",
+        "a survivorship mark travels with the result",
+        "tests/architecture/test_survivorship_mark_travels.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

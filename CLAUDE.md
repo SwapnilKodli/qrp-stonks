@@ -50,6 +50,8 @@ uv run pytest tests/architecture/test_baseline_comparison_is_required.py -q
 uv run pytest tests/architecture/test_untyped_numerics_stay_off_surfaces.py -q
 uv run pytest tests/backtesting/test_conversion.py -q
 uv run pytest tests/optimization/test_counting.py -q
+uv run pytest tests/data/market/test_ecb.py -q
+uv run pytest tests/architecture/test_survivorship_mark_travels.py -q
 uv run pytest tests/architecture/test_g1_claims.py -q
 uv run pytest tests/architecture/test_activation_points_are_factual.py -q
 uv run pytest tests/ml/test_registry_client.py -q

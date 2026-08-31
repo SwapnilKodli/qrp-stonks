@@ -322,6 +322,16 @@ jobs:
       # search that found it understates the exposure by candidates x folds.
       - name: Assert every baseline fit reaches the trial ledger
         run: uv run pytest tests/optimization/test_counting.py -q
+      # M-DATA.1 U3. A STATUS CODE IS NOT EVIDENCE OF CONTENT. The survey found
+      # BSE answering HTTP 200 with an HTML error page; anything trusting the
+      # status parses it as data. Three failures, distinguishable by kind.
+      - name: Assert a market-data response is shape-checked, not trusted
+        run: uv run pytest tests/data/market/test_ecb.py -q
+      # M-DATA.1 U4. skill.md 11: survivorship flatters every result it touches.
+      # A mark that stops at the universe and never reaches the number computed
+      # from it protects nobody.
+      - name: Assert a survivorship mark travels with the result
+        run: uv run pytest tests/architecture/test_survivorship_mark_travels.py -q
       # governance.md 4.2.1 clause 3 lets a correction of FACT change a
       # constitution without an ADR. That is only defensible while the route
       # stays narrow, so its four bounds are checked on every run.
