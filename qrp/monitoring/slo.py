@@ -728,3 +728,262 @@ SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
         ),
     ),
 }
+
+
+# --- architecture.md 11.4 -- the continuous-research SLOs --------------------
+#
+# M13.1 T2. Nine rows, held in a SEPARATE mapping from SERVICE_LEVELS because
+# they answer to a different escalation rule. 11.4's closing sentence is the
+# reason and it is not decoration:
+#
+#   "All breaches emit immutable risk_events (11.3) and may transition the
+#    kill-switch (9.3) ONLY for live-trading metrics; research-plane breaches
+#    page the research on-call and never touch live capital."
+#
+# Merging the two tables into one mapping would put a research breach one
+# BreakerPolicy lookup away from a kill-switch transition, which is the thing
+# that sentence forbids. The separation is structural rather than documented.
+#
+# 11.4 has no *SLO* column, so `objective` carries its *Notes* column verbatim.
+# Stated here rather than paraphrased: nothing in these rows is invented, and
+# tests/monitoring/test_slo.py parses 11.4 and compares cell for cell.
+
+PREDICTION_ACCURACY: Final = "prediction-accuracy"
+CALIBRATION: Final = "calibration"
+CONCEPT_DRIFT_CBPE: Final = "concept-drift-cbpe"
+REGIME_DETECTION_LATENCY: Final = "regime-detection-latency"
+KNOWLEDGE_GROWTH: Final = "knowledge-growth"
+RESEARCH_THROUGHPUT: Final = "research-throughput"
+LEARNING_QUEUE_DEPTH: Final = "learning-queue-depth"
+LEARNING_QUEUE_OLDEST_AGE: Final = "learning-queue-oldest-age"
+MODEL_HEALTH_SHADOW_DELTA: Final = "model-health-shadow-delta"
+
+
+RESEARCH_SERVICE_LEVELS: Final[Mapping[str, ServiceLevelObjective]] = {
+    PREDICTION_ACCURACY: ServiceLevelObjective(
+        signal=PREDICTION_ACCURACY,
+        row="Prediction accuracy (rolling directional hit-rate)",
+        unit="sigma below the pre-committed baseline",
+        objective="vs pre-committed baseline per model",
+        warn_cell="< baseline − 3σ",
+        page_cell="< baseline − 5σ",
+        threshold=Threshold(
+            warn=Decimal(3),
+            page=Decimal(5),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis=(
+                "architecture.md 11.4's own 3 sigma and 5 sigma, transcribed. "
+                "The value compared is HOW FAR BELOW the baseline the rate sits, "
+                "in sigmas, so further below is worse and the direction is "
+                "ABOVE_IS_WORSE on that quantity rather than on the hit-rate."
+            ),
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "the per-prediction half exists and the baseline half does not. "
+            "qrp.evaluation.attribution.outcomes resolves each prediction to a "
+            "DirectionVerdict, so a hit-rate is a count over things this "
+            "repository produces. What is missing is the PRE-COMMITTED BASELINE "
+            "PER MODEL: ADR-0033 (prediction_history) and ADR-0034 "
+            "(prediction_outcomes) are both still Proposed, so there is no "
+            "durable place to have committed one before the fact. A baseline "
+            "chosen after seeing the rate is not a baseline."
+        ),
+    ),
+    CALIBRATION: ServiceLevelObjective(
+        signal=CALIBRATION,
+        row="Calibration (Brier / ECE)",
+        unit="expected calibration error",
+        objective="ECE advisory (not a proper score); Brier is the gate metric",
+        warn_cell="ECE > 0.05",
+        page_cell="ECE > 0.10",
+        threshold=Threshold(
+            warn=Decimal("0.05"),
+            page=Decimal("0.10"),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis=(
+                "architecture.md 11.4's own ECE levels, transcribed. 11.4 marks "
+                "ECE ADVISORY and names Brier the gate metric, which is why the "
+                "thresholds here are stated on ECE and a decision is not."
+            ),
+        ),
+        producer=Producer.AVAILABLE,
+        producer_note=(
+            "qrp.evaluation.calibration.reliability computes both halves from "
+            "ResolvedPrediction records today: brier_decomposition gives the "
+            "gate metric, and reliability_curve gives the binned curve ECE is a "
+            "weighted sum over. The ECE reduction itself is not written -- the "
+            "inputs are produced, the one-line summary over them is not, and "
+            "11.4 makes that number advisory rather than a gate."
+        ),
+    ),
+    CONCEPT_DRIFT_CBPE: ServiceLevelObjective(
+        signal=CONCEPT_DRIFT_CBPE,
+        row="Concept drift (NannyML CBPE est. perf. drop)",
+        unit="percent estimated performance drop",
+        objective="performance *estimate* under delayed labels; advisory",
+        warn_cell="−5%",
+        page_cell="−10%",
+        threshold=Threshold(
+            warn=Decimal(5),
+            page=Decimal(10),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis=(
+                "architecture.md 11.4's own -5% and -10%, transcribed as the "
+                "MAGNITUDE of the drop so a larger drop is a worse reading."
+            ),
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "11.4 names NannyML's CBPE specifically, and NannyML is not in "
+            "tech_stack.md. Adding it is a dependency decision and tech_stack.md "
+            "is a boundary file. qrp/learning/drift exists as a package and "
+            "contains no definitions, so nothing estimates performance under "
+            "delayed labels."
+        ),
+    ),
+    REGIME_DETECTION_LATENCY: ServiceLevelObjective(
+        signal=REGIME_DETECTION_LATENCY,
+        row="Regime detection latency",
+        unit="bars at strategy frequency",
+        objective="bars at strategy frequency",
+        warn_cell="> 2 bars",
+        page_cell="> 5 bars",
+        threshold=Threshold(
+            warn=Decimal(2),
+            page=Decimal(5),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis="architecture.md 11.4's own 2 and 5 bars, transcribed.",
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "no regime detector exists anywhere in this repository, so there is "
+            "no detection whose latency could be measured. This is an absent "
+            "component rather than an unwired one."
+        ),
+    ),
+    KNOWLEDGE_GROWTH: ServiceLevelObjective(
+        signal=KNOWLEDGE_GROWTH,
+        row="Knowledge growth (net validated edges/week)",
+        unit="fraction of the trailing median",
+        objective="stall implies ingestion or resolution failure",
+        warn_cell="< 50% of trailing median",
+        page_cell="0 for 2 weeks",
+        threshold=Threshold(
+            warn=Decimal("0.5"),
+            page=Decimal(0),
+            direction=Direction.BELOW_IS_WORSE,
+            basis=(
+                "architecture.md 11.4's own levels, transcribed. Fewer edges is "
+                "worse, so the direction is BELOW_IS_WORSE and Page sits at "
+                "zero. 11.4's Page cell also carries a DURATION -- 'for 2 "
+                "weeks' -- which a single reading cannot express; the duration "
+                "is recorded in page_cell verbatim and is not encoded here."
+            ),
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "qrp/knowledge/graph, qrp/knowledge/edgelog and qrp/knowledge/"
+            "queries all exist as packages and contain NO definitions. The "
+            "schemas were ratified (ADR-0040, ADR-0041) and the code was never "
+            "written, so there are no edges to count."
+        ),
+    ),
+    RESEARCH_THROUGHPUT: ServiceLevelObjective(
+        signal=RESEARCH_THROUGHPUT,
+        row="Research throughput (validated experiments/week)",
+        unit="fraction of plan",
+        objective="detects a stalled learning loop",
+        warn_cell="< 50% of plan",
+        page_cell="0 for 1 week",
+        threshold=Threshold(
+            warn=Decimal("0.5"),
+            page=Decimal(0),
+            direction=Direction.BELOW_IS_WORSE,
+            basis=(
+                "architecture.md 11.4's own levels, transcribed. As with "
+                "knowledge growth, the Page cell's duration is kept verbatim "
+                "and not encoded as a level."
+            ),
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "qrp.research_memory stores ResearchFinding records but nothing "
+            "counts VALIDATED EXPERIMENTS per week, and there is no plan to "
+            "compare a count against. The trial ledger counts trials within one "
+            "search, which is a different quantity."
+        ),
+    ),
+    LEARNING_QUEUE_DEPTH: ServiceLevelObjective(
+        signal=LEARNING_QUEUE_DEPTH,
+        row="Learning-queue depth",
+        unit="items",
+        objective="backlog implies triage starvation",
+        warn_cell="> 200",
+        page_cell="> 1000",
+        threshold=Threshold(
+            warn=Decimal(200),
+            page=Decimal(1000),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis="architecture.md 11.4's own 200 and 1000, transcribed.",
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "there is no learning queue. ADR-0038 specifies research_queue's "
+            "schema and no code implements it, so there is nothing whose depth "
+            "could be read."
+        ),
+    ),
+    LEARNING_QUEUE_OLDEST_AGE: ServiceLevelObjective(
+        signal=LEARNING_QUEUE_OLDEST_AGE,
+        row="Learning-queue oldest item age",
+        unit="days",
+        objective="delayed-label-aware; stale signals decay in value",
+        warn_cell="> 7 d",
+        page_cell="> 21 d",
+        threshold=Threshold(
+            warn=Decimal(7),
+            page=Decimal(21),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis="architecture.md 11.4's own 7 and 21 days, transcribed.",
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "same absence as the depth signal: ADR-0038's research_queue has no "
+            "implementation, so no item has an age."
+        ),
+    ),
+    MODEL_HEALTH_SHADOW_DELTA: ServiceLevelObjective(
+        signal=MODEL_HEALTH_SHADOW_DELTA,
+        row="Model health (challenger-vs-champion shadow delta)",
+        unit="percent the challenger trails the champion",
+        objective="shadow-only; never auto-promotes",
+        warn_cell="challenger −2%",
+        page_cell="champion drawdown breach",
+        threshold=Threshold(
+            warn=Decimal(2),
+            page=Decimal(2),
+            direction=Direction.ABOVE_IS_WORSE,
+            basis=(
+                "architecture.md 11.4's Warn is -2% on the shadow delta and is "
+                "transcribed. ITS PAGE CELL IS NOT A LEVEL ON THIS SIGNAL AT "
+                "ALL -- 'champion drawdown breach' is a different condition on a "
+                "different quantity -- so no page level exists to transcribe. "
+                "Page is set equal to Warn rather than to an invented number, "
+                "and the real page condition is recorded verbatim in page_cell "
+                "where a reader can see it is unrepresentable here. Inventing a "
+                "number would have been the placeholder wearing a decision's "
+                "clothes that Threshold.basis exists to prevent."
+            ),
+        ),
+        producer=Producer.BLOCKED,
+        producer_note=(
+            "there is no champion to compare a challenger against. P12.4 U2 "
+            "shipped @champion as ABSENT rather than gated -- no signing "
+            "library is in tech_stack.md and validation_history does not exist "
+            "-- so qrp.ml.registry names CHAMPION_ALIAS and nothing ever writes "
+            "it. A shadow delta against an alias that is never set is not a "
+            "measurable quantity."
+        ),
+    ),
+}

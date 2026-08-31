@@ -233,6 +233,14 @@ max-complexity = 10
 # whose output is the artifact is the case that rule is not about. Scoped here
 # with the reason recorded rather than an inline `# noqa`.
 "tests/data/market/test_real_price_run.py" = ["T201"]
+# M13.1 T2. RUF001 flags the ambiguous minus sign and Greek sigma in
+# "< baseline − 3σ", "−5%" and "challenger −2%". Those strings are
+# architecture.md 11.4's Warn and Page cells TRANSCRIBED VERBATIM, and
+# tests/monitoring/test_slo.py compares them against the parsed section in both
+# directions. Substituting a hyphen for the minus sign would make the table
+# stop matching the document it claims to implement -- which is the exact defect
+# the comparison test exists to catch. Scoped with the reason recorded.
+"qrp/monitoring/slo.py" = ["RUF001"]
 # Cross-process determinism of the dissemination model must launch a fresh
 # interpreter, for the same reason as the golden masters above: an `lru_cache`
 # primed in a particular order, or an import-order dependency, survives only

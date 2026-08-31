@@ -201,3 +201,87 @@ infrastructure, not code in this repository.
 
 **No LLM**, anywhere. A monitor decides whether a number crossed a line.
 `skill.md` Axiom 6.
+
+
+---
+
+## M13.1 — the milestone's task list, against what already existed
+
+`roadmap.md` M13.1 names five tasks. **Three were already built, one is built
+here, and two are blocked.** Reported before building anything, so the milestone
+adds what is missing rather than re-adding what is not.
+
+| Task | State | Evidence |
+|---|---|---|
+| **T1** system SLO table with Warn/Page | **already existed** — M-RUNTIME.1 | 8 rows in `SERVICE_LEVELS`, parsed against §11.1 in both directions |
+| **T2** continuous-research SLOs | **built at M13.1** | 9 rows in `RESEARCH_SERVICE_LEVELS`, parsed against §11.4 in both directions |
+| **T3** Grafana/Prometheus/Loki dashboards | **BLOCKED** | see below |
+| **T4** Perspective/Plotly/TradingView panels | **BLOCKED** | see below |
+| **T5** docs | **built at M13.1** | this section |
+
+### T2 — the research plane, and how little of it can be observed
+
+The nine rows of §11.4 are transcribed cell for cell. **Eight of the nine have
+nothing that emits them**, and that is a finding rather than a wiring gap: in
+most cases the component that would produce the signal does not exist at all.
+
+| Metric | Producer | Why |
+|---|---|---|
+| Prediction accuracy | **BLOCKED** | verdicts exist (`qrp.evaluation.attribution.outcomes`); the **pre-committed baseline per model** has no durable store — ADR-0033 and ADR-0034 are still `Proposed`. A baseline chosen after seeing the rate is not a baseline |
+| Calibration (Brier / ECE) | **AVAILABLE** | `brier_decomposition` and `reliability_curve` compute from `ResolvedPrediction` today. The ECE reduction over the curve's bins is not written; §11.4 makes ECE advisory and Brier the gate metric |
+| Concept drift (CBPE) | **BLOCKED** | §11.4 names NannyML specifically and it is not in `tech_stack.md`. `qrp/learning/drift` is an empty package |
+| Regime detection latency | **BLOCKED** | no regime detector exists anywhere. An absent component, not an unwired one |
+| Knowledge growth | **BLOCKED** | `qrp/knowledge/{graph,edgelog,queries}` contain **no definitions**. The schemas were ratified (ADR-0040, ADR-0041); the code was never written |
+| Research throughput | **BLOCKED** | nothing counts validated experiments per week, and no plan exists to compare against. The trial ledger counts trials *within one search* — a different quantity |
+| Learning-queue depth | **BLOCKED** | there is no queue. ADR-0038 specifies `research_queue`; nothing implements it |
+| Learning-queue oldest age | **BLOCKED** | same absence |
+| Model health (shadow delta) | **BLOCKED** | **there is no champion.** P12.4 U2 shipped `@champion` as *absent* rather than gated, so `CHAMPION_ALIAS` is named and never written |
+
+**Two tables, not one, and the separation is structural.** §11.4 closes:
+
+> All breaches emit immutable `risk_events` (§11.3) and may transition the
+> kill-switch (§9.3) **only** for live-trading metrics; research-plane breaches
+> page the research on-call and never touch live capital.
+
+A single merged mapping would put a research breach one `BreakerPolicy` lookup
+away from a kill-switch transition — the thing that sentence forbids. Keeping
+`RESEARCH_SERVICE_LEVELS` separate from `SERVICE_LEVELS` makes a caller name
+which plane it is acting on.
+
+**One Page cell could not be transcribed as a level, and was not invented.**
+Model health's Page is *"champion drawdown breach"* — a different condition on a
+different quantity, not a threshold on the shadow delta. Page is set equal to
+Warn and the real condition survives verbatim in `page_cell`, where a reader can
+see it is unrepresentable. A number chosen to fill the field would have been the
+placeholder wearing a decision's clothes that `Threshold.basis` exists to stop.
+
+### T3 and T4 — blocked, with reasons
+
+**T3, Grafana/Prometheus/Loki dashboards.** Blocked on two counts, and the second
+is the one that matters.
+
+1. None of the three services is deployed here. A dashboard is JSON
+   configuration for a server that is not running, so nothing in this repository
+   could verify it renders, queries, or alerts.
+2. **13 of the 17 SLO signals have no producer.** A dashboard over them would
+   render empty panels that look like healthy ones. That is
+   *green-while-measuring-nothing* in visual form — the defect this repository
+   has shipped eight times — and it would be the most persuasive instance yet,
+   because a dashboard is what somebody looks at to decide the system is fine.
+
+**T4, Perspective / Plotly / TradingView Lightweight Charts panels.** Blocked:
+all three are front-end dependencies, none is in the repository, and adding one
+is a dependency decision — `tech_stack.md` is a boundary file and this milestone
+may not edit it. The same empty-panel argument applies.
+
+### The monitoring-to-kill-switch wiring stays unwired, and that is a decision
+
+`KillSwitch.observe` takes a `RiskRuling`. Deciding that an SLO breach **is** a
+risk ruling is a decision about when live capital stops trading, and
+`governance.md` §9 makes production safety non-delegable.
+
+So `BreachRecord` carries a `control` field shaped exactly like
+`LimitBreach`'s — a `BreakerPolicy` can key off it with no translation step —
+and **nothing here calls the kill switch.** The shape is correct and the wire is
+absent. Connecting them is the Founder's decision, not an implementation detail,
+and it is recorded here so a future session does not close the gap by reflex.

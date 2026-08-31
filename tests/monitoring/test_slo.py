@@ -24,11 +24,14 @@ import pytest
 from qrp.core.exceptions import InvariantViolationError
 from qrp.monitoring.slo import (
     BROKER_CONNECTIVITY,
+    CALIBRATION,
     DATA_QUALITY_GAP_RATE,
     INTRADAY_DRAWDOWN,
     MARKET_DATA_FRESHNESS,
     MODEL_DRIFT_PSI,
+    MODEL_HEALTH_SHADOW_DELTA,
     ORDER_ACK_LATENCY,
+    RESEARCH_SERVICE_LEVELS,
     SERVICE_LEVELS,
     SYSTEM_CPU,
     SYSTEM_RAM,
@@ -547,3 +550,165 @@ def test_breaches_are_empty_when_everything_is_healthy() -> None:
 
     assert breaches(assessments) == ()
     assert all(item.is_healthy for item in assessments)
+
+
+# --- architecture.md 11.4, the continuous-research table --------------------
+#
+# M13.1 T2. Same discipline as 11.1's above: the section is PARSED and compared
+# cell for cell in both directions, so a row added to the document and not
+# implemented fails here, and a row implemented and not in the document fails
+# here too.
+
+#: 11.4 runs from its own heading to the end of section 11, which the next
+#: top-level heading closes. Bounded for the same reason 11.1's pattern is: a
+#: greedy match would swallow whatever follows and report a mismatch about it.
+_SECTION_11_4: Final = re.compile(
+    r"^### 11\.4 .*?$(.*?)^#{1,3} ", re.MULTILINE | re.DOTALL
+)
+
+
+def architecture_research_slo_rows() -> tuple[tuple[str, str, str, str], ...]:
+    """Parse 11.4's table out of ``architecture.md``.
+
+    Returns:
+        ``(metric, warn, page, notes)`` per row, in document order.
+    """
+    text = ARCHITECTURE.read_text(encoding="utf-8")
+    section = _SECTION_11_4.search(text)
+    if section is None:
+        # 11.4 may be the last subsection of the file's section 11.
+        tail = text.split("### 11.4 ", 1)
+        assert len(tail) == 2, (
+            "architecture.md 11.4 was not found. Either the section moved or "
+            "the headings were renumbered; until that is resolved this "
+            "comparison would pass over an empty table."
+        )
+        body = tail[1]
+    else:
+        body = section.group(1)
+
+    rows: list[tuple[str, str, str, str]] = []
+    for line in body.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if len(cells) != 4:
+            continue
+        if cells[0] in {"Metric", ""} or set(cells[0]) <= {"-", ":"}:
+            continue
+        rows.append((cells[0], cells[1], cells[2], cells[3]))
+    assert rows, (
+        "architecture.md 11.4 was found but yielded no table rows. The table's "
+        "shape changed and this comparison is no longer comparing anything."
+    )
+    return tuple(rows)
+
+
+def test_the_research_slo_table_matches_the_document() -> None:
+    """Every 11.4 row, cell for cell, in both directions.
+
+    11.4 has no *SLO* column, so ``objective`` carries its *Notes* column. That
+    substitution is the only liberty taken and it is stated on the mapping.
+    """
+    documented = architecture_research_slo_rows()
+    implemented = tuple(
+        (level.row, level.warn_cell, level.page_cell, level.objective)
+        for level in RESEARCH_SERVICE_LEVELS.values()
+    )
+
+    assert set(documented) - set(implemented) == set(), (
+        "these architecture.md 11.4 rows are not in RESEARCH_SERVICE_LEVELS, or "
+        "differ from it cell for cell"
+    )
+    assert set(implemented) - set(documented) == set(), (
+        "these RESEARCH_SERVICE_LEVELS rows are not in architecture.md 11.4, or "
+        "differ from it cell for cell"
+    )
+
+
+def test_the_research_table_is_separate_from_the_system_table() -> None:
+    """11.4's closing sentence, made structural rather than documented.
+
+    *"...may transition the kill-switch (9.3) ONLY for live-trading metrics;
+    research-plane breaches page the research on-call and never touch live
+    capital."*
+
+    A single merged mapping would put a research breach one ``BreakerPolicy``
+    lookup away from a kill-switch transition. Two mappings mean a caller has to
+    name which plane it is acting on.
+    """
+    assert set(SERVICE_LEVELS) & set(RESEARCH_SERVICE_LEVELS) == set()
+    assert len(RESEARCH_SERVICE_LEVELS) == 9
+
+
+def test_every_research_slo_declares_a_producer_and_says_why() -> None:
+    """An absent signal is stated per row, never left for a reader to infer."""
+    for signal, level in RESEARCH_SERVICE_LEVELS.items():
+        assert level.producer_note.strip(), signal
+        assert level.signal == signal
+
+
+def test_the_research_plane_is_almost_entirely_unproduced() -> None:
+    """The honest headline of M13.1 T2, asserted rather than asserted-in-prose.
+
+    Eight of nine research signals have nothing that emits them. This is not a
+    wiring gap: the components are absent -- no regime detector, no learning
+    queue, no knowledge-graph code, no champion alias. Recording it as a number
+    means a future session cannot mistake the table for a working monitor.
+    """
+    blocked = [
+        signal
+        for signal, level in RESEARCH_SERVICE_LEVELS.items()
+        if level.producer is Producer.BLOCKED
+    ]
+
+    assert len(blocked) == 8, sorted(blocked)
+    assert RESEARCH_SERVICE_LEVELS[CALIBRATION].producer is Producer.AVAILABLE
+
+
+def test_a_research_breach_is_assessable_by_the_same_rules() -> None:
+    """The thresholds are real: `assess` rules on a research SLO unchanged.
+
+    The table is not a document fragment. Whatever produces these signals later
+    gets a working comparison rather than a placeholder.
+    """
+    level = RESEARCH_SERVICE_LEVELS[CALIBRATION]
+
+    healthy = assess(
+        level,
+        Observation(
+            signal=CALIBRATION, value=Decimal("0.01"), observed_at=AT, source="test"
+        ),
+    )
+    warn = assess(
+        level,
+        Observation(
+            signal=CALIBRATION, value=Decimal("0.07"), observed_at=AT, source="test"
+        ),
+    )
+    page = assess(
+        level,
+        Observation(
+            signal=CALIBRATION, value=Decimal("0.20"), observed_at=AT, source="test"
+        ),
+    )
+
+    assert healthy.severity is Severity.HEALTHY
+    assert warn.severity is Severity.WARN
+    assert page.severity is Severity.PAGE
+
+
+def test_the_unrepresentable_page_condition_is_recorded_not_invented() -> None:
+    """11.4's Page cell for model health is not a level on that signal.
+
+    *"champion drawdown breach"* is a different condition on a different
+    quantity. Page is set equal to Warn rather than to a number nobody chose,
+    and the real condition survives verbatim in ``page_cell`` where a reader can
+    see that it is unrepresentable here.
+    """
+    level = RESEARCH_SERVICE_LEVELS[MODEL_HEALTH_SHADOW_DELTA]
+
+    assert level.page_cell == "champion drawdown breach"
+    assert level.threshold.page == level.threshold.warn
+    assert "NOT A LEVEL ON THIS SIGNAL" in level.threshold.basis
