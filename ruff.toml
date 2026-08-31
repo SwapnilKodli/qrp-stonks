@@ -225,6 +225,14 @@ max-complexity = 10
 # than an inline `# noqa`, which contributing.md 13 forbids. See
 # docs/adr/0045-zero-cost-historical-price-sources.md.
 "qrp/data/market/ecb.py" = ["S310"]
+# M-DATA.1 U5. This module's DELIVERABLE is a report: the first run of the
+# composed decision path over real prices, printed under `pytest -s` so a reader
+# can see the instruments, the signals, the risk verdict, the costs and the
+# go/no-go with its trial count. CLAUDE.md forbids `print` in LIBRARY code,
+# where it bypasses the logging contract's lineage fields and redaction; a test
+# whose output is the artifact is the case that rule is not about. Scoped here
+# with the reason recorded rather than an inline `# noqa`.
+"tests/data/market/test_real_price_run.py" = ["T201"]
 # Cross-process determinism of the dissemination model must launch a fresh
 # interpreter, for the same reason as the golden masters above: an `lru_cache`
 # primed in a particular order, or an import-order dependency, survives only
