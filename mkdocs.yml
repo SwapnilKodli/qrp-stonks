@@ -131,6 +131,7 @@ nav:
   - Probes that cannot fail: unfailable_probes.md
   - Performance budgets: performance.md
   - The dormant guards: dormant_guards.md
+  - The v0 state: v0_state.md
   - The defect regression map: defect_regression_map.md
   - The database substrate: database.md
   - ClickHouse migrations: clickhouse_migrations.md
