@@ -559,3 +559,56 @@ The honest options are a decision about measurement policy, not an edit:
   force for CV > 0.35.
 
 That choice is the Founder's. Recorded here so it does not become folklore.
+
+### Job 9 is an OPEN FINDING. v0 ships with it red, by ruling.
+
+Left red deliberately. Do not investigate it, widen a ceiling, or re-derive
+without a decision — the numbers and the state of the diagnosis are here so the
+next session starts from evidence rather than from scratch.
+
+**What is measured.** Run `33375697387`, five of twenty-four paths breach:
+`dollar_bar_construction` +0.1%, `end_to_end_ingestion_baseline` +9.5%,
+`frame_materialisation_baseline` +1.5%, `money_addition_baseline` +0.2%,
+`offline_batch_compute` +0.4%. Runner within-job CV is 0.004–0.008, so headroom
+is 1.2–2.4% and four of five breaches fall inside that band.
+
+**What is refuted.** The warm/cold diagnosis that opened M-PERF.2 is wrong, and
+now twice over. `w/c` is **1.00–1.01 on every breaching path**, including
+`end_to_end_ingestion_baseline` — the path whose 1682% breach started this. That
+path does not warm up at all, so warm-up cannot be what happened to it.
+
+**Leading candidate, offered as a candidate and not a conclusion.** Measurement
+conditions move these numbers far more than the code does. The discarded host
+study is the direct evidence: identical tree, identical rule, CV **0.376–0.617**
+on eight paths while CI polling, a docs build and a container stack were live,
+against **0.008–0.089** on a quiet machine minutes later. If contention can move
+a CV by two orders of magnitude on a laptop, a contended shared runner is a
+plausible source of a 22× median — but nobody has measured a GitHub runner under
+load, so this is a hypothesis with supporting analogy, not a finding.
+
+**Not yet ruled out:** between-runner hardware variance, disk-class differences
+between VM pools, and a genuine regression on that one path. Distinguishing them
+needs the same benchmark dispatched across several runners, which no run has done.
+
+## The first complete cold CI figure
+
+Run `33376589466` is the first in this project's history where **every job
+reached a verdict**. Job 7 (maturin) had never executed: it `needs: [test, rust]`
+and job 5 had failed on all four previous runs, so it was skipped every time.
+
+Critical path, `1-2 → 3 → 4 → 4b → 5 → 7`:
+
+| job | duration |
+|---|---|
+| 1-2. sync + ruff | 48s |
+| 3. mypy --strict | 61s |
+| 4. lint-imports | 33s |
+| 4b. contract mutation gate | 54s |
+| 5. pytest | 342s |
+| 7. maturin build | 84s |
+| **cold total** | **639s = 10m39s** |
+
+`roadmap.md` P0 M0.1 requires cold CI **under 10 minutes**. The figure is
+**639s — over by 39s**, and it is now a *complete* figure rather than a partial
+one: previous totals excluded a job that never ran. Job 5 is 54% of the critical
+path and is the only place worth looking.
