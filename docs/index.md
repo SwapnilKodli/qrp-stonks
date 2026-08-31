@@ -45,6 +45,15 @@ leakage, overfitting and cost-blind backtesting structurally impossible.
 Facts about how the repository came to be in its current state that are not
 recoverable from the code, the ADRs or a commit message alone.
 
+- **M-DATA.1 was fast-forwarded onto `main` at M13.1 U0**, unsquashed, so the
+  seven commits `5052a47 … 31c7e4f` remain individually visible. A fast-forward
+  leaves no merge commit, so this line is the merge's record — the third time,
+  and the pattern is now expected rather than a correction.
+
+  The tree merged is exactly the one CI validated: run `33392492968` ran against
+  `31c7e4fd6ae24129a2d34de1a0d227ba036d4df4`, **15 of 15 jobs green**, which is
+  the second consecutive fully green run.
+
 - **M-CONV.1 was fast-forwarded onto `main` at M-DATA.1 U0**, unsquashed, so the
   four commits `b7b3774 … c2de512` remain individually visible. **A fast-forward
   leaves no merge commit**, so the unit that performed it has no commit of its

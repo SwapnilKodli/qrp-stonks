@@ -1,6 +1,11 @@
 # ADR-0045: Zero-cost historical price sources
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Ratified:** 2026-08-31 by the Founder (S. Kodli), at M13.1 U0.
+  **Accepted as filed.** The Context, Decision and Consequences below are
+  unchanged from the `Proposed` record -- both limits in Consequences were
+  read and accepted knowingly, and they are what was accepted. Rewriting
+  the argument while ratifying it would ratify a different record.
 - **Tier:** 3
 - **Date:** 2026-08-31
 - **Milestone:** `roadmap.md` M-DATA.1 U2
@@ -148,6 +153,27 @@ agreement text. Nothing is asserted about its terms.
 mechanism. Adopting an unread source would be exactly the failure this method
 exists to prevent, so none is adopted. If a crypto source is wanted, the next
 step is reading terms that can be read — not picking one and assuming.
+
+
+## Ruling on the crypto half — 2026-08-31, Founder
+
+**Crypto is dropped for v0.** Not deferred pending investigation: decided, on the
+evidence in this record. One real asset class proves the machine, and revisiting
+is a post-v0 question.
+
+The operative clause, quoted from Kraken's global terms and repeated here so a
+future reader need not re-derive it or re-fetch a page that may have moved:
+
+> "use any web scraping, web harvesting, or data extraction methods to extract
+> any data from Our Content; create, use, operate, or employ any bots, robots,
+> parsers, spiders, scripts, programs, routines, or any other forms of
+> automation to engage in any activity on Our Content"
+
+The prohibition is on **the mechanism**, not on volume and not on
+redistribution — which is the same shape that excluded NSE, and is why no volume
+limit or attribution practice can satisfy it. Bitstamp and Gemini were recorded
+**UNREAD** and remain so; an unread source is not a permissive one, and the next
+step for crypto is terms that can be read, not a source picked and assumed.
 
 ## Rejected alternatives, carried with their operative clauses
 

@@ -13,10 +13,22 @@ those fourteen are one decision with ten parts — the stored-data schema batch
 below — and the four that are not are listed after it.
 
 **The P12.C sitting of 2026-08-27 ratified six of the batch** — the PostgreSQL
-half — see [ADR-0042](0042-ratification-sitting-p12-c.md). **Seven records
-remain open: the four ClickHouse schemas (0033–0036) and the three standalone
-records (0003, 0026, 0027, 0031 less those already closed).** The count is given
+half — see [ADR-0042](0042-ratification-sitting-p12-c.md). The count is given
 exactly in *Ratified 2026-08-27* below.
+
+!!! note "Counted again at M13.1 U0, 2026-08-31"
+    **Ten records remain `Proposed`**, counted from `README.md` rather than
+    carried forward from the sentence this note replaces — which said seven and
+    had not been recounted since two more were filed.
+
+    | | records |
+    |---|---|
+    | ClickHouse schemas | 0033, 0034, 0035, 0036 |
+    | standalone | 0003, 0026, 0027, 0031 |
+    | filed since | 0043, 0044 |
+
+    [ADR-0045](0045-zero-cost-historical-price-sources.md) was ratified at the
+    same sitting and is **not** in that count.
 
 ## The persistence batch — one decision, ten parts
 
