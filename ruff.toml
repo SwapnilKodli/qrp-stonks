@@ -219,6 +219,12 @@ max-complexity = 10
 # as configuration with the rationale recorded, which contributing.md 13
 # requires in place of an inline `# noqa`.
 "qrp/intelligence/filings/client.py" = ["S310"]
+# M-DATA.1 U3. Same answer, same shape: qrp/data/market/ecb.py refuses any URL
+# that does not begin `https://` on the line before urlopen, so the scheme S310
+# guards against cannot reach it. Scoped here with the reason recorded rather
+# than an inline `# noqa`, which contributing.md 13 forbids. See
+# docs/adr/0045-zero-cost-historical-price-sources.md.
+"qrp/data/market/ecb.py" = ["S310"]
 # Cross-process determinism of the dissemination model must launch a fresh
 # interpreter, for the same reason as the golden masters above: an `lru_cache`
 # primed in a particular order, or an import-order dependency, survives only

@@ -5,11 +5,12 @@
 - **Date:** 2026-08-31
 - **Milestone:** `roadmap.md` M-DATA.1 U2
 - **Deciders:** Founder (ratifies), Claude Code (drafts)
-- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED - the adapter this
-  record authorises does not exist yet, so any number here would be an
-  estimate wearing a measurement's clothes. governance.md 4.2 requires a
-  MEASURED cost. Closed at M-DATA.1 U3 by counting the adapter, its tests
-  and its fixtures once they exist.
+- **Reversal-Cost:** files=5, lines=1303 - measured at M-DATA.1 U3 by
+  `git diff --numstat`, not estimated. `qrp/data/market/ecb.py` 507,
+  `tests/data/market/test_ecb.py` 375, the committed fixture 415, a scoped
+  `ruff.toml` entry 6, one empty package marker. Reversal is deletion plus the
+  `ruff.toml` line; nothing is written to durable storage by the adapter itself,
+  so no migration is involved.
 
 ## Context
 
@@ -196,9 +197,10 @@ than evading it through a vendor SDK's own transport.
 
 **Tier 3** under `governance.md` §4.2 clause 2: the change writes external data
 into durable storage and its footprint exceeds the 50-line / 5-file threshold.
-The measured reversal cost is recorded at M-DATA.1 U3, once the adapter exists
-and can be counted rather than estimated — `governance.md` §4.2 requires a
-*measured* cost, and an ADR filed before the code can only estimate one.
+The reversal cost above was **measured at M-DATA.1 U3** by `git diff --numstat`
+once the adapter existed. It was filed `UNMEASURED` with its reason until then,
+because `governance.md` §4.2 requires a *measured* cost and an ADR written before
+its code can only estimate one.
 
 Filed **`Proposed`**. It is not ratified here; Tier 3 ratification is the
 Founder's.
