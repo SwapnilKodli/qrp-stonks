@@ -45,6 +45,22 @@ leakage, overfitting and cost-blind backtesting structurally impossible.
 Facts about how the repository came to be in its current state that are not
 recoverable from the code, the ADRs or a commit message alone.
 
+- **M-CONV.1 was fast-forwarded onto `main` at M-DATA.1 U0**, unsquashed, so the
+  four commits `b7b3774 … c2de512` remain individually visible. **A fast-forward
+  leaves no merge commit**, so the unit that performed it has no commit of its
+  own and this line is its record — the same correction the Founder made at
+  M-BASELINE.1 U0.3, and the second time the specification assumed a merge commit
+  that a fast-forward does not produce.
+
+  The tree merged is exactly the one CI validated: run `33380134520` ran against
+  `c2de5121944a7553a0bed87ed3988b4f266c7604`, which is byte-identical to the
+  `main` that resulted. Nothing new went red — job 9 was already failing on
+  `main` before the merge.
+
+  A stale `feat/m-data.1-free-source` pointed at `7a58c3e` (an M-INFRA.1 commit)
+  and held **no unique commits**, verified with `git log --not main` before
+  acting. It was **deleted**, not reset; no remote copy existed.
+
 - **Commit `57147c6`** ("chore(gates): register the registry and G1 gates —
   P12.4 U4") carried P12.4 U4's registration edits to `ci.yml`, `CLAUDE.md`,
   `scripts/verify_cold_clone.py` and `tests/architecture/test_gate_integrity.py`,
