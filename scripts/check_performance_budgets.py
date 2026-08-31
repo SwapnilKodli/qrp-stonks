@@ -79,6 +79,26 @@ STUDY_REPEATS: Final = 7
 #: number recorded instead.
 MAX_USABLE_CV: Final = 0.35
 
+#: Minimum headroom, DERIVED from measured between-run variation.
+#:
+#: M-DATA.1 U1. The within-job CV is the wrong scale and the evidence is direct:
+#: across CI runs 33375697387 and 33380134520, on an UNCHANGED budget file, the
+#: breach set went from five paths to seven and only partly the same paths. The
+#: eleven observed breaches sit at **3.2 to 16.7 within-job sigmas** from their
+#: own cold anchors, which is not a distribution the within-job CV describes.
+#:
+#: Those eleven excursions (measured / cold - 1) have mean 0.0527 and sample
+#: standard deviation 0.0413. At the same three-sigma convention already in
+#: force for the CV term, that is 0.0527 + 3 x 0.0413 = **0.1767**.
+#:
+#: TWO HONEST QUALIFICATIONS. The sample contains only paths that BREACHED --
+#: the enforcing job prints nothing about the ones that passed -- so it is
+#: truncated from below and biased upward. That makes this margin conservative
+#: rather than optimistic, which is the safe direction, but it is not a clean
+#: estimate of the population. And normality is assumed, not established, so the
+#: implied rate below is a convention rather than a measurement.
+BETWEEN_RUN_MARGIN: Final = 0.1767
+
 
 @dataclass(frozen=True)
 class PerformanceBudget:
@@ -272,6 +292,13 @@ def derive_ceiling(run_medians: list[float]) -> float | None:
     roughly one run in twenty by construction, and the paths where that bites
     hardest are the I/O-bound ones, which are the ones most worth budgeting.
 
+    The headroom is the LARGER of the within-job term and
+    :data:`BETWEEN_RUN_MARGIN`. That is one rule with two terms, not two rules:
+    a ceiling has to sit outside whichever source of variation is bigger for
+    that path. Within-job CV covers a path that is intrinsically noisy;
+    the between-run margin covers the runner the enforcing job happens to draw,
+    which the seven repeats share a VM with and therefore cannot see.
+
     Args:
         run_medians: One median per whole-suite run, in RUN ORDER, microseconds.
 
@@ -283,7 +310,7 @@ def derive_ceiling(run_medians: list[float]) -> float | None:
     spread = coefficient_of_variation(run_medians)
     if spread > MAX_USABLE_CV:
         return None
-    return run_medians[0] * (1 + 3 * spread)
+    return run_medians[0] * (1 + max(3 * spread, BETWEEN_RUN_MARGIN))
 
 
 def coefficient_of_variation(values: list[float]) -> float:
@@ -572,7 +599,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     # measurement of the path.
     PerformanceBudget(
         "test_annotated_asof_read_baseline",
-        17111.2,
+        17106.5,
         "data: annotated as-of read, the cleaning-aware variant (cold 11652.9us, CV "
         "0.156, 7 repeats, warm/cold 0.79)",
         measured_under=BENCHMARK_INVOCATION,
@@ -590,7 +617,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_black_litterman_blend",
-        786.4,
+        786.7,
         "portfolio: the Black-Litterman posterior blend (cold 454.2us, CV 0.244, 7 "
         "repeats, warm/cold 0.59)",
         measured_under=BENCHMARK_INVOCATION,
@@ -598,7 +625,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_cleaning_pass_baseline",
-        5004.9,
+        5010.2,
         "data: the non-destructive cleaning pass (cold 3926.5us, CV 0.092, 7 repeats, "
         "warm/cold 0.81)",
         measured_under=BENCHMARK_INVOCATION,
@@ -614,7 +641,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_dissemination_derivation_baseline",
-        34079.7,
+        34078.5,
         "intelligence: EDGAR dissemination-time derivation, the knowability anchor "
         "for filings (cold 26093.8us, CV 0.102, 7 repeats, warm/cold 0.79)",
         measured_under=BENCHMARK_INVOCATION,
@@ -622,7 +649,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_dollar_bar_construction",
-        9189.0,
+        9199.3,
         "features: information-driven dollar bars (cold 7312.6us, CV 0.086, 7 "
         "repeats, warm/cold 0.88)",
         measured_under=BENCHMARK_INVOCATION,
@@ -630,7 +657,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_end_to_end_ingestion_baseline",
-        16760.3,
+        17802.8,
         "data: end-to-end ingestion, fetch through store (cold 15129.4us, CV 0.036, 7 "
         "repeats, warm/cold 0.95)",
         measured_under=BENCHMARK_INVOCATION,
@@ -638,7 +665,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_fractional_differentiation",
-        224370.0,
+        224272.2,
         "features: fractional differentiation, the heaviest transform in the tree "
         "(cold 166004.6us, CV 0.117, 7 repeats, warm/cold 0.92)",
         measured_under=BENCHMARK_INVOCATION,
@@ -646,7 +673,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_frame_materialisation_baseline",
-        341.7,
+        345.8,
         "data: frame materialisation on the read path (cold 293.9us, CV 0.054, 7 "
         "repeats, warm/cold 0.92)",
         measured_under=BENCHMARK_INVOCATION,
@@ -654,7 +681,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_gap_detection_baseline",
-        14088.2,
+        14090.1,
         "data: gap detection on the streaming path, which reports and never repairs "
         "(cold 9221.3us, CV 0.176, 7 repeats, warm/cold 0.92)",
         measured_under=BENCHMARK_INVOCATION,
@@ -662,7 +689,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_hrp_allocation",
-        10092.1,
+        10093.8,
         "portfolio: full HRP allocation, three stages, no matrix inversion (cold "
         "4989.5us, CV 0.341, 7 repeats, warm/cold 0.50)",
         measured_under=BENCHMARK_INVOCATION,
@@ -670,7 +697,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_ingestion_throughput_baseline",
-        56339.6,
+        56306.3,
         "data: real-time ingestion burst throughput (cold 36633.9us, CV 0.179, 7 "
         "repeats, warm/cold 0.88)",
         measured_under=BENCHMARK_INVOCATION,
@@ -694,7 +721,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_offline_batch_compute",
-        7874.4,
+        7877.7,
         "features: offline batch compute, the parity counterpart of the online path "
         "(cold 5559.4us, CV 0.139, 7 repeats, warm/cold 0.74)",
         measured_under=BENCHMARK_INVOCATION,
@@ -718,7 +745,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_signal_knowability_over_a_representative_universe",
-        113.1,
+        113.2,
         "strategies: signal available_ts propagation over a universe (cold 77.4us, CV "
         "0.154, 7 repeats, warm/cold 0.95)",
         measured_under=BENCHMARK_INVOCATION,
@@ -726,7 +753,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_single_symbol_asof_read_baseline",
-        7436.0,
+        7430.1,
         "data: the as-of read, which every historical access goes through (cold "
         "4373.2us, CV 0.233, 7 repeats, warm/cold 0.67)",
         measured_under=BENCHMARK_INVOCATION,
@@ -734,7 +761,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_strategy_registration",
-        489.7,
+        489.9,
         "strategies: registration, where edge_rationale and retirement criteria are "
         "enforced (cold 350.2us, CV 0.133, 7 repeats, warm/cold 0.93)",
         measured_under=BENCHMARK_INVOCATION,
@@ -742,7 +769,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_stream_recording_baseline",
-        18609.9,
+        18627.8,
         "data: stream recording for deterministic replay (cold 13372.4us, CV 0.131, 7 "
         "repeats, warm/cold 0.75)",
         measured_under=BENCHMARK_INVOCATION,
@@ -750,7 +777,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_submissions_parse_baseline",
-        299.8,
+        300.1,
         "intelligence: EDGAR submissions parse (cold 246.8us, CV 0.072, 7 repeats, "
         "warm/cold 0.88)",
         measured_under=BENCHMARK_INVOCATION,
@@ -758,7 +785,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_universe_reconstruction_baseline",
-        11424.0,
+        11412.1,
         "data: survivorship-free universe reconstruction from membership history "
         "(cold 8599.9us, CV 0.109, 7 repeats, warm/cold 0.82)",
         measured_under=BENCHMARK_INVOCATION,
@@ -772,7 +799,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     # this re-derivation was forced regardless of the rule change.
     PerformanceBudget(
         "test_annotated_asof_read_baseline",
-        5960.9,
+        6844.3,
         "data: annotated as-of read, the cleaning-aware variant (cold 5816.5us, CV "
         "0.008, 7 repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -780,7 +807,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_bar_construction_baseline",
-        4.3,
+        4.6,
         "kernel: THE PRICE OF THE LEAKAGE GUARANTEE. Bar pays the timestamp guard, "
         "the currency check and the OHLC ordering check on the hottest replay path, "
         "so this budget is a budget on how much that guarantee may cost (cold 3.9us, "
@@ -790,7 +817,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_black_litterman_blend",
-        177.5,
+        202.9,
         "portfolio: the Black-Litterman posterior blend (cold 172.4us, CV 0.010, 7 "
         "repeats, warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -798,7 +825,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_cleaning_pass_baseline",
-        2456.1,
+        2865.1,
         "data: the non-destructive cleaning pass (cold 2434.9us, CV 0.003, 7 repeats, "
         "warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -806,7 +833,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_definition_fingerprinting",
-        3.7,
+        4.2,
         "strategies: content-hashing a strategy definition at registration (cold "
         "3.6us, CV 0.010, 7 repeats, warm/cold 1.01)",
         measured_under=BENCHMARK_INVOCATION,
@@ -814,7 +841,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_dissemination_derivation_baseline",
-        15458.9,
+        17604.1,
         "intelligence: EDGAR dissemination-time derivation, the knowability anchor "
         "for filings (cold 14960.6us, CV 0.011, 7 repeats, warm/cold 0.98)",
         measured_under=BENCHMARK_INVOCATION,
@@ -822,7 +849,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_dollar_bar_construction",
-        4834.5,
+        5601.8,
         "features: information-driven dollar bars (cold 4760.6us, CV 0.005, 7 "
         "repeats, warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -830,7 +857,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_end_to_end_ingestion_baseline",
-        7860.9,
+        9025.8,
         "data: end-to-end ingestion, fetch through store (cold 7670.4us, CV 0.008, 7 "
         "repeats, warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -838,7 +865,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_fractional_differentiation",
-        141498.2,
+        162868.0,
         "features: fractional differentiation, the heaviest transform in the tree "
         "(cold 138410.8us, CV 0.007, 7 repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -846,7 +873,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_frame_materialisation_baseline",
-        223.7,
+        260.3,
         "data: frame materialisation on the read path (cold 221.2us, CV 0.004, 7 "
         "repeats, warm/cold 1.01)",
         measured_under=BENCHMARK_INVOCATION,
@@ -854,7 +881,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_gap_detection_baseline",
-        5531.7,
+        6270.4,
         "data: gap detection on the streaming path, which reports and never repairs "
         "(cold 5328.8us, CV 0.013, 7 repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -862,7 +889,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_hrp_allocation",
-        1630.9,
+        1872.1,
         "portfolio: full HRP allocation, three stages, no matrix inversion (cold "
         "1591.0us, CV 0.008, 7 repeats, warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -870,7 +897,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_ingestion_throughput_baseline",
-        20500.9,
+        22874.9,
         "data: real-time ingestion burst throughput (cold 19439.9us, CV 0.018, 7 "
         "repeats, warm/cold 0.98)",
         measured_under=BENCHMARK_INVOCATION,
@@ -894,7 +921,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_offline_batch_compute",
-        3394.0,
+        3931.2,
         "features: offline batch compute, the parity counterpart of the online path "
         "(cold 3340.9us, CV 0.005, 7 repeats, warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -902,7 +929,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_online_single_feature_lookup_on_a_cache_hit",
-        8.6,
+        9.9,
         "features: online lookup on a cache hit, the serving hot path (cold 8.4us, CV "
         "0.008, 7 repeats, warm/cold 0.98)",
         measured_under=BENCHMARK_INVOCATION,
@@ -910,7 +937,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_online_single_feature_lookup_on_a_cache_miss",
-        1573.8,
+        1816.1,
         "features: online lookup on a cache miss (cold 1543.4us, CV 0.007, 7 repeats, "
         "warm/cold 1.00)",
         measured_under=BENCHMARK_INVOCATION,
@@ -918,7 +945,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_signal_knowability_over_a_representative_universe",
-        42.8,
+        48.5,
         "strategies: signal available_ts propagation over a universe (cold 41.2us, CV "
         "0.013, 7 repeats, warm/cold 1.01)",
         measured_under=BENCHMARK_INVOCATION,
@@ -926,7 +953,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_single_symbol_asof_read_baseline",
-        1986.3,
+        2287.4,
         "data: the as-of read, which every historical access goes through (cold "
         "1943.9us, CV 0.007, 7 repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -934,7 +961,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_strategy_registration",
-        190.4,
+        218.7,
         "strategies: registration, where edge_rationale and retirement criteria are "
         "enforced (cold 185.9us, CV 0.008, 7 repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -942,7 +969,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_stream_recording_baseline",
-        7706.5,
+        8819.1,
         "data: stream recording for deterministic replay (cold 7494.8us, CV 0.009, 7 "
         "repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -950,7 +977,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_submissions_parse_baseline",
-        129.4,
+        146.1,
         "intelligence: EDGAR submissions parse (cold 124.2us, CV 0.014, 7 repeats, "
         "warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,
@@ -958,7 +985,7 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     ),
     PerformanceBudget(
         "test_universe_reconstruction_baseline",
-        4975.8,
+        5757.9,
         "data: survivorship-free universe reconstruction from membership history "
         "(cold 4893.3us, CV 0.006, 7 repeats, warm/cold 0.99)",
         measured_under=BENCHMARK_INVOCATION,

@@ -65,15 +65,60 @@ variance study measures.
 One rule, stated once, applied uniformly:
 
 ```
-ceiling = cold run median × (1 + 3 × coefficient_of_variation)
+ceiling = cold run median × (1 + max(3 × CV_within_job, 0.1767))
 ```
 
 The **cold run** is repeat 1 of the variance study — the only repeat taken in the
-state the enforcing job actually runs in. **Its cost, in the same breath: a single
-cold observation is noisier than a percentile over seven, so ceilings derived this
-way are looser and catch less.** That trade is deliberate. A ceiling that fires on
-measurement artifacts gets ignored, and an ignored gate is `contributing.md` §17's
-permanently-quarantined test wearing different clothes.
+state the enforcing job actually runs in. The headroom is the **larger** of the
+within-job term and the between-run margin: one rule with two terms, not two
+rules, because a ceiling has to sit outside whichever source of variation is
+bigger for that path.
+
+**Its cost, in the same breath: a ceiling this wide catches only a regression
+larger than ~17.7% on a quiet path, and the gate no longer detects anything
+smaller.** On the noisiest budgeted path the headroom reaches 2.02×, so nothing
+under a doubling trips it there. A 10× slowdown breaches every ceiling in the
+file — that is the honest floor of what this gate still protects. The trade is
+deliberate: a ceiling that fires on measurement artifacts gets ignored, and an
+ignored gate is `contributing.md` §17's permanently-quarantined test wearing
+different clothes.
+
+### Where 0.1767 comes from — derived, not chosen
+
+`governance.md` §8.8 forbids an estimate wearing a gate's clothes, so the margin
+is measured. The evidence is two CI runs against an **unchanged budget file**:
+
+| run | breaches |
+|---|---|
+| `33375697387` | 5 paths |
+| `33380134520` | 7 paths, only partly the same ones |
+
+A breach set that reshuffles between identical runs is measuring the runner, not
+the code. Expressing each of the eleven observed breaches as an excursion from
+its own cold anchor, and asking how many **within-job** sigmas that is:
+
+| statistic | value |
+|---|---|
+| excursions `measured / cold − 1` | 1.45% … 13.38% |
+| mean | 5.27% |
+| sample standard deviation | 4.13% |
+| in within-job sigmas | **3.2σ … 16.7σ** |
+
+Sixteen sigmas is not a tail of the within-job distribution; it is the wrong
+distribution. So the margin is taken at the same three-sigma convention already
+in force, applied to the **between-run** spread: `0.0527 + 3 × 0.0413 = 0.1767`.
+
+**Implied false-positive rate.** Three sigma one-sided is ~0.13% per path per
+run; over 24 budgeted paths that is ~3.1% chance of at least one spurious breach
+per run. Down from the previous rule, under which the observed rate was **2 runs
+out of 2**.
+
+**Two qualifications, because the number is only as good as its sample.** The
+sample holds only paths that *breached* — the enforcing job prints nothing about
+the ones that passed — so it is truncated from below and biased upward. That makes
+the margin conservative rather than optimistic, which is the safe direction, but
+it is not a clean estimate of the population. And normality is assumed, not
+established, so the 0.13% is a convention rather than a measurement.
 
 **Why the cold run, not the p95 of all seven.** M-PERF.1 anchored on
 `p95(run medians)`. The enforcing job does not sample a distribution and take a
