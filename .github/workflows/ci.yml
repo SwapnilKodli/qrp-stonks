@@ -470,6 +470,14 @@ jobs:
       QRP_MLFLOW_URL: http://localhost:5000
       QRP_POSTGRES_DSN: postgresql://qrp_local_dev:CHANGE_ME_LOCAL_DEV_ONLY@localhost:5432/qrp
       QRP_CLICKHOUSE_URL: http://localhost:8123
+      # Job-LEVEL, not exported inside one step. Run 33375697387 proved the
+      # difference: `set -a; . ./.env` fixed the migrate step and job 5 still
+      # failed, because GitHub runs every step in its own shell and the pytest
+      # step inherited none of it. Declared here the way job 11 already declares
+      # them, so there is one idiom rather than two.
+      CLICKHOUSE_USER: qrp_local_dev
+      CLICKHOUSE_PASSWORD: CHANGE_ME_LOCAL_DEV_ONLY
+      CLICKHOUSE_DB: qrp
     steps:
       # M-CI.2 U1. Full history, not the default depth-1 clone. Two jobs read
       # git HISTORY rather than the working tree -- 4d's tier gate diffs against

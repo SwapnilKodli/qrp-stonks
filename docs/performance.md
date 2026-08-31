@@ -510,3 +510,52 @@ seven repeats are near-independent cold samples. The runner is uniformly near
 | `submissions_parse_baseline` | 246.8 | 0.072 | 0.88 | 299.8 | 124.2 | 0.014 | 0.99 | 129.4 |
 | `universe_reconstruction_baseline` | 8599.9 | 0.109 | 0.82 | 11424.0 | 4893.3 | 0.006 | 0.99 | 4975.8 |
 | `ledoit_wolf_estimation` **(dropped)** | 4324.5 | **0.376** | 0.52 | UNBUDGETED | 2039.1 | 0.006 | 1.00 | 2074.2 |
+
+### The cold rule did not do what the ruling expected. Reported, not fixed.
+
+M-PERF.2 was accepted on the expectation that *"one cold measurement is noisy, so
+ceilings get looser and catch less"*. **Measured, the opposite happened.**
+Ceilings got **tighter** on both machines, and job 9 moved from *refusing to
+compare* to a **real breach on five of twenty-four paths** — run `33375697387`:
+
+```
+check_performance_budgets: PERFORMANCE BUDGET EXCEEDED.
+
+  test_dollar_bar_construction:          4837.7us > 4834.5us ceiling (+0.1%)
+  test_end_to_end_ingestion_baseline:    8608.1us > 7860.9us ceiling (+9.5%)
+  test_frame_materialisation_baseline:    227.1us >  223.7us ceiling (+1.5%)
+  test_money_addition_baseline:              1.2us >    1.2us ceiling (+0.2%)
+  test_offline_batch_compute:            3407.8us > 3394.0us ceiling (+0.4%)
+```
+
+The arithmetic explains it exactly. Headroom is `1 + 3 × CV`, and the runner's
+within-job CV is **0.004–0.008** — so the ceiling sits roughly **1.2–2.4% above
+the cold run**. Four of the five breaches are under 1.5%. These are not
+regressions; they are a different runner.
+
+Three facts, together, say why this was predictable and why it is not fixed here:
+
+1. **The seven repeats share one VM.** They measure within-job spread and are
+   structurally blind to between-runner spread. A CV of 0.005 is a true statement
+   about one machine-hour and a false one about the population of runners.
+2. **The p95 anchor was absorbing that gap by accident.** It sat above the cold
+   run by whatever the sample spread happened to be, which on a quiet runner is a
+   larger margin than `3 × 0.005`. Removing it removed an unearned but load-bearing
+   cushion.
+3. **`w/c` is 1.00–1.01 on every breaching path.** They do not warm up. The
+   original warm/cold diagnosis is refuted a second time, now by the enforcing
+   run rather than only by the study.
+
+**Nothing is widened.** `governance.md` §8.10 makes raising a ceiling need the
+same justification as lowering a coverage floor, and "it went red" is not one.
+The honest options are a decision about measurement policy, not an edit:
+
+- derive from **several dispatched runs on different runners**, so the spread the
+  ceiling absorbs is the spread enforcement actually draws from;
+- keep cold anchoring but floor the headroom term, which reintroduces a *chosen*
+  multiplier and needs saying so plainly;
+- accept that the CI environment is too variable to budget at this precision and
+  leave those paths unbudgeted with the number recorded, per the rule already in
+  force for CV > 0.35.
+
+That choice is the Founder's. Recorded here so it does not become folklore.
