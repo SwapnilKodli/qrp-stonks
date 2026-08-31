@@ -353,7 +353,15 @@ def test_a_selection_declares_its_uncounted_search() -> None:
 
     assert chosen.search.fits == grid.candidates * chosen.folds + 1
     assert chosen.search.candidates == grid.candidates
-    assert "net_of_cost" in chosen.search.reason
+    # M-CONV.1 changed what this mark MEANS, so the assertion changed with it.
+    # It used to assert the reason named `net_of_cost`, because the reason was
+    # "no NetReturnSeries can be built from a model". That is no longer true --
+    # qrp.backtesting.conversion builds one. The mark now means NOT YET COUNTED,
+    # and what it must name is the route that CAN count, so a reader who holds a
+    # marked selection knows what to do about it rather than only that they are
+    # stuck.
+    assert "count_baseline_search" in chosen.search.reason
+    assert "NOT YET COUNTED" in chosen.search.reason
 
 
 def test_a_selection_cannot_be_built_without_the_mark() -> None:

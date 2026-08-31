@@ -239,11 +239,24 @@ class UncountedSearch:
     """The mark every baseline selection carries: this search was not counted.
 
     `roadmap.md` P12.4 U1.3 requires every fit to increment P8.3a's trial ledger.
-    It cannot today, and `roadmap.md` M-BASELINE.1 §0.3 accepted the finding:
-    ``TrialLedger.evaluate`` is the only appending method, it takes a
-    ``NetReturnSeries``, only ``net_of_cost`` may construct one, and that
-    requires an event-driven ``ReferenceRun`` which nothing turns a model's
-    predictions into.
+
+    **M-CONV.1 changed what this mark means, and it is worth stating precisely.**
+    It used to mean *uncountable*: ``TrialLedger.evaluate`` takes a
+    ``NetReturnSeries``, only ``net_of_cost`` may construct one, that requires an
+    event-driven ``ReferenceRun``, and nothing turned a model's predictions into
+    one. `qrp.backtesting.conversion` now does, so the chain closes.
+
+    It now means **not yet counted**, which is a real signal rather than a
+    permanent state. ``select()`` still cannot count its own fits, and not from
+    oversight: `architecture.md` §3.2 contract 5 places ``optimization``
+    **outside** ``ml``, so this module may not import the ledger. Counting is
+    performed one layer out by
+    :func:`~qrp.optimization.counting.count_baseline_search`, which returns a
+    :class:`~qrp.optimization.counting.CountedSearch`.
+
+    So a selection carrying this mark has not been through that step. The mark
+    was **not removed to make a milestone look finished** — it is still true of
+    every selection at the moment ``select()`` returns one.
 
     **Why this is a type and not a docstring.** `architecture.md` §4.15 calls an
     uncounted hyperparameter search *silent multiple testing*, and the word doing
@@ -254,11 +267,13 @@ class UncountedSearch:
     M-BASELINE.1 forbids.
 
     What it costs, stated rather than implied: a selection carrying this mark
-    has an unquantified multiple-testing exposure. It is tolerable **only**
-    because nothing downstream can consume it as a validated finding — it yields
-    no ``NetReturnSeries``, no ledger entry and no ``GoNoGo``. The moment a path
-    to any of those exists, this mark stops being sufficient and the search must
-    actually be counted.
+    has an unquantified multiple-testing exposure. Until M-CONV.1 that was
+    tolerable because nothing downstream could consume it as a validated
+    finding — no ``NetReturnSeries``, no ledger entry, no ``GoNoGo``. **That is
+    no longer the reason it is tolerable**, because the path now exists. It is
+    tolerable only for as long as the selection has not been counted, and any
+    consumer treating a marked selection as validated is reading a search that
+    was never entered in the ledger.
 
     Attributes:
         fits: How many model fits the search performed — the number that would
@@ -622,10 +637,12 @@ def select(
             fits=len(scores) + 1,
             candidates=grid.candidates,
             reason=(
-                "P8.3a's trial ledger accepts only a NetReturnSeries, which only "
-                "net_of_cost may construct, which requires an event-driven "
-                "ReferenceRun. Nothing turns a model's predictions into one, so "
-                "these fits cannot be counted without a second counting path."
+                "select() cannot count its own fits: architecture.md 3.2 "
+                "contract 5 places optimization OUTSIDE ml, so this module may "
+                "not import the trial ledger. Counting is available and is "
+                "performed by qrp.optimization.counting.count_baseline_search, "
+                "which returns a CountedSearch. This mark means NOT YET COUNTED, "
+                "not uncountable."
             ),
         ),
     )
