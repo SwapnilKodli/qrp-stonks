@@ -420,6 +420,27 @@ STANDING_GATES = (
         "no untyped numeric reaches a public surface",
         "tests/architecture/test_untyped_numerics_stay_off_surfaces.py",
     ),
+    # M-CONV.1 U1. The converter's whole reason for existing is that a
+    # prediction stamped at its bar's OPEN is look-ahead by construction and
+    # fails no test that is not specifically looking for it. This is that test:
+    # knowability as a CHAIN -- bar, feature, prediction, event, fill -- with
+    # available_ts a maximum the whole way, plus the determinism proof under a
+    # permuted input and the converted-versus-fixture distinction, so a reader
+    # can tell which stream produced a number.
+    StandingGate(
+        "4at",
+        "a prediction is knowable as a chain",
+        "tests/backtesting/test_conversion.py",
+    ),
+    # M-CONV.1 U2. skill.md 18's anti-pattern is counting the final experiment
+    # and ignoring the search that found it. A grid of C candidates over F folds
+    # is C x F looks at the data plus a refit; counting one entry understates the
+    # exposure by that factor, in the direction that flatters the result.
+    StandingGate(
+        "4au",
+        "every baseline fit reaches the trial ledger",
+        "tests/optimization/test_counting.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

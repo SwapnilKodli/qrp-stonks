@@ -196,3 +196,106 @@ thing standing between this platform and any validated model result at all, and
 M-BASELINE.1's experience is the evidence: an attempt to smuggle the counting in
 would have produced either a second counting path or a `NetReturnSeries` built
 outside the seam, and a standing gate would have refused the second.
+
+---
+
+## Built at M-CONV.1 — the gap is closed
+
+This report is superseded by `qrp/backtesting/conversion.py`. Kept as written so
+the scoping remains readable; what follows records what was actually built.
+
+**The converter translates. It does not simulate.** `run_reference` already
+accepted an arbitrary event stream, an arbitrary cost model and an arbitrary fill
+policy, and `net_of_cost` already netted a gross series against measured costs.
+The only missing piece was the translation, so the module contains no fill logic,
+no cost logic and no engine. It lands in `qrp/backtesting`, needs no new
+top-level package, and the dependency contracts stay 9/9 — `architecture.md`
+§3.2 contract 5 places `backtesting` outside `ml`, so reading a model's output is
+the permitted direction.
+
+### Knowability is a chain, not a link
+
+The hazard this was designed against, in the scoping report's own words: *a
+prediction stamped at bar open is look-ahead by construction, and that's the kind
+that survives review.* A model predicts **from** a bar and can act only **after**
+it. Stamped at the open, the backtest trades on a decision nobody could have
+made, and every number downstream stays plausible.
+
+So a prediction declares the bar it came from, when its features became knowable,
+and when it itself became knowable. Each link is refused if it precedes the one
+before it, and the event's `available_ts` is the **maximum over the whole chain**,
+with `event_ts` equal to it. A converted run therefore cannot decide before it
+could have known:
+
+| stage | `available_ts` |
+|---|---|
+| bar closes | 100 |
+| bar knowable | 180 |
+| features knowable | 250 |
+| prediction knowable | 400 |
+| **event (max)** | **400** |
+| fill | 250400 |
+
+A maximum is the only correct combinator. A minimum or a mean lets an early link
+vouch for a late one, which is precisely how a prediction acquires an
+availability earlier than the data it was computed from.
+
+### Determinism survives the conversion
+
+P8.1a proved the engine deterministic under arbitrary arrival permutations with a
+content-derived tie-break. The converter must not hand that back, so it contains
+**no insertion index, no call counter, no wall-clock read and no unseeded draw**;
+emission order is a digest of each event's own content. Repeated and permuted
+inputs give one provenance `7f98cb8e…aaf5` and one run digest `ba8c134e…3879`.
+
+The shuffle probe uses a **literal permutation** `(5, 0, 7, 2, 6, 1, 4, 3)` rather
+than a seeded RNG, so the record says which order was tried rather than that some
+order was.
+
+### Two defects found while building it
+
+`golden._payload` joins instrument, side, quantity, price and event time, and
+`run_reference` builds a **dict** keyed on it — so two converted events agreeing
+on all five **collapse**, and the run silently delivers fewer rows than it was
+given. The symptom would have surfaced much later as a misaligned gross series.
+`convert` refuses duplicates on `(instrument, event_ts)`, which implies payload
+uniqueness and is also the only pair a `ReferenceRow` exposes, making alignment
+exact rather than best-effort.
+
+An `available_ts < bar.close_ts` check was **unreachable**: `BarWindow` already
+forces `available_ts >= close_ts`, and the two chain checks follow from it. It
+looked like a third guarantee and was dead code — the eighth instance of an
+unreachable branch here, and the module now carries a comment saying why one must
+not be written back.
+
+## Trial counting, which this unblocked
+
+`qrp/ml/baselines.py` shipped every selection with an `UncountedSearch` mark, and
+the mark was honest: `TrialLedger.evaluate` takes a `NetReturnSeries`, only
+`net_of_cost` constructs one, and that demands an event-driven `ReferenceRun`.
+Nothing produced one from a model. That chain now closes through
+`qrp/optimization/counting.py`.
+
+**The count is fits, not selections.** A grid of 3 candidates over 3 folds
+performs 9 fold-fits and one refit; the ledger holds **10** records. Counting one
+entry for the chosen model would understate the multiple-testing exposure by a
+factor of candidates × folds, in the direction that makes a result look better —
+`skill.md` §18's anti-pattern precisely.
+
+There is **one counting path**: `TrialLedger.evaluate`. Each fit reaches it by
+conversion → `run_reference` → `net_of_cost`, the same route a strategy's returns
+take. No signature was relaxed and no `NetReturnSeries` was built elsewhere.
+
+### `UncountedSearch` is retained, and its meaning corrected
+
+It was **not** removed to make a milestone look finished. It is still true of
+every selection at the moment `select()` returns one, because `select()` cannot
+count its own fits: contract 5 places `optimization` **outside** `ml`, so that
+module may not import the ledger.
+
+What changed is that the mark used to mean *uncountable*, and its recorded reason
+said so — *"Nothing turns a model's predictions into one."* That sentence is now
+false, so it was corrected rather than left to mislead. The mark now means **not
+yet counted** and names the route that can count. `CountedSearch` is a separate
+type rather than a flag on the same one, because a boolean would be
+consumer-settable.

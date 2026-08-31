@@ -324,6 +324,30 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
         "4d. tier gating",
     ),
+    Stage(
+        "4at",
+        "a prediction is knowable as a chain",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/backtesting/test_conversion.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
+    Stage(
+        "4au",
+        "every baseline fit reaches the trial ledger",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/optimization/test_counting.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
     # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
     Stage(
         "4am",

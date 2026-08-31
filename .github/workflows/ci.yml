@@ -312,6 +312,16 @@ jobs:
       # widened, so the invariant the claim proxied is now checked directly.
       - name: Assert no untyped numeric reaches a public surface
         run: uv run pytest tests/architecture/test_untyped_numerics_stay_off_surfaces.py -q
+      # M-CONV.1 U1. A prediction stamped at its bar's OPEN trades on a
+      # decision nobody could have made, and every number downstream stays
+      # plausible. Knowability is carried as a chain -- bar, feature,
+      # prediction, event, fill -- with available_ts a maximum the whole way.
+      - name: Assert a prediction is knowable as a chain
+        run: uv run pytest tests/backtesting/test_conversion.py -q
+      # M-CONV.1 U2. skill.md 18: counting the final experiment and ignoring the
+      # search that found it understates the exposure by candidates x folds.
+      - name: Assert every baseline fit reaches the trial ledger
+        run: uv run pytest tests/optimization/test_counting.py -q
       # governance.md 4.2.1 clause 3 lets a correction of FACT change a
       # constitution without an ADR. That is only defensible while the route
       # stays narrow, so its four bounds are checked on every run.
