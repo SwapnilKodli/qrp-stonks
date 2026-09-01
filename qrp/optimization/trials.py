@@ -62,10 +62,13 @@ import hashlib
 from collections.abc import Iterator
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from qrp.core.exceptions import InvariantViolationError
 from qrp.optimization.returns import NetReturnSeries, sharpe_ratio
+
+if TYPE_CHECKING:
+    from qrp.optimization.store import TrialStore
 
 #: Separator for the digest preimage. A character that cannot occur in a decimal
 #: or a configuration name, so two different records cannot collapse to one
@@ -166,11 +169,29 @@ class TrialLedger:
     two ledgers for one study would report neither's.
     """
 
-    __slots__ = ("_records",)
+    __slots__ = ("_store",)
 
-    def __init__(self) -> None:
-        """Start an empty study anchored at :data:`GENESIS_DIGEST`."""
-        self._records: list[TrialRecord] = []
+    def __init__(self, store: TrialStore | None = None) -> None:
+        """Start a study over one store, anchored at :data:`GENESIS_DIGEST`.
+
+        **The ledger keeps no records of its own.** M-LEDGER.1 replaced the
+        backing list with a store rather than adding persistence beside it: a
+        write-through cache would be a second source of truth that could
+        disagree with the table, which is the one thing a trial count must not
+        do. ``records`` and :attr:`head_digest` read from the store on every
+        call, so an in-memory ledger and a persisted one differ in durability
+        and in nothing else.
+
+        Args:
+            store: Where the trials live. Defaults to
+                :class:`~qrp.optimization.store.InMemoryTrialStore`, which does
+                **not** survive the process — pass a
+                :class:`~qrp.optimization.store.PostgresTrialStore` for a study
+                whose count must outlive the run that produced it (ADR-0046).
+        """
+        from qrp.optimization.store import InMemoryTrialStore
+
+        self._store: TrialStore = store if store is not None else InMemoryTrialStore()
 
     def __len__(self) -> int:
         """Return how many configurations have been evaluated.
@@ -178,7 +199,7 @@ class TrialLedger:
         Returns:
             The chain length.
         """
-        return len(self._records)
+        return len(self._store.load())
 
     def __iter__(self) -> Iterator[TrialRecord]:
         """Iterate the trials in evaluation order.
@@ -186,7 +207,7 @@ class TrialLedger:
         Yields:
             Each record, oldest first.
         """
-        return iter(self._records)
+        return iter(self._store.load())
 
     @property
     def records(self) -> tuple[TrialRecord, ...]:
@@ -197,7 +218,7 @@ class TrialLedger:
         Returns:
             The chain.
         """
-        return tuple(self._records)
+        return self._store.load()
 
     @property
     def head_digest(self) -> str:
@@ -206,7 +227,8 @@ class TrialLedger:
         Returns:
             The last record's digest, or :data:`GENESIS_DIGEST` when empty.
         """
-        return self._records[-1].digest if self._records else GENESIS_DIGEST
+        recorded = self._store.load()
+        return recorded[-1].digest if recorded else GENESIS_DIGEST
 
     def evaluate(self, configuration: str, series: NetReturnSeries) -> TrialRecord:
         """Record one evaluated configuration and return its trial record.
@@ -236,7 +258,7 @@ class TrialLedger:
                 "be reproduced, and skill.md 18 makes the trial ledger the "
                 "record of what the search actually looked at."
             )
-        sequence = len(self._records)
+        sequence = len(self._store.load())
         diagnostic = sharpe_ratio(series)
         record = TrialRecord(
             sequence=sequence,
@@ -253,7 +275,7 @@ class TrialLedger:
                 previous_digest=self.head_digest,
             ),
         )
-        self._records.append(record)
+        self._store.append(record)
         return record
 
     def seal(self) -> TrialUniverse:
