@@ -233,6 +233,15 @@ max-complexity = 10
 # whose output is the artifact is the case that rule is not about. Scoped here
 # with the reason recorded rather than an inline `# noqa`.
 "tests/data/market/test_real_price_run.py" = ["T201"]
+# M-LEDGER.1 U3. This module proves a trial count survives a REAL process
+# boundary, so it must spawn a real interpreter -- a fixture sharing this one
+# would prove the object was rebuilt, not that the rows outlived anything, which
+# is the whole claim. The executable is `sys.executable`, the running
+# interpreter's own path, and the arguments are constructed here from a literal
+# script and a UUID; there is no user input and no shell. Same rationale as
+# tests/architecture/_mutation.py's carve-out, scoped as configuration rather
+# than an inline `# noqa`, which contributing.md 13 forbids.
+"tests/optimization/test_process_boundary.py" = ["S603"]
 # M13.1 T2. RUF001 flags the ambiguous minus sign and Greek sigma in
 # "< baseline − 3σ", "−5%" and "challenger −2%". Those strings are
 # architecture.md 11.4's Warn and Page cells TRANSCRIBED VERBATIM, and
