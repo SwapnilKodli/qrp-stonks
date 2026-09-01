@@ -52,6 +52,7 @@ uv run pytest tests/backtesting/test_conversion.py -q
 uv run pytest tests/optimization/test_counting.py -q
 uv run pytest tests/data/market/test_ecb.py -q
 uv run pytest tests/architecture/test_survivorship_mark_travels.py -q
+uv run pytest tests/architecture/test_paper_cannot_name_a_live_host.py -q
 uv run pytest tests/architecture/test_g1_claims.py -q
 uv run pytest tests/architecture/test_activation_points_are_factual.py -q
 uv run pytest tests/ml/test_registry_client.py -q

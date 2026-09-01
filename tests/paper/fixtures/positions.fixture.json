@@ -1,0 +1,9 @@
+[
+  {
+    "symbol": "AAPL",
+    "qty": "1",
+    "side": "long",
+    "market_value": "230.00",
+    "avg_entry_price": "230.00"
+  }
+]

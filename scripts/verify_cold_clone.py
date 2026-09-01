@@ -372,6 +372,18 @@ STAGES: Final[tuple[Stage, ...]] = (
         ),
         "4d. tier gating",
     ),
+    Stage(
+        "4ax",
+        "qrp.paper cannot name a live venue",
+        (
+            "uv",
+            "run",
+            "pytest",
+            "tests/architecture/test_paper_cannot_name_a_live_host.py",
+            "-q",
+        ),
+        "4d. tier gating",
+    ),
     # Renumbered 4ai -> 4am at P12.C U4.5: P12.4 merged first and holds 4ai.
     Stage(
         "4am",

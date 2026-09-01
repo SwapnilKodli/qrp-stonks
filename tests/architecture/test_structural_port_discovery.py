@@ -252,8 +252,22 @@ def test_the_real_tree_now_reaches_both_ports() -> None:
             f"these qrp/{package} modules reach {PORT} without reaching "
             f"{RISK_EVALUATE_MARKER}: {sorted(submitters - risk_aware)}"
         )
-    for package in ("live", "paper"):
-        assert _modules_referencing(package, PORT) == set()
+    # M-PAPER.1 U2 populated `paper`, so it is no longer the empty half of this
+    # scope. It is asserted the SAME way as the two above rather than dropped --
+    # a package removed from this list is a package whose scope stops being
+    # visible, which is how a guard goes quietly vacuous.
+    paper_submitters = _modules_referencing("paper", PORT)
+    paper_risk_aware = _modules_referencing("paper", RISK_EVALUATE_MARKER)
+    assert paper_submitters, "qrp/paper reached the execution port at M-PAPER.1 U2"
+    assert paper_submitters <= paper_risk_aware, (
+        f"these qrp/paper modules reach {PORT} without reaching "
+        f"{RISK_EVALUATE_MARKER}: {sorted(paper_submitters - paper_risk_aware)}"
+    )
+    assert _modules_referencing("live", PORT) == set(), (
+        "qrp/live now reaches the execution port. That is not a failure -- it is "
+        "a milestone this assertion has not caught up with. Assert it the way "
+        "`paper` is asserted above rather than deleting the line."
+    )
 
 
 def test_a_populated_tree_finds_the_submitter(tmp_path: Path) -> None:

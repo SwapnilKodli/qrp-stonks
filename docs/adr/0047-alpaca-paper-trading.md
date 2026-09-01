@@ -4,14 +4,42 @@
 - **Tier:** 3 (`governance.md` §4.2 — it puts this platform's orders into an
   external venue's system for the first time, and §4.2 clause 1's
   irreversibility test applies to a submitted order: it cannot be un-submitted)
-- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — the adapter does not
-  exist yet, so a number now would be an estimate wearing a measurement's
-  clothes. Measured at M-PAPER.1 U2. **The asymmetry worth naming is not the
-  code**: `git revert` removes an adapter, and it does not un-place an order
-  that reached a venue.
+- **Reversal-Cost:** files=19, lines=2965 — **measured at M-PAPER.1 U2**, as
+  this line previously undertook. 6 shipped modules and 1327 lines under
+  `qrp/paper/`; 7 test modules, 6 fixtures and 1638 lines under `tests/paper/`.
+  **The asymmetry worth naming is not the code**: `git revert` removes an
+  adapter, and it does not un-place an order that reached a venue.
 - **Date:** 2026-09-01
-- **Milestone:** `roadmap.md` M-PAPER.1 U1
+- **Milestone:** `roadmap.md` M-PAPER.1 U1 (filed), U2 (rulings recorded)
 - **Deciders:** Founder (ratifies), Claude Code (drafts)
+
+## Founder's rulings, 2026-08-31
+
+Recorded here rather than in the argument below. **The argument is what was
+filed; this is what was decided about it**, and the two must stay separable —
+otherwise a later reader cannot tell which sentences were the case put and which
+were the answer. Nothing under `## Context` or after it has been edited.
+
+1. **Proceed on paper.** Fake money, a single operator, and nothing made
+   available to others.
+2. **Paper mode is the operating mode, not a stage.** The platform runs
+   paper-only across many runs until the Founder has confidence in it. Live
+   capital is not a near-term step. This is a design instruction as much as a
+   permission: M-PAPER.1 U2's adapter is built for something exercised
+   repeatedly rather than once for proof.
+3. **A qualified reading of the non-commercial clause is required before live
+   capital, not before paper.** The question this record declines to answer
+   below stays open, and it gates live capital rather than this milestone.
+
+The finding these rest on is the one filed below and it stands: Alpaca's Terms
+contain no `robot`/`spider`/`scrape`/`crawl` clause — **searched, not assumed** —
+so unlike Kraken and NSE the mechanism is not prohibited. What applies is
+notice-and-discretion, triggered on making a User Application available to
+others, which QRP does not do.
+
+**The record's status is unchanged by these rulings.** It remains `Proposed`:
+ratification is the Founder's act under `governance.md` §7.2 and recording a
+ruling about a record's subject is not the same as accepting the record.
 
 ## Context
 

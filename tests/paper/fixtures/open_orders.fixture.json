@@ -1,0 +1,14 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "client_order_id": "0000000000000000000000000000000000000000000000000000000000000000",
+    "symbol": "AAPL",
+    "qty": "1",
+    "filled_qty": "0",
+    "type": "market",
+    "side": "buy",
+    "time_in_force": "day",
+    "limit_price": null,
+    "status": "accepted"
+  }
+]

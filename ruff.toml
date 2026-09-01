@@ -335,3 +335,25 @@ max-complexity = 10
 # untrusted input, so S603's concern does not apply. Same rationale as
 # tests/architecture/test_gate_integrity.py above.
 "tests/architecture/test_learning_plane_reaches_the_guard.py" = ["S603"]
+# M-PAPER.1 U2. S310 guards against an attacker-controlled scheme -- or an
+# attacker-controlled HOST -- reaching urlopen. Both concerns are ANSWERED here
+# rather than suppressed, and more strongly than at the two carve-outs above:
+# `qrp/paper/endpoint.py` builds every URL as `f"https://{PAPER_HOST}{path}"`
+# from a module constant, so neither the scheme nor the host is an input to
+# anything in the package. `UrllibTransport.request` additionally refuses a URL
+# that is not `https://` on the line before the call. Ruff cannot see either.
+# `tests/paper/test_live_endpoint_is_unreachable.py` walks the AST of every
+# module in the package to keep that true, and observes the check FAILING on
+# four planted mutations of the shipped files.
+"qrp/paper/transport.py" = ["S310"]
+# M-PAPER.1 U4. Same case as tests/data/market/test_real_price_run.py above and
+# for the same reason: this module's DELIVERABLE is a report. It is the first
+# order this platform has sent to a venue it does not own, and SV-4 requires the
+# venue's answer VERBATIM -- the acknowledgement, the fill, the duplicate
+# response and the reconciliation, in the venue's own words rather than this
+# platform's reading of them. A `print` in library code bypasses the logging
+# contract's lineage fields and redaction; a test whose output IS the artifact
+# is the case that rule is not about. Nothing printed here is a credential:
+# `PaperCredentials` redacts under `repr` and `__str__`, asserted in
+# tests/paper/test_credentials.py and tests/paper/test_transport.py.
+"tests/paper/test_real_order_run.py" = ["T201"]
