@@ -41,9 +41,20 @@ Research → Production path is:
 > reviewer, organizationally separate from the proposer** and **four-eyes** →
 > `@challenger` → shadow → canary → `@champion`, with armed rollback
 
-`validation_history` has no schema and no ratified record — it is
-[ADR-0032](adr/0032-validation-history-trial-count-persistence.md), still
-`Proposed`. The Governance Gate is P11.1 and is unbuilt.
+`validation_history` has **a ratified record and no schema**.
+[ADR-0032](adr/0032-validation-history-trial-count-persistence.md) was ratified
+2026-08-27 at the P12.C sitting ([ADR-0042](adr/0042-ratification-sitting-p12-c.md)),
+so the sentence that stood here — *"no schema and no ratified record… still
+`Proposed`"* — was wrong on both halves from that date. Corrected at M-LEDGER.1
+U0.
+
+What is unbuilt is `architecture.md` §6.4's thirteen-column table, and it stays
+unbuilt: [ADR-0043](adr/0043-validation-history-name-collision.md) found that the
+name covered two different tables, and the Founder split them
+([ADR-0046](adr/0046-trial-ledger-schema.md)). The per-trial chain is
+`trial_ledger`; §6.4's governance-gate row keeps the name `validation_history`
+and is still nobody's implementation. The Governance Gate is P11.1 and is
+unbuilt.
 
 Anything this package could have called an authorisation would therefore have
 been **a boolean in disguise** — *"not a flag, not a config value, not a boolean

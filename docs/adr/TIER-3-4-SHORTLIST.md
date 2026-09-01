@@ -27,6 +27,21 @@ exactly in *Ratified 2026-08-27* below.
     | standalone | 0003, 0026, 0027, 0031 |
     | filed since | 0043, 0044 |
 
+!!! note "Recounted at M-LEDGER.1 U0, 2026-08-31 — eleven"
+    [ADR-0046](0046-trial-ledger-schema.md) was filed, so **eleven remain
+    `Proposed`**: the ten above plus 0046.
+
+    **[0043](0043-validation-history-name-collision.md) now has an answer and
+    still says `Proposed`.** The Founder selected its option (b) on 2026-08-30
+    and 0046 transcribes that ruling into a schema, but `governance.md` §7.2
+    forbids an agent ratifying a Tier 3–4 record — so 0043's status line is
+    **deliberately untouched** and is the Founder's to change. Recorded here so
+    the discrepancy is visible rather than looking like an oversight.
+
+    What 0046 releases: v0's one failing clause (durable trial counts),
+    `roadmap.md` M8.3 T7 — unmet since P8.3a, the oldest in the project — and
+    P12.C U3.1's process-boundary requirement.
+
     [ADR-0045](0045-zero-cost-historical-price-sources.md) was ratified at the
     same sitting and is **not** in that count.
 

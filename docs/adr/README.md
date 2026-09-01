@@ -98,6 +98,7 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0043](0043-validation-history-name-collision.md) | `validation_history` names two different tables | 3 | **Proposed** — awaiting Founder | ADR-0032's eight columns are one row per *trial*; `architecture.md` §6.4's thirteen are one row per *validation*. **No column overlap.** Surfaced writing the migration 0032 authorises. **Recommends nothing**; four options |
 | [0044](0044-enqueue-is-a-disposal-verb.md) | `enqueue` is on a standing gate's disposal-verb list, and P12.6 requires it | **4** | **Proposed** — awaiting Founder | The gate added `enqueue`/`launch`/`schedule` because `research_queue` was unratified; it was ratified 2026-08-27. Narrowing a gate is Tier 4 regardless. **Recommends nothing**; four options |
 | [0045](0045-zero-cost-historical-price-sources.md) | Which zero-cost historical price sources this platform may read | **3** | **Accepted** — ratified 2026-08-31, as filed | Adopts the ECB euro FX reference rates; adopts **no** crypto exchange. Every clause quoted from the publisher's own page; unreadable pages recorded as UNREAD, not inferred. Kraken READ and prohibits automation; Bitstamp and Gemini unreadable. NSE and Alpha Vantage carried as excluded alternatives with their operative clauses. **Makes no compliance claim** |
+| [0046](0046-trial-ledger-schema.md) | `trial_ledger` — the per-trial hash-chained table a study's search effort survives in | **3** | **Proposed** — awaiting Founder | Transcribes the 2026-08-30 ruling on [0043](0043-validation-history-name-collision.md) option (b): §6.4 keeps the name `validation_history` **unredefined and unbuilt**; the per-trial ledger becomes `trial_ledger`. ADR-0032's eight columns carried forward unchanged — count derived from rows, `sharpe` `numeric` not float. Releases v0's failing learning clause and M8.3 T7 |
 
 **Fourteen records await the Founder**, and **ten of them are one decision with
 ten parts.** **0003** (ArcticDB licensing), **0026** (held pending a green CI
@@ -157,7 +158,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `tech_stack.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
 reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0046**.
+the repository layout, which is 0004. The next free number is **0047**.
 
 ## Open / proposed, not yet authored
 
