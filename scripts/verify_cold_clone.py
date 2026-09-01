@@ -597,13 +597,15 @@ STAGES: Final[tuple[Stage, ...]] = (
     ),
     Stage(
         "10",
-        "the ratified PostgreSQL schemas hold at the database level",
+        "the ratified schemas hold, and a trial count survives a process",
         (
             "uv",
             "run",
             "pytest",
             "tests/database/test_migrations.py",
             "tests/database/test_schema_p12c.py",
+            "tests/optimization/test_store.py",
+            "tests/optimization/test_process_boundary.py",
             "-q",
         ),
         "10. postgres migrations",

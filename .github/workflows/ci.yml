@@ -700,8 +700,15 @@ jobs:
       # retired strategy cannot be stored without its reason. Those are the
       # guarantees the six ratified records were signed for, and a test that
       # skips in CI enforces none of them.
+      # M-LEDGER.1 U5. The two optimization files are here and NOT in job 5,
+      # deliberately: job 5 leaves QRP_POSTGRES_DSN unset, so their live tests
+      # would SKIP there -- and the proof that a trial count survives a process
+      # is the evidence v0's learning clause rests on. A proof that skips in CI
+      # is the green-while-measuring-nothing shape, applied to the thing the
+      # milestone exists to establish. This job has the DSN and has already run
+      # the migrations, so it is where they actually execute.
       - name: Assert the ratified schemas hold at the database level
-        run: uv run pytest tests/database/test_migrations.py tests/database/test_schema_p12c.py -q
+        run: uv run pytest tests/database/test_migrations.py tests/database/test_schema_p12c.py tests/optimization/test_store.py tests/optimization/test_process_boundary.py -q
 
   # M-INFRA.1. The second store's migration substrate. Container-dependent for
   # the same reason job 10 is, and the tests skip loudly when
