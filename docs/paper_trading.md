@@ -208,17 +208,67 @@ and does not un-place an order that reached a venue. That asymmetry is recorded
 in ADR-0047 and this is it happening.
 <!-- U4-TRACE-END -->
 
+## Registration — what was minted, and what was not
+
+**One gate was minted**, because nothing existing covered it: standing gate
+**4ax**, `tests/architecture/test_paper_cannot_name_a_live_host.py`, invoked
+identically in `.github/workflows/ci.yml`, `scripts/verify_cold_clone.py`,
+`CLAUDE.md` and `tests/architecture/test_gate_integrity.py`'s `STANDING_GATES`.
+`check_gate_parity` reports **0 undeclared** differences. Standing gates went
+**59 → 60**; deferred stayed **0**.
+
+**Nothing else was minted, and here is what already covers it.** The
+fixture-backed adapter suite, M2.3's conformance suite and the reconciliation
+tests are ordinary pytest modules and run under the existing `uv run pytest`
+step. The no-order-bypasses-Risk guard already covers `qrp/paper` — its scope
+has been `live | paper | backtesting | execution` since P8.1c, and this
+milestone moved `candidate_count()` from **3 to 4** without touching the scope,
+the assertion, or an exemption.
+
 ## Where the live proof runs, and where it does not
 
-`tests/paper/test_real_order_run.py` is marked `@pytest.mark.live`. It runs
-**only on a machine whose environment carries the three Alpaca variables**.
+`tests/paper/test_real_order_run.py` carries **two** markers and both are
+load-bearing. `@pytest.mark.live` is what lifts `tests/conftest.py`'s
+`refuse_network` guard; `@requires_credentials` is what stops the test
+pretending to have proved something when there are none. The first attempt at
+the U4 run omitted the `live` marker and the guard refused the call by name —
+which is the evidence that the guard observes this package at all.
 
 **CI does not have Alpaca credentials and will not get them.** The live test
-therefore *skips* in every CI job, and a skipped proof is not a proof. Nothing
-in this repository should be read as CI having verified that an order reaches a
-venue. What CI verifies is the fixture-backed suite, the conformance suite, the
-AST walk over the live-endpoint properties, and the standing gates. The venue
-round trip is verified on the operator's machine and recorded above.
+therefore **skips in every CI job**, and *a skipped proof is not a proof*. This
+is the same trap M-LEDGER.1 caught, where job 5 left `QRP_POSTGRES_DSN` unset
+and the process-boundary proof would have skipped while looking green. So,
+stated without hedging:
+
+| claim | verified where |
+|---|---|
+| an order reaches a real venue, fills, and reconciles | **the operator's machine only**, run of 2026-09-01, recorded above |
+| the live host is not expressible | CI, gate 4ax, every job |
+| the adapter satisfies `ExecutionPort` | CI, M2.3's suite over recorded responses |
+| parsing of the venue's answers | CI, over bytes the venue actually sent |
+| the default suite opens no socket | CI |
+| the no-order guard holds with the adapter present | CI |
+
+The skip's own reason names CI explicitly, so a reader of a CI log sees why the
+line is a skip rather than inferring that it passed.
+
+**Every `live`-marked module in this repository, and where each runs.** The
+marker means two different things depending on the destination, and the
+distinction is what decides whether CI can ever execute the test:
+
+| module | gated on | reaches | runs in CI? |
+|---|---|---|---|
+| `tests/paper/test_real_order_run.py` | the three `ALPACA_PAPER_*` variables | Alpaca, a third party | **No.** No route exists. |
+| `tests/data/market/test_ecb.py` | `QRP_ECB_LIVE=1` | the ECB, a third party | **No.** Opt-in only. |
+| `tests/intelligence/filings/test_architecture.py` | its own live flag | EDGAR, a third party | **No.** Opt-in only. |
+| `tests/experiment_tracking/test_client.py` | `QRP_MLFLOW_URL` | MLflow on **loopback** | **Yes.** CI provides the container. |
+| `tests/ml/test_registry_client.py` | `QRP_MLFLOW_URL` | MLflow on **loopback** | **Yes.** CI provides the container. |
+
+The last two carry `live` to lift `refuse_network`, not because they reach a
+third party — they reach a container CI starts. The first three reach systems
+nobody in this repository controls, and no CI job runs any of them. Of those
+three, only the Alpaca one is a *proof about this milestone*, and it executes on
+the operator's machine alone.
 
 The default suite makes **no network call**:
 `tests/paper/test_transport.py::test_an_unmarked_test_cannot_reach_the_paper_venue`

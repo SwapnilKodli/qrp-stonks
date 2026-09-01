@@ -635,6 +635,21 @@ load, so this is a hypothesis with supporting analogy, not a finding.
 between VM pools, and a genuine regression on that one path. Distinguishing them
 needs the same benchmark dispatched across several runners, which no run has done.
 
+**One further data point, recorded and not investigated** (M-PAPER.1 U5, and the
+ruling above still stands). Three consecutive CI runs, same tree apart from
+milestone work that touches none of these paths:
+
+| run | branch | job 9 |
+|---|---|---|
+| `33485235982` | `main` | success |
+| `33508898931` | `feat/m-ledger.1-durable-trials` | success |
+| `33515880216` | `main` | **failure** — `test_end_to_end_ingestion_baseline` 10876.3us > 9025.8us (+20.5%) |
+
+Two greens then a red on **one path**, with no change to it in between. That is
+consistent with the leading candidate above and adds nothing that would settle
+it. **`main` is therefore currently red on job 9 alone**, and was before
+M-PAPER.1 began.
+
 ## The first complete cold CI figure
 
 Run `33376589466` is the first in this project's history where **every job
