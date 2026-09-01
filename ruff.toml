@@ -242,6 +242,16 @@ max-complexity = 10
 # tests/architecture/_mutation.py's carve-out, scoped as configuration rather
 # than an inline `# noqa`, which contributing.md 13 forbids.
 "tests/optimization/test_process_boundary.py" = ["S603"]
+# M-PAPER.1 U0. S105 flags FAKE_SECRET as a hardcoded password -- it is, and
+# deliberately: the redaction tests need a value that exists ONLY in that file,
+# so that finding it in a repr or an exception proves the redaction failed. A
+# value read from the environment would make the test pass when redaction is
+# broken and the variable is unset. S607 covers `git ls-files .env`, which asks
+# GIT whether the file is tracked rather than trusting .gitignore -- a file
+# already tracked stays tracked whatever the ignore rules later say. Same
+# carve-out as tests/architecture/test_tier_gating_parsing.py, scoped as
+# configuration rather than an inline `# noqa`.
+"tests/paper/test_credentials.py" = ["S105", "S607"]
 # M13.1 T2. RUF001 flags the ambiguous minus sign and Greek sigma in
 # "< baseline − 3σ", "−5%" and "challenger −2%". Those strings are
 # architecture.md 11.4's Warn and Page cells TRANSCRIBED VERBATIM, and
