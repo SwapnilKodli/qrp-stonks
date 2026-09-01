@@ -17,12 +17,14 @@
   so the correction lives here, in the status block, where it belongs.
 - **Tier:** 3 (`governance.md` §4.2 standing rule 2 — any stored-data schema is
   Tier 3 regardless of line count)
-- **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — measured at M-LEDGER.1
-  U1 once the migration and repository exist, and recorded here then. Filed
-  before the code, so any number now would be an estimate wearing a
-  measurement's clothes. **Reversing is not symmetric:** `git revert` removes the
-  code; it does not remove rows already written, which is why §4.2 makes any
-  stored-data migration Tier 3 regardless of size.
+- **Reversal-Cost:** files=1, lines=175 for the schema half — measured at
+  M-LEDGER.1 U1 by `git diff --numstat` against `migrations/0008_trial_ledger.sql`,
+  not estimated. The repository half is measured at U2. **Reversing is not
+  symmetric, and that is the point:** `git revert` removes the migration file, it
+  does not drop the table and it does not remove rows already written. Undoing
+  this needs a forward migration, because 0007 established that applied
+  migrations are immutable and a change goes forward. That asymmetry is why
+  §4.2 makes any stored-data schema Tier 3 regardless of size.
 - **Date:** 2026-08-31
 - **Milestone:** `roadmap.md` M-LEDGER.1 U0
 - **Deciders:** Founder (ratifies), Claude Code (drafts)
