@@ -1,6 +1,20 @@
 # ADR-0046: `trial_ledger` — the per-trial hash-chained table
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Ratified:** 2026-08-31 by the Founder (S. Kodli), at M-LEDGER.1 U0.6.
+  **Accepted as filed.** The Context, Decision and Consequences below are
+  unchanged. The eight columns, the derived count, `numeric` over float,
+  the TRUNCATE guard and the honest bound are what was accepted, and
+  rewriting the argument while recording assent would ratify a different
+  record.
+
+  **One sentence in Context is now superseded and is deliberately left standing.**
+  It reads that ADR-0043 *"is still `Proposed`"* and that its status line is not
+  changed here. That was true when this record was filed. The Founder resolved
+  0043 on 2026-08-30 (option (b)) and that resolution is recorded on 0043 itself.
+  Editing the sentence would be rewriting an accepted argument to match later
+  events, which is the corruption the ratification discipline exists to prevent --
+  so the correction lives here, in the status block, where it belongs.
 - **Tier:** 3 (`governance.md` §4.2 standing rule 2 — any stored-data schema is
   Tier 3 regardless of line count)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — measured at M-LEDGER.1

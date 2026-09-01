@@ -240,7 +240,12 @@ def test_migration_0001_creates_the_ledger_and_both_extensions() -> None:
 
 #: Every table any migration may create, mapped to the ADR that ratifies it.
 #: ``schema_version`` is Tier-3-safe because ADR-0012 named it; the six added at
-#: P12.C U1 are safe because ADR-0042 recorded the Founder ratifying them.
+#: P12.C U1 are safe because ADR-0042 recorded the Founder ratifying them;
+#: ``trial_ledger`` is safe because ADR-0046 was ratified 2026-08-31, AFTER
+#: this guard refused it while that record still read ``Proposed``. The map
+#: entry was added only once ``parse_status`` returned ``accepted`` -- the
+#: order the assertion message below demands, and the reason M-LEDGER.1
+#: stopped at U1 rather than landing the table beside an unratified record.
 #:
 #: This map is the whole guard. A migration creating a table absent from it fails,
 #: and so does one whose ADR is not actually `Accepted` -- read from the record's
@@ -253,6 +258,7 @@ RATIFYING_ADRS = {
     "EVENT_IMPACT_DATABASE": "0039-event-impact-database-schema.md",
     "KNOWLEDGE_GRAPH_NODES": "0040-knowledge-graph-nodes-schema.md",
     "EDGELOG.KG_EDGE_EVENTS": "0041-knowledge-graph-edge-log-schema.md",
+    "TRIAL_LEDGER": "0046-trial-ledger-schema.md",
 }
 
 #: The four ClickHouse schemas of the M12.B U3 batch. Filed, NOT ratified -- the

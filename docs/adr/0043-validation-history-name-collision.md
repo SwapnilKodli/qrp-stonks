@@ -1,6 +1,15 @@
 # ADR-0043: `validation_history` names two different tables
 
-- **Status:** Proposed — awaiting Founder
+- **Status:** Resolved
+- **Resolved:** 2026-08-30 by the Founder (S. Kodli), recorded at
+  M-LEDGER.1 U0.6. **Option (b) selected:** `architecture.md` §6.4 keeps
+  the name `validation_history`; ADR-0032's per-trial ledger is renamed
+  **`trial_ledger`**, specified by
+  [ADR-0046](0046-trial-ledger-schema.md). Neither §6.4 nor ADR-0032 is
+  redefined -- only the table's name differs, which is what option (b)
+  means. Options (a), (c) and (d) were not taken: §6.4 is not amended, the
+  two tables are not merged, and the decision is not deferred. The
+  Context and Options below are unchanged.
 - **Tier:** 3 (`governance.md` §4.2 standing rule 2 — any stored-data schema is
   Tier 3 regardless of line count)
 - **Reversal-Cost:** files=UNMEASURED, lines=UNMEASURED — **the decision is
