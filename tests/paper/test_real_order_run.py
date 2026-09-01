@@ -49,17 +49,27 @@ from typing import Final
 
 import pytest
 
+from qrp.core.instrument import AssetClass, Instrument, InstrumentId
 from qrp.core.money import Money
-from qrp.core.order import OrderState
+from qrp.core.order import (
+    Order,
+    OrderIdentity,
+    OrderSide,
+    OrderState,
+    OrderType,
+    TimeInForce,
+    derive_client_order_id,
+)
 from qrp.core.sizing import KellyFraction, PositionCap, VolatilityForecast
 from qrp.execution.composition import (
     DecisionInputs,
     DecisionPipeline,
     ReferencePrice,
 )
-from qrp.execution.reconciliation import reconcile
+from qrp.execution.manager import OrderManager
+from qrp.execution.reconciliation import reconcile, working_orders
 from qrp.paper.account import AlpacaPaperAccount
-from qrp.paper.broker import AlpacaPaperBroker, as_execution_port
+from qrp.paper.broker import AlpacaPaperBroker, as_execution_port, venue_state
 from qrp.paper.credentials import REQUIRED, from_environment
 from qrp.paper.transport import UrllibTransport, VenueResponse
 from qrp.portfolio.weights import TargetWeights, Weights
@@ -71,7 +81,12 @@ from qrp.strategies.signals import Signal, SignalDirection
 from tests.execution.conftest import book_state, limit_book, risk_gate
 from tests.paper.conftest import AAPL, USD
 
-live: Final = pytest.mark.skipif(
+#: Two markers, and both are load-bearing. ``live`` is what lifts
+#: ``tests/conftest.py``'s ``refuse_network`` guard -- WITHOUT it the guard
+#: refuses the call, which is the correct default and was observed doing exactly
+#: that on the first attempt at this run. ``skipif`` is what stops the test
+#: pretending to have proved something when there are no credentials.
+requires_credentials: Final = pytest.mark.skipif(
     any(not os.environ.get(name, "").strip() for name, _where in REQUIRED),
     reason=(
         "the Alpaca paper credentials are not in the environment. Copy "
@@ -244,11 +259,105 @@ def body(response: VenueResponse) -> str:
     return response.body.decode("utf-8", errors="replace")
 
 
-@live
+#: A limit price no marketable order would ever reach, used to place an order
+#: that RESTS rather than filling. Reconciliation compares WORKING orders, and a
+#: market order that fills in half a second leaves nothing on either side to
+#: compare -- so the interesting case has to be created deliberately.
+RESTING_LIMIT: Final = Money.of("1.00", USD)
+
+
+def resting_order(asof: datetime) -> Order:
+    """Build a deliberately unfillable limit order.
+
+    A dollar bid for a three-hundred-dollar share. It reaches the venue, is
+    accepted, and sits there — which is the only way to observe reconciliation
+    comparing an order **both sides believe is working**, and the only way to
+    record what the venue's open-order list actually looks like.
+
+    Args:
+        asof: The decision instant, part of the deterministic id.
+
+    Returns:
+        The order, in ``CREATED``: the runtime advances it.
+    """
+    identity = OrderIdentity(
+        strategy_id="m-paper.1-resting",
+        instrument_figi=AAPL.figi,
+        side=OrderSide.BUY,
+        quantity=Decimal(1),
+        order_type=OrderType.LIMIT,
+        limit_price=RESTING_LIMIT,
+        decision_ts=asof,
+        sequence=0,
+    )
+    return Order(
+        client_order_id=derive_client_order_id(identity),
+        instrument=AAPL,
+        side=OrderSide.BUY,
+        quantity=Decimal(1),
+        order_type=OrderType.LIMIT,
+        time_in_force=TimeInForce.DAY,
+        limit_price=RESTING_LIMIT,
+    )
+
+
+#: An instrument the venue does not list. Used to provoke a REJECTION from the
+#: real venue, so that ADR-0010's distinction -- ``VETOED`` is ours, ``REJECTED``
+#: is theirs -- is proved against Alpaca rather than against a fixture this
+#: repository wrote. The FIGI is deliberately not a real one: the order is
+#: malformed for the venue on purpose and nothing can fill.
+UNTRADEABLE: Final = Instrument(
+    figi=InstrumentId("BBG000000000"),
+    symbol="ZZZZINVALID",
+    asset_class=AssetClass.EQUITY,
+    currency=USD,
+    tick_size=Decimal("0.01"),
+    lot_size=Decimal(1),
+)
+
+
+def untradeable_order(asof: datetime) -> Order:
+    """Build an order the venue must refuse.
+
+    Args:
+        asof: The decision instant, part of the deterministic id.
+
+    Returns:
+        The order, in ``CREATED``: the runtime advances it.
+    """
+    identity = OrderIdentity(
+        strategy_id="m-paper.1-refused",
+        instrument_figi=UNTRADEABLE.figi,
+        side=OrderSide.BUY,
+        quantity=Decimal(1),
+        order_type=OrderType.MARKET,
+        limit_price=None,
+        decision_ts=asof,
+        sequence=0,
+    )
+    return Order(
+        client_order_id=derive_client_order_id(identity),
+        instrument=UNTRADEABLE,
+        side=OrderSide.BUY,
+        quantity=Decimal(1),
+        order_type=OrderType.MARKET,
+        time_in_force=TimeInForce.DAY,
+    )
+
+
+@pytest.mark.live
+@requires_credentials
 def test_one_real_order_reaches_the_paper_venue(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """U4. The full path, against a venue this repository does not own.
+
+    Two orders reach the venue and both are reported. The **deliverable** is the
+    first: a market order through the whole composed decision path. The second
+    is a deliberately unfillable limit order, placed for one reason — a market
+    order that fills in half a second leaves neither side holding anything, and
+    reconciliation over an empty book on both sides is a comparison of nothing.
+    It is cancelled at the end of the run.
 
     Args:
         capsys: pytest capture, so the trace is printed rather than asserted at.
@@ -269,27 +378,36 @@ def test_one_real_order_reaches_the_paper_venue(
     # the client order id, so a pinned one would mint the SAME order on every
     # run and the venue would report a duplicate forever after the first.
     asof = datetime.now(UTC).replace(microsecond=0)
-    inputs = stated_inputs(asof)
 
     clock = transport.request("GET", "/v2/clock")
     account_before = transport.request("GET", "/v2/account")
 
-    outcome = pipeline.run(inputs, observed_book(asof))
+    # --- the deliverable: signal -> sizing -> risk -> order -> venue --------
+    outcome = pipeline.run(stated_inputs(asof), observed_book(asof))
 
     assert outcome.placements, "the sized quantity floored to zero; nothing was sent"
     placement = outcome.placements[0]
     client_order_id = placement.order.client_order_id
 
-    # --- the venue's own view of what it received --------------------------
+    # --- what the venue says about it, and the FSM catching up --------------
     rejection = broker.rejections.get(client_order_id)
+    read: Mapping[str, object] = {}
     if rejection is not None:
         # A refusal from a real venue is evidence the path works (U4.4). It is
         # reported verbatim and drives SUBMITTED -> REJECTED, which is the FSM
         # edge architecture.md 10.1 draws for a venue's refusal.
         pipeline.manager.reject(client_order_id, rejection)
-    read = (
-        None if rejection is not None else account.order_by_client_id(client_order_id)
-    )
+    else:
+        read = account.order_by_client_id(client_order_id)
+        # The order does not advance because time passed; it advances because
+        # the VENUE reported it. `venue_state` refuses a status this platform
+        # has not deliberately mapped rather than defaulting one.
+        reported = venue_state(str(read.get("status", "")))
+        if reported is not OrderState.REJECTED:
+            pipeline.manager.acknowledge(client_order_id)
+        filled = Decimal(str(read.get("filled_qty", "0")))
+        if filled > 0:
+            pipeline.manager.record_fill(client_order_id, filled)
 
     # --- idempotency, measured rather than assumed -------------------------
     # A whole second path: a FRESH broker and a FRESH pipeline over the same
@@ -308,12 +426,43 @@ def test_one_real_order_reaches_the_paper_venue(
     ).run(stated_inputs(asof), observed_book(asof))
     repeat_ack = repeat_outcome.placements[0].acknowledgement
 
-    # --- reconciliation, against the real account --------------------------
+    # --- a resting order, so reconciliation compares something -------------
+    # Placed through its OWN runtime, not the pipeline's. `CycleRiskPort` binds
+    # a sized allocation for the duration of one decision cycle and REFUSES to
+    # rule outside one -- correctly, and observed doing exactly that on the
+    # first attempt here: approving would approve a book nobody sized. So this
+    # order gets a runtime whose risk port is the standing `RiskEngineGate`, and
+    # it still traverses Risk. Nothing places an order without a veto.
+    resting = resting_order(asof)
+    resting_runtime = OrderManager(
+        execution=as_execution_port(broker), risk=risk_gate()
+    )
+    resting_placement = resting_runtime.place(resting, book_state())
+
+    book = {**pipeline.manager.orders, **resting_runtime.orders}
     working = account.open_orders()
-    report = reconcile(pipeline.manager.orders, working)
+    report = reconcile(book, working)
 
     positions = transport.request("GET", "/v2/positions")
-    open_orders_raw = transport.request("GET", "/v2/orders?status=open&limit=500")
+    account_after = transport.request("GET", "/v2/account")
+
+    # --- and it is taken back off the venue --------------------------------
+    cancelled = broker.cancel(resting.client_order_id)
+    after_cancel = account.open_orders()
+
+    # --- a REJECTION from the real venue, so the two terminals are distinct --
+    # ADR-0010 kept VETOED and REJECTED apart so veto rate is answerable from
+    # state alone. Proving that against a fixture proves only that this
+    # repository can write a fixture. So an order the venue cannot possibly
+    # accept is sent, and where it lands is measured.
+    refused = untradeable_order(asof)
+    refused_runtime = OrderManager(
+        execution=as_execution_port(broker), risk=risk_gate()
+    )
+    refused_runtime.place(refused, book_state())
+    venue_refusal = broker.rejections.get(refused.client_order_id, "")
+    if venue_refusal:
+        refused_runtime.reject(refused.client_order_id, venue_refusal)
 
     with capsys.disabled():
         print("\n" + "=" * 78)
@@ -331,7 +480,6 @@ def test_one_real_order_reaches_the_paper_venue(
         print(f"  endpoint          : {credentials.base_url}")
         print(f"  credentials       : {credentials}")
         print(f"  venue clock       : {body(clock)}")
-        print(f"  account before    : {body(account_before)}")
 
         print("\n-- STATED SIGNAL -------------------------------------------")
         print(f"  instrument        : {AAPL.symbol}  (FIGI {AAPL.figi})")
@@ -356,14 +504,19 @@ def test_one_real_order_reaches_the_paper_venue(
 
         print("\n-- ORDER ---------------------------------------------------")
         print(f"  client_order_id   : {client_order_id}")
-        print(f"  state             : {placement.order.state.value}")
         print(f"  reached the venue : {placement.reached_the_venue}")
         acknowledgement = placement.acknowledgement
         print(
-            f"  acknowledgement   : client_order_id="
-            f"{None if acknowledgement is None else acknowledgement.client_order_id} "
-            f"is_duplicate="
+            f"  acknowledgement   : is_duplicate="
             f"{None if acknowledgement is None else acknowledgement.is_duplicate}"
+        )
+        print(
+            f"  state after the venue reported : "
+            f"{pipeline.manager.orders[client_order_id].state.value}"
+        )
+        print(
+            f"  filled quantity   : "
+            f"{pipeline.manager.orders[client_order_id].filled_quantity}"
         )
 
         print("\n-- THE VENUE'S ANSWER, VERBATIM ----------------------------")
@@ -372,11 +525,11 @@ def test_one_real_order_reaches_the_paper_venue(
             print("  works, per M-PAPER.1 U4.4. Its words, unedited:")
             print(f"  {rejection}")
         else:
-            print(f"  {json.dumps(read, indent=2)}")
+            print(json.dumps(read, indent=2))
 
         print("\n-- IDEMPOTENCY, MEASURED -----------------------------------")
         print("  The same stated inputs through a FRESH broker and pipeline, so")
-        print("  no local memory can answer. `is_duplicate` is the VENUE's word.")
+        print("  no local memory can answer. is_duplicate is the VENUE's word.")
         print(
             f"  same client_order_id : "
             f"{repeat_outcome.placements[0].order.client_order_id == client_order_id}"
@@ -387,25 +540,70 @@ def test_one_real_order_reaches_the_paper_venue(
         )
         print(f"  venue rejections     : {repeat_broker.rejections}")
 
+        print("\n-- A RESTING ORDER, SO RECONCILIATION COMPARES SOMETHING ---")
+        print("  A dollar bid for a three-hundred-dollar share. Placed so both")
+        print("  sides hold a WORKING order; cancelled at the end of this run.")
+        print(f"  client_order_id   : {resting.client_order_id}")
+        print(f"  state             : {resting_placement.order.state.value}")
+        print(f"  reached the venue : {resting_placement.reached_the_venue}")
+
         print("\n-- RECONCILIATION AGAINST THE REAL ACCOUNT -----------------")
         print("  Neither side authoritative. Nothing repaired.")
-        print(f"  ours   : {sorted(pipeline.manager.orders)}")
-        print(f"  theirs : {[order.client_order_id for order in working]}")
-        print(f"  ours_checked={report.ours_checked} theirs_checked=")
-        print(f"  {report.theirs_checked}  clean={report.is_clean}")
+        print(f"  ours (working)    : {sorted(working_orders(book))}")
+        print(f"  theirs            : {[order.client_order_id for order in working]}")
+        print(
+            f"  ours_checked={report.ours_checked} "
+            f"theirs_checked={report.theirs_checked} clean={report.is_clean}"
+        )
         if not report.is_clean:
             print(report.alert)
 
-        print("\n-- RAW BODIES, FOR THE COMMITTED FIXTURES ------------------")
-        print(f"  GET /v2/account   : {body(account_before)}")
-        print(f"  GET /v2/positions : {body(positions)}")
-        print(f"  GET /v2/orders    : {body(open_orders_raw)}")
+        print("\n-- CANCEL --------------------------------------------------")
+        print(f"  cancel acknowledged : {cancelled.client_order_id}")
+        print(f"  unknown to venue    : {cancelled.is_duplicate}")
+        print(f"  venue open orders after cancel: {len(after_cancel)}")
+
+        print("\n-- A REJECTION FROM THE REAL VENUE -------------------------")
+        print("  An order for an instrument the venue does not list. Where it")
+        print("  lands is the whole of ADR-0010: ours versus theirs.")
+        print(f"  client_order_id   : {refused.client_order_id}")
+        print(f"  the venue said    : {venue_refusal}")
+        print(
+            f"  our state         : "
+            f"{refused_runtime.orders[refused.client_order_id].state.value}"
+        )
+        print(f"  risk vetoes       : {broker.vetoed}")
+
+        print("\n-- THE ACCOUNT, BEFORE AND AFTER ---------------------------")
+        print(f"  before   : {body(account_before)}")
+        print(f"  after    : {body(account_after)}")
+        print(f"  positions: {body(positions)}")
+
+        print("\n-- EVERY EXCHANGE, VERBATIM --------------------------------")
+        for method, path, status, raw in transport.exchanges:
+            print(f"  [{method} {path}] HTTP {status}")
+            print(f"    {raw}")
         print("=" * 78)
 
-    # The order reached a venue and came back with the id this platform minted.
+    # The deliverable reached a venue and came back with the id this platform
+    # minted.
     assert placement.reached_the_venue
     assert acknowledgement is not None
     assert acknowledgement.client_order_id == client_order_id
     assert placement.order.state is not OrderState.VETOED
     # A rejection is a valid outcome; a silent nothing is not.
-    assert rejection is not None or read is not None
+    assert rejection is not None or read
+    # The venue, not a local dictionary, answered the repeat.
+    assert repeat_ack is not None
+    assert repeat_ack.is_duplicate is True
+    # Reconciliation compared something on both sides rather than nothing.
+    assert report.ours_checked > 0
+    assert report.theirs_checked > 0
+    # The resting order was taken back off the venue.
+    assert not after_cancel
+    # The venue refused an order it could not list, and that refusal landed on
+    # REJECTED -- not on VETOED, which is this platform's word and never a
+    # venue's. Measured against Alpaca, not against a fixture.
+    assert venue_refusal, "the venue accepted an unlistable instrument"
+    assert refused_runtime.orders[refused.client_order_id].state is OrderState.REJECTED
+    assert refused.client_order_id not in broker.vetoed

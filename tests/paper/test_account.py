@@ -37,8 +37,9 @@ from qrp.paper.account import AlpacaPaperAccount, VenueBook
 from qrp.paper.transport import ContentShapeError, PaperVenueError, VenueResponse
 from tests.paper.conftest import AAPL, FixtureTransport, accepting_transport, fixture
 
-#: The client order id every fixture carries.
-FIXTURE_ORDER_ID = "0" * 64
+#: The client order id the recorded open-order carries. A real one, minted by
+#: this platform on 2026-09-01 and echoed back by the venue.
+FIXTURE_ORDER_ID = "8f77a52468a2da01fddfae97c98b57b80c77eed82880f61e3e6b62e40f277fc0"
 
 
 def account(transport: FixtureTransport | None = None) -> AlpacaPaperAccount:
@@ -109,7 +110,7 @@ def test_positions_carry_the_venues_own_valuation_unparsed() -> None:
 
     assert isinstance(book, VenueBook)
     assert book.positions[0].symbol == "AAPL"
-    assert book.positions[0].quantity == Decimal(1)
+    assert book.positions[0].quantity == Decimal(4)
     assert book.equity
 
 

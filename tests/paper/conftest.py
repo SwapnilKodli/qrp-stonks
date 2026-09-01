@@ -3,13 +3,22 @@
 Every response the default suite sees comes from a file in ``fixtures/``, each
 named ``*.fixture.json`` so no reader can mistake one for live evidence.
 
-**Provenance, stated because it changes what these tests are evidence of.** At
-this commit the bodies are written from Alpaca's documented order, position and
-account objects — they are *shapes*, not recordings, and a shape this repository
-imagined proves only that the parser handles what its author expected. M-PAPER.1
-U4 replaces every one of them with bytes captured from the paper venue and
-reports what differed. Until it does, read a passing test here as "the parser is
-self-consistent", not as "the venue answers like this".
+**Provenance, stated because it changes what these tests are evidence of.**
+Every body here was **captured from Alpaca's paper venue during the M-PAPER.1 U4
+run of 2026-09-01** and committed byte for byte. They are recordings, not shapes,
+so what these tests exercise is parsing of the venue's own answers rather than
+of an answer this repository imagined. The run and what it measured are in
+``docs/paper_trading.md``.
+
+**One redaction, and only one.** ``account.fixture.json``'s ``id`` and
+``account_number`` are replaced with zeros. They identify the operator's
+account, no parser reads either field, and a fixture is a published file. Every
+other byte is the venue's.
+
+The U2 commit shipped these as *shapes* and said so. Two of them were wrong, in
+a way only a real response could have shown: the guessed error codes for a
+duplicate and for a refusal were **swapped**. That is the whole argument for
+recording rather than imagining.
 
 :class:`FixtureTransport` satisfies :class:`~qrp.paper.transport.Transport` and
 nothing else. It is not a venue simulator: it answers from recordings, records
@@ -181,11 +190,11 @@ def accepting_transport() -> FixtureTransport:
     return FixtureTransport(
         responses={
             ("POST", "/v2/orders"): VenueResponse(
-                status=200, body=fixture("order_accepted.fixture.json")
+                status=200, body=fixture("order_submitted.fixture.json")
             ),
             ("DELETE", "/v2/orders"): VenueResponse(status=204, body=b"{}"),
             ("GET", "/v2/orders:by_client_order_id"): VenueResponse(
-                status=200, body=fixture("order_accepted.fixture.json")
+                status=200, body=fixture("order_filled.fixture.json")
             ),
             ("GET", "/v2/orders"): VenueResponse(
                 status=200, body=fixture("open_orders.fixture.json")

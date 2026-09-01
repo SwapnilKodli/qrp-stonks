@@ -1,1 +1,1 @@
-{"code":42210000,"message":"client_order_id must be unique"}
+{"code":40010001,"message":"client_order_id must be unique"}

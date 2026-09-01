@@ -137,7 +137,7 @@ def test_a_rejected_order_is_recorded_as_the_venues_refusal_not_ours() -> None:
 
     assert ack.is_duplicate is False
     assert broker.vetoed == {}
-    assert "qty must be a positive number" in broker.rejections[order.client_order_id]
+    assert "not found" in broker.rejections[order.client_order_id]
     assert broker.venue_states[order.client_order_id] is OrderState.REJECTED
 
 

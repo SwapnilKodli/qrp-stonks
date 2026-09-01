@@ -1,9 +1,1 @@
-[
-  {
-    "symbol": "AAPL",
-    "qty": "1",
-    "side": "long",
-    "market_value": "230.00",
-    "avg_entry_price": "230.00"
-  }
-]
+[{"asset_id":"b0b6dd9d-8b9b-48a9-ba46-b9d54906e415","symbol":"AAPL","exchange":"NASDAQ","asset_class":"us_equity","asset_marginable":true,"qty":"4","qty_available":"4","avg_entry_price":"324.7825","side":"long","market_value":"1299.28","cost_basis":"1299.13","unrealized_pl":"0.15","unrealized_plpc":"0.00012","unrealized_intraday_pl":"0.15","unrealized_intraday_plpc":"0.00012","current_price":"324.82","lastday_price":"316.85","change_today":"0.02515"}]

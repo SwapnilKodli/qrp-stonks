@@ -27,8 +27,10 @@ proof. Two consequences show up in the code.
 exposes `paper_url(path)` — a function with **no host parameter**. Nothing in
 `qrp.paper` accepts a host, a base URL or an endpoint.
 
-`tests/paper/test_live_endpoint_is_unreachable.py` walks the AST of every module
-in the package and checks four properties:
+`tests/architecture/test_paper_cannot_name_a_live_host.py` walks the AST of every
+module in the package and checks four properties. It is standing gate **4ax**,
+invoked by its own CI step rather than left inside the suite where one `-k` would
+stop it running:
 
 | # | property |
 |---|---|
@@ -104,7 +106,106 @@ This section records what the venue actually said, as distinct from what its
 documentation says. It is filled in by the U4 run.
 
 <!-- U4-TRACE-START -->
-*Not yet run.*
+**Run of 2026-09-01, 17:55:56Z**, against Alpaca's paper venue with the market
+open. `tests/paper/test_real_order_run.py`, on the operator's machine.
+
+### The order, and what came back
+
+| | |
+|---|---|
+| instrument | AAPL (FIGI `BBG000B9XRY4`) |
+| direction | LONG — **stated, not researched** |
+| reference price | $250.00 — **stated, not quoted** |
+| capital base | $15,000 — stated, chosen so the quantity lands on one share |
+| sized fraction | `0.016666…`, uncapped `0.016666…`, **`cap_bound` False** |
+| quantity | 1 |
+| risk verdict | `APPROVED`, no reasons; broker vetoes `{}` |
+| `client_order_id` | `7113da50f137052f807206e1f04c9f38c65646a5594af821da8dcef3ab728719` |
+| acknowledgement | `is_duplicate=False`, venue status `pending_new` |
+| fill | `filled_qty: "1"`, `filled_avg_price: "324.86"`, filled at `17:55:57.793Z` |
+| state after the venue reported | `FILLED`, filled quantity 1 |
+
+Round trip, submission to fill: **0.85 seconds**.
+
+### What the measurement corrected
+
+**The stated price was 23% below the market.** The sizing said $250; the venue
+filled at $324.86. The notional is therefore wrong by that ratio — which is not
+a defect in the adapter, it is what a *stated* price means. A quote would be
+market data, and market data is what U3 is blocked on. Nothing here should be
+read as the position having been sized against the market.
+
+**Two guessed error codes were swapped.** The U2 commit shipped fixture shapes
+guessing `42210000` for a duplicate submission and `40010001` for a rejection.
+The venue's actual answers are the other way round. The fixtures are now
+recordings and the guess is recorded here because it is the argument for
+recording:
+
+| what | the venue's words, verbatim |
+|---|---|
+| duplicate | `{"code":40010001,"message":"client_order_id must be unique"}` (HTTP 422) |
+| rejection | `{"code":42210000,"message":"asset \"ZZZZINVALID\" not found"}` (HTTP 422) |
+
+### Idempotency — reached, not merely stated
+
+The same stated inputs through a **fresh broker and a fresh pipeline**, so no
+local memory could answer: the id derivation is pure, the same
+`client_order_id` was minted, and the venue answered `is_duplicate = True` with
+the 422 above. **No second order was created.** The local short-circuit could
+not have fired — that broker had never seen the order — so the answer came from
+Alpaca. That is the half that survives a process restart, and it is the failure
+that compounds under repeated operation.
+
+### `VETOED` and `REJECTED`, proved against the venue
+
+An order for `ZZZZINVALID`, an instrument the venue does not list, was sent
+deliberately. The venue refused it; the order landed on **`REJECTED`** and
+`broker.vetoed` stayed **empty**. Proving ADR-0010's distinction against a
+fixture would prove only that this repository can write a fixture.
+
+### Reconciliation, against the real account
+
+A market order that fills in half a second leaves neither side holding anything,
+and reconciliation over two empty books is a comparison of nothing — which
+`ReconciliationReport` refuses to report as clean. So a **deliberately
+unfillable limit order** (a dollar bid for a $325 share) was placed to give both
+sides something working, and cancelled at the end of the run.
+
+Reconciliation then compared **1 order against 1** and was **not clean**:
+
+```
+[STATE_MISMATCH] 8f77a52468a2da01fddfae97c98b57b80c77eed82880f61e3e6b62e40f277fc0
+  ours   : SUBMITTED
+  theirs : ACKED
+  why    : A state we have not caught up to means a report is in flight; a state
+           they have not caught up to means our transition ran before their
+           acknowledgement. Only one is benign and the log cannot say which
+           without their sequence.
+  action : Re-read the broker's view once more. A divergence that clears on the
+           next pass was a race; one that persists is not.
+```
+
+**Nothing was repaired.** That is the correct outcome and a real one: the venue
+had acknowledged the order and this runtime had not yet processed the report.
+The first thing reconciliation ever compared against a counterparty this
+repository did not write, it disagreed with — and said so instead of picking a
+side.
+
+The cancel then returned HTTP 204 and the venue's open-order list went to empty.
+
+### Orders that actually reached the venue
+
+Stated plainly, because the account shows more than one fill. **Three market
+orders reached the venue across three attempts**: the first two runs each placed
+and filled an order before failing on a defect in the *harness* — the `live`
+marker was missing on the first, and the resting order was placed through a risk
+port that correctly refused to rule outside a decision cycle on the second. Both
+defects were in the test module, both were fixed, and neither was in the
+adapter. Four AAPL shares are held on the paper account as a result.
+
+Nothing was reverted, because nothing can be: `git revert` removes an adapter
+and does not un-place an order that reached a venue. That asymmetry is recorded
+in ADR-0047 and this is it happening.
 <!-- U4-TRACE-END -->
 
 ## Where the live proof runs, and where it does not
