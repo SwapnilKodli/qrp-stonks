@@ -8,15 +8,18 @@ declared on an unverified claim would be *landed-versus-worked* at the largest
 scale this project can make the mistake at, so every clause below carries what
 proves it — or names what fails.
 
-!!! danger "v0 does not hold. One clause fails."
-    **The learning system does not close.** Research findings persist; **trials
-    do not survive a process**. `TrialLedger` holds `list[TrialRecord]` in memory
-    and nothing writes it anywhere. The table that would make it durable,
-    `validation_history`, **does not exist** — verified by querying the live
-    database, not by reading a migration.
+!!! success "v0 holds. All four clauses check out, and each is evidenced below."
+    **Re-checked at M-LEDGER.1 U4, 2026-08-31, against the database rather than
+    the prose** — which is the discipline that found the failure in the first
+    place.
 
-    Three of the four clauses hold. This one does not, so **v0 is not declared.**
-    What would close it is in *The clause that fails* below.
+    The clause that failed at M13.1 was the learning system: trials did not
+    survive a process. `trial_ledger` (ADR-0046) now exists, `TrialLedger` holds
+    a store and no list of its own, and a study written by two separate
+    interpreters was read back complete by a third.
+
+    Nothing in *What the platform cannot claim* has been softened, and one item
+    has been **added** rather than removed.
 
 ## Clause 1 — a complete research system. **HOLDS.**
 
@@ -41,54 +44,56 @@ the M-DATA.1 U5 run, reproducible with
 majors over 23 daily fixings should fail. A run that passed would have been
 evidence of a defect in the gates, not of an edge.
 
-## Clause 2 — a complete learning system. **DOES NOT HOLD.**
+## Clause 2 — a complete learning system. **HOLDS.**
 
-The loop is: findings persist → trials survive → the next cycle reads them. Two
-of those three hold.
+The loop is: findings persist → trials survive → the next cycle reads them. All
+three now hold; at M13.1 the middle one did not.
 
 **Findings persist. Verified.** `PostgresResearchMemory` against a real
 PostgreSQL: 17 tests green, including recall at an `asof` and a finding being
-*invisible before the platform recorded it*. Five ratified tables exist in the
-live database — `research_memory`, `research_queue`, `event_impact_database`,
-`knowledge_graph_nodes`, `edgelog.kg_edge_events`.
+*invisible before the platform recorded it*.
 
-**Trials do not survive a process. Verified failing.**
+**Trials survive a process. Verified with real processes.**
 
-```
-TrialLedger.__slots__ = ("_records",)
-self._records: list[TrialRecord] = []
-```
-
-That is the whole storage. Nothing writes it to disk or to a database. Querying
-the live database for every user table returns eight, and `validation_history`
-is not among them:
+`trial_ledger` is in the live database — queried, not assumed:
 
 ```
-ag_catalog.ag_graph        edgelog.kg_edge_events     public.research_memory
-ag_catalog.ag_label        public.event_impact_database   public.research_queue
-public.knowledge_graph_nodes                           public.schema_version
+ag_catalog.ag_graph            public.event_impact_database   public.research_queue
+ag_catalog.ag_label            public.knowledge_graph_nodes   public.schema_version
+edgelog.kg_edge_events         public.research_memory         public.trial_ledger
 ```
 
-So a study's trial count — the number every Deflated Sharpe and PBO deflates
-by — **exists only for the lifetime of one Python process.** Restart, and the
-search that produced a result is unrecoverable. `qrp/optimization/__init__.py`
-has said so in prose since P8.3a; this page is the first time it has been
-checked against the database rather than believed.
+`TrialLedger.__slots__` is now `("_store",)` — the backing list is **gone**, not
+shadowed. `records`, `head_digest`, `__len__` and `evaluate`'s sequence all read
+from the store on every call, so there is no cache that could disagree with the
+table.
 
-**Consequence, stated plainly.** The gates are correct and the deflation is
-real *within a run*. Across runs, nothing stops the same search being counted
-from zero again, which is the multiple-testing under-count `skill.md` §18 names.
-The platform cannot currently answer *"how many hypotheses has this project
-tested?"* — only *"how many did this process test?"*
+The proof is `tests/optimization/test_process_boundary.py`, and it uses
+**genuinely separate interpreters** rather than a fixture simulating a restart —
+a fixture sharing this process would show the object was rebuilt, not that the
+rows outlived anything:
 
-### The clause that fails, and what would close it
+| | |
+|---|---|
+| writer A | `pid=16316 wrote=3 total=3` |
+| writer B | `pid=19756 wrote=3 total=6` |
+| reader | `pid=21948`, both writers exited |
+| read back | 6 rows, sequences 0–5, `first-0…2` then `second-0…2` |
+| chain | verifies across the boundary |
 
-ADR-0032 (`validation_history` trial-count persistence) is **already Accepted**
-— it needs no new ratification. What is missing is the build: the table, a
-migration, and a `TrialLedger` that reads and writes it instead of a list.
+**A study spanning two processes counts every configuration, not the survivor's
+three.** That is `skill.md` §18's under-count arriving through a crash instead
+of through a choice, and six is what the ledger reports.
 
-Until then the third step — *the next cycle reads them* — is true for findings
-and false for trials.
+The negative control is asserted too: a fresh in-memory ledger in a new process
+prints `0`. A test that only shows the new path working cannot tell you the old
+one was broken.
+
+**`architecture.md` §6.4's `validation_history` is still absent, and that is
+correct.** It is a different table with no column in common —
+[ADR-0043](adr/0043-validation-history-name-collision.md), resolved option (b) —
+and it belongs to the governance gate, which is P11.1 and unbuilt. Its absence
+is not this clause's business.
 
 ## Clause 3 — running on real prices. **HOLDS.**
 
@@ -121,13 +126,14 @@ finding by ruling.
 | Paper trading | a broker account. Unblocked on engineering since M-CONV.1 |
 | Equities | a licensed feed is a spending decision under ADR-0030. NSE and Alpha Vantage were read and excluded on their own terms |
 | Crypto | Kraken read and prohibits automation outright; Bitstamp and Gemini unreadable, recorded UNREAD. Dropped for v0 by ruling |
-| Durable trial counts | `validation_history` unbuilt — **the failing clause** |
+| ~~Durable trial counts~~ | **CLOSED at M-LEDGER.1.** `trial_ledger` (ADR-0046) applied, append-only three ways, proved across real processes |
 | The four ClickHouse schemas | ADR-0033–0036 still `Proposed`. They gate prediction history, delayed-label outcomes, feature-importance history and drift history — which is why 8 of 9 research SLOs have no producer |
 | Monitoring → kill-switch wiring | deciding an SLO breach *is* a risk ruling is a live-capital decision. `governance.md` §9, non-delegable. Shape correct, wire deliberately absent |
 | Grafana / Prometheus / Loki dashboards | not deployed, **and** 13 of 17 SLO signals have no producer — a dashboard over them shows empty panels that look healthy |
 | Regime detection, knowledge-graph code, learning queue, concept drift | components absent, not unwired. See `docs/monitoring.md` |
 | Cold CI within 10 minutes | 626s vs 600s, over by 26s |
-| **10 open ADRs** | 0003, 0026, 0027, 0031, 0033, 0034, 0035, 0036, 0043, 0044 |
+| **9 open ADRs** | 0003, 0026, 0027, 0031, 0033, 0034, 0035, 0036, 0044. 0043 is `Resolved`, 0046 `Accepted` |
+| `validation_history` (§6.4) | the governance gate's own table, **still unbuilt**. P11.1. A different table from `trial_ledger`, with no column in common |
 
 ## What the platform cannot claim
 
@@ -145,8 +151,21 @@ soften. It is not softened.**
 - **The crisis scenarios are fixtures.** P8.3b's stress paths are committed
   files, not recorded market history. They test that the machinery responds, not
   that it responds correctly to 2008 or 2020.
-- **The trial count is per-process, so cross-run deflation is not enforced.**
-  See clause 2.
+- **The trial count is durable but tail truncation is still undetectable.** A
+  prefix of a valid chain is a valid chain, and no hash tells you five hundred
+  were run. Persistence made the **surviving** rows durable, not the **missing**
+  ones visible — asserted by a test, so a future change claiming otherwise has to
+  delete it and explain why. What defends against under-counting is that
+  recording happens on the *evaluation* path, so under-counting requires not
+  evaluating.
+- **The ledger's immutability is a database guarantee with a stated bound.**
+  `UPDATE`, `DELETE` and `TRUNCATE` all refuse for every role including the
+  owner. **A superuser can `ALTER TABLE … DISABLE TRIGGER` first.** Accidental
+  mutation is impossible; deliberate mutation is loud. Nothing stronger is
+  claimed.
+- **Nothing has yet run a real study through the persistent ledger.** The rows
+  proving durability were written by tests. The M-DATA.1 U5 run used an
+  in-memory ledger, because it predates this table.
 - **No result here has been validated.** The one real run returned NO-GO on all
   three gates. Nothing in this repository has ever passed them.
 - **Determinism is within a machine.** Two runs on one host reproduce
