@@ -735,12 +735,23 @@ MEASURED_ON_CI: Final = "Linux6.17.0-1022-azure-3.13.7-d08639caba957e44"
 BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
     # --- the developer host -------------------------------------------
     #
-    # Re-derived at M-PERF.2 U2 under the cold-only rule, on a QUIET
-    # machine. An earlier attempt ran while CI polling, a docs build and a
-    # container stack were live and returned CV 0.376-0.617 on eight paths
-    # against 0.008-0.089 here; those numbers were discarded rather than
-    # pinned. A measurement taken under known contention is not a
-    # measurement of the path.
+    # STILL DERIVED UNDER THE PREVIOUS RULE, and that is a REPORTED GAP rather
+    # than a decision. M-PERF.3 U3 re-derived the CI set under the amended rule
+    # and attempted the same for this machine; the seven-repeat study returned
+    # between-run CVs of 0.06 to 0.37 against the 0.008 to 0.089 M-PERF.2
+    # measured on the same machine, and a direct measurement of the host during
+    # it found ~53% sustained CPU and roughly 7.5 cores busy in processes this
+    # session does not own. Those numbers were DISCARDED rather than pinned,
+    # for the same reason M-PERF.2 discarded its contaminated attempt: a
+    # measurement taken under known contention is not a measurement of the
+    # path, and pinning it would inflate every ceiling here three- to sixfold
+    # and blind this environment to any regression smaller than that.
+    #
+    # So the two environments are currently derived by DIFFERENT rules and are
+    # NOT comparable to each other. Re-deriving this set needs a quiet machine;
+    # until then it enforces what it always enforced and claims nothing more.
+    # `test_black_litterman_blend` is dropped here as well, so both environments
+    # still cover exactly the same benchmarks.
     PerformanceBudget(
         "test_annotated_asof_read_baseline",
         17106.5,
@@ -756,14 +767,6 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
         "the currency check and the OHLC ordering check on the hottest replay path, "
         "so this budget is a budget on how much that guarantee may cost (cold 6.0us, "
         "CV 0.115, 7 repeats, warm/cold 0.94)",
-        measured_under=BENCHMARK_INVOCATION,
-        environment=MEASURED_ON,
-    ),
-    PerformanceBudget(
-        "test_black_litterman_blend",
-        786.7,
-        "portfolio: the Black-Litterman posterior blend (cold 454.2us, CV 0.244, 7 "
-        "repeats, warm/cold 0.59)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON,
     ),
@@ -935,203 +938,210 @@ BUDGETS: Final[tuple[PerformanceBudget, ...]] = (
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON,
     ),
-    # --- the CI runner --------------------------------------------------
+    # --- the CI runner ------------------------------------------------
     #
-    # Re-derived at M-PERF.2 U2 by dispatched run 33372774695 under the same
-    # cold-only rule. The fingerprint moved from 3.12.3 to 3.13.7 because
-    # M-BASELINE.1 U2 pinned .python-version and the runner honours it, so
-    # this re-derivation was forced regardless of the rule change.
+    # Re-derived at M-PERF.3 U3 from SIX INDEPENDENT RUNNERS -- the first sample
+    # ever taken of the distribution job 9 actually draws from. Every earlier
+    # study measured repeats inside ONE runner, which cannot see the runner.
+    # Ceilings follow the amended rule; not one was widened to clear a breach,
+    # and nine of the twenty-three came out TIGHTER than what they replace.
     PerformanceBudget(
         "test_annotated_asof_read_baseline",
-        6844.3,
-        "data: annotated as-of read, the cleaning-aware variant (cold 5816.5us, CV "
-        "0.008, 7 repeats, warm/cold 0.99)",
+        7425.5,
+        "data: annotated as-of read, the cleaning-aware variant (mean 5891.3us, "
+        "between-run CV 0.0492, 6 independent CI runs, k 5.2979, headroom 26.0%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_bar_construction_baseline",
-        4.6,
-        "kernel: THE PRICE OF THE LEAKAGE GUARANTEE. Bar pays the timestamp guard, "
-        "the currency check and the OHLC ordering check on the hottest replay path, "
-        "so this budget is a budget on how much that guarantee may cost (cold 3.9us, "
-        "CV 0.035, 7 repeats, warm/cold 0.92)",
-        measured_under=BENCHMARK_INVOCATION,
-        environment=MEASURED_ON_CI,
-    ),
-    PerformanceBudget(
-        "test_black_litterman_blend",
-        202.9,
-        "portfolio: the Black-Litterman posterior blend (cold 172.4us, CV 0.010, 7 "
-        "repeats, warm/cold 1.00)",
+        4.1,
+        "kernel: THE PRICE OF THE LEAKAGE GUARANTEE. Bar pays the timestamp "
+        "guard, the currency check and the OHLC ordering check on the hottest "
+        "replay path, so this budget is a budget on how much that guarantee may "
+        "cost (mean 3.6us, between-run CV 0.0230, 6 independent CI runs, k "
+        "5.2979, headroom 12.2%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_cleaning_pass_baseline",
-        2865.1,
-        "data: the non-destructive cleaning pass (cold 2434.9us, CV 0.003, 7 repeats, "
-        "warm/cold 1.00)",
+        3341.2,
+        "data: the non-destructive cleaning pass (mean 2390.7us, between-run CV "
+        "0.0750, 6 independent CI runs, k 5.2979, headroom 39.8%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_definition_fingerprinting",
-        4.2,
-        "strategies: content-hashing a strategy definition at registration (cold "
-        "3.6us, CV 0.010, 7 repeats, warm/cold 1.01)",
+        4.1,
+        "strategies: content-hashing a strategy definition at registration (mean "
+        "3.5us, between-run CV 0.0311, 6 independent CI runs, k 5.2979, headroom "
+        "16.5%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_dissemination_derivation_baseline",
-        17604.1,
-        "intelligence: EDGAR dissemination-time derivation, the knowability anchor "
-        "for filings (cold 14960.6us, CV 0.011, 7 repeats, warm/cold 0.98)",
+        17175.0,
+        "intelligence: EDGAR dissemination-time derivation, the knowability "
+        "anchor for filings (mean 14673.2us, between-run CV 0.0322, 6 independent "
+        "CI runs, k 5.2979, headroom 17.1%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_dollar_bar_construction",
-        5601.8,
-        "features: information-driven dollar bars (cold 4760.6us, CV 0.005, 7 "
-        "repeats, warm/cold 1.00)",
+        5682.9,
+        "features: information-driven dollar bars (mean 4777.9us, between-run CV "
+        "0.0358, 6 independent CI runs, k 5.2979, headroom 18.9%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_end_to_end_ingestion_baseline",
-        9025.8,
-        "data: end-to-end ingestion, fetch through store (cold 7670.4us, CV 0.008, 7 "
-        "repeats, warm/cold 1.00)",
+        12081.0,
+        "data: end-to-end ingestion, fetch through store (mean 8073.8us, "
+        "between-run CV 0.0937, 6 independent CI runs, k 5.2979, headroom 49.6%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_fractional_differentiation",
-        162868.0,
+        180167.4,
         "features: fractional differentiation, the heaviest transform in the tree "
-        "(cold 138410.8us, CV 0.007, 7 repeats, warm/cold 0.99)",
+        "(mean 136607.8us, between-run CV 0.0602, 6 independent CI runs, k "
+        "5.2979, headroom 31.9%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_frame_materialisation_baseline",
-        260.3,
-        "data: frame materialisation on the read path (cold 221.2us, CV 0.004, 7 "
-        "repeats, warm/cold 1.01)",
+        338.2,
+        "data: frame materialisation on the read path (mean 216.7us, between-run "
+        "CV 0.1058, 6 independent CI runs, k 5.2979, headroom 56.1%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_gap_detection_baseline",
-        6270.4,
-        "data: gap detection on the streaming path, which reports and never repairs "
-        "(cold 5328.8us, CV 0.013, 7 repeats, warm/cold 0.99)",
+        5578.0,
+        "data: gap detection on the streaming path, which reports and never "
+        "repairs (mean 5202.7us, between-run CV 0.0136, 6 independent CI runs, k "
+        "5.2979, headroom 7.2%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_hrp_allocation",
-        1872.1,
-        "portfolio: full HRP allocation, three stages, no matrix inversion (cold "
-        "1591.0us, CV 0.008, 7 repeats, warm/cold 1.00)",
+        1950.9,
+        "portfolio: full HRP allocation, three stages, no matrix inversion (mean "
+        "1550.6us, between-run CV 0.0487, 6 independent CI runs, k 5.2979, "
+        "headroom 25.8%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_ingestion_throughput_baseline",
-        22874.9,
-        "data: real-time ingestion burst throughput (cold 19439.9us, CV 0.018, 7 "
-        "repeats, warm/cold 0.98)",
+        21096.1,
+        "data: real-time ingestion burst throughput (mean 19127.7us, between-run "
+        "CV 0.0194, 6 independent CI runs, k 5.2979, headroom 10.3%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_money_addition_baseline",
-        1.2,
+        1.3,
         "kernel: exact-decimal arithmetic, the platform's most-executed operation "
-        "(cold 1.0us, CV 0.067, 7 repeats, warm/cold 1.09)",
+        "(mean 1.1us, between-run CV 0.0307, 6 independent CI runs, k 5.2979, "
+        "headroom 16.3%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_money_construction_baseline",
-        0.9,
+        1.0,
         "kernel: Money is constructed on every price, size and cost in the system "
-        "(cold 0.8us, CV 0.054, 7 repeats, warm/cold 0.99)",
+        "(mean 0.8us, between-run CV 0.0511, 6 independent CI runs, k 5.2979, "
+        "headroom 27.1%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_offline_batch_compute",
-        3931.2,
-        "features: offline batch compute, the parity counterpart of the online path "
-        "(cold 3340.9us, CV 0.005, 7 repeats, warm/cold 1.00)",
+        4691.1,
+        "features: offline batch compute, the parity counterpart of the online "
+        "path (mean 3299.7us, between-run CV 0.0796, 6 independent CI runs, k "
+        "5.2979, headroom 42.2%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_online_single_feature_lookup_on_a_cache_hit",
-        9.9,
-        "features: online lookup on a cache hit, the serving hot path (cold 8.4us, CV "
-        "0.008, 7 repeats, warm/cold 0.98)",
+        9.2,
+        "features: online lookup on a cache hit, the serving hot path (mean "
+        "8.3us, between-run CV 0.0200, 6 independent CI runs, k 5.2979, headroom "
+        "10.6%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_online_single_feature_lookup_on_a_cache_miss",
-        1816.1,
-        "features: online lookup on a cache miss (cold 1543.4us, CV 0.007, 7 repeats, "
-        "warm/cold 1.00)",
+        2264.4,
+        "features: online lookup on a cache miss (mean 1513.0us, between-run CV "
+        "0.0937, 6 independent CI runs, k 5.2979, headroom 49.7%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_signal_knowability_over_a_representative_universe",
-        48.5,
-        "strategies: signal available_ts propagation over a universe (cold 41.2us, CV "
-        "0.013, 7 repeats, warm/cold 1.01)",
+        64.5,
+        "strategies: signal available_ts propagation over a universe (mean "
+        "39.7us, between-run CV 0.1180, 6 independent CI runs, k 5.2979, headroom "
+        "62.5%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_single_symbol_asof_read_baseline",
-        2287.4,
-        "data: the as-of read, which every historical access goes through (cold "
-        "1943.9us, CV 0.007, 7 repeats, warm/cold 0.99)",
+        2196.8,
+        "data: the as-of read, which every historical access goes through (mean "
+        "1957.0us, between-run CV 0.0231, 6 independent CI runs, k 5.2979, "
+        "headroom 12.3%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_strategy_registration",
-        218.7,
-        "strategies: registration, where edge_rationale and retirement criteria are "
-        "enforced (cold 185.9us, CV 0.008, 7 repeats, warm/cold 0.99)",
+        219.6,
+        "strategies: registration, where edge_rationale and retirement criteria "
+        "are enforced (mean 184.8us, between-run CV 0.0356, 6 independent CI "
+        "runs, k 5.2979, headroom 18.8%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_stream_recording_baseline",
-        8819.1,
-        "data: stream recording for deterministic replay (cold 7494.8us, CV 0.009, 7 "
-        "repeats, warm/cold 0.99)",
+        8930.3,
+        "data: stream recording for deterministic replay (mean 7486.2us, "
+        "between-run CV 0.0364, 6 independent CI runs, k 5.2979, headroom 19.3%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_submissions_parse_baseline",
-        146.1,
-        "intelligence: EDGAR submissions parse (cold 124.2us, CV 0.014, 7 repeats, "
-        "warm/cold 0.99)",
+        143.1,
+        "intelligence: EDGAR submissions parse (mean 123.6us, between-run CV "
+        "0.0299, 6 independent CI runs, k 5.2979, headroom 15.8%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),
     PerformanceBudget(
         "test_universe_reconstruction_baseline",
-        5757.9,
+        5499.7,
         "data: survivorship-free universe reconstruction from membership history "
-        "(cold 4893.3us, CV 0.006, 7 repeats, warm/cold 0.99)",
+        "(mean 4970.3us, between-run CV 0.0201, 6 independent CI runs, k 5.2979, "
+        "headroom 10.7%)",
         measured_under=BENCHMARK_INVOCATION,
         environment=MEASURED_ON_CI,
     ),

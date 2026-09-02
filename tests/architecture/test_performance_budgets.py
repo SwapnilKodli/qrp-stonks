@@ -514,15 +514,16 @@ def test_cold_and_warm_degenerates_safely_on_a_single_run() -> None:
 def test_every_budget_sits_above_the_measurement_it_was_derived_from() -> None:
     """Recorded in each rationale, so the derivation is auditable from the table.
 
-    Accepts either anchor label. ``cold`` is the rule from M-PERF.2; ``p95`` is
-    M-PERF.1's and survives only until the environment carrying it is
-    re-derived. The property under test is that a ceiling sits above its own
-    anchor, which is true of both rules -- the label is metadata.
+    Accepts any of the three anchor labels this repository has pinned under.
+    ``p95`` is M-PERF.1's, ``cold`` is M-PERF.2's, ``mean`` is M-PERF.3's. The
+    property under test is that a ceiling sits above the value it derives from,
+    which is true of all three -- the label is metadata, and a budget that
+    records no anchor at all records nothing auditable whatever its rule.
     """
     import re
 
     for budget in BUDGETS:
-        match = re.search(r"(?:cold|p95) ([\d.]+)us", budget.rationale)
+        match = re.search(r"(?:cold|p95|mean) ([\d.]+)us", budget.rationale)
         assert match, f"{budget.benchmark} does not record the value it derives from"
         assert budget.ceiling_us > float(match.group(1))
 

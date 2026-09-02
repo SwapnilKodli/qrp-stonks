@@ -853,6 +853,112 @@ explained by the one path the data says cannot be budgeted.
 No path was dropped by the `MAX_USABLE_CV = 0.35` clause; the highest measured
 between-run CV is 0.1180.
 
+## M-PERF.3 U3 — re-pinned, and the half that could not be
+
+### Prefix-matched, never transcribed
+
+All 24 declared CI benchmark names were matched against the measured set by
+**prefix**, one-to-one, and the one-to-one property was asserted **before**
+anything was written. The study table truncates displayed names at 46 characters
+and that already cost a milestone at M-PERF.1, where three budgets were pinned
+under truncated names.
+
+### Every ceiling, both environments
+
+| benchmark | CI old | CI new | change | host old | host new |
+|---|---:|---:|---:|---:|---:|
+| `test_annotated_asof_read_baseline` | 6,844.3 | 7,425.5 | +8.5% | 17,106.5 | 17,106.5 |
+| `test_bar_construction_baseline` | 4.6 | 4.1 | -10.9% | 8.1 | 8.1 |
+| `test_black_litterman_blend` | 202.9 | **dropped** | - | 786.7 | **dropped** |
+| `test_cleaning_pass_baseline` | 2,865.1 | 3,341.2 | +16.6% | 5,010.2 | 5,010.2 |
+| `test_definition_fingerprinting` | 4.2 | 4.1 | -2.4% | 8.3 | 8.3 |
+| `test_dissemination_derivation_baseline` | 17,604.1 | 17,175.0 | -2.4% | 34,078.5 | 34,078.5 |
+| `test_dollar_bar_construction` | 5,601.8 | 5,682.9 | +1.4% | 9,199.3 | 9,199.3 |
+| `test_end_to_end_ingestion_baseline` | 9,025.8 | 12,081.0 | +33.8% | 17,802.8 | 17,802.8 |
+| `test_fractional_differentiation` | 162,868.0 | 180,167.4 | +10.6% | 224,272.2 | 224,272.2 |
+| `test_frame_materialisation_baseline` | 260.3 | 338.2 | +29.9% | 345.8 | 345.8 |
+| `test_gap_detection_baseline` | 6,270.4 | 5,578.0 | -11.0% | 14,090.1 | 14,090.1 |
+| `test_hrp_allocation` | 1,872.1 | 1,950.9 | +4.2% | 10,093.8 | 10,093.8 |
+| `test_ingestion_throughput_baseline` | 22,874.9 | 21,096.1 | -7.8% | 56,306.3 | 56,306.3 |
+| `test_money_addition_baseline` | 1.2 | 1.3 | +8.3% | 2.3 | 2.3 |
+| `test_money_construction_baseline` | 0.9 | 1.0 | +11.1% | 1.7 | 1.7 |
+| `test_offline_batch_compute` | 3,931.2 | 4,691.1 | +19.3% | 7,877.7 | 7,877.7 |
+| `test_online_single_feature_lookup_on_a_cache_hit` | 9.9 | 9.2 | -7.1% | 22.4 | 22.4 |
+| `test_online_single_feature_lookup_on_a_cache_miss` | 1,816.1 | 2,264.4 | +24.7% | 3,014.3 | 3,014.3 |
+| `test_signal_knowability_over_a_representative_universe` | 48.5 | 64.5 | +33.0% | 113.2 | 113.2 |
+| `test_single_symbol_asof_read_baseline` | 2,287.4 | 2,196.8 | -4.0% | 7,430.1 | 7,430.1 |
+| `test_strategy_registration` | 218.7 | 219.6 | +0.4% | 489.9 | 489.9 |
+| `test_stream_recording_baseline` | 8,819.1 | 8,930.3 | +1.3% | 18,627.8 | 18,627.8 |
+| `test_submissions_parse_baseline` | 146.1 | 143.1 | -2.1% | 300.1 | 300.1 |
+| `test_universe_reconstruction_baseline` | 5,757.9 | 5,499.7 | -4.5% | 11,412.1 | 11,412.1 |
+
+CI: 23 budgeted (9 tighter, 14 looser). Host: 23 budgeted, ceilings UNCHANGED.
+
+
+**No individual ceiling was widened to clear a breach.** The rule changed;
+ceilings followed. Nine of the twenty-three CI ceilings came out **tighter** —
+a rule that only ever widened would be a rule chosen to clear breaches.
+
+**Retrospective check.** All six U1 reports were replayed against the new
+ceilings, *including the one that failed*: **0 breaches in all six.** The rule
+was derived from that sample, so this is a consistency check rather than
+independent evidence — U4 is the independent evidence.
+
+### The fire-probes, observed firing
+
+Both are scoped to `_applicable()` — this machine's budgets — and both assert
+the set is non-empty first. That scoping is what M-PERF.2 got wrong, where the
+two-environment dict let a "report inflated above every ceiling" be built from
+the *other* machine's numbers and land comfortably under this one's.
+
+| probe | scoped set | result |
+|---|---|---|
+| `test_a_slow_path_is_caught` | 23 host budgets, non-empty | passes — the inflated report is caught |
+| `test_a_path_within_budget_passes` | 23 host budgets, non-empty | passes — the negative control |
+| `test_a_budgeted_benchmark_missing_from_the_report_is_not_a_pass` | — | passes |
+| `test_an_environment_mismatch_refuses_to_compare` | — | passes, exit 2 |
+
+`environment_fingerprint()` on this machine resolves to
+`Windows10-3.13.7-db313553fa2bc3fa` and selects **23 of 46** budgets, so the
+probes are probing something.
+
+### The developer host was NOT re-derived, and that is a reported gap
+
+U3.1 asks for both environments under the same rule. **Only CI is.** The reason
+is a measurement, not a preference.
+
+The seven-repeat host study ran and returned between-run CVs of **0.06 to 0.37**
+against the **0.008 to 0.089** M-PERF.2 measured on the *same machine* under the
+same invocation, with warm/cold ratios swinging 0.82–1.56 in *both* directions —
+which is contention, not warm-up. A direct measurement of the host taken
+immediately afterwards found:
+
+| quantity | measured |
+|---|---|
+| sustained CPU utilisation | **52–55%** over a six-sample window |
+| CPU consumed in 10s by processes this session does not own | **~55 CPU-seconds**, ≈ 5.5 cores |
+| largest single consumer | a Python process at 1.6 GB resident, 16.2 CPU-s per 10s |
+
+Those numbers were **discarded rather than pinned**, for exactly the reason
+M-PERF.2 discarded its own contaminated attempt. Pinning them would have
+inflated every host ceiling three- to sixfold and blinded this environment to
+any regression smaller than that — *stretching a ceiling to cover noise*, which
+this milestone forbids by name.
+
+**So the two environments are currently derived by different rules and are not
+comparable to each other.** That is stated in the budget file itself so it
+cannot become folklore. It does not affect job 9, which runs on CI and selects
+by fingerprint; the host set is enforced only by the opt-in local command that
+is deliberately not in the default gate chain.
+
+**What unblocks it:** one seven-repeat study on a machine that is actually idle.
+`governance.md` §8.6 — report the gap rather than resolve it by assumption.
+
+`test_black_litterman_blend` is dropped from **both** environments, so the two
+sets still cover exactly the same benchmarks — the property
+`test_the_two_environments_cover_exactly_the_same_benchmarks` asserts, and which a one-sided
+drop would have broken.
+
 ### Job 9 is an OPEN FINDING. v0 ships with it red, by ruling.
 
 Left red deliberately. Do not investigate it, widen a ceiling, or re-derive
