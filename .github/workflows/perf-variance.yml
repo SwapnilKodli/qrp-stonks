@@ -1,0 +1,77 @@
+# M-PERF.3 U1 — measure the one number nobody has measured.
+#
+# `governance.md` §8.8: measure, do not estimate. Job 9 draws EXACTLY ONE cold
+# median per path, on whatever runner GitHub gives it, and compares that draw to
+# a ceiling. Every variance study this repository has run measured the wrong
+# thing for that purpose:
+#
+#   * pytest-benchmark's own stddev is WITHIN one process.
+#   * CI job 13's `--study 7` is seven repeats INSIDE ONE RUNNER, sharing a VM,
+#     a CPU model, a thermal state and a neighbourhood.
+#
+# Neither can see the variation BETWEEN the runners job 9 happens to draw, and
+# that variation is what the evidence points at: an unchanged budget file went
+# from five breaches to seven, partly different paths, and `main` went red at
+# +20.5% on one path after two consecutive greens on identical code.
+#
+# So this workflow runs the enforcing job's OWN measurement command on N
+# independent runners at once, and keeps every report. Each replica is a fresh
+# VM, a fresh clone and a fresh cold draw — the same thing job 9 does, N times,
+# so the sample is drawn from the distribution job 9 actually samples.
+#
+# **It measures. It enforces nothing**, and it must stay that way: a gate whose
+# own calibration data came from a run it gated would be circular.
+name: Performance variance study
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deliberately NO `cancel-in-progress`. ci.yml cancels an in-progress run when a
+# newer one starts on the same ref, which is right for a gate and fatal here:
+# it would silently discard replicas and leave a sample smaller than the one
+# reported.
+concurrency:
+  group: perf-variance-${{ github.ref }}-${{ github.run_id }}
+
+jobs:
+  measure:
+    name: variance replica ${{ matrix.replica }}
+    runs-on: ubuntu-latest
+    strategy:
+      # One replica failing must not cancel the others: a truncated sample is
+      # how the last margin came out biased.
+      fail-fast: false
+      # Eight, not the five M-PERF.3 U1 asks for as a floor. A standard
+      # deviation from five observations is itself a noisy number, and this
+      # sample is what a derivation rule will rest on -- the last one rested on
+      # eleven observations drawn only from paths that had already breached.
+      matrix:
+        replica: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked --no-install-project
+      # Recorded per replica. If the runners do not share a fingerprint then
+      # they are not the same environment and pooling them would be the
+      # cross-environment comparison the gate exists to refuse.
+      - name: Report this runner's fingerprint
+        run: uv run python scripts/check_performance_budgets.py --environment
+      # BYTE-IDENTICAL to job 9's measurement step. A different invocation here
+      # would calibrate the gate against something the gate does not run.
+      - name: Measure the benchmarks
+        run: uv run pytest --benchmark-only --benchmark-json=benchmarks.json
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmarks-replica-${{ matrix.replica }}
+          path: benchmarks.json
+          if-no-files-found: error

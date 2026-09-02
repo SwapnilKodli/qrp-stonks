@@ -640,6 +640,19 @@ jobs:
       - run: uv sync --locked --no-install-project
       - name: Measure the benchmarks
         run: uv run pytest --benchmark-only --benchmark-json=benchmarks.json
+      # M-PERF.3 U1. `if: always()` so a RED run keeps its evidence. Job 9's
+      # defining symptom is that its breach set reshuffles between runs on
+      # identical code, and until now every red run threw away the only thing
+      # that could characterise that: the medians it actually drew. The
+      # enforcing step below is untouched -- this adds evidence, it does not
+      # change what is enforced.
+      - name: Keep the benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmarks-job9
+          path: benchmarks.json
+          if-no-files-found: error
       - name: Enforce performance budgets
         run: uv run python scripts/check_performance_budgets.py
 
