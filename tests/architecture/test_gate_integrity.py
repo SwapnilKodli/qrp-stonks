@@ -461,6 +461,17 @@ STANDING_GATES = (
         "a survivorship mark travels with the result",
         "tests/architecture/test_survivorship_mark_travels.py",
     ),
+    # M-PAPER.1 U2. The Founder ruled paper is the OPERATING MODE, not a stage,
+    # so this adapter runs for months without anyone re-reading its wiring. A
+    # "we only trade paper" that lived in configuration would decay long before
+    # then. This walks the AST of every module in qrp/paper and asserts the live
+    # host is not an expression the package can produce -- and it only holds if
+    # it runs, which inside the suite is one `-k` away from not happening.
+    StandingGate(
+        "4ax",
+        "qrp.paper cannot name a live venue",
+        "tests/architecture/test_paper_cannot_name_a_live_host.py",
+    ),
     StandingGate("9", "performance budgets", "check_performance_budgets.py"),
     StandingGate("4f", "coverage data is actually produced", "--cov=qrp"),
     StandingGate("5", "pytest", "uv run pytest"),

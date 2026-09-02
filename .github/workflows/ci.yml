@@ -332,6 +332,13 @@ jobs:
       # from it protects nobody.
       - name: Assert a survivorship mark travels with the result
         run: uv run pytest tests/architecture/test_survivorship_mark_travels.py -q
+      # M-PAPER.1 U2. Alpaca issues a separate host for paper and for live. The
+      # adapter must be INCAPABLE of expressing the live one, not configured
+      # away from it: paper is the operating mode, so the wiring is what nobody
+      # re-reads. Four AST properties, each observed failing on a planted
+      # mutation of the shipped module.
+      - name: Assert qrp.paper cannot name a live venue
+        run: uv run pytest tests/architecture/test_paper_cannot_name_a_live_host.py -q
       # governance.md 4.2.1 clause 3 lets a correction of FACT change a
       # constitution without an ADR. That is only defensible while the route
       # stays narrow, so its four bounds are checked on every run.

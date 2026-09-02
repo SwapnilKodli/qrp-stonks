@@ -94,6 +94,7 @@ nav:
       - ADR-0044 enqueue is a disposal verb: adr/0044-enqueue-is-a-disposal-verb.md
       - ADR-0045 Zero-cost historical price sources: adr/0045-zero-cost-historical-price-sources.md
       - ADR-0046 trial_ledger schema: adr/0046-trial-ledger-schema.md
+      - ADR-0047 Alpaca paper trading: adr/0047-alpaca-paper-trading.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
@@ -121,6 +122,7 @@ nav:
   - Go/no-go statistical gates: statistical_gates.md
   - Reality checks, Monte Carlo and stress: reality_checks_and_stress.md
   - The order runtime: execution.md
+  - Paper trading: paper_trading.md
   - The composed decision path: decision_path.md
   - Monitoring and SLOs: monitoring.md
   - Reporting and attribution: reporting.md
