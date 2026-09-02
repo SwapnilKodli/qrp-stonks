@@ -993,11 +993,19 @@ the gate stops reporting it as a regression.
 | headroom | one flat 17.67% for every path | per path, 7.2%–62.5%, solved for a stated 5% per-run false-alarm rate |
 | paths honestly unbudgetable | none identified | one, with its numbers recorded |
 
-### Job 9 is an OPEN FINDING. v0 ships with it red, by ruling.
+### Job 9 was an OPEN FINDING. CLOSED at M-PERF.3; the diagnosis is kept below.
 
-Left red deliberately. Do not investigate it, widen a ceiling, or re-derive
-without a decision — the numbers and the state of the diagnosis are here so the
-next session starts from evidence rather than from scratch.
+**Superseded by the Founder's ruling of 2026-09-02 — *fix job 9 before merging
+M-PAPER.1* — and closed by M-PERF.3, four sections above.** The cause was not any
+of the candidates weighed here: the ceiling was drawn tighter than the runner's
+own between-run variation, which no study had measured because every study
+measured repeats inside one runner.
+
+Everything below is left **exactly as it was written**, because it is the record
+of a diagnosis that was honest and wrong, and because two of its conclusions
+survived intact and are load-bearing: warm/cold is refuted, and the measurement
+conditions move these numbers far more than the code does. What it could not do
+was name the mechanism, and it said so.
 
 **What is measured.** Run `33375697387`, five of twenty-four paths breach:
 `dollar_bar_construction` +0.1%, `end_to_end_ingestion_baseline` +9.5%,
@@ -1023,9 +1031,9 @@ load, so this is a hypothesis with supporting analogy, not a finding.
 between VM pools, and a genuine regression on that one path. Distinguishing them
 needs the same benchmark dispatched across several runners, which no run has done.
 
-**One further data point, recorded and not investigated** (M-PAPER.1 U5, and the
-ruling above still stands). Three consecutive CI runs, same tree apart from
-milestone work that touches none of these paths:
+**One further data point, recorded and not investigated** (M-PAPER.1 U5, written
+while the ruling above still stood). Three consecutive CI runs, same tree apart
+from milestone work that touches none of these paths:
 
 | run | branch | job 9 |
 |---|---|---|
@@ -1033,10 +1041,14 @@ milestone work that touches none of these paths:
 | `33508898931` | `feat/m-ledger.1-durable-trials` | success |
 | `33515880216` | `main` | **failure** — `test_end_to_end_ingestion_baseline` 10876.3us > 9025.8us (+20.5%) |
 
-Two greens then a red on **one path**, with no change to it in between. That is
-consistent with the leading candidate above and adds nothing that would settle
-it. **`main` is therefore currently red on job 9 alone**, and was before
-M-PAPER.1 began.
+Two greens then a red on **one path**, with no change to it in between. `main`
+was red on job 9 alone at that point, and had been before M-PAPER.1 began.
+
+**Corrected at M-PERF.3 U5:** that is no longer true. M-PERF.3 measured the
+distribution this data point was a glimpse of, re-derived the ceilings from it,
+and `main` is green — run `33608416693`, 15/15. This paragraph is left in place
+because the three-run sequence is the observation that motivated the
+measurement; only its concluding claim about the state of `main` has expired.
 
 ## The first complete cold CI figure
 
