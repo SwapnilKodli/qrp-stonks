@@ -17,8 +17,9 @@ flake surface.
 from __future__ import annotations
 
 import json
+import statistics
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from check_performance_budgets import (
@@ -27,16 +28,27 @@ from check_performance_budgets import (
     MAX_USABLE_CV,
     MEASURED_ON,
     MEASURED_ON_CI,
+    TARGET_FALSE_POSITIVE_RATE,
     PerformanceBudget,
     _render_study,
     check,
     ci_benchmark_invocation,
     coefficient_of_variation,
     cold_and_warm,
+    derive_budgets,
     derive_ceiling,
     environment_fingerprint,
+    headroom_multiplier,
+    leave_one_out_z,
     main,
 )
+from scipy import stats as scipy_stats
+
+#: A multiplier for the unit cases below, solved for the same sample size and
+#: path count they use. Written as a call rather than a literal so a change to
+#: the rule moves the tests with it instead of leaving them asserting yesterday's
+#: number.
+K7: Final = headroom_multiplier(7, 24)
 
 
 def _report(path: Path, medians_us: dict[str, float]) -> Path:
@@ -268,8 +280,8 @@ def test_the_ceiling_scales_with_measured_spread() -> None:
     quiet = [100.0, 101.0, 100.5, 99.5, 100.2, 100.8, 100.1]
     noisy = [100.0, 130.0, 80.0, 120.0, 90.0, 110.0, 95.0]
 
-    quiet_ceiling = derive_ceiling(quiet)
-    noisy_ceiling = derive_ceiling(noisy)
+    quiet_ceiling = derive_ceiling(quiet, K7)
+    noisy_ceiling = derive_ceiling(noisy, K7)
 
     assert quiet_ceiling is not None
     assert noisy_ceiling is not None
@@ -285,43 +297,51 @@ def test_a_path_too_noisy_to_budget_is_left_unbudgeted() -> None:
     wild = [10.0, 100.0, 5.0, 200.0, 8.0, 150.0, 12.0]
 
     assert coefficient_of_variation(wild) > MAX_USABLE_CV
-    assert derive_ceiling(wild) is None
+    assert derive_ceiling(wild, K7) is None
 
 
 def test_too_few_observations_yield_no_budget() -> None:
     """Two runs cannot characterise a spread."""
-    assert derive_ceiling([100.0, 101.0]) is None
+    assert derive_ceiling([100.0, 101.0], K7) is None
 
 
-def test_the_ceiling_always_exceeds_the_cold_run_it_is_anchored_on() -> None:
-    """A ceiling at or below its own anchor would fire on the run that set it."""
+def test_the_ceiling_exceeds_every_run_it_was_derived_from() -> None:
+    """A ceiling inside its own sample would fire on a run that set it.
+
+    M-PERF.3 U1 measured the old rule doing exactly that: the CI ceiling for
+    ``test_end_to_end_ingestion_baseline`` sat 1.26 between-run sigmas above the
+    mean, which is inside the spread of the six runs that produced it.
+    """
     observations = [100.0, 105.0, 98.0, 110.0, 102.0, 99.0, 103.0]
 
-    ceiling = derive_ceiling(observations)
+    ceiling = derive_ceiling(observations, K7)
 
     assert ceiling is not None
-    assert ceiling > observations[0]
+    assert ceiling > max(observations)
 
 
-def test_the_anchor_is_the_first_run_and_not_the_smallest() -> None:
-    """M-PERF.2. Run ORDER carries the meaning, so sorting would destroy it.
+def test_the_anchor_is_the_mean_and_run_order_no_longer_changes_it() -> None:
+    """M-PERF.3 U2 amended the anchor, and this is the amendment being observed.
 
-    The enforcing job draws one observation, cold. Anchoring anywhere else --
-    the p95 this replaced, or the minimum a sorted list would put at index 0 --
-    describes a run that job never performs.
+    M-PERF.2 anchored on element 0 because the enforcing job draws one cold
+    observation. That was right about the job and wrong about the anchor: a
+    single cold draw is itself one sample from the between-run distribution, so
+    it inherits that draw's luck. Warm/cold is refuted at 0.99-1.00, so every
+    repeat IS a cold draw and their mean estimates the same quantity with less
+    noise. Order therefore carries no meaning any more, and this asserts it
+    carries none -- the previous version of this test asserted the opposite, on
+    the previous rule.
     """
     ascending = [100.0, 110.0, 120.0]
     descending = [120.0, 110.0, 100.0]
 
-    low = derive_ceiling(ascending)
-    high = derive_ceiling(descending)
+    low = derive_ceiling(ascending, K7)
+    high = derive_ceiling(descending, K7)
 
     assert low is not None
-    assert high is not None
-    assert high > low, (
-        "the same multiset in a different run order produced the same ceiling, "
-        "so the anchor is not the first element and cold-only derivation is not "
-        "in force"
+    assert high == low, (
+        "the same multiset in a different run order produced a different "
+        "ceiling, so the anchor is still a single run rather than their mean"
     )
 
 
@@ -341,7 +361,149 @@ def test_a_path_that_warms_up_is_left_unbudgeted_rather_than_stretched() -> None
     assert cold > warm
     assert ratio < 0.05
     assert coefficient_of_variation(warms_up) > MAX_USABLE_CV
-    assert derive_ceiling(warms_up) is None
+    assert derive_ceiling(warms_up, K7) is None
+
+
+# --- M-PERF.3 U2: the multiplier is solved, and the unbudgeting is measured --
+
+
+def test_the_multiplier_is_solved_from_the_sample_not_chosen() -> None:
+    """The amendment's whole claim. A smaller sample must widen the bound.
+
+    The old rule used a three-sigma convention with sigma treated as KNOWN. It
+    is estimated from a handful of runs, and a t prediction bound on six runs is
+    far wider than three. If this ever returned 3.0 the rule would have quietly
+    reverted to the convention it replaced.
+    """
+    six = headroom_multiplier(6, 24)
+    twelve = headroom_multiplier(12, 24)
+
+    assert six > 3.0, "the multiplier collapsed back to the three-sigma convention"
+    assert six > twelve, (
+        "more runs did not tighten the bound, so the multiplier is not being "
+        "solved from the sample size"
+    )
+
+
+def test_more_paths_widen_the_bound_because_any_one_of_them_fails_the_job() -> None:
+    """The Sidak step, which is what makes the stated rate a PER-RUN rate."""
+    assert headroom_multiplier(6, 40) > headroom_multiplier(6, 4)
+
+
+def test_a_sample_too_small_to_estimate_a_spread_is_refused() -> None:
+    """Two observations give one degree of freedom and a noise estimate."""
+    with pytest.raises(ValueError, match="at least three runs"):
+        headroom_multiplier(2, 10)
+
+
+def test_budgeting_nothing_is_refused_rather_than_divided_by() -> None:
+    """A false-alarm rate spread across no paths is not a rate."""
+    with pytest.raises(ValueError, match="at least one budgeted path"):
+        headroom_multiplier(6, 0)
+
+
+def test_the_solved_multiplier_implies_the_rate_it_claims() -> None:
+    """The stated false-positive rate is the one the arithmetic produces.
+
+    Recomputed here from the multiplier rather than asserted as a literal, so a
+    change to either side has to move the other.
+    """
+    paths = 23
+    runs = 6
+    multiplier = headroom_multiplier(runs, paths)
+
+    per_path = float(scipy_stats.t.sf(multiplier / (1 + 1 / runs) ** 0.5, runs - 1))
+
+    assert 1 - (1 - per_path) ** paths == pytest.approx(
+        TARGET_FALSE_POSITIVE_RATE, rel=1e-6
+    )
+
+
+def test_a_single_excursion_leaves_the_path_unbudgeted() -> None:
+    """U2.4, from the real case. Do not stretch a ceiling to cover noise.
+
+    These are the six medians M-PERF.3 U1 measured for
+    ``test_black_litterman_blend`` on six independent runners: five inside 2.5%
+    of one another and one 19% away, on the runner that was FASTEST overall. A
+    ceiling covering 206.5 would sit 19% above a path whose underlying spread is
+    about 1%, and would then miss every regression smaller than that. The rule
+    refuses instead, and the number is recorded.
+    """
+    measured = [172.7, 172.6, 173.2, 176.8, 172.5, 206.5]
+
+    assert coefficient_of_variation(measured) < MAX_USABLE_CV, (
+        "the CV clause would have caught this on its own, so the leave-one-out "
+        "clause is not what is under test"
+    )
+    assert leave_one_out_z(measured) > headroom_multiplier(6, 23)
+    assert derive_ceiling(measured, headroom_multiplier(6, 23)) is None
+
+
+def test_the_same_path_without_its_excursion_is_budgetable() -> None:
+    """The negative control. A clause that refuses everything proves nothing.
+
+    The one 206.5 replaced by a value from the same neighbourhood. Everything
+    else is the measured data, so what changed between this and the case above
+    is the excursion and nothing else.
+    """
+    without = [172.7, 172.6, 173.2, 176.8, 172.5, 175.0]
+
+    assert leave_one_out_z(without) < headroom_multiplier(6, 23)
+    assert derive_ceiling(without, headroom_multiplier(6, 23)) is not None
+
+
+def test_leave_one_out_needs_enough_observations_to_mean_anything() -> None:
+    """Three runs leave two to estimate a spread from, which is not an estimate."""
+    assert leave_one_out_z([100.0, 101.0, 130.0]) == 0.0
+
+
+def test_derive_budgets_reports_why_a_path_was_left_out() -> None:
+    """An unbudgeted path with no recorded reason is an unexplained gap."""
+    collected = {
+        "steady": [100.0, 101.0, 99.0, 100.5, 100.2, 99.8],
+        "excursion": [172.7, 172.6, 173.2, 176.8, 172.5, 206.5],
+        "wild": [10.0, 100.0, 5.0, 200.0, 8.0, 150.0],
+    }
+
+    ceilings, unbudgeted, multiplier = derive_budgets(collected)
+
+    assert set(ceilings) == {"steady"}
+    assert multiplier == headroom_multiplier(6, len(ceilings))
+    assert "leave-one-out" in unbudgeted["excursion"]
+    assert str(MAX_USABLE_CV) in unbudgeted["wild"]
+
+
+def test_dropping_a_path_loosens_the_bound_on_the_rest_and_still_settles() -> None:
+    """The fixed point exists: dropping a path only ever relaxes the correction.
+
+    So the iteration cannot oscillate, and this asserts the settled state rather
+    than trusting the loop bound.
+    """
+    collected = {
+        f"path-{index}": [100.0, 101.0, 99.0, 100.5, 100.2, 99.8] for index in range(30)
+    }
+    collected["excursion"] = [172.7, 172.6, 173.2, 176.8, 172.5, 206.5]
+
+    ceilings, unbudgeted, multiplier = derive_budgets(collected)
+
+    assert set(unbudgeted) == {"excursion"}
+    assert multiplier == headroom_multiplier(6, len(ceilings))
+
+
+def test_a_quiet_path_is_held_tighter_than_the_old_flat_margin_allowed() -> None:
+    """The rule tightens where the data is tight, which a flat margin cannot.
+
+    M-DATA.1's replaced margin gave EVERY path at least 17.67% of headroom
+    whatever its own spread. The quietest path measured at U1 has a between-run
+    CV of 0.0047; holding it to 17.67% would have hidden a threefold larger
+    regression than its own noise.
+    """
+    quiet = [59750.8, 59302.5, 60085.1, 59800.0, 59700.0, 59866.0]
+
+    ceiling = derive_ceiling(quiet, headroom_multiplier(6, 23))
+
+    assert ceiling is not None
+    assert ceiling / statistics.fmean(quiet) - 1 < 0.1767
 
 
 def test_cold_and_warm_degenerates_safely_on_a_single_run() -> None:
@@ -524,17 +686,19 @@ def test_a_degenerate_sample_has_no_spread() -> None:
     assert coefficient_of_variation([0.0, 0.0]) == 0.0
 
 
-def test_the_study_table_reports_cold_warm_and_the_ratio() -> None:
-    """U1.3. The warm/cold spread is the evidence for cold-only derivation.
+def test_the_study_table_states_the_rule_it_derived_under() -> None:
+    """The rule has to survive as a rendered artifact rather than as folklore.
 
-    It has to survive as a rendered artifact rather than as folklore, so the
-    renderer is asserted rather than eyeballed in a CI log.
+    Amended at M-PERF.3 U2 along with the rule. The multiplier is SOLVED per
+    study, so the table prints the value it used -- a table stating a rule the
+    run did not apply is worse than one stating none.
     """
     rendered = _render_study({"test_quiet_path": [100.0, 101.0, 99.0, 100.5]})
 
-    assert "ceiling = cold x (1 + 3 x CV)" in rendered
-    assert "cold" in rendered
+    assert "ceiling = mean x (1 + k x CV)" in rendered
+    assert f"k = {headroom_multiplier(4, 1):.4f}" in rendered
     assert "w/c" in rendered
+    assert "loo z" in rendered
     assert "test_quiet_path" in rendered
 
 
@@ -570,5 +734,5 @@ def test_the_machine_readable_block_carries_the_full_benchmark_name() -> None:
 
     assert machine_readable, "the full name never appears; prefix-matching would fail"
     assert machine_readable[0].count("|") == 2
-    assert "cold " in machine_readable[0]
-    assert "warm/cold " in machine_readable[0]
+    assert "between-run CV " in machine_readable[0]
+    assert "headroom " in machine_readable[0]

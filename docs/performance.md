@@ -739,6 +739,120 @@ have shown:
   multiplier that a Gaussian would justify covers that, which is what U2 does
   about it.
 
+## M-PERF.3 U2 — the rule, amended in place
+
+**One rule, one place, two things changed, both of them measured.**
+
+```
+ceiling = mean(run medians) x (1 + k x CV)
+
+k = t(1 - alpha, n - 1) x sqrt(1 + 1/n),  alpha = 1 - (1 - 0.05) ** (1 / paths)
+```
+
+### What changed, and why each change is a measurement rather than a preference
+
+**The anchor: the cold run becomes the mean of the runs.** M-PERF.2 anchored on
+the study's first repeat because the enforcing job draws one cold observation.
+That was right about the job and wrong about the anchor — a single cold draw is
+itself *one sample from the between-run distribution*, so it inherits that
+draw's luck. Warm/cold is refuted three times over at 0.99–1.00, which means
+every repeat **is** a cold draw, so their mean estimates the same quantity with
+less noise. Nothing about cold-only derivation is given up by averaging.
+
+**The headroom: one flat margin becomes k × that path's own between-run CV.**
+The replaced `BETWEEN_RUN_MARGIN = 0.1767` applied a single number to paths
+whose measured between-run CVs span 0.0047 to 0.1180 — twentyfold. That is what
+put the noisiest paths permanently in breach while leaving the quietest ones
+guarded by nothing: 17.67% of headroom on a path whose own noise is 0.5% cannot
+detect a regression three times its own scale. **Per-path is taken because the
+data warrants it and the spread is the evidence.**
+
+**The multiplier is solved, not chosen.** The enforcing job draws one *new*
+observation and asks whether it exceeds a ceiling built from a sample: that is a
+one-sided **prediction** bound, not a confidence bound on the mean, and σ is
+estimated from a handful of runs rather than known. The old rule's three-sigma
+convention treated σ as known, which is most of why its ceiling landed inside
+the runner's own spread — the measured ceiling for `end_to_end_ingestion` sat at
+**1.26 between-run sigmas**.
+
+### The one thing that is chosen, stated as chosen
+
+`TARGET_FALSE_POSITIVE_RATE = 0.05`: how often the **whole budgeted set** may
+raise a breach on unchanged code, per run. One false alarm in twenty runs is
+where a gate is still worth reading. Everything else — the anchor, the headroom,
+which paths are budgetable — is solved from the sample.
+
+### The false-positive rate this implies
+
+For the CI environment, n = 6 runs and 23 budgeted paths:
+
+| quantity | value |
+|---|---|
+| per-path α (Šidák, so any one breach fails the job) | **0.002228** |
+| t(1 − α, 5) | 4.9463 |
+| k = t × √(1 + 1/6) | **5.2979** |
+| implied per-run false-alarm rate | **5.0%**, by construction |
+
+**The Šidák step is conservative here, and U1 measured why.** Ranking all 55
+paths within each run gave rank sums of 128, 144, 157, 196, 135 and 65 — one
+runner broadly slow, one broadly fast. Paths within a run are positively
+correlated, so the true per-run rate is *below* the independent bound.
+
+### The cost, in the same breath as the rule
+
+A regression is caught when the new median exceeds the ceiling, so **the
+headroom column is exactly the smallest regression that still trips the gate**.
+Nine of the twenty-three ceilings get **tighter** under the amended rule and
+fourteen get looser — a rule that only ever widened would be a rule that was
+chosen to clear breaches.
+
+| benchmark | between-run CV | old ceiling | new ceiling | change | **headroom = cost** |
+|---|---:|---:|---:|---:|---:|
+| `test_signal_knowability_over_a_representative_universe` | 0.1180 | 48.5 | 64.5 | +33.1% | **+62.5%** |
+| `test_frame_materialisation_baseline` | 0.1058 | 260.3 | 338.2 | +29.9% | **+56.1%** |
+| `test_online_single_feature_lookup_on_a_cache_miss` | 0.0937 | 1,816.1 | 2,264.4 | +24.7% | **+49.7%** |
+| `test_end_to_end_ingestion_baseline` | 0.0937 | 9,025.8 | 12,081.0 | +33.8% | **+49.6%** |
+| `test_offline_batch_compute` | 0.0796 | 3,931.2 | 4,691.1 | +19.3% | **+42.2%** |
+| `test_cleaning_pass_baseline` | 0.0750 | 2,865.1 | 3,341.2 | +16.6% | **+39.8%** |
+| `test_fractional_differentiation` | 0.0602 | 162,868.0 | 180,167.4 | +10.6% | **+31.9%** |
+| `test_money_construction_baseline` | 0.0511 | 0.9 | 1.0 | +11.1% | **+27.1%** |
+| `test_annotated_asof_read_baseline` | 0.0492 | 6,844.3 | 7,425.5 | +8.5% | **+26.0%** |
+| `test_hrp_allocation` | 0.0487 | 1,872.1 | 1,950.9 | +4.2% | **+25.8%** |
+| `test_stream_recording_baseline` | 0.0364 | 8,819.1 | 8,930.3 | +1.3% | **+19.3%** |
+| `test_dollar_bar_construction` | 0.0358 | 5,601.8 | 5,682.9 | +1.4% | **+18.9%** |
+| `test_strategy_registration` | 0.0356 | 218.7 | 219.6 | +0.4% | **+18.8%** |
+| `test_dissemination_derivation_baseline` | 0.0322 | 17,604.1 | 17,175.0 | -2.4% | **+17.1%** |
+| `test_definition_fingerprinting` | 0.0311 | 4.2 | 4.1 | -2.3% | **+16.5%** |
+| `test_money_addition_baseline` | 0.0307 | 1.2 | 1.3 | +7.4% | **+16.3%** |
+| `test_submissions_parse_baseline` | 0.0299 | 146.1 | 143.1 | -2.0% | **+15.8%** |
+| `test_single_symbol_asof_read_baseline` | 0.0231 | 2,287.4 | 2,196.8 | -4.0% | **+12.3%** |
+| `test_bar_construction_baseline` | 0.0230 | 4.6 | 4.1 | -11.7% | **+12.2%** |
+| `test_universe_reconstruction_baseline` | 0.0201 | 5,757.9 | 5,499.7 | -4.5% | **+10.7%** |
+| `test_online_single_feature_lookup_on_a_cache_hit` | 0.0200 | 9.9 | 9.2 | -7.5% | **+10.6%** |
+| `test_ingestion_throughput_baseline` | 0.0194 | 22,874.9 | 21,096.1 | -7.8% | **+10.3%** |
+| `test_gap_detection_baseline` | 0.0136 | 6,270.4 | 5,578.0 | -11.0% | **+7.2%** |
+
+### The path left unbudgeted, with its number and its reason
+
+`test_black_litterman_blend` — **`[172.7, 172.6, 173.2, 176.8, 172.5, 206.5]`**.
+Five runs inside 2.5% of one another and one **19% away**, a leave-one-out z of
+**18.0** against a k of 5.30. It occurred on the runner that was **fastest
+overall**, so it is not a slow machine.
+
+This is the U2.4 case and the M-PERF.1 U1.4 precedent. A ceiling covering 206.5
+would sit 19% above a path whose underlying spread is about 1%, and would then
+be blind to every regression smaller than 19% — **stretching a ceiling to cover
+noise buys a green light and sells the gate**. So the rule refuses, and refuses
+*by its own criterion*: a path is unbudgetable when its own sample breaks the
+rule under leave-one-out. **A ceiling the calibration data itself exceeds is not
+a ceiling.**
+
+It is also the exact path that failed replica 6. The one red run in six is
+explained by the one path the data says cannot be budgeted.
+
+No path was dropped by the `MAX_USABLE_CV = 0.35` clause; the highest measured
+between-run CV is 0.1180.
+
 ### Job 9 is an OPEN FINDING. v0 ships with it red, by ruling.
 
 Left red deliberately. Do not investigate it, widen a ceiling, or re-derive

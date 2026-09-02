@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import platform
 import statistics
 import subprocess
@@ -58,6 +59,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
+
+from scipy import stats as scipy_stats
 
 REPO_ROOT: Final = Path(__file__).resolve().parents[1]
 DEFAULT_REPORT: Final = REPO_ROOT / "benchmarks.json"
@@ -79,25 +82,67 @@ STUDY_REPEATS: Final = 7
 #: number recorded instead.
 MAX_USABLE_CV: Final = 0.35
 
-#: Minimum headroom, DERIVED from measured between-run variation.
+#: The false-positive rate the headroom is solved for: how often the whole
+#: budgeted set may raise a breach on unchanged code, per run.
 #:
-#: M-DATA.1 U1. The within-job CV is the wrong scale and the evidence is direct:
-#: across CI runs 33375697387 and 33380134520, on an UNCHANGED budget file, the
-#: breach set went from five paths to seven and only partly the same paths. The
-#: eleven observed breaches sit at **3.2 to 16.7 within-job sigmas** from their
-#: own cold anchors, which is not a distribution the within-job CV describes.
-#:
-#: Those eleven excursions (measured / cold - 1) have mean 0.0527 and sample
-#: standard deviation 0.0413. At the same three-sigma convention already in
-#: force for the CV term, that is 0.0527 + 3 x 0.0413 = **0.1767**.
-#:
-#: TWO HONEST QUALIFICATIONS. The sample contains only paths that BREACHED --
-#: the enforcing job prints nothing about the ones that passed -- so it is
-#: truncated from below and biased upward. That makes this margin conservative
-#: rather than optimistic, which is the safe direction, but it is not a clean
-#: estimate of the population. And normality is assumed, not established, so the
-#: implied rate below is a convention rather than a measurement.
-BETWEEN_RUN_MARGIN: Final = 0.1767
+#: **This is the one convention in the rule, and it is the only thing chosen.**
+#: Everything else -- the anchor, the per-path headroom, which paths are
+#: budgetable at all -- is solved from the measured sample. One false alarm in
+#: twenty runs is the point at which a gate is still worth reading; a gate that
+#: cries wolf more often than that gets ignored, and an ignored gate is
+#: `governance.md` §8.1's "comment rather than a gate".
+TARGET_FALSE_POSITIVE_RATE: Final = 0.05
+
+
+def headroom_multiplier(sample_size: int, path_count: int) -> float:
+    """Solve for the sigma multiplier a one-run false-alarm rate implies.
+
+    **The enforcing job draws ONE new observation and asks whether it exceeds a
+    ceiling built from a sample.** That is a one-sided PREDICTION bound, not a
+    confidence bound on the mean, and with a standard deviation estimated from a
+    handful of runs the two differ a lot. M-DATA.1's flat margin used a
+    three-sigma convention with sigma treated as known; it is not known, it is
+    estimated from the study, and pretending otherwise is most of why the
+    resulting ceiling sat inside the runner's own spread.
+
+    So::
+
+        alpha = 1 - (1 - TARGET_FALSE_POSITIVE_RATE) ** (1 / path_count)
+        k     = t(1 - alpha, sample_size - 1) * sqrt(1 + 1 / sample_size)
+
+    The Sidak step spreads the per-run budget across the paths, because any one
+    of them breaching fails the job. **It is conservative here**: M-PERF.3 U1
+    measured a run-level effect -- ranking every path within each run gave rank
+    sums of 128, 144, 157, 196, 135 and 65 -- so paths within a run are
+    positively correlated, and the true per-run rate is BELOW the independent
+    bound this computes.
+
+    Args:
+        sample_size: Runs behind the estimate. At least three.
+        path_count: How many paths the run enforces at once.
+
+    Returns:
+        The multiplier ``k`` in ``ceiling = mean * (1 + k * CV)``.
+
+    Raises:
+        ValueError: If the sample is too small to estimate a spread from, or no
+            path is being budgeted. Both would make the answer meaningless
+            rather than merely wide.
+    """
+    if sample_size < 3:
+        raise ValueError(
+            f"a headroom multiplier needs at least three runs; got "
+            f"{sample_size}. Two observations give one degree of freedom and a "
+            f"standard deviation that is mostly noise."
+        )
+    if path_count < 1:
+        raise ValueError(
+            "a headroom multiplier needs at least one budgeted path; with none "
+            "there is no false-alarm rate to spread across."
+        )
+    alpha = 1 - (1 - TARGET_FALSE_POSITIVE_RATE) ** (1 / path_count)
+    quantile = float(scipy_stats.t.ppf(1 - alpha, sample_size - 1))
+    return quantile * math.sqrt(1 + 1 / sample_size)
 
 
 @dataclass(frozen=True)
@@ -278,39 +323,127 @@ def cold_and_warm(run_medians: list[float]) -> tuple[float, float, float]:
     return cold, warm_mean, warm_mean / cold
 
 
-def derive_ceiling(run_medians: list[float]) -> float | None:
-    """Derive a ceiling from a path's run-to-run medians, anchored on the COLD run.
+def leave_one_out_z(run_medians: list[float]) -> float:
+    """Return the largest standardised residual under leave-one-out.
 
-    **Element 0 must be the cold run** -- the study's first repeat, taken in the
-    same state as the enforcing job's single run. :func:`run_study` appends in
-    run order so that holds by construction; a caller that sorts first would
-    silently anchor on the fastest run instead.
-
-    M-PERF.1 anchored this on ``percentile(run_medians, 95)``. The enforcing job
-    does not sample a distribution and take a percentile -- it draws exactly one
-    observation, cold. A ceiling at the sample p95 is therefore breached by
-    roughly one run in twenty by construction, and the paths where that bites
-    hardest are the I/O-bound ones, which are the ones most worth budgeting.
-
-    The headroom is the LARGER of the within-job term and
-    :data:`BETWEEN_RUN_MARGIN`. That is one rule with two terms, not two rules:
-    a ceiling has to sit outside whichever source of variation is bigger for
-    that path. Within-job CV covers a path that is intrinsically noisy;
-    the between-run margin covers the runner the enforcing job happens to draw,
-    which the seven repeats share a VM with and therefore cannot see.
+    **This is the statistic the gate actually performs.** The enforcing job
+    compares one new draw against a ceiling built from the other observations,
+    so the honest question of a sample is: does any of its own members exceed
+    what the rest would have permitted?
 
     Args:
-        run_medians: One median per whole-suite run, in RUN ORDER, microseconds.
+        run_medians: One median per whole-suite run, microseconds.
 
     Returns:
-        The derived ceiling, or ``None`` when the path is too noisy to budget.
+        The largest ``(value - mean of the rest) / sd of the rest``, or ``0.0``
+        for a sample too small or too degenerate to say.
+    """
+    if len(run_medians) < 4:
+        return 0.0
+    worst = 0.0
+    for index, value in enumerate(run_medians):
+        rest = run_medians[:index] + run_medians[index + 1 :]
+        mean = statistics.fmean(rest)
+        spread = statistics.stdev(rest)
+        if spread > 0:
+            worst = max(worst, (value - mean) / spread)
+    return worst
+
+
+def derive_ceiling(run_medians: list[float], multiplier: float) -> float | None:
+    """Derive a ceiling from a path's run-to-run medians, anchored on their MEAN.
+
+    **Amended at M-PERF.3 U2, and the amendment is what the anchor and the
+    headroom are measured on.** Two things changed and both were measured:
+
+    *The anchor.* M-PERF.2 anchored on the cold run -- element 0 -- because the
+    enforcing job draws one cold observation. That reasoning was right about the
+    enforcing job and wrong about the anchor: a single cold draw is itself one
+    sample from the between-run distribution, so anchoring on it inherits that
+    draw's luck. Warm/cold is refuted three times over at 0.99-1.00, which means
+    every repeat IS a cold draw -- so their MEAN is the better estimate of the
+    same quantity, and nothing about cold anchoring is given up by averaging.
+
+    *The headroom.* One term, per path, from that path's own between-run spread,
+    scaled by :func:`headroom_multiplier`. The flat ``BETWEEN_RUN_MARGIN`` it
+    replaces was a single number applied to paths whose measured CVs range from
+    0.005 to 0.118 -- more than twentyfold -- which is what put the noisiest
+    path permanently in breach while leaving the quietest ones unguarded.
+
+    A path is left UNBUDGETED, with its number recorded, when either:
+
+    * its between-run CV exceeds :data:`MAX_USABLE_CV`, the clause already in
+      force; or
+    * **its own sample breaks this rule under leave-one-out.** A ceiling the
+      calibration data itself exceeds is not a ceiling, and widening one to
+      swallow such an excursion is stretching a ceiling to cover noise --
+      it would blind the path to every regression smaller than the excursion.
+
+    Args:
+        run_medians: One median per whole-suite run, microseconds.
+        multiplier: From :func:`headroom_multiplier`, for this sample size and
+            budgeted-path count.
+
+    Returns:
+        The derived ceiling, or ``None`` when no meaningful ceiling exists.
     """
     if len(run_medians) < 3:
         return None
     spread = coefficient_of_variation(run_medians)
     if spread > MAX_USABLE_CV:
         return None
-    return run_medians[0] * (1 + max(3 * spread, BETWEEN_RUN_MARGIN))
+    if leave_one_out_z(run_medians) > multiplier:
+        return None
+    return statistics.fmean(run_medians) * (1 + multiplier * spread)
+
+
+def derive_budgets(
+    collected: dict[str, list[float]],
+) -> tuple[dict[str, float], dict[str, str], float]:
+    """Derive every ceiling from one study, solving for the multiplier it implies.
+
+    The multiplier depends on how many paths are enforced together, and which
+    paths are enforceable depends on the multiplier. So this iterates to a fixed
+    point, which it reaches in a handful of passes because dropping a path only
+    ever loosens the Sidak correction on the rest.
+
+    Args:
+        collected: Benchmark name to one median per run, in run order.
+
+    Returns:
+        The ceilings, the unbudgeted paths mapped to why, and the multiplier the
+        final set implies.
+    """
+    sample_size = min(len(values) for values in collected.values())
+    budgetable = sorted(collected)
+    multiplier = 0.0
+    for _ in range(len(collected) + 1):
+        multiplier = headroom_multiplier(sample_size, max(len(budgetable), 1))
+        keep = [
+            name
+            for name in budgetable
+            if derive_ceiling(collected[name], multiplier) is not None
+        ]
+        if keep == budgetable:
+            break
+        budgetable = keep
+    ceilings: dict[str, float] = {}
+    unbudgeted: dict[str, str] = {}
+    for name in sorted(collected):
+        ceiling = (
+            derive_ceiling(collected[name], multiplier) if name in budgetable else None
+        )
+        if ceiling is None:
+            spread = coefficient_of_variation(collected[name])
+            excursion = leave_one_out_z(collected[name])
+            unbudgeted[name] = (
+                f"CV {spread:.4f} exceeds {MAX_USABLE_CV}"
+                if spread > MAX_USABLE_CV
+                else f"leave-one-out z {excursion:.1f} exceeds k {multiplier:.2f}"
+            )
+        else:
+            ceilings[name] = ceiling
+    return ceilings, unbudgeted, multiplier
 
 
 def coefficient_of_variation(values: list[float]) -> float:
@@ -412,35 +545,46 @@ def _render_study(collected: dict[str, list[float]]) -> str:
     Returns:
         The table text.
     """
+    ceilings, unbudgeted, multiplier = derive_budgets(collected)
+    repeats = len(next(iter(collected.values()), []))
     lines = [
         "",
-        f"VARIANCE STUDY - {len(next(iter(collected.values()), []))} whole-suite "
-        f"repeats",
+        f"VARIANCE STUDY - {repeats} whole-suite repeats",
         f"  environment: {environment_fingerprint()}",
         f"  invocation:  {BENCHMARK_INVOCATION}",
-        "  rule:        ceiling = cold x (1 + 3 x CV). COLD is repeat 1, the only",
-        "               repeat taken in the state the enforcing job runs in. w/c",
-        "               is warm-mean / cold: near 1.0 means the path does not warm",
-        "               up, so the repeats are near-independent cold samples and",
-        "               the CV is a fair estimate of what one cold run may draw.",
+        f"  rule:        ceiling = mean x (1 + k x CV), k = {multiplier:.4f}",
+        "               k is SOLVED, not chosen: a one-sided t prediction",
+        f"               bound at a {TARGET_FALSE_POSITIVE_RATE:.0%} per-run "
+        "false-alarm rate,",
+        f"               spread across {len(ceilings)} budgeted path(s) on "
+        f"{repeats} runs.",
+        "               Headroom is PER PATH, from that path's own between-run",
+        "               CV. A path whose own sample breaks the rule under",
+        "               leave-one-out is left UNBUDGETED rather than covered",
+        "               by a wider ceiling.",
         "",
-        f"  {'benchmark':<46} {'cold':>9} {'warm':>9} {'w/c':>6} "
-        f"{'min':>9} {'max':>9} {'stdev':>8} {'CV':>6} {'ceiling':>10}",
+        f"  {'benchmark':<46} {'mean':>9} {'warm':>9} {'w/c':>6} "
+        f"{'min':>9} {'max':>9} {'stdev':>8} {'CV':>6} {'loo z':>6} {'ceiling':>10}",
         f"  {'-' * 46} {'-' * 9} {'-' * 9} {'-' * 6} {'-' * 9} {'-' * 9} "
-        f"{'-' * 8} {'-' * 6} {'-' * 10}",
+        f"{'-' * 8} {'-' * 6} {'-' * 6} {'-' * 10}",
     ]
     for name in sorted(collected):
         values = collected[name]
         spread = coefficient_of_variation(values)
-        ceiling = derive_ceiling(values)
-        cold, warm, ratio = cold_and_warm(values)
+        ceiling = ceilings.get(name)
+        _cold, warm, ratio = cold_and_warm(values)
         rendered = f"{ceiling:>10.1f}" if ceiling is not None else f"{'UNBUDGETED':>10}"
         lines.append(
-            f"  {name[:46]:<46} {cold:>9.2f} {warm:>9.2f} {ratio:>6.3f} "
-            f"{min(values):>9.2f} {max(values):>9.2f} "
+            f"  {name[:46]:<46} {statistics.fmean(values):>9.2f} {warm:>9.2f} "
+            f"{ratio:>6.3f} {min(values):>9.2f} {max(values):>9.2f} "
             f"{statistics.stdev(values) if len(values) > 1 else 0.0:>8.2f} "
-            f"{spread:>6.3f} {rendered}"
+            f"{spread:>6.3f} {leave_one_out_z(values):>6.1f} {rendered}"
         )
+    if unbudgeted:
+        lines.append("")
+        lines.append("  UNBUDGETED, with the number and the reason:")
+        for name, reason in sorted(unbudgeted.items()):
+            lines.append(f"    {name}: {reason}")
     lines.append("")
     # Machine-readable, and deliberately so. The table truncates names at 46
     # characters and that already cost a milestone at M-PERF.1, where three
@@ -450,13 +594,13 @@ def _render_study(collected: dict[str, list[float]]) -> str:
     lines.append("  MACHINE-READABLE (full name|ceiling|rationale fragment):")
     for name in sorted(collected):
         values = collected[name]
-        cold, _warm, ratio = cold_and_warm(values)
-        ceiling = derive_ceiling(values)
+        ceiling = ceilings.get(name)
         rendered = "UNBUDGETED" if ceiling is None else f"{ceiling:.1f}"
+        spread = coefficient_of_variation(values)
         lines.append(
-            f"    {name}|{rendered}|cold {cold:.1f}us, CV "
-            f"{coefficient_of_variation(values):.3f}, {len(values)} repeats, "
-            f"warm/cold {ratio:.2f}"
+            f"    {name}|{rendered}|mean {statistics.fmean(values):.1f}us, "
+            f"between-run CV {spread:.4f}, {len(values)} runs, k {multiplier:.2f}, "
+            f"headroom {multiplier * spread * 100:.1f}%"
         )
     lines.append("")
     return "\n".join(lines)
