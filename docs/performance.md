@@ -605,6 +605,140 @@ The honest options are a decision about measurement policy, not an edit:
 
 That choice is the Founder's. Recorded here so it does not become folklore.
 
+## M-PERF.3 U1 — the between-run distribution, measured at last
+
+`governance.md` §8.8: measure, do not estimate. Job 9 draws **exactly one** cold
+median per path on whatever runner GitHub gives it. Every variance study this
+repository had run measured something else:
+
+| study | what it varies | what it cannot see |
+|---|---|---|
+| pytest-benchmark's own stddev | rounds inside one process | anything outside that process |
+| CI job 13, `--study 7` | seven repeats **inside one runner** | the runner itself |
+| **M-PERF.3 U1** | **six independent runners** | — |
+
+### Method
+
+The same commit (`f20e30f`) was pushed to six refs and CI dispatched on each, so
+the six runs could not cancel one another under `ci.yml`'s concurrency group.
+Each run's job 9 executes the enforcing invocation **byte-identically**
+(`uv run pytest --benchmark-only --benchmark-json=benchmarks.json`) and now
+uploads its report with `if: always()`, so a red run keeps its evidence.
+
+| replica | run | job 9 |
+|---|---|---|
+| 1 | `33602408823` | success |
+| 2 | `33602411784` | success |
+| 3 | `33602415342` | success |
+| 4 | `33602418684` | success |
+| 5 | `33602421985` | success |
+| 6 | `33602425164` | **failure** |
+
+**The symptom reproduced on identical code: five green, one red, same commit.**
+The red one breached a single path, `test_black_litterman_blend`, by **+1.8%**.
+
+### What was measured — every path, not only those that breached
+
+**All 55 benchmarks**, budgeted or not. A sample of breaching paths is how
+M-DATA.1's margin came out truncated from below and biased upward; this table is
+the population. `max LOO z` is the largest leave-one-out standardised residual:
+for each observation, how many sample standard deviations it sits above the mean
+of the *other five*. It is the statistic the gate actually performs — a ceiling
+built from a sample, tested against one new draw.
+
+| benchmark | budgeted | mean (us) | sd | min | max | **CV across runs** | max LOO z |
+|---|:-:|---:|---:|---:|---:|---:|---:|
+| `test_signal_knowability_over_a_representative_universe` | yes | 39.7 | 4.7 | 30.2 | 42.1 | **0.1180** | 0.6 |
+| `test_frame_materialisation_baseline` | yes | 216.7 | 22.9 | 170.0 | 228.6 | **0.1058** | 0.6 |
+| `test_online_single_feature_lookup_on_a_cache_miss` | yes | 1,513.0 | 141.8 | 1,224.0 | 1,582.7 | **0.0937** | 0.5 |
+| `test_end_to_end_ingestion_baseline` | yes | 8,073.8 | 756.4 | 6,752.8 | 8,892.6 | **0.0937** | 1.4 |
+| `test_offline_batch_compute` | yes | 3,299.7 | 262.6 | 2,765.8 | 3,445.3 | **0.0796** | 0.6 |
+| `test_black_litterman_blend` | yes | 179.0 | 13.5 | 172.5 | 206.5 | **0.0756** | 18.0 |
+| `test_cleaning_pass_baseline` | yes | 2,390.7 | 179.4 | 2,026.1 | 2,484.4 | **0.0750** | 0.6 |
+| `test_fractional_differentiation` | yes | 136,607.8 | 8,222.0 | 119,982.0 | 141,440.7 | **0.0602** | 0.7 |
+| `test_money_construction_baseline` | yes | 0.8 | 0.0 | 0.7 | 0.8 | **0.0511** | 1.4 |
+| `test_annotated_asof_read_baseline` | yes | 5,891.3 | 289.6 | 5,390.4 | 6,235.3 | **0.0492** | 1.6 |
+| `test_hrp_allocation` | yes | 1,550.6 | 75.5 | 1,402.7 | 1,611.0 | **0.0487** | 0.9 |
+| `test_ledoit_wolf_estimation` | no | 2,025.5 | 85.9 | 1,855.2 | 2,092.5 | **0.0424** | 0.9 |
+| `test_cpcv_path_generation` | no | 84,483.9 | 3,325.2 | 77,806.9 | 86,424.9 | **0.0394** | 0.7 |
+| `test_one_placement_through_risk_and_the_journal` | no | 74.4 | 2.7 | 69.1 | 76.5 | **0.0367** | 0.9 |
+| `test_stream_recording_baseline` | yes | 7,486.2 | 272.6 | 6,987.9 | 7,740.1 | **0.0364** | 1.1 |
+| `test_dollar_bar_construction` | yes | 4,777.9 | 170.8 | 4,478.9 | 4,990.7 | **0.0358** | 1.7 |
+| `test_strategy_registration` | yes | 184.8 | 6.6 | 171.5 | 189.2 | **0.0356** | 0.8 |
+| `test_submitting_one_event` | no | 0.2 | 0.0 | 0.2 | 0.2 | **0.0348** | 2.1 |
+| `test_one_reconciliation_pass_over_five_hundred_orders` | no | 209.7 | 7.3 | 196.0 | 217.9 | **0.0347** | 1.5 |
+| `test_one_legal_transition` | no | 3.0 | 0.1 | 2.9 | 3.2 | **0.0346** | 5.4 |
+| `test_one_partial_fill_applied` | no | 1.8 | 0.1 | 1.8 | 1.9 | **0.0345** | 4.4 |
+| `test_one_purged_split` | no | 3,081.0 | 105.3 | 2,867.4 | 3,141.9 | **0.0342** | 0.6 |
+| `test_dissemination_derivation_baseline` | yes | 14,673.2 | 472.2 | 14,046.7 | 15,361.8 | **0.0322** | 2.2 |
+| `test_definition_fingerprinting` | yes | 3.5 | 0.1 | 3.3 | 3.7 | **0.0311** | 1.8 |
+| `test_money_addition_baseline` | yes | 1.1 | 0.0 | 1.1 | 1.2 | **0.0307** | 1.8 |
+| `test_submissions_parse_baseline` | yes | 123.6 | 3.7 | 119.8 | 130.4 | **0.0299** | 4.5 |
+| `test_pbo_over_twelve_paths` | no | 13,096.9 | 340.0 | 12,760.2 | 13,669.5 | **0.0260** | 3.2 |
+| `test_screening_five_hundred_candidates` | no | 1,544.4 | 40.0 | 1,468.2 | 1,583.4 | **0.0259** | 1.2 |
+| `test_fitting_an_evt_tail_on_twenty_thousand_scenarios` | no | 2,056.8 | 50.7 | 2,015.2 | 2,154.7 | **0.0246** | 6.4 |
+| `test_sizing_a_five_hundred_name_universe` | no | 579.2 | 13.9 | 566.9 | 600.3 | **0.0240** | 2.4 |
+| `test_single_symbol_asof_read_baseline` | yes | 1,957.0 | 45.3 | 1,876.3 | 1,994.3 | **0.0231** | 1.0 |
+| `test_bar_construction_baseline` | yes | 3.6 | 0.1 | 3.5 | 3.7 | **0.0230** | 2.1 |
+| `test_a_kill_switch_transition` | no | 7.8 | 0.2 | 7.4 | 7.9 | **0.0205** | 0.8 |
+| `test_simulating_one_fill` | no | 4.5 | 0.1 | 4.4 | 4.7 | **0.0205** | 2.4 |
+| `test_pbo_over_eight_paths` | no | 859.8 | 17.6 | 831.3 | 879.5 | **0.0205** | 1.4 |
+| `test_universe_reconstruction_baseline` | yes | 4,970.3 | 99.9 | 4,842.1 | 5,094.9 | **0.0201** | 1.7 |
+| `test_online_single_feature_lookup_on_a_cache_hit` | yes | 8.3 | 0.2 | 8.0 | 8.5 | **0.0200** | 1.6 |
+| `test_evaluating_one_trades_cost` | no | 15.6 | 0.3 | 15.3 | 16.1 | **0.0200** | 3.1 |
+| `test_evaluating_a_five_hundred_name_book` | no | 437.8 | 8.6 | 421.4 | 444.9 | **0.0196** | 1.0 |
+| `test_ingestion_throughput_baseline` | yes | 19,127.7 | 371.5 | 18,623.8 | 19,648.8 | **0.0194** | 2.1 |
+| `test_the_golden_master_reference_run` | no | 2,007.5 | 36.4 | 1,951.9 | 2,046.5 | **0.0181** | 1.3 |
+| `test_deflating_one_sharpe` | no | 221.0 | 3.6 | 215.5 | 226.2 | **0.0163** | 2.2 |
+| `test_appending_to_the_transition_log` | no | 5.5 | 0.1 | 5.4 | 5.6 | **0.0154** | 1.5 |
+| `test_a_five_hundred_trial_study_is_recorded` | no | 218,022.0 | 3,193.0 | 215,583.8 | 223,700.4 | **0.0146** | 3.9 |
+| `test_superior_predictive_ability` | no | 115,954.6 | 1,672.6 | 112,953.8 | 118,020.9 | **0.0144** | 1.7 |
+| `test_the_reality_check` | no | 116,653.6 | 1,645.9 | 115,006.7 | 119,045.8 | **0.0141** | 2.2 |
+| `test_block_bootstrap_resampling` | no | 27,143.7 | 382.9 | 26,646.5 | 27,572.3 | **0.0141** | 1.4 |
+| `test_gap_detection_baseline` | yes | 5,202.7 | 70.8 | 5,112.5 | 5,306.3 | **0.0136** | 2.2 |
+| `test_a_replay_of_ten_thousand_events_with_a_cost_evaluation_each` | no | 161,441.2 | 2,188.4 | 159,038.5 | 165,472.6 | **0.0136** | 4.6 |
+| `test_submitting_and_draining_ten_thousand_events` | no | 3,829.1 | 49.7 | 3,760.0 | 3,896.8 | **0.0130** | 2.0 |
+| `test_a_replay_of_ten_thousand_events_with_a_fill_each` | no | 50,742.4 | 642.2 | 50,017.3 | 51,634.6 | **0.0127** | 2.0 |
+| `test_the_drawdown_and_ruin_distributions` | no | 744,454.7 | 9,254.5 | 732,402.9 | 756,642.8 | **0.0124** | 1.9 |
+| `test_the_series_consistency_check` | no | 18,359.7 | 185.1 | 18,025.1 | 18,554.1 | **0.0101** | 1.3 |
+| `test_one_client_order_id_derivation` | no | 3.4 | 0.0 | 3.4 | 3.5 | **0.0079** | 6.5 |
+| `test_the_monte_carlo` | no | 59,750.8 | 283.2 | 59,302.5 | 60,085.1 | **0.0047** | 1.6 |
+
+CV min 0.0047 - median 0.0259 - max 0.1180 - 55 paths
+
+
+### The finding, in one comparison
+
+**Between-run CV is an order of magnitude larger than the within-job CV the
+budgets were built on.** The clearest case is the path that started this:
+
+| | `test_end_to_end_ingestion_baseline` |
+|---|---|
+| within-job CV, recorded in its own budget rationale | **0.008** |
+| between-run CV, measured here across six runners | **0.0937** |
+| ratio | **11.7x** |
+
+The old ceiling for that path sits at 9,025.8us against a between-run mean of
+8,073.8us — headroom of 11.8%, against a path whose own between-run sd is 9.4%.
+That is a ceiling drawn at 1.26 sd. It is not surprising that it fires; it is
+surprising that it ever passed.
+
+Two further facts the table carries, neither of which the earlier studies could
+have shown:
+
+- **There is a run-level effect.** Ranking all 55 paths within each run, the
+  rank-sums are 128, 144, 157, 196, 135, 65 — one runner was broadly slow and
+  one broadly fast. Paths within a run are therefore **not independent**, so a
+  per-run false-positive rate cannot be computed as if they were. It is bounded
+  below by the independent case, which is what U2 uses, and the dependence makes
+  the real rate *lower* than the stated one.
+- **The tail is heavier than Gaussian.** `test_black_litterman_blend` reads
+  172.7, 172.6, 173.2, 176.8, 172.5 and then **206.5** — five runs inside 2.5%
+  of each other and one 19% away, a leave-one-out z of **18.05**. And it happened
+  on the runner that was *fastest overall*, so it is not a slow machine. No
+  multiplier that a Gaussian would justify covers that, which is what U2 does
+  about it.
+
 ### Job 9 is an OPEN FINDING. v0 ships with it red, by ruling.
 
 Left red deliberately. Do not investigate it, widen a ceiling, or re-derive
