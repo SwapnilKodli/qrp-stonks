@@ -959,6 +959,40 @@ sets still cover exactly the same benchmarks — the property
 `test_the_two_environments_cover_exactly_the_same_benchmarks` asserts, and which a one-sided
 drop would have broken.
 
+## M-PERF.3 U4 — confirmed on four consecutive runs, not one
+
+One green run cannot settle a gate whose defining symptom is that it reshuffles
+between runs. **Four** were dispatched on the same commit `27ab223`, each on its
+own ref so `ci.yml`'s concurrency group could not cancel them.
+
+| run | job 9 | whole run | worst path, as a fraction of its own ceiling |
+|---|---|---|---|
+| `33607211883` | **success** | success, 15/15 | `test_single_symbol_asof_read_baseline` at **92.2%** |
+| `33607215760` | **success** | success, 15/15 | `test_end_to_end_ingestion_baseline` at **92.5%** |
+| `33607220517` | **success** | success, 15/15 | `test_gap_detection_baseline` at **95.6%** |
+| `33607224349` | **success** | success, 15/15 | `test_gap_detection_baseline` at **94.8%** |
+
+**Zero breaches across four runs and 92 path-observations.** These four runners
+took no part in the derivation, so unlike U3's replay this is independent
+evidence.
+
+The last column is the part worth reading. The closest any path came to its
+ceiling was **95.6%**, and the worst path is not the same one twice — it moves
+between runs, which is the reshuffling that started this milestone, now
+happening *inside* the headroom instead of across it. That is what a ceiling
+drawn outside the runner's own variation looks like: the noise still moves, and
+the gate stops reporting it as a regression.
+
+### Before and after, on the same gate
+
+| | before M-PERF.3 | after |
+|---|---|---|
+| six runs, same commit | **5 green, 1 red** | — |
+| four runs, same commit | — | **4 green, 0 red** |
+| what the headroom was derived from | eleven excursions, sampled only from paths that had breached | 55 paths x 6 independent runners, the full population |
+| headroom | one flat 17.67% for every path | per path, 7.2%–62.5%, solved for a stated 5% per-run false-alarm rate |
+| paths honestly unbudgetable | none identified | one, with its numbers recorded |
+
 ### Job 9 is an OPEN FINDING. v0 ships with it red, by ruling.
 
 Left red deliberately. Do not investigate it, widen a ceiling, or re-derive
