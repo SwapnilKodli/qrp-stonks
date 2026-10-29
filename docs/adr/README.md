@@ -100,6 +100,7 @@ plain SQL meeting the §20 latency budget with ~100× headroom where AGE consume
 | [0045](0045-zero-cost-historical-price-sources.md) | Which zero-cost historical price sources this platform may read | **3** | **Accepted** — ratified 2026-08-31, as filed | Adopts the ECB euro FX reference rates; adopts **no** crypto exchange. Every clause quoted from the publisher's own page; unreadable pages recorded as UNREAD, not inferred. Kraken READ and prohibits automation; Bitstamp and Gemini unreadable. NSE and Alpha Vantage carried as excluded alternatives with their operative clauses. **Makes no compliance claim** |
 | [0046](0046-trial-ledger-schema.md) | `trial_ledger` — the per-trial hash-chained table a study's search effort survives in | **3** | **Accepted** — ratified 2026-08-31, as filed | Transcribes the 2026-08-30 ruling on [0043](0043-validation-history-name-collision.md) option (b): §6.4 keeps the name `validation_history` **unredefined and unbuilt**; the per-trial ledger becomes `trial_ledger`. ADR-0032's eight columns carried forward unchanged — count derived from rows, `sharpe` `numeric` not float. Releases v0's failing learning clause and M8.3 T7 |
 | [0047](0047-alpaca-paper-trading.md) | Alpaca paper trading — the terms, and what paper cannot tell you | **3** | **Proposed** — awaiting Founder | Terms quoted from Alpaca's own PDF. **No automation prohibition** — unlike Kraken and NSE, which forbid the mechanism. A *personal and non-commercial usage* clause applies and is notice-and-discretion, not prohibition; **whether it binds this use is a legal reading and is not made here**. The two market-data agreements are **UNREAD**, blocking U3. Records what paper cannot tell you: no market impact, no adverse selection, no earned queue position |
+| [0048](0048-market-data-agreements.md) | The two market-data agreements — read from source | **3** | **Proposed** — awaiting Founder | Replaces 0047's UNREAD with READ; both PDFs hashed. **Neither prohibits automation**, and neither mentions storage. Both forbid furnishing data to anyone, and **both define derived data as the data**, so fixtures must be synthetic. Non-professional status turns on *"personal, non-business use"*, the same open question as 0047. **Recommends nothing**; asks whether 0047's ruling 3 extends here |
 
 **Fourteen records await the Founder**, and **ten of them are one decision with
 ten parts.** **0003** (ArcticDB licensing), **0026** (held pending a green CI
@@ -159,7 +160,7 @@ until the Founder signs.
 Numbers are allocated from this index, skipping those reserved below for
 `tech_stack.md` *Recommendations* Stage 1. **0007, 0011, 0014 and 0016 are
 reserved and must not be reused** (0003 was reserved and is now **authored**) — in particular 0003 is ArcticDB licensing, not
-the repository layout, which is 0004. The next free number is **0048**.
+the repository layout, which is 0004. The next free number is **0049**.
 
 ## Open / proposed, not yet authored
 

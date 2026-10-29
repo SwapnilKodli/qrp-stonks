@@ -24,8 +24,9 @@ What is deliberately not here
 
 **No ``HistoricalDataPort``.** Alpaca's market data is governed by the NASDAQ
 OMX Global Subscriber Agreement and the NYSE Market Data Display Services
-Agreement, both **UNREAD** (ADR-0047). M-PAPER.1 U3 is blocked on reading them,
-and an unread agreement is not a permissive one. Only account endpoints — this
+Agreement. ADR-0047 recorded both as UNREAD; ADR-0048 read them. M-PAPER.1 U3
+stays blocked on the Founder decision ADR-0048 names, and both agreements count
+derived data as the data, so no real-data fixture may be committed. Only account endpoints — this
 platform's own orders, positions and balances — are reached.
 
 **No second conformance suite.** M2.3's suite in ``tests/execution_contract`` is

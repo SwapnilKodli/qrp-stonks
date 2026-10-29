@@ -296,10 +296,14 @@ plumbing, and nothing about execution quality.
 ## What is still blocked
 
 - **U3, market data.** Governed by the NASDAQ OMX Global Subscriber Agreement
-  and the NYSE Market Data Display Services Agreement, both **UNREAD**. No
+  and the NYSE Market Data Display Services Agreement. Both were **read** at
+  M-OBSERVE.1 U1 ([ADR-0048](adr/0048-market-data-agreements.md)), and the
+  block now rests on a Founder decision rather than an unread document: whether
+  ADR-0047's ruling 3 extends to their *"personal, non-business use"* tier. No
   `HistoricalDataPort` adapter for Alpaca exists and none may be written until
-  they are read. Only account endpoints — this platform's own orders, positions
-  and balances — are reached.
+  that is decided. Either way, both agreements count derived data as the data,
+  so any future fixture must be synthetic. Only account endpoints — this
+  platform's own orders, positions and balances — are reached.
 - **Live capital.** Needs a qualified reading of ADR-0047's non-commercial
   clause, ADR-0030, a funded account, and P11.1's four-eyes gate, which is
   unbuilt.

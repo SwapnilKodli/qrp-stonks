@@ -27,10 +27,11 @@ What is read here, and what is deliberately not
 Only **account** endpoints: this platform's own orders and positions. Alpaca's
 Terms name *"account positions, balances, transactions, confirmations, and order
 history"* as Content under the Terms and Conditions (ADR-0047). Quotes and bars
-are governed by the NASDAQ OMX and NYSE market-data agreements, which are
-**UNREAD**, so nothing here requests one and M-PAPER.1 U3 remains blocked. There
-is no ``HistoricalDataPort`` implementation in this package and adding one is
-not a matter of writing more code — it is a matter of reading two agreements.
+are governed by the NASDAQ OMX and NYSE market-data agreements. Both were read
+at M-OBSERVE.1 U1 (ADR-0048), and U3 now waits on a Founder decision about their
+non-professional tier, so nothing here requests one. There is no
+``HistoricalDataPort`` implementation in this package and adding one is not a
+matter of writing more code — it is a matter of that decision.
 """
 
 from __future__ import annotations

@@ -95,6 +95,7 @@ nav:
       - ADR-0045 Zero-cost historical price sources: adr/0045-zero-cost-historical-price-sources.md
       - ADR-0046 trial_ledger schema: adr/0046-trial-ledger-schema.md
       - ADR-0047 Alpaca paper trading: adr/0047-alpaca-paper-trading.md
+      - ADR-0048 Market-data agreements: adr/0048-market-data-agreements.md
   - Configuration: configuration.md
   - Logging: logging.md
   - Domain glossary: domain.md
