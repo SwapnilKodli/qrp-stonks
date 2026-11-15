@@ -142,9 +142,9 @@ if (R.selection) {
     k("Verdict", v.advances ? '<span class="pass">ACCEPT</span>' : '<span class="fail">REJECT</span>',
       v.advances ? "Passed every check." : "Failed at least one check: likely luck, not skill.");
   const EXPLAIN = {
-    "t_statistic": ["t-statistic", "How strongly the result stands out from chance. 3.0 is the stricter bar used in research.", ">= "],
-    "deflated_sharpe": ["DSR", "Deflated Sharpe Ratio: the probability the true Sharpe is above zero, after allowing for the number of trials.", ">= "],
-    "backtest_overfitting": ["PBO", "Probability of Backtest Overfitting: how often the in-sample winner falls in the bottom half out of sample.", "<= "]
+    "t-statistic": ["t-statistic", "How strongly the result stands out from chance. 3.0 is the stricter bar used in research.", ">= "],
+    "deflated-sharpe": ["DSR", "Deflated Sharpe Ratio: the probability the true Sharpe is above zero, after allowing for the number of trials.", ">= "],
+    "backtest-overfitting": ["PBO", "Probability of Backtest Overfitting: how often the in-sample winner falls in the bottom half out of sample.", "<= "]
   };
   $("gates").innerHTML = v.gates.map(g => {
     const e = EXPLAIN[g.name] || [g.name, "", ""];
