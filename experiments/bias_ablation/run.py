@@ -282,6 +282,8 @@ def main() -> None:
     parser.add_argument("--no-costs", action="store_true")
     args = parser.parse_args()
 
+    # Read before the run, not after: a commit made while it runs is not its code.
+    commit = git_commit()
     panel = weekly_panel(load_text(args.cache))
     stages = [s for s in STAGES if not (args.no_costs and s.costs)]
     ml_cache: dict[tuple[bool, bool, bool], FloatArray] = {}
@@ -330,7 +332,7 @@ def main() -> None:
                 if not panel.survivors[i]
             },
             "configurations": len(final["weekly"]),
-            "commit": git_commit(),
+            "commit": commit,
         },
         "stages": reports,
     }
