@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QRP - Backtest Bias Experiment</title>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;background:#f0f0f0;color:#222}
+header{background:#1f3864;color:#fff;padding:12px 20px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;font-size:12px;color:#cfd8ea}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #ccc;margin-bottom:14px}
+.card h3{margin:0;padding:8px 12px;background:#e7ecf5;border-bottom:1px solid #ccc;
+font-size:15px;color:#1f3864}
+.in{padding:12px;overflow-x:auto}
+.why{font-size:12px;color:#8a8a8a;margin:0 0 10px}
+.s{display:block;font-size:11px;color:#8a8a8a;font-weight:normal;margin-top:2px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:5px 7px;text-align:left;font-size:13px}
+th{background:#f5f5f5}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:Consolas,monospace}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid #ddd;padding:8px 10px}
+.kpi .l{font-size:12px;color:#666}
+.kpi .v{font-size:22px;font-weight:bold;margin-top:2px}
+.pass{color:#1e7e34;font-weight:bold}.fail{color:#c82333;font-weight:bold}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.note{font-size:12px;color:#666;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+<h1>QRP - How much do backtesting shortcuts inflate results?</h1>
+<p id="meta"></p>
+</header>
+<div class="wrap">
+
+<div class="card"><h3>1. The answer in one chart</h3><div class="in">
+<p class="why">The Sharpe ratio each pipeline would report for its best strategy
+out of 25 tried. Each bar fixes one more mistake than the bar above it. The last
+bar is what the chosen strategy actually earned on data it was not chosen on.</p>
+<div id="waterfall"></div>
+<div class="note">Sharpe ratio: return earned per unit of risk, per year. Above 1
+is usually called good; above 3 for a currency strategy is not believable.</div>
+</div></div>
+
+<div class="card"><h3>2. What each step fixed</h3><div class="in">
+<table><thead><tr><th>Step</th><th>Mistake removed</th><th>Best strategy</th>
+<th>Reported Sharpe</th></tr></thead><tbody id="stages"></tbody></table>
+</div></div>
+
+<div class="card"><h3>3. The platform's verdict on the final search</h3><div class="in">
+<p class="why">After every fix, the platform still has to decide whether the best of
+25 strategies is real or lucky. All three checks must pass.</p>
+<div class="kpis" id="verdict"></div>
+<table style="margin-top:10px"><thead><tr><th>Check</th><th>Value</th><th>Rule</th>
+<th>Result</th></tr></thead><tbody id="gates"></tbody></table>
+</div></div>
+
+<div class="card"><h3>4. Growth of 1 euro (log scale)</h3><div class="in">
+<p class="why">Red: the naive pipeline's best strategy, which is impossible in real
+life. Blue: the strategy the careful pipeline selected, after costs. Grey: simply
+holding every currency equally (buy-and-hold).</p>
+<div id="curves"></div>
+</div></div>
+
+<div class="card"><h3>5. Every strategy at every step</h3><div class="in">
+<p class="why">Each row is one of the 25 strategies tried. Green is a positive
+Sharpe ratio, red negative; darker means larger.</p>
+<table id="grid"></table>
+</div></div>
+
+<div class="card"><h3>6. Data and assumptions</h3><div class="in" id="data"></div></div>
+
+</div>
+<script>
+const R = __RESULTS__;
+const $ = id => document.getElementById(id);
+const f = (v, d = 2) => (v >= 0 ? "+" : "") + v.toFixed(d);
+const NAMES = {
+  "tsmom": "Time-series momentum", "reversal": "Short-term reversal",
+  "xsmom": "Cross-sectional momentum", "macross": "Moving-average crossover",
+  "ml": "Random forest (machine learning)", "benchmark": "Buy-and-hold"
+};
+const nice = n => { const [fam, ...rest] = n.split("|");
+  if (fam === "ml") return NAMES.ml;
+  return (NAMES[fam] || fam) + (rest.length ? " (" + rest.join(", ") + ")" : ""); };
+const m = R.meta;
+$("meta").textContent = m.attribution + ". Weekly data " + m.first_week + " to " +
+  m.last_week + ", " + m.currencies + " currencies, " + m.configurations +
+  " strategies, commit " + m.commit + ".";
+
+const bars = R.stages.map(s => ({label: s.label, value: s.reported_sharpe,
+  sub: nice(s.best)}));
+if (R.selection) bars.push({label: "Out-of-sample (honest) result",
+  value: R.selection.cscv_out_of_sample_sharpe,
+  sub: nice(R.selection.best) + ", averaged over " +
+    R.selection.cscv_splits.toLocaleString() + " half/half splits"});
+(function waterfall() {
+  const W = 1000, row = 46, left = 300, H = bars.length * row + 30;
+  const max = Math.max(...bars.map(b => Math.abs(b.value)), 1);
+  const zero = left + 60, scale = (W - zero - 90) / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  s += `<line x1="${zero}" y1="0" x2="${zero}" y2="${H - 24}" stroke="#999"/>`;
+  bars.forEach((b, i) => {
+    const y = i * row + 6, w = Math.abs(b.value) * scale;
+    const x = b.value >= 0 ? zero : zero - w;
+    const last = i === bars.length - 1 && R.selection;
+    const col = last ? "#1f3864" : (b.value >= 0 ? "#5b9bd5" : "#d9534f");
+    s += `<text x="0" y="${y + 15}" font-size="13" fill="#222">${b.label}</text>`;
+    s += `<text x="0" y="${y + 31}" font-size="11" fill="#8a8a8a">${b.sub}</text>`;
+    s += `<rect x="${x}" y="${y + 4}" width="${Math.max(w, 1)}" height="24" fill="${col}"/>`;
+    s += `<text x="${b.value >= 0 ? x + w + 6 : x - 6}" y="${y + 21}" font-size="13"
+      text-anchor="${b.value >= 0 ? "start" : "end"}" fill="#222"
+      font-weight="bold">${f(b.value)}</text>`;
+  });
+  s += `<text x="${zero}" y="${H - 6}" font-size="11" fill="#666"
+    text-anchor="middle">0</text></svg>`;
+  $("waterfall").innerHTML = s;
+})();
+
+let prev = null;
+$("stages").innerHTML = R.stages.map((s, i) => {
+  const drop = prev === null ? "" : `<span class="s">change: ${f(s.reported_sharpe - prev)}</span>`;
+  prev = s.reported_sharpe;
+  return `<tr><td>${i + 1}. ${s.label}</td><td>${s.detail}</td><td>${nice(s.best)}</td>
+    <td class="n">${f(s.reported_sharpe)}${drop}</td></tr>`;
+}).join("");
+
+if (R.selection) {
+  const v = R.selection;
+  const k = (label, value, sub) => `<div class="kpi"><div class="l">${label}<span
+    class="s">${sub}</span></div><div class="v">${value}</div></div>`;
+  $("verdict").innerHTML =
+    k("Selected strategy", `<span style="font-size:15px">${nice(v.best)}</span>`,
+      "The best of all trials on the full sample, after costs.") +
+    k("Trials counted", v.trials, "Every strategy tried is recorded; more tries means a stricter test.") +
+    k("In-sample Sharpe", f(v.in_sample_sharpe), "On the same data it was chosen on.") +
+    k("Out-of-sample Sharpe", f(v.cscv_out_of_sample_sharpe), "On the half of the data it was not chosen on (CSCV: combinatorially symmetric cross-validation).") +
+    k("Luck benchmark", f(v.expected_max_sharpe_under_null), "The Sharpe the best of this many trials would show if none of them had any skill.") +
+    k("Verdict", v.advances ? '<span class="pass">ACCEPT</span>' : '<span class="fail">REJECT</span>',
+      v.advances ? "Passed every check." : "Failed at least one check: likely luck, not skill.");
+  const EXPLAIN = {
+    "t_statistic": ["t-statistic", "How strongly the result stands out from chance. 3.0 is the stricter bar used in research.", ">= "],
+    "deflated_sharpe": ["DSR", "Deflated Sharpe Ratio: the probability the true Sharpe is above zero, after allowing for the number of trials.", ">= "],
+    "backtest_overfitting": ["PBO", "Probability of Backtest Overfitting: how often the in-sample winner falls in the bottom half out of sample.", "<= "]
+  };
+  $("gates").innerHTML = v.gates.map(g => {
+    const e = EXPLAIN[g.name] || [g.name, "", ""];
+    return `<tr><td>${e[0]}<span class="s">${e[1]}</span></td><td class="n">${g.observed.toFixed(3)}</td>
+      <td>${e[2]}${g.threshold}</td><td class="${g.passed ? "pass" : "fail"}">${g.passed ? "PASS" : "FAIL"}</td></tr>`;
+  }).join("");
+} else {
+  $("verdict").innerHTML = '<p class="why">The verdict needs the cost stages, which did not run.</p>';
+}
+
+(function curves() {
+  const c = R.curves, series = [["naive_best", "#c82333"], ["final_best", "#2f6db5"], ["benchmark", "#999"]]
+    .filter(([k]) => c[k]);
+  const W = 1000, H = 300, L = 60, B = 26;
+  const all = series.flatMap(([k]) => c[k]).filter(v => v > 0);
+  const lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all));
+  const n = c.dates.length;
+  const x = i => L + i * (W - L - 10) / (n - 1);
+  const y = v => H - B - (Math.log10(v) - lo) / (hi - lo || 1) * (H - B - 10);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for (let p = Math.ceil(lo); p <= Math.floor(hi); p++) {
+    s += `<line x1="${L}" x2="${W - 10}" y1="${y(10 ** p)}" y2="${y(10 ** p)}" stroke="#e5e5e5"/>`;
+    s += `<text x="${L - 6}" y="${y(10 ** p) + 4}" font-size="11" text-anchor="end" fill="#666">${10 ** p >= 1 ? (10 ** p).toLocaleString() : (10 ** p)}</text>`;
+  }
+  [0, Math.floor(n / 2), n - 1].forEach(i => {
+    s += `<text x="${x(i)}" y="${H - 6}" font-size="11" text-anchor="middle" fill="#666">${c.dates[i]}</text>`;
+  });
+  series.forEach(([k, col]) => {
+    s += `<polyline fill="none" stroke="${col}" stroke-width="1.8" points="${c[k].map((v, i) => x(i).toFixed(1) + "," + y(Math.max(v, 1e-9)).toFixed(1)).join(" ")}"/>`;
+  });
+  $("curves").innerHTML = s + "</svg>";
+})();
+
+(function grid() {
+  const names = Object.keys(R.stages[0].sharpes).sort();
+  const colour = v => { const a = Math.min(Math.abs(v) / 1.5, 1);
+    return v >= 0 ? `rgba(40,167,69,${0.12 + 0.6 * a})` : `rgba(200,35,51,${0.12 + 0.6 * a})`; };
+  let s = "<thead><tr><th>Strategy</th>" + R.stages.map((st, i) => `<th>${i + 1}. ${st.label}</th>`).join("") + "</tr></thead><tbody>";
+  names.forEach(nm => {
+    s += `<tr><td>${nice(nm)}</td>` + R.stages.map(st => { const v = st.sharpes[nm];
+      return `<td class="n" style="background:${colour(v)}">${f(v)}</td>`; }).join("") + "</tr>";
+  });
+  $("grid").innerHTML = s + "</tbody>";
+})();
+
+const disc = Object.entries(m.discontinued).map(([k, d]) => `${k} (last quoted ${d})`).join(", ");
+$("data").innerHTML = `<p><b>Source:</b> ${m.attribution} (${m.source}).</p>
+  <p><b>Changes made to the data:</b> ${m.modification}</p>
+  <p><b>Currencies:</b> ${m.currencies} in total, ${m.survivors} still quoted today.
+  Discontinued: ${disc}.</p>
+  <p><b>Costs:</b> spread 1 basis point (0.01%) each way for major currencies and 5 for
+  others, 0.2 bp commission, 1 bp slippage, and price impact that grows with the
+  square root of trade size. Interest-rate carry is not modelled because the ECB file
+  has no interest rates.</p>` + (R.benchmark ? `<p><b>Buy-and-hold benchmark</b>
+  (after costs): Sharpe ${f(R.benchmark.sharpe)}.</p>` : "");
+</script>
+</body>
+</html>
