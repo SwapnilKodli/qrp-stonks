@@ -1,0 +1,51 @@
+# M-FYP.1 — the bias-inflation ablation, run where the event engine compiles.
+#
+# Manual only. This is an experiment, not a gate: it asserts nothing, blocks
+# nothing, and is not part of the CI chain `scripts/check_gate_parity.py` keeps
+# in step. It builds the PyO3 extension (a full `uv sync`, which the CI gate jobs
+# deliberately skip), fetches the ECB reference rates, runs the ablation, and
+# uploads `results.json` as an artifact.
+name: Bias ablation
+
+on:
+  workflow_dispatch:
+  # Also on a push that touches the experiment: a dispatch-only workflow cannot
+  # be triggered from a branch until it exists on the default branch.
+  push:
+    paths:
+      - "experiments/**"
+      - ".github/workflows/bias-ablation.yml"
+
+permissions:
+  contents: read
+
+env:
+  UV_LOCKED: "1"
+  # Same pin as ci.yml: PyO3 0.29+ requires Rust >= 1.83.
+  RUST_TOOLCHAIN: "1.83"
+
+jobs:
+  ablation:
+    name: Run the ablation over the ECB reference rates
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      # The full sync: builds qrp._event_engine through the maturin backend.
+      - run: uv sync --locked
+      - name: Run the ablation
+        run: uv run python -m experiments.bias_ablation.run --out results/bias_ablation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bias-ablation-results
+          path: results/bias_ablation

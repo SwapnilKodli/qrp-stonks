@@ -233,6 +233,12 @@ max-complexity = 10
 # whose output is the artifact is the case that rule is not about. Scoped here
 # with the reason recorded rather than an inline `# noqa`.
 "tests/data/market/test_real_price_run.py" = ["T201"]
+# M-FYP.1. The ablation's command-line entry point. Its stage-by-stage progress
+# line is the operator's view of a run that takes minutes; it is a CLI, not
+# library code, and nothing imports it. The git call records which commit
+# produced the results: a fixed argument list, resolved from PATH like
+# scripts/check_tier_gating.py's own git calls.
+"experiments/bias_ablation/run.py" = ["T201", "S603", "S607"]
 # M-LEDGER.1 U3. This module proves a trial count survives a REAL process
 # boundary, so it must spawn a real interpreter -- a fixture sharing this one
 # would prove the object was rebuilt, not that the rows outlived anything, which

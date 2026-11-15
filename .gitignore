@@ -60,3 +60,7 @@ Thumbs.db
 # --- Local data (never in git; object storage and databases own this) ---------
 data/local/
 mlruns/
+
+# M-FYP.1: the ECB historical file, cached by the bias ablation. Re-fetched on
+# demand; results derived from it are committed under results/, the file is not.
+data/ecb/
