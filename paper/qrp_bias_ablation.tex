@@ -123,8 +123,8 @@ Because these errors cannot be written inside the platform, the naive comparison
 \begin{tikzpicture}
 \begin{axis}[
   xbar, width=0.95\columnwidth, height=5.2cm,
-  xmode=log, xmin=0.03, xmax=40, log basis x=10,
-  xlabel={Reported Sharpe ratio (log scale)},
+  xmin=0, xmax=17,
+  xlabel={Reported Sharpe ratio},
   symbolic y coords={oos,purged,universe,costs,timing,naive},
   ytick=data,
   yticklabels={Out of sample,+ purged CV,+ PIT universe,+ costs,+ next bar,Naive},
