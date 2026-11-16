@@ -115,13 +115,7 @@ Because these errors cannot be written inside the platform, the naive comparison
 \caption{Sharpe ratio reported at each cumulative stage (annualised)}
 \label{tab:stages}
 \footnotesize
-\begin{tabular}{@{}llrr@{}}
-\toprule
-Stage & Selected configuration & Sharpe & Change \\
-\midrule
 \input{generated/stages.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \begin{figure}[t]
@@ -154,13 +148,7 @@ Table~\ref{tab:stages} and Fig.~\ref{fig:waterfall} give the main result. The na
 \label{tab:families}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Family & Naive & Next bar & Costs & PIT & Purged \\
-\midrule
 \input{generated/families.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \textbf{Look-ahead.} With same-bar crediting, one-week momentum is long every currency that rose this week and is paid this week's rise; its Sharpe ratio of \RNaiveSharpe{} is arithmetic, not skill, and reversal is its exact mirror. Table~\ref{tab:families} shows that every family's best result collapses to below 1 once the position is entered after the signal is knowable.
@@ -174,13 +162,7 @@ Family & Naive & Next bar & Costs & PIT & Purged \\
 \caption{Go/no-go verdict on the selected configuration (\RSelected)}
 \label{tab:gates}
 \footnotesize
-\begin{tabular}{@{}lrrl@{}}
-\toprule
-Gate & Observed & Threshold & Result \\
-\midrule
 \input{generated/gates.tex}
-\bottomrule
-\end{tabular}
 \end{table}
 
 \textbf{Verdict.} With all fixes in place the ledger selects \RSelected, with an in-sample Sharpe ratio of \RInSampleSharpe. The expected maximum Sharpe ratio of \RTrials{} trials with no skill, given the dispersion across the trials, is \RNullMaxSharpe; the observed best does not reach it. Table~\ref{tab:gates} shows the outcome: the DSR is \RDSR{} and $t=\RTStat$, so the platform's verdict is to \RVerdict{} the candidate. PBO is low (\RPBO): the configuration that wins on one half of the data usually ranks above the median on the other, so the selection is not merely picking noise. The edge it selects, however, is too small to distinguish from the search that found it. Out of sample, the in-sample winner earns \ROOSSharpe{} on average across \RSplits{} splits. Equal-weight buy-and-hold earns \RBenchSharpe{} after costs.
