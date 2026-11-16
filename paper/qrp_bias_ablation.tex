@@ -126,7 +126,9 @@ Because these errors cannot be written inside the platform, the naive comparison
   xmin=0, xmax=17,
   xlabel={Reported Sharpe ratio},
   symbolic y coords={oos,purged,universe,costs,timing,naive},
-  ytick=data,
+  % Ticks named explicitly, in the same order as their labels. With ytick=data
+  % the ticks follow the data order and the labels attach in reverse.
+  ytick={oos,purged,universe,costs,timing,naive},
   yticklabels={Out of sample,+ purged CV,+ PIT universe,+ costs,+ next bar,Naive},
   nodes near coords, nodes near coords align={horizontal},
   every node near coord/.append style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=2},
