@@ -1,0 +1,39 @@
+# M-FYP.1 — compile the research paper and upload the PDF.
+#
+# Not a gate. It proves the LaTeX builds and hands back a PDF, since the
+# development machine has no TeX installation. The paper's numbers are
+# regenerated from results/bias_ablation/results.json first, so the PDF can
+# only show what the committed result file says.
+name: Paper
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "paper/**"
+      - "results/bias_ablation/results.json"
+      - ".github/workflows/paper.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    name: Build the paper PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Regenerate numbers, tables and plot data from results.json
+        run: python paper/generate.py
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: qrp_bias_ablation.tex
+          working_directory: paper
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/qrp_bias_ablation.pdf

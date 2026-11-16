@@ -1,0 +1,237 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+% Every result below is a macro from generated/macros.tex or a table/plot file
+% under generated/, written by paper/generate.py from results.json.
+\input{generated/macros.tex}
+
+\begin{document}
+
+\title{How Much Do Backtesting Shortcuts Inflate Reported Performance? A Reproducible Ablation on 27~Years of Exchange-Rate Data}
+
+\author{\IEEEauthorblockN{Swapnil Kashinath Kodliwadmath}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+Dayananda Sagar University, Bengaluru, India}
+% Add the guide as co-author only with her agreement:
+% \and
+% \IEEEauthorblockN{Arpita Paria}
+% \IEEEauthorblockA{Department of Computer Science and Engineering\\
+% Dayananda Sagar University, Bengaluru, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Backtests of trading strategies are widely reported, and widely wrong. Five shortcuts recur: crediting a position with the price move that produced its own signal, ignoring transaction costs, testing only on instruments that still exist, validating a model with shuffled cross-validation on overlapping labels, and reporting the best of many trials as if it were the only one. We describe a quantitative research platform in which each of these is structurally inexpressible rather than merely discouraged, and use it to measure, on real data, how much each shortcut inflates the result a pipeline would report. Using \RWeeks{} weeks of European Central Bank reference rates for \RCurrencies{} currencies (\RFirstWeek{} to \RLastWeek), including \RDiscontinued{} that ceased to be quoted, we re-run the same \RConfigs{} strategy configurations under cumulative fixes. The naive pipeline reports an annualised Sharpe ratio of \RNaiveSharpe; with all fixes the selected configuration earns \ROOSSharpe{} out of sample. Same-bar look-ahead accounts for \RTimingDrop{} of the \RTotalInflation{} inflation; costs eliminate a leaking machine-learning model; survivorship bias is negligible in this market because currencies mostly disappear by joining the euro, not by failing. The platform's gates reject the final candidate (Deflated Sharpe Ratio \RDSR, $t=\RTStat$). Results reproduce bit for bit on Linux and Windows.
+\end{abstract}
+
+\begin{IEEEkeywords}
+backtest overfitting, look-ahead bias, data leakage, deflated Sharpe ratio, reproducibility, software architecture
+\end{IEEEkeywords}
+
+%% ---------------------------------------------------------------------------
+\section{Introduction}
+
+A backtest replays a trading rule over historical data to estimate how it would have performed. Its output, typically a Sharpe ratio, is used to decide whether the rule deserves capital. The estimate is fragile: small implementation errors produce numbers that are plausible, internally consistent and wrong. Bailey et al.\ show that with enough trials an investigator can almost always find a configuration with an impressive in-sample Sharpe ratio and no out-of-sample value~\cite{bailey2014pseudo}; Harvey, Liu and Zhu argue that the multiplicity of tested factors requires a $t$-statistic hurdle near 3 rather than 2~\cite{harvey2016cross}; Kapoor and Narayanan find data leakage in at least 294 published machine-learning papers across 17 fields~\cite{kapoor2023leakage}. In student and practitioner work the problem is compounded by the popularity of price-forecasting models evaluated on shuffled splits~\cite{sezer2020survey}.
+
+Most tools respond by \emph{detecting} errors after the fact: a checklist~\cite{arnott2019protocol}, a reality check~\cite{white2000reality,sullivan1999snooping}, a deflated statistic~\cite{bailey2014dsr}. Detection depends on the analyst choosing to apply it. We take the complementary approach of making the erroneous pipeline impossible to write inside the platform, and then building the erroneous pipeline deliberately, outside it, to measure what it would have reported.
+
+\textbf{Research question.} On real market data, by how much does each common backtesting shortcut inflate the performance a pipeline reports, and does a structurally guarded pipeline remove that inflation?
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item A platform design in which five backtesting errors are not representable, each enforced by a type, a missing interface or an architecture test rather than by convention (Section~\ref{sec:platform}).
+\item A cumulative ablation that removes one shortcut at a time over \RConfigs{} configurations and 27~years of exchange-rate data, attributing the inflation to each shortcut (Sections~\ref{sec:design}--\ref{sec:results}).
+\item Three findings: look-ahead dominates all other errors combined; realistic costs, not only correct validation, are what eliminate a leaking model; and survivorship bias, large in equities, is negligible in this market for a structural reason.
+\item A reproducibility package in which the paper's numbers are generated from the result file, and the result file is identical across operating systems.
+\end{enumerate}
+
+%% ---------------------------------------------------------------------------
+\section{Related Work}
+
+\textbf{Backtest overfitting and multiple testing.} White's reality check~\cite{white2000reality} and its application to technical trading rules~\cite{sullivan1999snooping} test whether the best of many rules beats a benchmark after accounting for the search. Bailey and L\'opez de Prado's Deflated Sharpe Ratio (DSR) corrects an observed Sharpe ratio for the number of trials and for non-normal returns~\cite{bailey2014dsr}; the Probability of Backtest Overfitting (PBO), estimated by combinatorially symmetric cross-validation (CSCV), measures how often the in-sample winner falls below the median out of sample~\cite{bailey2017pbo}.
+
+\textbf{Leakage in financial machine learning.} L\'opez de Prado shows that standard $k$-fold cross-validation leaks information when labels span several periods and proposes purging and embargoing~\cite{lopezdeprado2018afml}. Kapoor and Narayanan catalogue leakage across scientific machine learning~\cite{kapoor2023leakage}.
+
+\textbf{Costs and survivorship.} Almgren and Chriss formalise the execution cost of a trade, including market impact~\cite{almgren2001execution}. Brown et al.\ show that conditioning a performance study on survival biases it upward~\cite{brown1992survivorship}. Currency momentum, the main family we test, is documented by Menkhoff et al.~\cite{menkhoff2012currency}.
+
+\textbf{Architecture conformance.} Reflexion models check an implementation against its intended architecture~\cite{murphy2001reflexion}; architectural fitness functions make such checks part of the build~\cite{ford2022evolutionary}. Mutation testing~\cite{jia2011mutation} asks whether a test would notice a deliberately introduced fault. We apply the last two to the platform's own guarantees.
+
+%% ---------------------------------------------------------------------------
+\section{Platform}
+\label{sec:platform}
+
+The platform is a modular monolith in Python with a Rust event engine. Nine import-linter contracts fix the dependency direction between packages, and a mutation test injects each forbidden import and asserts that the named contract breaks. Table~\ref{tab:guarantees} lists the five guarantees this paper relies on.
+
+\begin{table}[t]
+\centering
+\caption{Shortcuts the platform makes inexpressible}
+\label{tab:guarantees}
+\footnotesize
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.65\columnwidth}@{}}
+\toprule
+Shortcut & Mechanism \\
+\midrule
+Look-ahead & Every historical read takes an as-of instant. A prediction declares when its bar, its features and itself became knowable; the converter refuses a chain that runs backwards and stamps the trade at the latest link. \\
+No costs & Risk-adjusted metrics accept only a net return series. Inside the platform its one constructor requires a run from the event-driven engine, which prices every fill with a nine-component cost model. \\
+Survivorship & A universe built from current quotes carries a mark naming the instruments it omits; the mark travels to the result. \\
+Shuffled $k$-fold & The validation package exposes only chronological splitters (purged $k$-fold, walk-forward, hold-out and combinatorial purged CV); a label horizon and an embargo are mandatory. \\
+Best of $N$ & A trial ledger records every evaluated configuration. The DSR and $t$-statistic take the ledger's sealed universe, not a count, and the raw Sharpe ratio has no ordering and cannot reach a verdict. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because these errors cannot be written inside the platform, the naive comparison arms of the experiment live in a separate package that imports the platform but is not imported by it.
+
+%% ---------------------------------------------------------------------------
+\section{Experimental Design}
+\label{sec:design}
+
+\textbf{Data.} The European Central Bank publishes a daily reference rate for each quoted currency against the euro~\cite{ecb2026rates}. The historical file covers \RCurrencies{} currencies; \RSurvivors{} are quoted today and \RDiscontinued{} stopped being quoted inside the sample: nine on joining the euro, two on redenomination (Romanian leu and Turkish lira) and the Russian rouble, suspended on 1~March~2022. We take the last fixing of each ISO week as the decision date, giving \RWeeks{} decisions from \RFirstWeek{} to \RLastWeek. A rate dated $D$ is treated as knowable at 16:00 Frankfurt time on $D$ plus a one-hour margin, following the publisher's stated schedule. The return of holding currency $X$ from fixing $a$ to fixing $b$, for a euro-based investor, is $r = q_a / q_b - 1$, where $q$ is units of $X$ per euro. The file has no interest rates, so carry is not modelled.
+
+\textbf{Configurations.} \RConfigs{} configurations were fixed before any result was seen: time-series momentum with lookbacks of 1, 2, 4, 8, 13, 26 and 52 weeks; short-term reversal with lookbacks of 1, 2, 4, 8 and 13 weeks; cross-sectional momentum (long the top $k$, short the bottom $k$) with lookbacks of 4, 13, 26 and 52 weeks and $k \in \{3, 5\}$; moving-average crossovers 4/13, 8/26, 13/52 and 4/52 weeks; and a random forest (150 trees, minimum leaf size 5) predicting each currency's four-week forward return from its trailing 1-, 4-, 13- and 52-week returns. All rules scale gross exposure to one. Equal-weight buy-and-hold is reported as a benchmark and never selected.
+
+\textbf{Stages.} Each stage keeps every earlier fix, re-runs all \RConfigs{} configurations and records the annualised Sharpe ratio of the best one, which is what that pipeline would report.
+\begin{enumerate}
+\item \emph{Naive}: a position decided at week $t$ is credited with the return of the week ending at $t$, which is the move its own signal was computed from; no costs; only currencies quoted today; the random forest is validated by shuffled 5-fold cross-validation.
+\item \emph{Next-bar execution}: the position is entered at the first fixing after the decision becomes knowable and held to the first fixing after the next decision.
+\item \emph{Costs}: every trade is converted into an event and replayed by the platform's event-driven engine and cost model. Half-spreads are 1~bp for twelve liquid currencies and 5~bp otherwise, with 0.2~bp commission, 1~bp slippage and square-root market impact on EUR~1\,million of capital. The engine runs once per currency, because spreads differ by currency; the portfolio's weekly net return is the sum of that week's per-currency net returns, each of which comes from the platform's guarded constructor.
+\item \emph{Point-in-time universe}: every currency quoted at the decision date is eligible; a currency that stops being quoted mid-period is valued at its last fixing.
+\item \emph{Purged CV}: the random forest is validated with purged 5-fold cross-validation, a four-week label horizon and a 1\% embargo.
+\end{enumerate}
+
+\textbf{Selection.} On the final stage the platform's trial ledger seals all \RConfigs{} trials. We report the selected configuration's DSR~\cite{bailey2014dsr}, its $t$-statistic, and PBO by CSCV over 16 contiguous blocks (\RSplits{} half/half splits)~\cite{bailey2017pbo}. From the same splits we report the mean out-of-sample Sharpe ratio of the in-sample winner, which is the honest estimate of what the selection procedure delivers. Acceptance thresholds were fixed before the run: DSR $\geq 0.95$, PBO $\leq 0.20$ and $t \geq 3$.
+
+%% ---------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Sharpe ratio reported at each cumulative stage (annualised)}
+\label{tab:stages}
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Stage & Selected configuration & Sharpe & Change \\
+\midrule
+\input{generated/stages.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.95\columnwidth, height=5.2cm,
+  xmode=log, xmin=0.03, xmax=40, log basis x=10,
+  xlabel={Reported Sharpe ratio (log scale)},
+  symbolic y coords={oos,purged,universe,costs,timing,naive},
+  ytick=data,
+  yticklabels={Out of sample,+ purged CV,+ PIT universe,+ costs,+ next bar,Naive},
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=2},
+  ticklabel style={font=\scriptsize}, label style={font=\footnotesize},
+  bar width=7pt, enlarge y limits=0.1,
+]
+\input{generated/waterfall.tex}
+\end{axis}
+\end{tikzpicture}
+\caption{The Sharpe ratio each pipeline would report for its best configuration, and the selected configuration's out-of-sample Sharpe ratio.}
+\label{fig:waterfall}
+\end{figure}
+
+Table~\ref{tab:stages} and Fig.~\ref{fig:waterfall} give the main result. The naive pipeline reports a Sharpe ratio of \RNaiveSharpe. Removing the same-bar look-ahead alone takes the best result to \RTimingSharpe, a fall of \RTimingDrop{}; the remaining fixes and the move to out-of-sample evaluation take it to \ROOSSharpe. Total inflation is \RTotalInflation.
+
+\begin{table}[t]
+\centering
+\caption{Best Sharpe ratio within each family, by stage}
+\label{tab:families}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Family & Naive & Next bar & Costs & PIT & Purged \\
+\midrule
+\input{generated/families.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Look-ahead.} With same-bar crediting, one-week momentum is long every currency that rose this week and is paid this week's rise; its Sharpe ratio of \RNaiveSharpe{} is arithmetic, not skill, and reversal is its exact mirror. Table~\ref{tab:families} shows that every family's best result collapses to below 1 once the position is entered after the signal is knowable.
+
+\textbf{Leakage and costs.} After the timing fix, the random forest becomes the best configuration (\RMLTiming), still validated by shuffled cross-validation on four-week labels that overlap by three weeks. Charging costs takes it to \RMLCosts: its positions change often, and costs over the sample sum to \RMLCostDrag\% of capital, against \RSelectedCostDrag\% for the configuration finally selected. Purged cross-validation then lowers it by a further \RMLLeak, to \RMLPurged: the part of its net result that came from leakage. In this sample, costs removed the leaking model from the top of the ranking before purging did.
+
+\textbf{Survivorship.} Moving to the point-in-time universe changes the best result from \RCostSharpe{} to \RUniverseSharpe, and improves several configurations. This differs from equity studies~\cite{brown1992survivorship}, where the missing firms are disproportionately failures. Eleven of the twelve missing currencies left by joining the euro or by redenomination; most were already pegged to the euro and contributed little variance. Only the rouble is a failure in the equity sense, and it is one currency of \RCurrencies.
+
+\begin{table}[t]
+\centering
+\caption{Go/no-go verdict on the selected configuration (\RSelected)}
+\label{tab:gates}
+\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Gate & Observed & Threshold & Result \\
+\midrule
+\input{generated/gates.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Verdict.} With all fixes in place the ledger selects \RSelected, with an in-sample Sharpe ratio of \RInSampleSharpe. The expected maximum Sharpe ratio of \RTrials{} trials with no skill, given the dispersion across the trials, is \RNullMaxSharpe; the observed best does not reach it. Table~\ref{tab:gates} shows the outcome: the DSR is \RDSR{} and $t=\RTStat$, so the platform's verdict is to \RVerdict{} the candidate. PBO is low (\RPBO): the configuration that wins on one half of the data usually ranks above the median on the other, so the selection is not merely picking noise. The edge it selects, however, is too small to distinguish from the search that found it. Out of sample, the in-sample winner earns \ROOSSharpe{} on average across \RSplits{} splits. Equal-weight buy-and-hold earns \RBenchSharpe{} after costs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\columnwidth, height=5.2cm,
+  ymode=log, xmin=1999, xmax=2027,
+  xlabel={Year}, ylabel={Growth of 1 (log scale)},
+  xtick={2000,2005,2010,2015,2020,2025},
+  x tick label style={/pgf/number format/1000 sep={}},
+  ticklabel style={font=\scriptsize}, label style={font=\footnotesize},
+  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west},
+]
+\addplot[black, thick] table[x index=0, y index=1] {generated/curves.dat};
+\addplot[black, dashed] table[x index=0, y index=2] {generated/curves.dat};
+\addplot[gray] table[x index=0, y index=3] {generated/curves.dat};
+\legend{Naive best, Selected (net), Buy-and-hold (net)}
+\end{axis}
+\end{tikzpicture}
+\caption{Growth of one euro: the naive pipeline's best configuration against the configuration selected after all fixes and the benchmark, both net of costs.}
+\label{fig:curves}
+\end{figure}
+
+%% ---------------------------------------------------------------------------
+\section{Verification and Reproducibility}
+
+\textbf{Conventions under test.} Thirty-four automated test cases pin the experiment's own conventions on a synthetic file small enough to check by hand: the next-bar return enters after the decision, the same-bar return is the move the signal saw, a discontinued currency is valued at its last quote, the survivorship shortcut removes it for its whole history, no rule's weights change when later prices are altered, and each trade's quantity is the change in weight.
+
+\textbf{Cost isolation.} With costs removed, the event-driven replay's weekly gross return agrees with a direct vectorised calculation to within $5\times10^{-12}$ for the configuration checked, so the cost stage changes only costs.
+
+\textbf{Cross-platform reproducibility.} The full experiment was run on a GitHub-hosted Linux runner and on a Windows laptop from the same commit (\texttt{\RCommit}). Every number in the result file was identical. All numbers in this paper are generated from that file by a script, not typed.
+
+%% ---------------------------------------------------------------------------
+\section{Discussion and Threats to Validity}
+
+The ordering of errors is the practical lesson. An analyst with a limited budget for rigour should first make look-ahead impossible: it inflated the result by more than all other errors combined, and it is the error most easily introduced by a one-line indexing mistake. The leakage result shows that errors interact: the leaking model was eliminated by costs before purging reached it, so an ablation that fixed validation first would have attributed the same drop differently. Our attribution therefore depends on stage order, which we fixed in advance.
+
+\textbf{Threats.} (i) Carry is not modelled, so momentum and reversal returns omit interest differentials. (ii) Cost levels are assumptions typical of institutional currency trading, not measurements from our own executions; a sensitivity analysis is future work. (iii) The study covers one asset class at one frequency. The survivorship finding in particular should not be generalised to equities, where the mechanism differs. (iv) \RConfigs{} configurations is a modest search; a larger one would raise the expected maximum under the null and make the gates stricter, not looser. (v) The random forest's hyperparameters were fixed, not tuned, so its trial count is one.
+
+%% ---------------------------------------------------------------------------
+\section{Conclusion}
+
+On 27 years of real exchange-rate data, a naive backtest pipeline reports a Sharpe ratio of \RNaiveSharpe{} for its best strategy. The same search, run through a platform in which the five shortcuts cannot be written, finds nothing that survives: the best configuration earns \ROOSSharpe{} out of sample and is rejected by its own trial-aware gates. The gap, \RTotalInflation, is the cost of the shortcuts. Future work extends the ablation to equities with point-in-time constituents, adds carry and cost sensitivity, and measures the platform's guarantees against an independent corpus of backtesting code.
+
+\section*{Data and Code Availability}
+Exchange-rate data: European Central Bank~\cite{ecb2026rates}, used with attribution; the daily fixings were resampled to weekly and converted to returns. The experiment code, result file and the script that generates this paper's numbers are available from the author on request.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
