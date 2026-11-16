@@ -24,11 +24,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version-file: .python-version
+      # The generator is standard-library only, so the runner's own python3 is
+      # enough. Pinning .python-version here failed: setup-python had no 3.13.7
+      # build for the Ubuntu 26.04 image ubuntu-latest moved to.
       - name: Regenerate numbers, tables and plot data from results.json
-        run: python paper/generate.py
+        run: python3 paper/generate.py
       - uses: xu-cheng/latex-action@v3
         with:
           root_file: qrp_bias_ablation.tex
