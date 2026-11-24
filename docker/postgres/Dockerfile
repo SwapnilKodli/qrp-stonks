@@ -19,6 +19,23 @@ FROM postgres:17.2-bookworm
 ARG AGE_VERSION=1.7.0~rc0-1.pgdg12+1
 ARG PGVECTOR_VERSION=0.8.6-1.pgdg12+1
 
+# THE PINS RESOLVE AGAINST PGDG'S ARCHIVE, NOT ONLY ITS LIVE REPOSITORY.
+#
+# apt.postgresql.org keeps a short window of builds per package and prunes the
+# rest. Between the green run of 2026-09-02 and the next push on 2026-11-22 it
+# replaced `postgresql-17-pgvector 0.8.6-1.pgdg12+1` with `+2` and later 0.8.7,
+# so `apt-get install ...=0.8.6-1.pgdg12+1` failed with "Version ... was not
+# found" and took down every CI job that builds this image (run 45047809181).
+#
+# apt-archive.postgresql.org keeps every build PGDG has ever published, under a
+# `<codename>-pgdg-archive` suite, signed by the same key (B97B...CC4CF8) that
+# the base image already trusts at /usr/local/share/keyrings/postgres.gpg.asc.
+# Adding it as a second source keeps both pins EXACT -- the build ADR-0017
+# measured and ADR-0022's rider requires -- instead of moving them to whatever
+# the live repository happens to carry this month.
+RUN echo "deb [ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] http://apt-archive.postgresql.org/pub/repos/apt bookworm-pgdg-archive main" \
+        > /etc/apt/sources.list.d/pgdg-archive.list
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         "postgresql-17-age=${AGE_VERSION}" \
