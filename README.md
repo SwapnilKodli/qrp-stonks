@@ -1,43 +1,18 @@
 # QRP — Quantitative Research Platform
 
-A **quantitative research operating system**: the industrialised pipeline that
-continuously researches, evaluates, deploys, monitors and retires trading
-strategies while making the cardinal sins — look-ahead bias, data leakage,
-overfitting and cost-blind backtesting — *structurally impossible* rather than
-merely discouraged.
+An in-development **quantitative research and ML systems platform** focused on reliable data ingestion, point-in-time reads, reproducible experiments and explicit boundaries between research and execution.
 
-The platform is a factory for statistically repeatable inefficiencies with
-positive expected value **net of all frictions**: brokerage, taxes, slippage,
-spread, liquidity, market impact, latency, sizing, risk and behavioral error.
+## Engineering highlights
 
-> **Status: roadmap.md P4 M4.1.** The architectural boundaries are enforced from
-> commit #1 (P0.1) and are themselves under test (P0.2). `qrp/core` — the domain
-> kernel — holds the value objects, the order lifecycle FSM, and every port as an
-> implementation-free Protocol (P1.1). `qrp/config` — the composition layer — adds
-> layered settings, `config_hash`, the DI container, and structured logging with
-> secret redaction (P1.2). `qrp/data/historical` adds the bitemporal
-> point-in-time store over ArcticDB — the first concrete adapter behind a port
-> (P2.1). `qrp/data/cleaning` and `qrp/data/validation` add non-destructive
-> cleaning and the platform-wide leakage guard, written once so every later
-> producer of timestamped data reuses it (P2.2). `qrp/data/realtime` adds
-> streaming ingestion with receipt-time stamping, bounded queues and
-> report-never-repair gap detection, and `tests/execution_contract/` adds the
-> reusable conformance suite that makes the one `ExecutionPort` provably
-> substitutable across backtest, paper and live (P2.3).
-> `qrp/intelligence/filings` opens Phase 3 with SEC EDGAR ingestion whose
-> `available_ts` is **derived dissemination time** — never the filing or report
-> date — under a rate limiter that enforces SEC fair access in code (P3.1).
-> `qrp/intelligence/news` and `qrp/intelligence/macro` add the two harder
-> knowability cases: news, which has **no authoritative dissemination anchor**, so
-> `available_ts` is receipt and every other candidate is kept as provenance; and
-> macro, where reads are **vintage-based**, so a revised value never enters a
-> historical read (P3.2). Every other package is still an empty namespace.
->
-> `qrp/core` is **dependency-free**: standard library only, no I/O, no wall-clock
-> read, no randomness — enforced by an AST purity scan. See
-> [docs/domain.md](docs/domain.md) for the ubiquitous language,
-> [docs/configuration.md](docs/configuration.md) for the layering and hashing
-> contract, and [docs/logging.md](docs/logging.md) for the redaction guarantee.
+- Python domain kernel with typed ports, an order-lifecycle state machine and dependency contracts.
+- Bitemporal historical storage, freshness checks, non-destructive cleaning and leakage guards.
+- Streaming ingestion, feature-store and parity checks, market-intelligence ingestion and as-of knowledge-graph queries.
+- Python/Rust integration via PyO3, Docker Compose infrastructure, CI and architectural mutation tests.
+- ML baselines, labelling, validation, registry modules and paper-broker adapter code.
+
+**Status:** Work in progress. Implementations exist across these subsystems, but the presence of a module does not establish end-to-end readiness. Some architecture gates are intentionally skipped until their owning milestones. No claim of live deployment, profitable strategies or universal prevention of bias is made.
+
+Start with [the domain model](docs/domain.md), [architecture](architecture.md), and [ADRs](docs/adr/README.md). The roadmap is the original implementation plan, not a current release checklist.
 
 ## What this is not
 
@@ -76,7 +51,7 @@ uv run pre-commit install
 and MinIO. No schema is created: DDL arrives with the milestones that own it
 (P2+).
 
-## The three enforcement gates
+## Architecture enforcement gates
 
 These are CI gates, not documentation promises. They exist from commit #1 because
 retrofitting them onto a populated codebase means unwinding real violations.
@@ -131,6 +106,10 @@ config/  tests/  scripts/  docs/  assets/  examples/
 
 Dependencies point **inward toward `core`**. Adapters sit at the edges. The
 learning plane is a read-only observer of production, never a dependency of it.
+
+## Public-release boundaries
+
+Review all branches, tags and historical commits for credentials, private infrastructure, proprietary data and redistribution restrictions. Verify tests from a fresh clone before advertising a passing build. This quickstart is for local research infrastructure, not real trades.
 
 ## Document map
 
